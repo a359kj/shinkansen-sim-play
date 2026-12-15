@@ -31,6 +31,10 @@
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
+/* v202, home-screen app on iPad / iPhone only (class set in gap202): WebKit gives the page a height that is short by the status bar (WebKit bug 237961), so a black band showed at the bottom. The picture and the side columns
+   run on over the band, the controls stay where they were (--sab). The clock and labels move 18 px down, out of the blur that the system lays under its status bar */
+html.iosapp{--sat:calc(env(safe-area-inset-top,0px) + 18px);--sab:calc(env(safe-area-inset-bottom,0px) + var(--gap202,0px));min-height:calc(100% + env(safe-area-inset-top,0px))}
+html.iosapp #app,html.iosapp .ov{bottom:calc(-1*var(--gap202,0px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0e1013;color:var(--ink);font-family:var(--jp);overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -2361,8 +2365,8 @@ function cab4Build(g,buf,b0,ims){
     if(/_Pivot$/.test(nm)||nm==='WIPER'){const h=D[nm]=new T.Group();if(nd.translation)h.position.fromArray(nd.translation);if(nd.rotation)h.quaternion.fromArray(nd.rotation);h.userData.q=h.quaternion.clone();root.add(h);for(const p of ps)add(h,geo(p),mats[p.material]);continue;}
     if(/^(LCD_|AUX_READOUT_(UPPER|LOWER))/.test(nm)){D[nm]=add(root,geo(ps[0]),new T.MeshBasicMaterial({color:0,toneMapped:false,side:T.DoubleSide}));D[nm].castShadow=false;continue;}
     if(wn&&/^SIDE_GLASS_/.test(nm))continue;
-    for(const p of ps){const m=mats[p.material];if(nm==='04_Instrument_gauges'&&/Warm ABS|Needle/.test(m.name)){cab4Needle(root,add,geo(p),m,/Needle/.test(m.name)?'mr':'bc');continue;}if(m.transparent){const e=add(root,geo(p),m,nm==='SUN_VISOR'?6:5);if(nm==='WINDSCREEN')D.ws=e;continue;}p.win=nm==='07_Windshield_frame';(ST4[p.material]=ST4[p.material]||[]).push(p);}}
-  for(const k in ST4){let nv=0,ni=0;const L=ST4[k].map(p=>{const a=[acc(p.attributes.POSITION),acc(p.attributes.NORMAL),p.attributes.TEXCOORD_0!=null?acc(p.attributes.TEXCOORD_0):null,acc(p.indices)];if(wn&&p.win){const q=geo(p);D.nCut=(D.nCut||0)+cab4Cut(q);a[3]=q.index.array;}a.push(nv);nv+=a[0].length/3;ni+=a[3].length;return a;});
+    for(const p of ps){const m=mats[p.material];if(nm==='04_Instrument_gauges'&&/Warm ABS|Needle/.test(m.name)){cab4Needle(root,add,geo(p),m,/Needle/.test(m.name)?'mr':'bc');continue;}if(m.transparent){const e=add(root,geo(p),m,nm==='SUN_VISOR'?6:5);if(nm==='WINDSCREEN')D.ws=e;continue;}p.win=nm==='07_Windshield_frame';p.lamp=nm==='03_Instrument_pilot'&&/Warm ABS/.test(m.name);(ST4[p.material]=ST4[p.material]||[]).push(p);}}
+  for(const k in ST4){let nv=0,ni=0;const L=ST4[k].map(p=>{const a=[acc(p.attributes.POSITION),acc(p.attributes.NORMAL),p.attributes.TEXCOORD_0!=null?acc(p.attributes.TEXCOORD_0):null,acc(p.indices)];if(wn&&p.win){const q=geo(p);D.nCut=(D.nCut||0)+cab4Cut(q);a[3]=q.index.array;}if(p.lamp)a[3]=cab4LampCut(a[0],a[3]);a.push(nv);nv+=a[0].length/3;ni+=a[3].length;return a;});
     const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let o=0;for(const a of L){P.set(a[0],a[4]*3);N.set(a[1],a[4]*3);if(a[2])U.set(a[2],a[4]*2);for(let i=0;i<a[3].length;i++)I[o++]=a[3][i]+a[4];}
     const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('normal',new T.BufferAttribute(N,3));q.setAttribute('uv',new T.BufferAttribute(U,2));q.setIndex(new T.BufferAttribute(I,1));add(root,q,mats[k]);}
   if(wn)cab4Win(root,add,{white:mf('Silky light'),rub:mf('Rubber gasket'),dove:mf('Dove grey'),grv:mf('Groove'),glass:mf('Clear blue')});
@@ -2373,7 +2377,7 @@ function cab4Build(g,buf,b0,ims){
   /* confirm button = the model's right-hand button under its 'confirm' label: tap area and a light on its face while a confirm is wanted */
   {const gl=new T.Mesh(new T.CircleGeometry(.0132,28),new T.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.92,depthWrite:false,toneMapped:false}));gl.position.set(-.125,.8135,-1.5385);gl.rotation.x=-.17;gl.renderOrder=4;gl.visible=false;gl.frustumCulled=false;root.add(gl);
     const hit=new T.Mesh(new T.SphereGeometry(.045,8,6),new T.MeshBasicMaterial({visible:false}));hit.position.copy(gl.position);root.add(hit);CFM={hit,glow:gl,need:CFM?CFM.need:false,t:-9};}
-  cab4Watch(root,add);cab4Mark(root,add);cab4Wipe(root);
+  cab4Watch(root,add);cab4Lamp(root,add);cab4Mark(root,add);cab4Wipe(root);
   for(const c of cabG.children)c.visible=false;cabG.add(root);
   const ex=CAB4.eye[0],S=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};
   S(0,[ex,EYE,.04],-.05,-.19,.74);S(1,[ex,EYE,-.05],0,-.05,1.1);S(2,[ex+.12,EYE-.02,-.30],-.10,-.42,1.1);S(3,[ex+.12,EYE+.03,-.10],0,-.85,.85);S(4,[0,3.13,.60],0,-.25,.68);S(5,[.62,3.16,.50],.42,-.32,.72);
@@ -2459,6 +2463,16 @@ function cab4Watch(root,add){const T=THREE,W=new T.Group(),D=CAB4.d;W.position.s
   const bow=add(W,new T.TorusGeometry(.0088,.00105,14,56,Math.PI*1.72),steel);bow.rotation.z=-Math.PI*.36;bow.position.set(0,.0352,zc);
   {const pt=a=>new T.CatmullRomCurve3(a.map(q=>new T.Vector3(q[0],q[1],q[2]))),c1=pt([[-.0015,.0425,.0022],[.0005,.0462,.0056],[.0060,.0468,.0072],[.0150,.0448,.0060],[.0250,.0400,.0030],[.0345,.0300,-.0020],[.0395,.0160,-.0060],[.0400,-.0020,-.0080],[.0388,-.0180,-.0085]]),c2=pt([[-.0015,.0425,.0072],[.0015,.0436,.0090],[.0070,.0438,.0090],[.0145,.0418,.0075],[.0235,.0368,.0042],[.0322,.0272,-.0010],[.0368,.0140,-.0050],[.0376,-.0020,-.0076],[.0382,-.0180,-.0085]]);
     for(const q of [c1,c2])add(W,new T.TubeGeometry(q,64,.00105,8,false),cord);const kn=add(W,new T.SphereGeometry(.0024,16,12),cord);kn.position.set(.0385,-.0195,-.0085);const ts=add(W,new T.CylinderGeometry(.0019,.0031,.0130,20,1),cord);ts.position.set(.0385,-.0275,-.0085);}}
+/* v202 (the door lamp never lit): in the model it is a plain cream cap like the push buttons. That cap is taken out (cab4LampCut) and an orange lens put on the same ring; it is lit while all doors are closed (G.door), dark otherwise.
+   After a press photo of a Series 700 cab running at 285 km/h (looked at only): flat round lens, even orange, sharp edge without a halo, fine upright ribs */
+const CAB4L={c:[-.152,1.0573,-1.6066],a:-.17,lit:1};
+function cab4LampCut(P,I){const c=CAB4L.c,J=[],in1=i=>Math.hypot(P[i*3]-c[0],P[i*3+1]-c[1],P[i*3+2]-c[2]-.006)<.016;for(let i=0;i<I.length;i+=3)if(!(in1(I[i])&&in1(I[i+1])&&in1(I[i+2])))J.push(I[i],I[i+1],I[i+2]);CAB4L.cut=(I.length-J.length)/3;return J;}
+function cab4Lamp(root,add){const T=THREE,D=CAB4.d,c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),q=g.createRadialGradient(128,128,20,128,128,128);q.addColorStop(0,'#ffffff');q.addColorStop(.8,'#f4f4f4');q.addColorStop(1,'#c4c4c4');g.fillStyle=q;g.fillRect(0,0,256,256);
+  for(let i=0;i<32;i++){g.fillStyle='rgba(0,0,0,.20)';g.fillRect(i*8,0,3,256);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(i*8+4,0,2,256);}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+  const m=new T.MeshStandardMaterial({map:t,roughness:.32,metalness:0,envMap:ENVT,envMapIntensity:.35,emissiveMap:t,emissiveIntensity:0});m.color.setRGB(.3,.09,.02);m.emissive.setRGB(.9,.13,0);TRM.push(m);D.dl=m;
+  const R=.0125,pf=[[0,.0030],[R*.5,.00285],[R*.8,.0024],[R*.93,.0018],[R*.985,.0009],[R,0],[R,-.003]].reverse(),L=new T.LatheGeometry(pf.map(p=>new T.Vector2(p[0],p[1])),64).rotateX(Math.PI/2),p=L.attributes.position,v=L.attributes.uv;for(let i=0;i<p.count;i++)v.setXY(i,.5+p.getX(i)/R/2.04,.5+p.getY(i)/R/2.04);
+  const o=new T.Group(),e=add(o,L,m);e.castShadow=false;o.position.set(CAB4L.c[0],CAB4L.c[1],CAB4L.c[2]);o.rotation.x=CAB4L.a;e.position.z=.0046;root.add(o);D.lampO=o;}
  
 function cab4Mark(root,add){const T=THREE,D=CAB4.d,E=CAB4.eye,tz=E[2]-STOPM-.04,mk=(c,r,k)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.35});selfLit(q,k);cab4Neut(q);TRM.push(q);return q;},dk=mk(0x0c0d0f,.7,.15),wh=mk(0xffffff,.5,.42);
   const bar=(lx,ly,lz,b)=>{const s=new T.Shape(),x=lx/2-b,z=lz/2-b,r=Math.min(x,z)*.7;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return new T.ExtrudeGeometry(s,{depth:ly-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:8}).translate(0,0,b).rotateX(-Math.PI/2);};
@@ -2477,6 +2491,7 @@ function cab4Frame(dt){const D=CAB4.d,k=Math.min(1,dt*14),R=Math.PI/180,b=G.bn==
   D.Brake_Pivot.quaternion.copy(D.Brake_Pivot.userData.q).multiply(_c4q.setFromAxisAngle(_c4y,D.b*R));D.Master_Pivot.quaternion.copy(D.Master_Pivot.userData.q).multiply(_c4q.setFromAxisAngle(_c4x,D.p*R));D.Direction_Pivot.quaternion.copy(D.Direction_Pivot.userData.q).multiply(_c4q.setFromAxisAngle(_c4x,D.r*R));
   {const s=lerp(.10,.3,SKY.day*(1-.85*tunF));for(const m of D.mats)if(m.userData.self)m.userData.self.value=s;if(D.dial)D.dial.userData.self.value=s;}   /* less light in the cab at night and in tunnels */
   if(G.met)for(const k of ['bc','mr']){const h=D['nd_'+k];if(h)h.quaternion.setFromAxisAngle(CAB4G.n,h.userData.a0-(clamp(G.met[k],0,1500)/1500*260-130)*R);}
+  if(D.dl){const on=G.door==='closed'?1:0;D.dk=D.dk==null?on:D.dk+(on-D.dk)*Math.min(1,dt*18);D.dl.emissiveIntensity=D.dk*CAB4L.lit;}
   const t=G.time,tw=Math.PI*2;for(const [h,a] of [[D.wh,t/43200],[D.wm,t/3600],[D.wse,Math.floor(t)/60]]){const z=-(a%1)*tw;h.rotation.z=z;h.userData.sh.position.set(Math.cos(z)*.00035-Math.sin(z)*.00055,-Math.sin(z)*.00035-Math.cos(z)*.00055,.0078);}
   if(D.wpv){const tri=WIP.ph<.5?WIP.ph*2:2-WIP.ph*2,e=tri*tri*(3-2*tri)*1.92;D.WIPER.matrix.makeRotationAxis(D.wax,-e*CAB4.ws);_c4m.makeTranslation(D.wpv.x,D.wpv.y,D.wpv.z);D.WIPER.matrix.premultiply(_c4m);_c4m.makeTranslation(-D.wpv.x,-D.wpv.y,-D.wpv.z);D.WIPER.matrix.multiply(_c4m);}}
 CAB4.ws=1;
@@ -6717,6 +6732,11 @@ window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;i
   else if(k===' '||k==='spacebar'){atcConfirm();if(AE&&AE.sw&&G.mode==='run'&&!G.paused)AE.sw(true);}
   else used=false;
   if(used)e.preventDefault();});
+/* v202: how much the page is too short (only when it covers the whole screen of the device and starts under the status bar) */
+function gap202(fake){const h=document.documentElement,a=$('app');if(!fake&&navigator.standalone!==true)return;h.classList.add('iosapp');const cur=parseFloat(h.style.getPropertyValue('--gap202'))||0,H=a.getBoundingClientRect().height-cur,W=innerWidth,m=Math.min(screen.width,screen.height),M=Math.max(screen.width,screen.height),
+    q=document.createElement('i');q.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(q);const top=parseFloat(getComputedStyle(q).paddingTop)||0;q.remove();
+  let g=(W>H?m:M)-H;if(Math.abs(W-(W>H?M:m))>2||g<1||g>64||top<g-6)g=0;if(fake)g=fake;g=Math.round(g);if(g!==cur){h.style.setProperty('--gap202',g+'px');resize();}}
+gap202();for(const ms of [300,1200,3000])setTimeout(gap202,ms);window.addEventListener('resize',()=>gap202());window.addEventListener('orientationchange',()=>setTimeout(gap202,400));
 window.addEventListener('resize',()=>{checkIpad();layoutHandles();});window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
