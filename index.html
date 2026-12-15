@@ -2682,15 +2682,71 @@ function cab4MonR(g){const C=CM4,w=C.w,y=C.y,J=C.kj,N=C.nu,d=new Date(),vk=G.v*3
     g.fillStyle='#22d84a';for(let i=0;i<4;i++)g.fillRect(a0+i*4*cw+3,700,4*cw-6,12);}
   cm4Bt(g,'確認',12,862,144,84,'#0a2ff2',36,48);}
 function cab4Mon(L,ns){const D=CAB4.d;if(!D||!D.monC)return;cab4MonC(D.monC[0],L,ns);D.monC[1].needsUpdate=true;cab4MonR(D.monR[0]);D.monR[1].needsUpdate=true;}
-/* staff card between the brake handle and the master controller: a dark plate with a steel clip lying on the desk, its far edge a little raised toward the driver. The brake handle reaches x -.38 at its furthest, the plate of the master controller begins at -.095 */
-function cab4Staff(root,add){const T=THREE,D=CAB4.d,W=.256,H=.192,c=document.createElement('canvas');c.width=1280;c.height=960;const g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle='#f6f4ec';g.fillRect(0,0,640,480);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());stfCtx=g;stfTex=t;STF204.k='';
-  const mk=(o,k)=>{const m=new T.MeshStandardMaterial(Object.assign({envMap:ENVT,envMapIntensity:.4,metalness:0},o));selfLit(m,k);cab4Neut(m);TRM.push(m);return m;},pl=mk({color:0x2a2d31,roughness:.6},.12),st=mk({color:0xc3c7cb,roughness:.28,metalness:.85},.1),pa=mk({map:t,roughness:.42},.3);
-  const G4=D.stf=new T.Group();G4.position.set(-.238,.7705,-1.232);G4.rotation.x=.16;root.add(G4);   /* origin = middle of the near edge; the card runs away from the driver (-z) */
-  const box=(w,h,d,m,x,y,z,r)=>{const s=new T.Shape(),a=w/2,b=d/2;r=r||.004;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);const e=add(G4,new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.0008,bevelSize:.0008,bevelSegments:2,curveSegments:6}).rotateX(-Math.PI/2),m);e.position.set(x,y,z);return e;};
-  box(W+.016,.0035,H+.026,pl,0,0,-H/2-.005,.008);box(W+.016,.006,.004,pl,0,.0035,.004,.001);   /* plate and the low lip at its near edge */
-  {const e=add(G4,new T.PlaneGeometry(W,H).rotateX(-Math.PI/2),pa);e.position.set(0,.0052,-H/2);e.castShadow=false;D.stfC=e;}
-  box(.085,.0022,.013,st,0,.0058,-H-.0045,.003);{const r=add(G4,new T.CylinderGeometry(.0032,.0032,.085,14).rotateZ(Math.PI/2),st);r.position.set(0,.0082,-H-.0115);}
-  for(const x of [-.055,.055]){const l=add(G4,new T.BoxGeometry(.012,.036,.008),pl);l.position.set(x,-.014,-H+.004);}}   /* feet under the raised edge */
+ 
+
+
+function cab4StfDraw(g,L){const c=g.canvas,U=2048,V=1448,n=L.length,INK='#232428',GO='"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","MS Gothic","Noto Sans JP",sans-serif',MJ='"Hiragino Mincho ProN","Yu Mincho","MS Mincho","Noto Serif JP",serif',NF='"Helvetica Neue",Helvetica,Arial,sans-serif';
+  let sd=20011;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  g.setTransform(c.width/U,0,0,c.height/V,0,0);g.globalAlpha=1;g.setLineDash([]);g.lineJoin='miter';g.lineCap='butt';
+  /* paper: not quite white, a little uneven, with fibres and specks */
+  g.fillStyle='#f2f0e9';g.fillRect(0,0,U,V);for(let i=0;i<26;i++){const x=rnd()*U,y=rnd()*V,r=220+rnd()*420,q=g.createRadialGradient(x,y,0,x,y,r),w=i%2?'255,255,252':'214,206,186';q.addColorStop(0,'rgba('+w+','+(i%2?.2:.1)+')');q.addColorStop(1,'rgba('+w+',0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);}
+  g.lineWidth=1;for(let i=0;i<5200;i++){const x=rnd()*U,y=rnd()*V,a=rnd()*6.28,l=3+rnd()*9;g.strokeStyle=i%3?'rgba(120,112,96,.05)':'rgba(255,255,255,.22)';g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+  for(let i=0;i<70;i++){g.fillStyle='rgba(70,62,50,'+(.08+rnd()*.16).toFixed(2)+')';g.fillRect(rnd()*U,rnd()*V,1+rnd()*1.6,1+rnd()*1.6);}
+  g.textBaseline='alphabetic';
+  const tx=(s,x,y,px,f,w,sx,al)=>{g.save();g.translate(x,y);g.scale(sx||1,1);g.font=(w||500)+' '+px+'px '+f;g.textAlign=al||'center';g.fillText(s,0,0);if(f===GO){g.strokeStyle=INK;g.lineWidth=px*.026;g.strokeText(s,0,0);}g.restore();},
+    ln=(x,y,a,b,w,q)=>{g.strokeStyle=q||INK;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke();},
+    sp=(s,x,y,px,f,w,sx,pit)=>{const k=[...s];k.forEach((q,i)=>tx(q,x+(i-(k.length-1)/2)*pit,y,px,f,w,sx));};
+  g.fillStyle=INK;const X0=64,X1=1984,Y0=108,YA=190,YB=312,YC=1262,Y1=1384,nm=trainNo(),no=parseInt(nm,10)||0;
+  sp('乗務行路票',U/2,86,42,MJ,500,1.5,118);tx('東京第一運輸所',1904,84,27,GO,400,1.12,'right');
+  /* frame and head */
+  g.strokeStyle=INK;g.lineWidth=3.2;g.strokeRect(X0,Y0,X1-X0,Y1-Y0);for(const y of [YA,YB,YC])ln(X0,y,X1,y,2.2);for(const x of [642,1356,1672])ln(x,Y0,x,YA,2.2);
+  tx('第',104,166,46,GO,400,1.12);tx(String(100+no%100),322,166,48,NF,400,1.28);tx('-1',386,166,27,NF,400,1.2,'left');tx('行路',556,166,46,GO,400,1.12);
+  tx('幹運達',664,142,25,GO,400,1.12,'left');tx('第　26号　令和 8年 2月20日',806,142,25,GO,400,1.12,'left');tx('施行期間',664,177,25,GO,400,1.02,'left');tx('令和 8年 3月14日から',806,177,25,GO,400,1.12,'left');
+  tx('照合',1378,177,25,GO,400,1.12,'left');tx('作成',1694,177,25,GO,400,1.12,'left');
+  /* red date seals, the ink uneven, a little turned */
+  const seal=(x,y,a,u,d,w)=>{const q=document.createElement('canvas');q.width=q.height=160;const h=q.getContext('2d');h.strokeStyle=h.fillStyle='#cf3b3f';h.lineWidth=5;h.beginPath();h.arc(80,80,70,0,7);h.stroke();h.lineWidth=3.4;h.beginPath();h.moveTo(13,60);h.lineTo(147,60);h.moveTo(13,101);h.lineTo(147,101);h.stroke();h.textAlign='center';h.font='600 34px '+MJ;h.fillText(u,80,50);h.fillText(w,80,136);h.font='700 31px '+NF;h.fillText(d,80,92);
+    h.globalCompositeOperation='destination-out';for(let i=0;i<420;i++){h.fillStyle='rgba(0,0,0,'+(.15+rnd()*.55).toFixed(2)+')';h.beginPath();h.arc(rnd()*160,rnd()*160,.5+rnd()*2.1,0,7);h.fill();}const z=h.createLinearGradient(0,20,160,130);z.addColorStop(0,'rgba(0,0,0,.42)');z.addColorStop(.55,'rgba(0,0,0,0)');h.fillStyle=z;h.fillRect(0,0,160,160);
+    g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=.86;g.drawImage(q,-39,-39,78,78);g.restore();};
+  seal(1560,148,-.09,'照合','8.2.20','運輸');seal(1866,150,.13,'作成','8.2.18','運輸');
+  /* columns: a wider step behind the first and before the last station */
+  const w0=1.55,un=(1772-246)/(n-3+2*w0),X=i=>n<4?246+(1772-246)*i/Math.max(1,n-1):246+un*(i===0?0:i===n-1?n-3+2*w0:w0+i-1),SN={'三河安城':'三河','岐阜羽島':'羽島'};
+  g.fillStyle=INK;L.forEach((s,i)=>{const x=X(i),k=[...(SN[s.name]||s.name)];for(const y of [YA,YC])k.forEach((q,j)=>tx(q,x,y+36+(k.length<2?1:j*2/(k.length-1))*36,31,GO,500,1.14));ln(x,YB+2,x,YC-2,1.6,'#c3c5c1');});
+  /* the train */
+  const yL=Math.round(YB+(YC-YB)*.4),a=X(0),b=X(n-1),ty=SV.type;
+  if(ty==='H'){g.fillStyle='#f4f2ec';g.fillRect(a,yL-9,b-a,18);for(const d of [-8,0,8])ln(a,yL+d,b,yL+d,2.6);}
+  else if(ty==='K'){g.fillStyle='#f4f2ec';g.fillRect(a,yL-8,b-a,16);for(const d of [-8,8])ln(a,yL+d,b,yL+d,2.6);for(let x=a;x<=b;x+=13)ln(x,yL-8,x,yL+8,2);}
+  else{g.fillStyle=INK;g.fillRect(a,yL-8,b-a,16);}
+  g.fillStyle=INK;{const k=[...nm],p=k.length<3?92:64;sp(nm,n>6?(X(4)+X(5))/2:U/2,yL-84,58,MJ,400,1.85,p);}
+  /* digits: cap height h, condensed. Returns nothing; x = middle of the minutes */
+  const H=46,FS=H/.716,SX=.57,wd=s=>{g.font='700 '+FS+'px '+NF;return g.measureText(s).width*SX;},tm=(t,x,y,al,full)=>{const s=Math.round(t/15)*15,h=Math.floor(s/3600)%24,m=Math.floor(s%3600/60),sc=s%60,q=(full||h!==lh?h+':':'')+(m<10?'0':'')+m;lh=h;const ws=sc?22:0,w1=wd(q),kx=al?1:Math.min(1,(un*1.06-ws)/w1),w=w1*kx,x0=al==='right'?x-w-ws:al==='left'?x:x-(w+ws)/2+(sc?3:0);tx(q,x0,y,FS,NF,700,SX*kx,'left');if(sc)tx(String(sc),x0+w+2,y,29,NF,700,.64,'left');};
+  let lh=-1;L.forEach((s,i)=>{const x=X(i),first=!i,last=i===n-1,up=yL-22,dn=yL+22+H;
+    if(first){if(s.dep!=null)tm(s.dep,x-26,yL+H/2,'right',1);return;}
+    if(last){if(s.arr!=null)tm(s.arr,x+30,yL+H/2,'left',1);return;}
+    if(s.stop){if(s.arr!=null)tm(s.arr,x,up);if(s.dep!=null)tm(s.dep,x,dn);}
+    else{ln(x-15,up-9,x+15,up-9,2.6);ln(x+15,up-9,x+4,up-18,2.6);if(s.dep!=null)tm(s.dep,x,dn);}});
+  const ky=String(SV.name||'').replace(/号$/,''),t0=typeof TKTRK!=='undefined'&&L[0].name==='東京'?TKTRK[ky]:null,t1=typeof SOTRK!=='undefined'&&L[n-1].name==='新大阪'?SOTRK[ky]:null;
+  if(t0)tx('（'+t0+'）',a-74,yL+76,31,GO,400,1.05);if(t1)tx('（'+t1+'）',b+84,yL-40,31,GO,400,1.05);
+  g.strokeStyle=INK;g.lineWidth=2.6;g.beginPath();g.arc(a,yL+34,10,0,7);g.stroke();
+  g.fillStyle=INK;g.beginPath();g.ellipse(b,yL+36,27,13,0,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.ellipse(b,yL+36,32,17,0,0,7);g.stroke();
+  /* worn print: a few tiny gaps */
+  for(let i=0;i<900;i++){g.fillStyle='rgba(242,240,233,'+(.2+rnd()*.5).toFixed(2)+')';g.fillRect(X0+rnd()*(X1-X0),Y0+rnd()*(Y1-Y0),.8+rnd()*1.5,.8+rnd()*1.5);}
+  g.setTransform(c.width/640,0,0,c.height/480,0,0);}
+/* the card lies between the brake handle and the master controller on a low wedge in the colour of the desk, far edge a little raised toward the driver. The brake handle reaches x -.38 at its furthest, the plate of the master controller begins at -.095 */
+function cab4Staff(root,add){const T=THREE,D=CAB4.d,W=.256,H=.181,CW=.272,CH=.197,A=.16,an=Math.min(16,renderer.capabilities.getMaxAnisotropy()),c=document.createElement('canvas');c.width=2048;c.height=1448;const g=c.getContext('2d');g.fillStyle='#f2f0e9';g.fillRect(0,0,2048,1448);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;stfCtx=g;stfTex=t;STF204.k='';
+  const mk=(o,k)=>{const m=new T.MeshStandardMaterial(Object.assign({envMap:ENVT,envMapIntensity:.4,metalness:0},o));selfLit(m,k);cab4Neut(m);TRM.push(m);return m;};
+  const G4=D.stf=new T.Group();G4.position.set(-.238,.7705,-1.232);G4.rotation.x=A;root.add(G4);   /* origin = middle of the near edge; the card runs away from the driver (-z) */
+  {const s=new T.Shape(),ta=Math.tan(A),z0=.016,z1=CH-.014;s.moveTo(z0,-.0002);s.lineTo(z1,-.0002);s.lineTo(z1,-z1*ta-.001);s.lineTo(z0,-z0*ta-.001);s.closePath();const e=add(G4,new T.ExtrudeGeometry(s,{depth:W-.012,bevelEnabled:false}).translate(0,0,-(W-.012)/2).rotateY(Math.PI/2),mk({color:0xb4b4b0,roughness:.75},.2));e.position.set(0,0,0);}   /* wedge: shape x -> -z */
+  {const q=document.createElement('canvas');q.width=360;q.height=280;const h=q.getContext('2d');h.shadowColor='#000';h.shadowOffsetX=1000;for(const [b,a,d] of [[26,.34,4],[9,.42,0]]){h.globalAlpha=a;h.shadowBlur=b;h.fillStyle='#000';h.fillRect(-1000+180-136+d,140-97+d*.6,272-2*d,194-2*d);}const s=new T.CanvasTexture(q),e=add(root,new T.PlaneGeometry(.36,.28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:s,transparent:true,depthWrite:false}));e.position.set(-.238,.7706,-1.232-CH*Math.cos(A)/2);e.renderOrder=1;}   /* soft contact shadow on the desk */
+  {const e=add(G4,new T.PlaneGeometry(W,H).rotateX(-Math.PI/2),mk({map:t,roughness:.86},.3));e.position.set(0,.0009,-CH/2);e.castShadow=false;D.stfC=e;}
+  /* clear hard case: one sheet with round corners (alpha from a canvas: thin film, welded edge, fine scratches) and a thin rim. What it mirrors is added to its opacity, so highlights stand on the clear sheet */
+  const q=document.createElement('canvas');q.width=1088;q.height=788;{const h=q.getContext('2d'),k=4000,rr=(d,r)=>{h.beginPath();h.roundRect(d*k,d*k,(CW-2*d)*k,(CH-2*d)*k,r*k);};let sd=77;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    h.save();rr(.0003,.009);h.clip();h.fillStyle='rgba(236,243,241,.045)';h.fillRect(0,0,1088,788);h.strokeStyle='rgba(236,243,241,.2)';h.lineWidth=.0062*k;rr(.0003,.009);h.stroke();h.strokeStyle='rgba(250,254,253,.5)';h.lineWidth=2.2;rr(.0035,.0062);h.stroke();h.strokeStyle='rgba(120,130,130,.28)';h.lineWidth=1.6;rr(.0041,.0058);h.stroke();
+    for(let i=0;i<46;i++){const x=rnd()*1088,y=rnd()*788,a=rnd()*6.28,l=20+rnd()*130;h.strokeStyle='rgba(255,255,255,'+(.05+rnd()*.1).toFixed(2)+')';h.lineWidth=.7+rnd()*.5;h.beginPath();h.moveTo(x,y);h.quadraticCurveTo(x+Math.cos(a)*l*.5+rnd()*8,y+Math.sin(a)*l*.5+rnd()*8,x+Math.cos(a)*l,y+Math.sin(a)*l);h.stroke();}h.restore();}
+  const ct=new T.CanvasTexture(q);ct.colorSpace=T.SRGBColorSpace;ct.anisotropy=an;
+  const cm=o=>{const m=mk(Object.assign({transparent:true,depthWrite:false,roughness:.11,envMapIntensity:1.5},o),.25),f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=(sh,r)=>{f.call(m,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a=min(1.,diffuseColor.a+max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b)));\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>k.call(m)+'stf';return m;};
+  {const e=add(G4,new T.PlaneGeometry(CW,CH,24,18).rotateX(-Math.PI/2),cm({map:ct}));const p=e.geometry.attributes.position,N=e.geometry.attributes.normal,v=new T.Vector3();for(let i=0;i<p.count;i++){const x=p.getX(i)/CW,z=p.getZ(i)/CH;v.set(.05*Math.sin(x*5.1+z*2.3+.6),1,.07*Math.sin(z*4.4-x*2.9+1.2)).normalize();N.setXYZ(i,v.x,v.y,v.z);}e.position.set(0,.0022,-CH/2);e.castShadow=false;e.renderOrder=2;}
+  {const s=new T.Shape(),o=(S,w,h,r)=>{const a=w/2,b=h/2;S.moveTo(-a+r,-b);S.lineTo(a-r,-b);S.absarc(a-r,-b+r,r,-Math.PI/2,0);S.lineTo(a,b-r);S.absarc(a-r,b-r,r,0,Math.PI/2);S.lineTo(-a+r,b);S.absarc(-a+r,b-r,r,Math.PI/2,Math.PI);S.lineTo(-a,-b+r);S.absarc(-a+r,-b+r,r,Math.PI,Math.PI*1.5);return S;};o(s,CW-.0002,CH-.0002,.0092);s.holes.push(o(new T.Path(),CW-.0024,CH-.0024,.0081));
+    const e=add(G4,new T.ExtrudeGeometry(s,{depth:.0021,bevelEnabled:false,curveSegments:8}).rotateX(-Math.PI/2),cm({color:0xdfe9e6,opacity:.34}));e.position.set(0,0,-CH/2);e.castShadow=false;e.renderOrder=1;}}
 
 function cabBlend(){if(CABM.st)return;CABM.st='load';
   Promise.all([fetch('cab/cab.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}),new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='cab/cab_ao.jpg';})]).then(([buf,im])=>{
@@ -2884,32 +2940,8 @@ function cabAuxDraw(){
     cell('次停車駅',ns?ns.name:'—',16,'#fff');cell('着',ns&&ns.arr!=null?fmtClock(ns.arr):'—',150,'#fff');cell('残距離',ns?((ns.stopPos-G.s)/1000).toFixed(1)+'km':'—',280);
     cell('計画との差',dl==null?'—':Math.abs(dl)<8?'定時':(dl>0?'遅れ ':'早着 ')+(Math.abs(dl)<60?Math.round(Math.abs(dl))+'秒':Math.floor(Math.abs(dl)/60)+'分'+Math.round(Math.abs(dl)%60)+'秒'),410,dl!=null&&dl>=60?'#ff9a3c':'#7dff8a');
     aux2Tex.needsUpdate=true;}
-   
-
-
-
-
-  const sk=trainNo()+'|'+L.map(t=>t.name+(t.arr|0)+','+(t.dep|0)).join('|');if(stfCtx&&!TOHOKU&&STF204.k!==sk+SFONT_OK){STF204.k=sk+SFONT_OK;const g=stfCtx,W=640,H=480,n=L.length,cw=(W-40)/n,MJ='"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif',X=i=>20+cw*(i+.5),yL=226,NF='"SimLcdL","Arial Narrow","Hiragino Sans",sans-serif';
-    g.fillStyle='#4a4d50';g.fillRect(0,0,W,H);g.fillStyle='#f5f4ee';g.fillRect(7,7,W-14,H-14);g.textBaseline='middle';
-    g.fillStyle='#111';g.font='600 24px '+MJ;g.textAlign='center';g.fillText('乗 務 員 仕 業 票',W/2,32);
-    g.font='500 17px '+MJ;g.textAlign='left';g.fillText('第 '+trainNo()+' 仕業',22,32);
-    g.textAlign='right';g.font='500 12px '+MJ;g.fillText('東京第一運転所',W-82,24);g.fillText('令和8年12月1日 施行',W-82,42);
-    [['照査',W-58],['作成',W-26]].forEach(q=>{g.strokeStyle='#c4373d';g.lineWidth=2;g.beginPath();g.arc(q[1],32,13,0,7);g.stroke();g.fillStyle='#c4373d';g.font='600 9px '+MJ;g.textAlign='center';g.fillText(q[0],q[1],32);});
-    g.strokeStyle='#222';g.lineWidth=1.5;g.strokeRect(14,56,W-28,H-70);g.beginPath();g.moveTo(14,126);g.lineTo(W-14,126);g.moveTo(14,H-84);g.lineTo(W-14,H-84);g.stroke();
-    const vname=(s,yc)=>{g.fillStyle='#111';g.font='500 13px '+MJ;g.textAlign='center';const k=[...s],h=Math.min(15,64/k.length);k.forEach((c,j)=>g.fillText(c,0,yc+(j-(k.length-1)/2)*h));};
-    L.forEach((st,i)=>{const x=X(i);g.save();g.translate(x,0);vname(st.name,91);vname(st.name,H-50);g.restore();
-      g.strokeStyle='#a7bfae';g.lineWidth=1;g.beginPath();g.moveTo(x+.5,126);g.lineTo(x+.5,H-84);g.stroke();});
-    g.strokeStyle='#2f8a55';g.lineWidth=7;g.beginPath();g.moveTo(X(0),yL);g.lineTo(X(n-1),yL);g.stroke();
-    g.strokeStyle='#2f8a55';g.lineWidth=1.6;for(let i=0;i<n-1;i++)if(i%3===1){const ax=(X(i)+X(i+1))/2,ay=yL-12;g.beginPath();g.moveTo(ax-8,ay);g.lineTo(ax+7,ay);g.moveTo(ax+3,ay-3.5);g.lineTo(ax+7,ay);g.lineTo(ax+3,ay+3.5);g.stroke();}
-    g.fillStyle='#111';g.font='600 26px '+MJ;g.fillText([...trainNo()].join(' '),W/2,yL-30);
-    let lh=null;const tm=(t,x,y,full)=>{const s=Math.round(t/15)*15,h=Math.floor(s/3600)%24,m=Math.floor(s%3600/60),sc=s%60,mm=(m<10?'0':'')+m;
-      const main=full?h+':'+mm:(lh!=null&&h!==lh?h+'-'+mm:mm);lh=h;g.font='500 16px '+NF;g.textAlign='center';g.fillStyle='#111';
-      const w=Math.min(g.measureText(main).width,cw-6);g.fillText(main,x-(sc?4:0),y,cw-6);if(sc){g.font='500 9px '+NF;g.textAlign='left';g.fillText(String(sc),x-4+w/2+.5,y+6);}};
-    L.forEach((st,i)=>{const x=X(i),first=i===0,last=i===n-1;
-      if(st.stop&&st.arr!=null&&!first)tm(st.arr,x,yL+30,last);
-      if(st.dep!=null&&!last)tm(st.dep,x,st.stop&&!first?yL+54:yL+30,first);});
-    const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'rgba(255,255,255,.18)');gr.addColorStop(.35,'rgba(255,255,255,0)');gr.addColorStop(.6,'rgba(255,255,255,0)');gr.addColorStop(.75,'rgba(255,255,255,.1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(7,7,W-14,H-14);   // laminate sheen
-    stfTex.needsUpdate=true;}
+  /* staff card: drawn by cab4StfDraw (cab198.js, v208) */
+  const sk=trainNo()+'|'+L.map(t=>t.name+(t.arr|0)+','+(t.dep|0)).join('|');if(stfCtx&&!TOHOKU&&STF204.k!==sk+SFONT_OK){STF204.k=sk+SFONT_OK;cab4StfDraw(stfCtx,L);stfTex.needsUpdate=true;}
   if(stfCtx&&TOHOKU){const g=stfCtx,W=384,H=512,rh=Math.min(27,(H-80)/Math.max(1,L.length));
     g.fillStyle='#f3f1e8';g.fillRect(0,0,W,H);g.strokeStyle='#8a8a84';g.lineWidth=2;g.strokeRect(5,5,W-10,H-10);g.textBaseline='middle';
     g.fillStyle='#111';g.font=F(22,700);g.textAlign='left';g.fillText(SV.name+'　'+trainNo(),16,28);g.font=F(15);g.textAlign='right';g.fillText(SV.dest+' 行',W-16,29);
