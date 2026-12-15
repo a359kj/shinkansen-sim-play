@@ -2623,35 +2623,39 @@ function cm4Go(q,i0,v0,m,u,out){const B=q.B,n=q.n,ds=50*m,L=(n-i0)*50,vc=u<.7?80
 function cm4Plan(q,b,nx,pv,vk){if(!nx||nx.arr==null)return null;const now=performance.now(),c=q.c,i0=clamp(Math.round((G.s-q.a)/50),0,q.n-2),t0=G.v<.15&&pv.dep!=null&&G.s-pv.stopPos<60?Math.max(G.time,pv.dep):G.time,need=nx.arr-t0;
   if(c){const f=clamp((i0-c.i)/c.m,0,c.v.length-1.001),k=f|0,v=c.v[k]+(c.v[k+1]-c.v[k])*(f-k);if(now-q.t<(Math.abs(v-vk)>5?2500:20000)&&q.t<=now)return c;}
   const m=Math.max(1,Math.ceil((q.n-i0)/900));let lo=0,hi=1;if(cm4Go(q,i0,vk,m,1)>=need)lo=1;else for(let k=0;k<10;k++){const u=(lo+hi)/2;if(cm4Go(q,i0,vk,m,u)>need)lo=u;else hi=u;}
-  const v=[];cm4Go(q,i0,vk,m,lo<1?hi:1,v);q.t=now;return q.c={i:i0,m,v,u:lo};}
-/* time in hand between two stops = timetable running time minus the fastest one, in steps of 15 s like the timetable itself */
-const cm4Mg=(a,b)=>a.dep==null||b.arr==null?null:Math.round((b.arr-a.dep-(refT(b.stopPos)-refT(a.stopPos)))/15)*15;
-function cab4MonC(g,L,ns){const C=CM4,w=C.w,x0=412,x1=1241,y0=606,Y=v=>y0-clamp(v,0,300)/300*434,vk=G.v*3.6;let pv=L[0],le=null;for(const t of L)if(t.stop)le=t;for(const t of L)if(t.stop&&t!==le&&t.stopPos<=G.s+5.5&&(G.v<.15||t.stopPos<G.s-30))pv=t;
+  const v=[],f=Math.max(1,Math.ceil((q.n-i0)/3000));cm4Go(q,i0,vk,f,lo<1?hi:1,v);q.t=now;return q.c={i:i0,m:f,v,u:lo};}
+/* time at a station (arrival, or passing) and the time in hand between two stations = timetable running time minus the fastest one, in steps of 15 s like the timetable itself */
+const cm4At=t=>t.stop?t.arr:t.dep;
+const cm4Mg=(a,b)=>a.dep==null||cm4At(b)==null?null:Math.round((cm4At(b)-a.dep-(refT(b.stopPos)-refT(a.stopPos)))/15)*15;
+function cab4MonC(g,L,ns){const C=CM4,w=C.w,x0=412,x1=1241,y0=606,Y=v=>y0-clamp(v,0,300)/300*434,vk=G.v*3.6;
+   
+
+  let pv=L[0],sa=L[0],le=null,nx=null,sb=null;for(const t of L)if(t.stop)le=t;for(const t of L)if(t!==le&&t.stopPos<=G.s+5.5&&(G.v<.15||t.stopPos<G.s-30)){pv=t;if(t.stop)sa=t;}for(const t of L)if(t.stopPos>pv.stopPos+5.5){if(!nx)nx=t;if(t.stop){sb=t;break;}}
   g.setTransform(1,0,0,1,0,0);cm4Bg(g,1280,968,'#191c28','#1b2233');
   cm4P(g,'運転曲線',566,25,42,w,50,null,700);for(const y of [55,736,832])cm4L(g,C.gr,5,0,y,1280,y);
   cm4L(g,w,4,12,84,312,84,312,512,12,512,12,82);cm4L(g,w,4,326,704,326,84,1262,84,1262,704,324,704);
-  /* stops from the last one on, up to five, with the time in hand (yojifun) of each section between them. v206: v204 had the running time here, but two photos of real screens show 0:30 / 0:30 for Tokyo - Shizuoka - Nagoya and 0:15 / 0:00 / -0:45 (yellow) / 1:00: far too short for running times, one negative, all in 15 s steps. No description of this table was found: the meaning is an inference */
-  const ls=[pv];for(const t of L)if(t.stop&&t.stopPos>pv.stopPos+5.5&&t!==pv&&ls.length<5)ls.push(t);const blue='#3aa6ff';
+  /* stations from the last one on, up to five, with the time in hand (yojifun) of each section between them. v206: v204 had the running time here, but two photos of real screens show 0:30 / 0:30 for Tokyo - Shizuoka - Nagoya and 0:15 / 0:00 / -0:45 (yellow) / 1:00: far too short for running times, one negative, all in 15 s steps. No description of this table was found: the meaning is an inference */
+  const ls=[pv];for(const t of L)if(t.stopPos>pv.stopPos+5.5&&ls.length<5)ls.push(t);const blue='#3aa6ff';
   ls.forEach((t,i)=>{const y=142+i*61,c=i<2?blue:w;cm4L(g,w,4,22,y,164,y,164,y+61,22,y+61,22,y-2);const n=[...t.name];if(n.length<=2)cm4P(g,t.name,n.length<2?93:65,y+32,40,c,56,null,700);else cm4T(g,t.name,93,y+32,40,c,'center',null,700,128);
     if(i<ls.length-1){const b=ls[i+1],d=cm4Mg(t,b),z=y+30;cm4L(g,w,4,164,z,302,z,302,z+61,164,z+61);if(d!==null){const m=Math.abs(d);cm4T(g,(d<0?'-':'')+Math.floor(m/60)+':'+(m%60<10?'0':'')+m%60,233,z+32,42,d<0?C.y:i<1?blue:w,'center',C.nu,700);}}});
-  if(ns){cm4T(g,'あと',24,572,36,w,'left',null,700);cm4T(g,((ns.stopPos-G.s)/1000).toFixed(1)+'km',300,572,40,w,'right',C.nu,700);
-    if(ns.arr!=null){const d=Math.round(ns.arr-G.time),a=Math.abs(d);cm4T(g,'残分',24,621,36,w,'left',null,700);cm4T(g,(d<0?'−':'＋')+Math.floor(a/60)+'分'+(a%60<10?'0':'')+a%60+'秒',306,621,38,w,'right',null,700,196);}}
+  if(nx&&(ns||nx.stopPos>G.s+5.5)){const at=cm4At(nx);cm4T(g,'あと',24,572,36,w,'left',null,700);cm4T(g,((nx.stopPos-G.s)/1000).toFixed(1)+'km',300,572,40,w,'right',C.nu,700);
+    if(at!=null){const d=Math.round(at-G.time),a=Math.abs(d);cm4T(g,'残分',24,621,36,w,'left',null,700);cm4T(g,(d<0?'−':'＋')+Math.floor(a/60)+'分'+(a%60<10?'0':'')+a%60+'秒',306,621,38,w,'right',null,700,196);}}
   cm4R(g,22,652,284,54,14,C.gr,6);cm4T(g,fmtClock(G.time).replace(/:/g,' : '),164,681,40,w,'center',C.nu,700);
    
-  const nx=ls[1],a=pv.stopPos,b=nx?nx.stopPos:a+2e4,X=s=>x0+clamp((s-a)/(b-a),0,1.01)*(x1-8-x0),xn=X(G.s),xk=clamp(xn-40,x0,x1-62);
+  const a=pv.stopPos,b=nx?nx.stopPos:a+2e4,xw=(nx&&!nx.stop?x1-2:x1-8)-x0,X=s=>x0+clamp((s-a)/(b-a)*xw,0,x1-x0),xn=X(G.s),xk=clamp(xn-40,x0,x1-62);
   cm4T(g,pv.name,x0-14,128,42,w,'left',null,700);cm4T(g,trainNo(),(x0+x1)/2,130,44,w,'center',C.nu,700);if(nx)cm4T(g,nx.name,x1+12,128,42,w,'right',null,700);
   for(let v=xn>x0+74?0:50;v<=300;v+=50)cm4T(g,String(v),x0-12,Y(v)+1,36,w,'right',C.nu,700);
   g.setLineDash([5,4]);for(let v=50;v<300;v+=50)cm4L(g,'#dfe5f2',3,x0,Y(v),x1,Y(v));g.setLineDash([]);
   cm4R(g,x0,172,x1-x0,466,0,w,5);cm4L(g,w,5,x0,y0,x1,y0);
-  {const d=[5e3,1e4,2e4,5e4,1e5,2e5].find(d=>(b-a)/d<=3.5)||2e5;for(let k=Math.ceil((a+200)/d)*d;k<b;k+=d){cm4L(g,w,5,X(k),638,X(k),652);if(Math.abs(X(k)-xk)>84)cm4T(g,String(k/1000),X(k),675,38,w,'center',C.nu,700);}}
-  {const q=CM4H,key=a+','+b+(RM.on?'r':'')+SAVE.svc;if(q.k!==key){q.k=key;cm4Str(q,a,b);}
+  {const d=[5e3,1e4,2e4,5e4,1e5,2e5].find(d=>(b-a)/d<=3.5)||2e5;for(let k=Math.ceil((a+200)/d)*d;k<b;k+=d){cm4L(g,w,5,X(k),638,X(k),652);if(Math.abs(X(k)-xk)>112)cm4T(g,String(k/1000),X(k),675,38,w,'center',C.nu,700);}}
+  {const q=CM4H,A=sa.stopPos,key=A+','+(sb?sb.stopPos:b)+(RM.on?'r':'')+SAVE.svc;if(q.k!==key){q.k=key;cm4Str(q,A,sb?sb.stopPos:b);}const w0=Math.floor((a-A)/50),w1=Math.min(q.n-1,Math.ceil((b-A)/50));
     /* the nose-shaped mark stands behind the tunnels and bridges */
     g.fillStyle='#86e2ff';g.beginPath();g.moveTo(xn-3,y0);g.lineTo(xn-15,y0-39);g.lineTo(xn-59,y0-39);g.lineTo(xn-59,y0);g.closePath();g.fill();
-    for(const r of q.box){const x=X(r[0]),h=r[2]?10:17;g.fillStyle=r[2]?'#2aa4ff':'#ff9d3c';g.fillRect(x,y0-3-h,Math.max(3,X(r[1])-x),h);}cm4L(g,w,5,x0,y0,x1,y0);
-    const line=(c,l,i0,m,A,n)=>{g.strokeStyle=c;g.lineWidth=l;g.lineJoin='round';g.beginPath();let px=-9,lo=0,hi=0,f=1;for(let i=0;i<n;i++){const x=X(a+(i0+i*m)*50),v=A[i];if(f){g.moveTo(x,Y(v));f=0;px=x;lo=hi=v;continue;}lo=Math.min(lo,v);hi=Math.max(hi,v);if(x-px<1&&i<n-1)continue;if(hi-lo>25){const up=v>A[Math.max(0,i-1)];g.lineTo(x,Y(up?lo:hi));g.lineTo(x,Y(up?hi:lo));}g.lineTo(x,Y(v));px=x;lo=hi=v;}g.stroke();g.lineJoin='miter';};
-    line('#b9dc4e',5,0,1,q.E,q.n);const c=cm4Plan(q,b,nx,pv,vk);if(c){const k=Math.max(0,Math.ceil((G.s-a)/50-c.i)/c.m)|0;line('#f58a66',4,c.i+k*c.m,c.m,c.v.slice(k),c.v.length-k);}
-    const P=q.p,e=P[P.length-1];if(e&&(G.s<e[0]-60||G.s>e[0]+3000))P.length=0;if(!P.length||G.s-P[P.length-1][0]>=(vk<120?15:80))P.push([G.s,vk]);while(P.length&&P[0][0]<a-60)P.shift();
-    g.strokeStyle=C.lb;g.lineWidth=4;g.lineJoin='round';g.beginPath();let lx=-9;for(const r of P){const x=X(r[0]);if(lx<0)g.moveTo(x,r[0]-a<60?y0:Y(r[1]));else if(x-lx<.7)continue;g.lineTo(x,Y(r[1]));lx=x;}g.lineTo(xn,Y(vk));g.lineTo(xn,638);g.stroke();g.lineJoin='miter';}
+    for(const r of q.box){if(r[1]<a||r[0]>b)continue;const x=X(r[0]),h=r[2]?10:17;g.fillStyle=r[2]?'#2aa4ff':'#ff9d3c';g.fillRect(x,y0-3-h,Math.max(3,X(r[1])-x),h);}cm4L(g,w,5,x0,y0,x1,y0);
+    const line=(c,l,i0,m,A,n)=>{g.strokeStyle=c;g.lineWidth=l;g.lineJoin='round';g.beginPath();let px=-9,lo=0,hi=0,f=1;for(let i=0;i<n;i++){const x=X(sa.stopPos+(i0+i*m)*50),v=A[i];if(f){g.moveTo(x,Y(v));f=0;px=x;lo=hi=v;continue;}lo=Math.min(lo,v);hi=Math.max(hi,v);if(x-px<1&&i<n-1)continue;if(hi-lo>25){const up=v>A[Math.max(0,i-1)];g.lineTo(x,Y(up?lo:hi));g.lineTo(x,Y(up?hi:lo));}g.lineTo(x,Y(v));px=x;lo=hi=v;}g.stroke();g.lineJoin='miter';};
+    line('#b9dc4e',5,w0,1,q.E.subarray(w0,w1+1),w1-w0+1);const c=cm4Plan(q,b,sb,sa,vk);if(c){const k=Math.max(0,Math.floor(((G.s-A)/50-c.i)/c.m)),k1=Math.min(c.v.length,Math.ceil((w1-c.i)/c.m)+1);if(k1>k)line('#f58a66',4,c.i+k*c.m,c.m,c.v.slice(k,k1),k1-k);}
+    const P=q.p,e=P[P.length-1];if(e&&(G.s<e[0]-60||G.s>e[0]+3000))P.length=0;if(!P.length||G.s-P[P.length-1][0]>=(vk<120?15:80))P.push([G.s,vk]);while(P.length&&P[0][0]<a-100)P.shift();
+    g.strokeStyle=C.lb;g.lineWidth=4;g.lineJoin='round';g.beginPath();let lx=-9;for(const r of P){const x=X(r[0]);if(lx<0)g.moveTo(x,pv.stop&&r[0]-a<60?y0:Y(r[1]));else if(x-lx<.7)continue;g.lineTo(x,Y(r[1]));lx=x;}g.lineTo(xn,Y(vk));g.lineTo(xn,638);g.stroke();g.lineJoin='miter';}
   cm4T(g,(G.s/1000).toFixed(1)+'km',xk,675,36,C.y,'center',C.nu,700);
   cm4Bt(g,'行路票',408,858,160,70,'#0a2ff2',38);cm4Bt(g,'時刻表',568,858,160,70,'#0a2ff2',38);cm4Bt(g,'モニタ切替',1104,862,166,70,'#0a2ff2',34);}
 /* right: running state */
