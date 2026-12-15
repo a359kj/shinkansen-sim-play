@@ -1,0 +1,6 @@
+東海道新幹線運転シミュレーター v173  標高データ
+出典　国土地理院「地理院タイル」標高タイル（PNG形式）
+https://maps.gsi.go.jp/development/ichiran.html#dem
+15/  dem5a_png　14/  dem_png
+国土地理院配信のPNGをそのまま格納。タイルのファイル名とフォルダ配置のみ変更。
+このフォルダを index.html と同じ階層に置きます。
