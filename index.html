@@ -5564,7 +5564,7 @@ function hdRailSpace(ox,oz,local=null){
   };
 }
 /* v203: does this way (data units) cross our line where a deck of the detailed map went through the train? places in m, found with mobile/test/browser/road203.js */
-const DKX203=[78270,107560,153490,162350,173080,280300],DKP203=[];function hdDeckUp(p){if(!DKP203.length)for(const s of DKX203){const g=geoAt(s);DKP203.push([(g.lon/RMD-HD.lon0)*HD.KX,(g.lat/RMD-HD.lat0)*HD.KZ]);}
+const DKX203=[78270,107560,153490,162350,173080,280300,325510,326510,377975,403870,460525,489030,489075,508160,515775,515825],DKP203=[];function hdDeckUp(p){if(!DKP203.length)for(const s of DKX203){const g=geoAt(s);DKP203.push([(g.lon/RMD-HD.lon0)*HD.KX,(g.lat/RMD-HD.lat0)*HD.KZ]);}
   for(const [a,b] of DKP203)for(let j=2;j<p.length;j+=2){const x=p[j-2],z=p[j-1],dx=p[j]-x,dz=p[j+1]-z,t=clamp(((a-x)*dx+(b-z)*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x+dx*t-a,z+dz*t-b)<300)return true;}return false;}
 /* v203: nearest piece of our own line: [height over the rail, metres outside the space it needs sideways (0 = inside)], null if further than m */
 function hdRailLine(ox,oz){hdRailSpace(0,0);const grid=HD.railGrid,up=+SAVE.rmH||0;return (x,y,z,m)=>{x+=ox;z+=oz;let bd=m,r=null;
