@@ -2398,7 +2398,7 @@ function cab4Build(g,buf,b0,ims){
   cab4Watch(root,add);cab4Staff(root,add);cab4Lamp(root,add);cab4Mark(root,add);cab4Wipe(root);cab4Sw(root);cab4Dot(root);cab4Merge(root);
   for(const c of cabG.children)c.visible=false;cabG.add(root);
   const ex=CAB4.eye[0],S=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};
-  S(0,[ex,EYE,.04],-.05,-.13,.90);   /* v203: was -.19 / .74 */S(1,[ex,EYE,-.05],0,-.05,1.1);S(2,[ex+.12,EYE-.02,-.30],-.10,-.42,1.1);S(3,[ex+.12,EYE+.03,-.10],0,-.85,.85);S(4,[0,3.13,.60],0,-.25,.68);S(5,[.62,3.16,.50],.42,-.32,.72);
+  S(0,[ex,EYE+.09,.04],-.05,-.215,.90);    S(1,[ex,EYE+.12,-.05],0,-.09,1.1);S(2,[ex+.12,EYE-.02,-.30],-.10,-.42,1.1);S(3,[ex+.12,EYE+.03,-.10],0,-.85,.85);S(4,[0,3.13,.60],0,-.25,.68);S(5,[.62,3.16,.50],.42,-.32,.72);
   CAB4.st='ok';LOOK.vm='';cab4Draw();}
  
  
@@ -3422,7 +3422,7 @@ function updateTrf(s){
     if(set.dl){const b=tr.dw>=0?tr.S[tr.dw]:null,tt=G.time-(tr.delay||0),op=b&&b.st&&tt>b.arr+3&&(b.dep==null||tt<b.dep-8)?1:0,dtt=Math.max(0,Math.min(.2,G.time-(set.dTm||G.time)));set.dTm=G.time;set.dO=clamp((set.dO||0)+(op?1:-1)*dtt/2.4,0,1);if(b&&b.st&&b.st===OTD.st&&(op||set.dO>0))OTD.L.push([trfLat(tr,b.s),Math.max(op,set.dO)]);doorsSet(set,set.dO,b&&b.st?platSide(b.st,trfLat(tr,b.s)):0,i=>carM(lo+12.5+i*25,tf),i=>NCAR-i);}
     covSet(set,true,i=>carM(lo+12.5+i*25,tf),i=>NCAR-i);   /* v158: stopping trains open their doors while they stand */
     const vs=TOHOKU?s:(VS||s),ov=!TOHOKU&&tr.v>G.v,rl9=Math.abs(G.v-tr.v);    
-    if(!tr.wh&&(ov?lo<vs:lo<vs+60)&&tr.s>vs&&rl9>22){tr.wh=true;if(AE)AE.whoosh(trfLat(tr,s)>=plat(s)?.65:-.65,rl9,TOHOKU?0:(ov?vs-tr.s+398:tr.s+6-vs)/rl9/SAVE.accel);if(G.v<1&&tr.v>20)showToast(tr.name+' が通過します');}if(tr.wh&&(lo>vs+(TOHOKU?50:80)||tr.s<vs-50))tr.wh=false;}}
+    if(!tr.wh&&(ov?lo<vs:lo<vs+60)&&tr.s>vs&&rl9>22){tr.wh=true;if(AE&&(TOHOKU||tr.v>=2))AE.whoosh(trfLat(tr,s)>=plat(s)?.65:-.65,rl9,TOHOKU?0:(ov?vs-tr.s+398:tr.s+6-vs)/rl9/SAVE.accel);if(G.v<1&&tr.v>20)showToast(tr.name+' が通過します');}if(tr.wh&&(lo>vs+(TOHOKU?50:80)||tr.s<vs-50))tr.wh=false;}}
 /* 駅の小物(1駅ぶんを作って、いちばん近い駅に置く): 可動柵(ホームドア。自列車が止まる側は扉に合わせて開閉する)、号車の札、自動販売機、ベンチ、駅員と乗客。
    絵は1枚のキャンバスに描く(写真・ロゴは使わない)。人は板に描いた絵で、いつもカメラのほうを向く */
 let STK=null;const _kp=new THREE.Vector3();
@@ -6132,9 +6132,9 @@ function render(dt){
     if(run&&!TOHOKU)for(const w of UPW.on){if(w.v<.5)continue;const rel=G.v+w.v;if(!w.q.wh&&rel>40&&w.lo<sv9+90&&w.hi>sv9){w.q.wh=1;sfxWhoosh(rel,(w.hi-sv9)/rel/SAVE.accel);}
       if(w.lo<sv9&&w.hi>sv9){const k=clamp(rel/90,0,1),l2=Math.max(Math.min(.25,.013*rel),k*(.4+.6*k));if(l2>lv){lv=l2;pan=.7;hz=rel/25;}}}
     if(run&&UP.on&&UP.s<sv9&&UP.s+(TOHOKU?UP.len||TLEN:404.7)>sv9){const rel=G.v+UP.v;lv=clamp(rel/150,.1,1);lv=lv*(.35+.65*lv);pan=.7;hz=rel/25;}
-    if(run)for(const tr of TRF.vis){const rel=Math.abs(G.v-tr.v),dl=trfLat(tr,s)-pl0;if(tr.s-(TOHOKU?TLEN:398)<sv9&&tr.s+(TOHOKU?0:6)>sv9&&rel>6&&Math.abs(dl)<16){const l2=clamp(rel/90,.1,1)*(.4+.6*clamp(rel/90,0,1));if(l2>lv){lv=l2;pan=dl>=0?.7:-.7;hz=rel/25;}}}
+    if(run)for(const tr of TRF.vis){const rel=Math.abs(G.v-tr.v),dl=trfLat(tr,s)-pl0;if(tr.s-(TOHOKU?TLEN:398)<sv9&&tr.s+(TOHOKU?0:6)>sv9&&rel>6&&Math.abs(dl)<16&&(TOHOKU||tr.v>=2||G.v<2)){const l2=clamp(rel/90,.1,1)*(.4+.6*clamp(rel/90,0,1));if(l2>lv){lv=l2;pan=dl>=0?.7:-.7;hz=rel/25;}}}
     if(AE&&AE.pass)AE.pass(tunF>.5?lv*1.25:lv,pan,hz);
-    if(AE&&AE.stn){const sd=run?stDiv(s):null,k=sd?clamp(G.v/78,0,1)*sd[1]:0;AE.stn(k*k*(.25+.75*k),G.v/10);}}
+    if(AE&&AE.stn){ const sd=run&&TOHOKU?stDiv(s):null,k=sd?clamp(G.v/78,0,1)*sd[1]:0;AE.stn(k*k*(.25+.75*k),G.v/10);}}
   }
   tilesUpdate(dt);rmUpdate(dt);
   if(window.LOOK183)LOOK183.frame(dt);ppRender(dt);
