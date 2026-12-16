@@ -3172,7 +3172,7 @@ function cab4AtoStep(dt){const D=CAB4.d,n=performance.now(),p=n-ATO.t<190?1:0,on
 
  
 
-const CABV={eye:[0,1.365,.495],dy:-.395},PX222=.3,WS222=[1.12,.74];   /* eye .13 m lower over the same floor: a seated driver (the delivered 1.495 looked down on the desk) */
+const CABV={eye:[0,1.365,.495],dy:-.395},PX222=.3,WS222=[1.2,1.2],WA225=[1.47,.64];       /* eye .13 m lower over the same floor: a seated driver (the delivered 1.495 looked down on the desk) */
 async function cabVLoad(j,k0){const z=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)),buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),im={};
   await Promise.all(Object.keys(j.mats).filter(n=>j.mats[n].t).map(n=>new Promise((ok,ng)=>{const e=new Image();e.onload=()=>{im[n]=e;ok();};e.onerror=()=>ng('picture');e.src='data:image/png;base64,'+j.mats[n].t;})));
   if(cab4Kind()!==k0&&CAB4.k){CAB4.want='';return;}cab4Stash();CAB4S.hit=null;CAB4V.g=null;cabVBuild(j,buf,im);CAB4.k=k0;CAB4.want='';STF204.k='';auxT=0;cab4Stash();}
@@ -3225,7 +3225,7 @@ function cabVGlass(root,D){if(!WIP.pm0)WIP.pm0=WIP.pm;if(!WIP.pm0)return;const T
   const m=WIP.pm0.material.clone();m.uniforms=WIP.U;m.vertexShader='attribute vec2 gp;varying vec2 p;void main(){p=gp;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
   const f=m.fragmentShader,a=f.indexOf('float tt='),b=f.indexOf('discard;',a),c=f.indexOf('vec2 d=p-'),e=f.indexOf('float since',c);if(a<0||b<0||c<0||e<0){WIP.pm=WIP.pm0;return;}
   /* wiped (v221): same motion as cabVWipe: the blade lies in line with the arm and turns about the hub */
-  m.fragmentShader=f.slice(0,a)+'if(max(rain,rn)<.02)discard;\n float px=p.x-'+PX222+',ws=px<0.?'+WS222[0]+':'+WS222[1]+';vec2 d=vec2(abs(px)-'+WP5.x+',p.y-'+WP5.l+');float rd=length(d)/ws,q=(atan(d.x,max(d.y,1e-4))-'+WP5.a0+')/'+(WP5.a1-WP5.a0)+',ins=step('+WP5.r0+',rd)*step(rd,'+WP5.r1+')*step(.004,q)*step(q,.996);q=.5-sin(asin(clamp(1.-2.*q,-1.,1.))/3.);\n '+f.slice(e);
+  m.fragmentShader=f.slice(0,a)+'if(max(rain,rn)<.02)discard;\n float px=p.x-'+PX222+',ws=px<0.?'+WS222[0]+':'+WS222[1]+',wa=px<0.?'+(WA225[0]-WP5.a0).toFixed(4)+':'+(WA225[1]-WP5.a0).toFixed(4)+';vec2 d=vec2(abs(px)-'+WP5.x+',p.y-'+WP5.l+');float rd=length(d)/ws,q=(atan(d.x,max(d.y,1e-4))-'+WP5.a0+')/wa,ins=step('+WP5.r0+',rd)*step(rd,'+WP5.r1+')*step(.004,q)*step(q,.996);q=.5-sin(asin(clamp(1.-2.*q,-1.,1.))/3.);\n '+f.slice(e);
   const g=new T.Mesh(q,m);g.frustumCulled=false;g.renderOrder=7;g.visible=false;root.add(g);WIP.pm=g;}
 function cabVFrame(dt){cab4AtoStep(dt);cabVKnob(dt);const D=CAB4.d,T=THREE,R=Math.PI/180,k=Math.min(1,dt*14),b=lerp(-26,20,clamp(ATOB(),0,7)/7)+(ATOB()===8?7:0),p=lerp(20,-26,clamp(ATOP(),0,13)/13);D.b=D.b==null?b:D.b+(b-D.b)*k;D.p=D.p==null?p:D.p+(p-D.p)*k;
   D.g.b.quaternion.setFromAxisAngle(_c4x,-D.b*R);D.g.m.quaternion.setFromAxisAngle(_c4x,-D.p*R);   /* + = away from the driver: brake on = pushed, power = pulled */
@@ -3246,14 +3246,14 @@ function cabVWipe(w){const D=CAB4.d,T=THREE;let W=D.wp;
     const poly=(P,hw,h0,h1)=>{const b=V.length;P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],c=P[Math.min(P.length-1,i+1)],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1,nx=-(c[1]-a[1])/l*hw,ny=(c[0]-a[0])/l*hw;V.push([p[0]-nx,p[1]-ny,h0],[p[0]+nx,p[1]+ny,h0],[p[0]+nx,p[1]+ny,h1],[p[0]-nx,p[1]-ny,h1]);});
       for(let i=0;i<P.length-1;i++)for(let k=0;k<4;k++){const a=b+i*4+k,c=b+i*4+(k+1)%4;I.push(a,c,a+4,c,c+4,a+4);}const z=b+(P.length-1)*4;I.push(b,b+2,b+1,b,b+3,b+2,z,z+1,z+2,z,z+2,z+3);},
       line=(t0,t1,o,n,hw,h0,h1)=>poly([...Array(n+1)].map((_,i)=>[t0+(t1-t0)*i/n,o]),hw,h0,h1);
-    for(const o of [-.016,.016])line(.01,.6,o,12,.0036,.022,.030);line(.56,.64,0,2,.023,.018,.034);line(.5,.71,0,5,.008,.020,.027);line(.09,.105,0,1,.019,.021,.031);
-    line(WP5.r0,WP5.r1,0,12,.0058,.011,.021);line(WP5.r0-.004,WP5.r1+.004,0,12,.0022,.001,.011);
+    for(const o of [-.016,.016])line(.01,.6,o,12,.0046,.022,.032);line(.56,.64,0,2,.024,.018,.036);line(.5,.71,0,5,.010,.020,.029);line(.09,.105,0,1,.019,.021,.031);
+    line(WP5.r0,WP5.r1,0,12,.0075,.011,.023);line(WP5.r0-.004,WP5.r1+.004,0,12,.0022,.001,.011);
     poly([...Array(13)].map((_,i)=>{const a=-2.2+i/12*4.3;return [.05+.042*Math.cos(a),.022+.03*Math.sin(a)];}),.0028,.012,.018);   /* washer hose */
     for(const [R,h] of [[.029,.036],[.014,.044]]){const b=V.length,n=20;for(let i=0;i<n;i++){const a=i/n*6.2832;V.push([R*Math.cos(a),R*Math.sin(a),.002],[R*Math.cos(a),R*Math.sin(a),h]);}V.push([0,0,h],[0,0,.002]);for(let i=0;i<n;i++){const a=b+i*2,c=b+(i+1)%n*2;I.push(a,c,a+1,c,c+1,a+1,a+1,c+1,b+2*n,a,b+2*n+1,c);}}
     const q=new T.BufferGeometry(),N=V.length;q.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3));q.setIndex([...I,...I.map(i=>i+N)]);const m=new T.MeshStandardMaterial({color:0x1b1d20,roughness:.55,metalness:.2,envMap:ENVT,envMapIntensity:.4,side:T.DoubleSide});selfLit(m,.2);TRM.push(m);const e=new T.Mesh(q,m);e.frustumCulled=false;D.root.add(e);
     for(const n of ['wl','wr'])if(D.g[n])D.g[n].visible=false;W=D.wp={V,Y,pt,q,w:-1};}
-  if(Math.abs(w-W.w)<1e-4)return;W.w=w;const th=WP5.a0+(WP5.a1-WP5.a0)*w,S=Math.sin(th),C=Math.cos(th),A=W.q.attributes.position.array,Y=W.Y,pt=W.pt;let k=0;
-  for(const s of [-1,1])for(const [t0,o,h] of W.V){const t=t0*WS222[s<0?0:1],x=PX222+s*(WP5.x+t*S+o*C),l=Math.max(0,WP5.l+t*C-o*S);let i=1;while(i<Y.length-1&&Y[i][0]<l)i++;const y=Y[i-1][1]+(Y[i][1]-Y[i-1][1])*(l-Y[i-1][0])/(Y[i][0]-Y[i-1][0]),a=Math.asin(clamp(x/1.09,-.999,.999)),p=pt(a,y),u=pt(a+.01,y),v=pt(a,y-.01);
+  if(Math.abs(w-W.w)<1e-4)return;W.w=w;const A=W.q.attributes.position.array,Y=W.Y,pt=W.pt;let k=0;
+  for(const s of [-1,1])for(const [t0,o,h] of W.V){const th=WP5.a0+(WA225[s<0?0:1]-WP5.a0)*w,S=Math.sin(th),C=Math.cos(th),t=t0*WS222[s<0?0:1],x=PX222+s*(WP5.x+t*S+o*C),l=Math.max(0,WP5.l+t*C-o*S);let i=1;while(i<Y.length-1&&Y[i][0]<l)i++;const y=Y[i-1][1]+(Y[i][1]-Y[i-1][1])*(l-Y[i-1][0])/(Y[i][0]-Y[i-1][0]),a=Math.asin(clamp(x/1.09,-.999,.999)),p=pt(a,y),u=pt(a+.01,y),v=pt(a,y-.01);
     const ax=u[0]-p[0],ay=u[1]-p[1],az=u[2]-p[2],bx=v[0]-p[0],by=v[1]-p[1],bz=v[2]-p[2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,L=Math.hypot(nx,ny,nz)||1;if(nx*Math.sin(a)+ny*Math.cos(a)-nz*.3<0)L=-L;A[k++]=p[0]+nx/L*h;A[k++]=p[1]+ny/L*h;A[k++]=p[2]+nz/L*h;}
   W.q.attributes.position.needsUpdate=true;W.q.computeVertexNormals();}
 const _c4z=new THREE.Vector3(0,0,1);
