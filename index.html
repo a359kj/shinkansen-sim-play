@@ -1168,7 +1168,7 @@ const FX={bell:0,bellUp:0,buzz:0,depart:0,doorChime:0,gateMel:0,toast:null,card:
 const PAXRATE=18,PAXON={'品川':170,'新横浜':150,'小田原':70,'熱海':65,'三島':95,'新富士':60,'静岡':140,'掛川':60,'浜松':95,'豊橋':50,'三河安城':40,'名古屋':200,'岐阜羽島':35,'米原':30,'京都':125},PAXBIG={'品川':1,'新横浜':1,'名古屋':1,'京都':1},paxType=()=>(typeof SV!=='undefined'&&SV&&SV.type)||'K',paxAt=n=>{const b=PAXON[n]==null?60:PAXON[n],k=paxType();return Math.round(PAXBIG[n]?b*(k==='N'?1.3:k==='H'?1:.5):b);},PAXSTART=()=>{const k=paxType();return k==='N'?300:k==='H'?220:150;};   /* Tokyo: about 580 board an average departure (110k / about 190 departures); the run starts 3 min 20 s before departure, so about half are still to board */
 const boardedNow=()=>G.boardN?Math.max(0,Math.min(G.boardN,Math.floor((G.time-G.boardT0)*PAXRATE))):0,boardDone=()=>G.boardN?G.boardT0+G.boardN/PAXRATE+3:0;
 function nextStopAfter(i){for(let k=i+1;k<ST.length;k++)if(ST[k].stop)return ST[k];return null;}
-function startRun(key){auxT=0;N7R++;
+function startRun(key){auxT=0;N7R++;G.ponD=-1;PON.st=null;FX.pon=0;
   const st=ST.find(s=>s.key===key&&s.dep!=null)||FST213();
   annUse194();const lead=(st.key==='tokyo'&&(ANN.url||!TOHOKU))?annPreLen()+(TOHOKU?38:80):30;    
   Object.assign(G,{mode:'run',paused:false,s:st.stopPos,v:0,time:st.dep-lead,pn:0,bn:5,pcut:false,effT:0,effB:brakeOf(5,0),acc:0,
@@ -1398,6 +1398,7 @@ function tick(dt){
   if(G.mode!=='run')return;
   G.time+=dt;
   // 扉・発車
+  if(!TOHOKU&&G.door==='open'&&G.atStation&&G.depTime&&G.ponD!==G.atStation.i&&G.time>=G.doorCloseAt-12){G.ponD=G.atStation.i;const l=ponLev(G.atStation,G.atStation.cfg.ox||0);if(l>0)FX.pon=Math.max(FX.pon||0,l);}   /* v215: about 12 s before the doors close (the lead time is a choice, no source) */
   if(G.door==='open'&&G.atStation&&G.depTime&&G.time>=G.doorCloseAt){G.door='closing';G.doorT=G.time+(TOHOKU?4:5);FX.doorChime++;if(!TOHOKU&&PFD[G.atStation.name]===2)FX.gateCls=1;}
   if(G.door==='closing'&&G.time>=G.doorT){G.door='closed';G.jkPk=0;G.jkD=0;FX.depart++;G.confirmed=false;G.noConfirm=false;G.atc.was30=false;G.stopSt=nextStopAfter(G.atStation.i);G.redoN=0;G.shortN=0;G.needBack=false;G.atcCount=0;G.ebUsed=false;G.atcEB=false;G.brkLog.length=0;}
   if(G.door==='opening'&&G.time>=G.doorT){G.door='open';}
@@ -1923,7 +1924,7 @@ function buildChunk(ch,ci){
     wq(P(f,x0,y0,z0),P(f,x0,y0,z1),P(f,x0,y1,z1),P(f,x0,y1,z0),k*.86,Math.abs(z1-z0));wq(P(f,x1,y0,z0),P(f,x1,y0,z1),P(f,x1,y1,z1),P(f,x1,y1,z0),k*.8,Math.abs(z1-z0));
     wq(P(f,x0,y0,z0),P(f,x1,y0,z0),P(f,x1,y1,z0),P(f,x0,y1,z0),k*.66,Math.abs(x1-x0));wq(P(f,x0,y0,z1),P(f,x1,y0,z1),P(f,x1,y1,z1),P(f,x0,y1,z1),k*.7,Math.abs(x1-x0));
     if(top!==null)quad(P(f,x0,y1,z0),P(f,x1,y1,z0),P(f,x1,y1,z1),P(f,x0,y1,z1),top||c,k>1.3?k:1);};
-  const depot=!TOHOKU&&s0>DEPOT[0]-250&&s0<DEPOT[1]+250,ex=TOHOKU?null:EXPW.find(e=>s0+CH>e[0]&&s0<e[1])||null;
+  const depot=!TOHOKU&&s0>DEPOT[0]-250&&s0<DEPOT[1]+250,ex=TOHOKU||RM.on?null:EXPW.find(e=>s0+CH>e[0]&&s0<e[1])||null;
   const hrR=mulberry(Math.floor(s0/1600)*977+5),rq1=hrR(),rq2=hrR(),rq3=hrR(),roadSd=!TOHOKU&&rq1<.78&&U0>.02&&U0<.85?(rq2<.5?-1:1):0,T6=[.03,.03,.03,.03,.03,.03];
   if(!TOHOKU){const ind=!!inR(INDZ,s0+CH/2),nH=RMS?0:U0<.62?Math.floor(smooth(U0*5)*(1-U0)*(18+rnd()*10)):0;
     const WC=[0xe6e0d2,0xd9d3c4,0xcfc8ba,0xe9e6e0,0xc2b8a6],RC=[0x3d4248,0x5a4a42,0x2f3a55,0x7b4a3c,0x6b7076],GC=[0xa9c6dd,0x9dbdd8,0xb5d0e2,0x8fb2cf],FW=[0xdfe2e0,0xcfd6d8,0xe8e4d6];
@@ -2007,8 +2008,7 @@ function buildChunk(ch,ci){
       const ia=sd<0?BL[k]+1.7*GO[k]-9:BR[k]-1.7*GO[k]+9,ib=sd<0?BL[k+1]+1.7*GO[k+1]-9:BR[k+1]-1.7*GO[k+1]+9,ya=GO[k]+1.3,yb=GO[k+1]+1.3,WL2=C(0xb5b8b6);
       const X=(x0,x1,dy,c)=>strip(a,b,ia+sd*x0,ya+dy,ia+sd*x1,ya+dy,ib+sd*x0,yb+dy,ib+sd*x1,yb+dy,c,1),V=(x,y0,y1,c,sh)=>strip(a,b,ia+sd*x,ya+y0,ia+sd*x,ya+y1,ib+sd*x,yb+y0,ib+sd*x,yb+y1,c,sh);
       X(0,21,0,AS);V(0,-1.3,1,WL2,.85);V(21,-1.3,1,WL2,.7);V(10.3,0,.85,C(0xc9ccca),.9);V(10.7,0,.85,C(0xc9ccca),.8);for(const x of [3.6,7,14,17.4])X(x,x+.15,.05,WHT);
-      const cr=mulberry(Math.round(a.s)*31+7),CC=[0xe9ebec,0x2b2f36,0xb9bdc2,0xb03a30,0x31507f];
-      for(const x of [1.2,4.6,11.6,15])if(cr()<.32){const tk=cr()<.3,z=cr()*Math.max(1,b.s-a.s-12),cw=tk?2.4:1.8,xa=ia+sd*x,xb=ia+sd*(x+cw);BOX(a,Math.min(xa,xb),Math.max(xa,xb),ya+.3,ya+(tk?3.3:1.5),z,z+(tk?10:4.4),C(tk?0xe9ebec:CC[(cr()*5)|0]),1,false);}}
+      }    
     /* v46: Torikai depot (left of a down train, about 503.3 to 505.7 km): eight storage tracks with rows of white trains and a blue stripe. Track count and position are rough */
     if(depot)for(let k=0;k<n;k++){const a=fr[k],b=fr[k+1],sm=(a.s+b.s)/2;if(sm<DEPOT[0]||sm>DEPOT[1])continue;
       const ia=UPD?BR[k]-1.7*GO[k]+8:BL[k]+1.7*GO[k]-8,ib=UPD?BR[k+1]-1.7*GO[k+1]+8:BL[k+1]+1.7*GO[k+1]-8,ya=GO[k]+.15,yb=GO[k+1]+.15,TW=C(0xf1f3f4),V=(x,y0,y1,c,sh)=>strip(a,b,ia+x,ya+y0,ia+x,ya+y1,ib+x,yb+y0,ib+x,yb+y1,c,sh);
@@ -3929,6 +3929,12 @@ function depBuild(st,ud){const k=st.km*1000,pos=[],uv=[],pan=depPanels(st);
   if(!depM){const c=document.createElement('canvas');c.width=DEPW;c.height=DEPC;depCtx=c.getContext('2d');depTex=new THREE.CanvasTexture(c);depTex.colorSpace=THREE.SRGBColorSpace;depTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     depM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:depTex,side:THREE.DoubleSide,toneMapped:false}));depM.frustumCulled=false;depM.userData={st:null,pan:null};scene.add(depM);}
   const g=depM.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));depM.userData.st=st;depM.userData.pan=pan;depKey='';}
+/* v215: the "pon" that opens a platform announcement: once when a platform's board starts to show an approaching or passing train, and once before the own train leaves (tick). Only heard on or beside that platform; in a moving train not at all */
+const PON={st:null,k:{},t:{}};
+function pon215(st,pn,nt){if(PON.st!==st){PON.st=st;PON.k={};PON.t={};}const key=nt?(nt[1]?'P':'C')+nt[0]:'',was=PON.k[pn.p];PON.k[pn.p]=key;
+  if(was===undefined||!key||key===was||Math.abs(G.time-(PON.t[pn.p]||-99))<20)return;const lev=ponLev(st,pn.m);if(lev>0){PON.t[pn.p]=G.time;FX.pon=Math.max(FX.pon||0,lev);}}
+function ponLev(st,m){if(G.mode!=='run'||G.paused)return 0;const w=curView()==='ext'&&LOOK.T&&LOOK.T.stn&&STW.st===st;if(!w&&(G.v>1||Math.abs(G.s-TLEN/2-st.km*1000)>260))return 0;
+  const d=Math.abs(m-(w?STW.lat:(st.cfg.ox||0)));return (d<9?1:d<18?.35:0)*(w?1:curView()==='cab'?.5:G.door==='open'?.6:.35);}
 function depDraw(st,pan){const c=st.cfg,k=st.km*1000,now=G.time,bl=Math.floor(performance.now()/600)%2,FJ='"SimDot","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';
   const app=[];   // 近づいている列車: [入る線, 通過か]
   if(G.mode==='run'&&G.v>1&&!G.atStation&&G.s<k+210&&G.s>k-1600)app.push([st.stop?(c.ox||0):0,!st.stop]);
@@ -3939,7 +3945,7 @@ function depDraw(st,pan){const c=st.cfg,k=st.km*1000,now=G.time,bl=Math.floor(pe
       if(!upC&&now>t-150&&now<t-55)upC=[x!=null?x:pn.TU[0],false];   /* v158: up trains come in about 1 to 2.5 min before they leave (timetable only): approach notice */
       rows.push([t,{id:'u'+r[2]+'_'+r[0],name:({N:'のぞみ',H:'ひかり',K:'こだま'})[r[1]]+r[2]+'号',type:r[1],dest:r[3]}]);}}   /* v152: up departures; track known -> only that platform, else every platform with an up track */
     rows.sort((a,b)=>a[0]-b[0]);const come=app.find(a=>!a[1]&&pn.T.includes(a[0]))||upC,pass=app.find(a=>a[1]),nt=come||pass||null;
-    return {p:pn.p,m:pn.m,rows:rows.slice(0,2),nt};});
+    if(!TOHOKU)pon215(st,pn,nt);return {p:pn.p,m:pn.m,rows:rows.slice(0,2),nt};});
   const key=info.map(o=>o?o.p+':'+o.rows.map(r=>r[1].id).join(',')+':'+(o.nt?(o.nt[1]?'P':'C')+o.nt[0]+bl:''):'').join('|');if(key===depKey)return;depKey=key;
   const g=depCtx;g.fillStyle='#050505';g.fillRect(0,0,DEPW,DEPC);g.textBaseline='middle';
   for(const o of info){if(!o)continue;for(const fc of [0,1]){const y0=(o.p*2+fc)*DEPH;
@@ -4559,7 +4565,7 @@ function rmCs(s){const f=s/1000,i=Math.floor(f),a=rmCsVal(i),b=rmCsVal(i+1);retu
 /* v57: rmW0 = half-width of the flat strip (wider at stations, the depot and the expressway, whose hand-made models stand on the simulator's ground). rmRel = height of the real-map ground at (s, lateral l), measured from the rail like groundOff */
 function rmPortD(s){let d=1e9;for(const r of TUN){if(s<r[0])d=Math.min(d,r[0]-s);else if(s>r[1])d=Math.min(d,s-r[1]);}return d;}   /* v75: distance to the nearest tunnel mouth (outside the tunnel) */
 function rmEmbF(s){rmCutF(s);const f=clamp(s/10,0,EMBF.length-1.001),j=f|0,t=f-j;return EMBF[j]*(1-t)+EMBF[j+1]*t;}   /* v176: 1 on embankments and at-grade stretches, 0 near bridges, viaducts, tunnels and in cuttings */
-function rmW0(s){const w=stDiv(s)?30:s>DEPOT[0]-100&&s<DEPOT[1]+100?150:EXPW.some(e=>s>e[0]-60&&s<e[1]+60)?95:12;if(RMCUT&&inR(VIA,s))return 3000+Math.min(w,30);if(w===12&&RMCUT){const f=rmCutF(s);if(f>.02)return 1000+Math.round(f*100);const e=rmEmbF(s);if(e>.02)return 2000+Math.round(e*100);}return w;}   /* v176: 1000 + 100 x cut factor = cutting, 2000 + 100 x embankment factor = embankment (rmCarve) */   /* v176: 1000 + 100 x cut factor = in a cutting (rmCarve) */
+function rmW0(s){const w=stDiv(s)?30:s>DEPOT[0]-100&&s<DEPOT[1]+100?150:12;if(RMCUT&&inR(VIA,s))return 3000+Math.min(w,30);if(w===12&&RMCUT){const f=rmCutF(s);if(f>.02)return 1000+Math.round(f*100);const e=rmEmbF(s);if(e>.02)return 2000+Math.round(e*100);}return w;}   /* v176: 1000 + 100 x cut factor = cutting, 2000 + 100 x embankment factor = embankment (rmCarve) */   /* v176: 1000 + 100 x cut factor = in a cutting (rmCarve) */
 function rmRel(sp,l){const sv=Object.assign({},_p);let r=null;try{const cs=rmCs(sp);if(cs!==null){const g=geoAt(sp),lat=g.lat/RMD-Math.sin(g.hd)*l/(RMD*RME),lon=g.lon/RMD+Math.cos(g.hd)*l/(RMD*RME*Math.cos(g.lat)),e=rmElev(lat,lon,14);
     if(e!==null){pathAt(sp);const py=_p.y;r=rmCarve(e,inR(BRG,sp)?NaN:py-cs+groundOff(sp),Math.abs(l-2.1),rmW0(sp))+cs-py;}}}catch(x){}Object.assign(_p,sv);return r;}
 /* v70: piers of bridges and viaducts reach the real ground (the river bed), not the simulator's ground 10 m below the rails */
@@ -6259,7 +6265,7 @@ function render(dt){
   if(!TOHOKU){let bs=null,bd=1600;for(const q of ST){const dd=Math.abs(q.km*1000-s);if(dd<bd){bd=dd;bs=q;}}
     if(bs&&G.mode==='run'){pathAt(bs.km*1000-235);SL.stA.value.set(_p.x-cam.x,_p.y-cam.y+3,_p.z-cam.z);pathAt(bs.km*1000+235);SL.stB.value.set(_p.x-cam.x,_p.y-cam.y+3,_p.z-cam.z);SL.stI.value=((TOHOKU?0:.2)+(1-SKY.day)*.36)*(1-tunF);   /* v110b: by day too (ceiling lights and bounce under the roof; shaded floors were sky-blue) */}else SL.stI.value=0;}
   if(!TOHOKU){pathAt(G.s+2);HL.hlP.value.set(_p.x-cam.x,_p.y-cam.y+1.5,_p.z-cam.z);HL.hlD.value.set(Math.sin(_p.th),-.05,-Math.cos(_p.th)).normalize();   /* v44: narrower beam aimed at the track; it used to flood whole platforms and building fronts */HL.hlI.value=G.mode==='run'?Math.max(1-SKY.day,tunF,WX.rain*.5)*2.6:0;}
-  if(ibuki){const oi=clamp(Math.min((FL213(s)-387000)/1500,(413000-FL213(s))/3000),0,1);ibuki.visible=oi>0.01;if(ibuki.visible){let ta=0;for(let i=-6;i<=6;i++){pathAt(s+i*500);ta+=_p.th;}ta/=13;
+  if(ibuki){const oi=clamp(Math.min((FL213(s)-387000)/1500,(413000-FL213(s))/3000),0,1);ibuki.visible=oi>0.01&&!(RM.on&&ridge179);/* v215: on the real map the far ridges come from the GSI elevation (rmRidge179); the foot of this hand-made mountain hung in the sky as a dark slab */if(ibuki.visible){let ta=0;for(let i=-6;i<=6;i++){pathAt(s+i*500);ta+=_p.th;}ta/=13;
       const u=clamp((FL213(s)-388000)/22000,0,1),bi=ta-(UPD?Math.PI:0)+(24+74*u*u)*Math.PI/180,D=9000,ki=D/(9500-3000*Math.sin(u*Math.PI));   /* nearest (about 8 km) around Kashiwabara, then it falls behind on the right */
       ibuki.rotation.y=-bi;ibuki.scale.setScalar(ki);ibuki.position.set(Math.sin(bi)*D,-40,-Math.cos(bi)*D);ibuki.material.opacity=oi;ibuki.material.color.setScalar(lerp(.3,1,SKY.day));}}
   updateBoards(cam.x,cam.y,cam.z,s);stKitUpdate(s,cam.x,cam.y,cam.z,dt);
@@ -6566,6 +6572,8 @@ function buildAudio(ctx){
   E.gateClose=function(lev){const L=(lev||1),d=TOHOKU?0:1.6,t=ctx.currentTime+.05+d;
     if(TOHOKU){for(let i=0;i<4;i++){tone(1318.5,t+i*.5,.035*L,.006,.07,sfx);tone(1046.5,t+i*.5+.22,.03*L,.006,.07,sfx);}}else E.gate(L*.8,d,13);
     const s=burst(pink,t+.6,2.5),f=filt('bandpass',260,.8);s.connect(f);shot(f,t+.6,(TOHOKU?.05:.06)*L,.25,1.7,.18).connect(bus);tone(88,t+2.95,(TOHOKU?.06:.075)*L,.004,.05,sfx);};
+   
+  E.pon=function(lev){const t=ctx.currentTime+.03,L=.085*(lev||1);tone(554.35,t,L,.005,.27,sfx);tone(1940.5,t,L*.0165,.003,.25,sfx);tone(1108.8,t,L*.004,.005,.27,sfx);};
   E.pshh=function(){const t=ctx.currentTime+.05,s=burst(pink,t,2.4),f=filt('highpass',2600,.5);s.connect(f);shot(f,t,.07,.04,.12,.28).connect(bus);};
   E.thump=function(){const t=ctx.currentTime+.02;tone(64,t,.16,.012,.05);tone(58,t+.11,.12,.012,.05);};
   if(smp){
@@ -7286,6 +7294,7 @@ function drainFX(){
   if(G.depSnd&&(G.pn>0||G.v>0.3)){G.depSnd=false;if(AE)AE.departStop();}   // ノッチを入れたら発車ブザー・ベルを止める
   if(FX.gateMel){FX.gateMel=0;FX.doorChime=0;if(AE&&AE.gate)AE.gate(SAVE.view==='cab'?.6:1);FX.doorAt=G.time+2.6;}
   if(FX.doorAt&&G.time>=FX.doorAt){FX.doorAt=0;sfxDoor();}   /* v56: the train doors follow the gate by 2.6 s of game time (was a real-time timer, which drifted at x2 / x4 speed and ran on during a pause) */   // 可動柵が先に開き、車両の扉(とチャイム)はそのあと
+  if(FX.pon){if(AE&&AE.pon)AE.pon(FX.pon);FX.pon=0;}   /* v215 */
   if(FX.gateCls){FX.gateCls=0;if(AE&&AE.gateClose)AE.gateClose(SAVE.view==='cab'?.6:1);}
   if(FX.doorChime){FX.doorChime=0;sfxDoor();}
   if(G.bn!==FX.nb||G.pn!==FX.np||G.rev!==FX.nr){if(FX.nb!==undefined&&AE&&AE.notch&&SAVE.view==='cab'&&G.mode!=='title')AE.notch(G.bn!==FX.nb?0:G.pn!==FX.np?1:2,G.bn===8?1.5:1,G.bn!==FX.nb?(G.bn===8?'max':G.bn===0?'off':G.bn>FX.nb?'up':'down'):G.pn!==FX.np?(G.pn===0?'off':G.pn>=13?'max':G.pn>FX.np?'up':'down'):(G.rev==='N'?'off':'on'));FX.nb=G.bn;FX.np=G.pn;FX.nr=G.rev;}
