@@ -1494,7 +1494,7 @@ function tick(dt){
   // 扉・発車
   hold221();
   if(!TOHOKU){if(G.door==='open'&&G.atStation){if(G.ponT==null)G.ponT=G.time+2;if(G.time>=G.ponT){G.ponT=Math.max(G.ponT+3.9,G.time+.5);const l=ponLev(G.atStation,G.atStation.cfg.ox||0);if(l>0)FX.pon=l;}}else if(G.door!=='opening')G.ponT=null;}    
-  if(G.door==='open'&&G.atStation&&G.depTime&&G.time>=G.doorCloseAt){G.door='closing';G.doorT=G.time+(TOHOKU?4:5);FX.doorChime++;if(!TOHOKU&&pfOwn219(G.atStation)===2)FX.gateCls=1;}
+  if(G.door==='open'&&G.atStation&&G.depTime&&G.time>=G.doorCloseAt){G.door='closing';G.doorT=G.time+(TOHOKU?4:5);FX.doorChime++;FX.gateCls=gk231(G.atStation);}
   if(G.door==='closing'&&G.time>=G.doorT){G.door='closed';G.jkPk=0;G.jkD=0;FX.depart++;G.confirmed=false;G.noConfirm=false;G.atc.was30=false;G.stopSt=nextStopAfter(G.atStation.i);G.redoN=0;G.shortN=0;G.needBack=false;G.atcCount=0;G.ebUsed=false;G.atcEB=false;G.brkLog.length=0;}
   if(G.door==='opening'&&G.time>=G.doorT){G.door='open';}
   const canGo=G.door==='closed';
@@ -1560,6 +1560,8 @@ function tick(dt){
 /* v219: doors (2) or railing (1) of one platform edge: at Okayama, Hiroshima and Hakata they differ from track to track (SYD.pfx = track numbers with only a railing). pfOwn219: for the sounds of the platform doors, known only for the stations of JR Central (and Shin-Osaka) */
 function pfE219(st,e){const p=PFD[st.name]||0;if(!SANYO||p!==2||!SYD.pfx[st.name])return p;const n=st.cfg.pl.some(q=>Math.abs(q[0]-e)<.05)?trkNo(st,e-1.75):trkNo(st,e+1.75);return SYD.pfx[st.name].includes(n)?1:2;}
 const pfOwn219=st=>SANYO&&st.name!=='新大阪'?0:PFD[st.name]||0;
+ 
+const gk231=st=>TOHOKU?0:SANYO&&st.name!=='新大阪'?(pfE219(st,st.cfg.pedge)===2?(st.name==='新神戸'?3:2):0):pfOwn219(st)===2?1:0;
 function tol218(st){if(TOHOKU)return [-.5,.5];if(st.tol218)return st.tol218;const pf=pfE219(st,st.cfg.pedge),h=.45;let a,b;if(pf===2)a=b=.95-h;else if(pf===1)a=b=.8-h+.3;else{const g=n7Gates(st.stopPos),k=st.km*1000;let lo=1e9,hi=-1e9;for(const q of g)for(const d of q.d){lo=Math.min(lo,q.s+d);hi=Math.max(hi,q.s+d);}a=Math.max(.5,lo-h-(k-215));b=Math.max(.5,k+215-hi-h);}return st.tol218=[-a,b];}
 function arrive(st,err){
   const a=Math.abs(err),over=err>5;
@@ -1572,7 +1574,7 @@ function arrive(st,err){
   const atc=Math.max(0,15-(G.atcCount?15:0)-(G.noConfirm?10:0));   // ATC常用ブレーキは通常の扱いなので減点しない
   const res={ato:G.ato>0,evl,redo,jerk,jerkD:G.jkD||0,noConfirm:G.noConfirm,key:st.key,name:st.name,err,over,delay:d,n,stopDecel:G.stopDecel,atcCount:G.atcCount,pos,tim,smo,atc,total:pos+tim+smo+atc};
   G.results.push(res);(G.record[st.key]=G.record[st.key]||{}).arr=d;
-  G.atStation=st;G.door='opening';G.doorT=G.time+1.5;FX.doorChime++;FX.card=res;G.cruise=false;if(G.ato)G.ato=2;if(!TOHOKU&&pfOwn219(st)===2)FX.gateMel=1;G.ponT=G.time+(FX.gateMel?2.6:0)+6.1;   // 可動柵のある駅は「乙女の祈り」
+  G.atStation=st;G.door='opening';G.doorT=G.time+1.5;FX.doorChime++;FX.card=res;G.cruise=false;if(G.ato)G.ato=2;FX.gateMel=gk231(st);G.ponT=G.time+(FX.gateMel?2.6:0)+6.1;   // 可動柵のある駅は「乙女の祈り」
   if(st.dep==null){G.depTime=0;const th=thruTo();G.finalAt=G.time+(th?14:6);if(th)FX.toast='この列車は'+th+'へ直通します。乗務員交代のあと、そのまま続きを運転します';}
   else{G.boardN=TOHOKU?0:paxAt(st.name);G.boardT0=G.time+1.5;G.doorCloseAt=Math.max(G.time+10,st.dep-10,boardDone());G.depTime=Math.max(st.dep,G.doorCloseAt+6);}
 }
@@ -1747,7 +1749,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 const SIGHTS=SANYO?[]:[[252200,-170,'torii'],[475250,-300,'pagoda']].map(q=>UPD?[FL213(q[0]),4.2-q[1],q[2]]:q);
 const LM=SANYO?[]:TOHOKU?[['sendai',-180,160,40,145,0xcfd6dc],['omiya',150,120,34,105,0xd6dadd]]:[['nagoya',-160,70,52,245,0xc6d0d9],['nagoya',-80,78,48,226,0xd3d9de],['kyoto',40,190,14,100,0xf2efe8,31],['shinyokohama',120,150,36,149,0xdde1e4],['hamamatsu',-220,220,44,185,0xb7c1ca,27]];if(UPD)for(const m of LM){m[1]=-m[1]-m[3];m[2]=-m[2];}   // [駅, 位置m, 線路からの距離, 幅, 高さ, 色, 塔]
 const SIDEA=TOHOKU?Math.atan(.697/2.15):-Math.atan(.11/1.47),STOPL=.4,       // v12: 停目は運転席のほぼ真横(8°前)。運転席(目 z=.04)から見て、乗務員室の窓の白線(z=-.2)に重なる
-STOPM=(1.75+STOPL)*Math.tan(SIDEA),STOPH=3.0,STOPH8=3.8;   // 停目は運転台の真横より少し前(横の窓から25°前を見たとき窓枠の線に重なる位置)
+STOPM=(1.75+STOPL)*Math.tan(SIDEA),STOPH=TOHOKU?3.0:3.5,STOPH8=3.8;    // 停目は運転台の真横より少し前(横の窓から25°前を見たとき窓枠の線に重なる位置)
 /* 埼京線: 赤羽の先〜北与野で新幹線の西側(下り列車の左)を並走する複線。駅は島式ホーム。位置は新幹線のキロ程に合わせた概略 */
 const SKL=TOHOKU?{a:13900,b:29900,st:[[14700,'北赤羽'],[16300,'浮間舟渡'],[18700,'戸田公園'],[20000,'戸田'],[21400,'北戸田'],[23800,'武蔵浦和'],[25000,'中浦和'],[26700,'南与野'],[28300,'与野本町'],[29400,'北与野']]}:null;
  
@@ -2752,11 +2754,19 @@ const CABM={js:null,bl:null,st:''};
 const CAB4={st:'',eye:[-.296,1.34,-.536],d:null};
  
 
+function cvFree(t,now){if(TOHOKU||SAVE.cvKeep)return t;t.onUpdate=()=>{t.onUpdate=null;const c=t.image;if(c&&c.getContext){c.width=c.height=0;}};if(now)renderer.initTexture(t);return t;}
+ 
+
 const CAB4F={S:'cab/n700s_v4.json',A:'cab/n700a_cab.json',V:'cab/v500.json',W:'cab/v500.json'},CAB4K={},ownTy220=()=>TOHOKU?'S':SV.ser==='W'?'W':SV.cars===8?SV.ser||'V':SAVE.car220==='A'||SAVE.car220==='a'?SAVE.car220:'S',cab4Kind=()=>{const t=ownTy220();return t==='a'||t==='R'?'A':CAB4F[t]?t:'S';};   /* v221: R (N700-8000) uses the N700A cab: no picture of its own */
 function cab4Stash(){if(!CAB4.k||!CAB4.d)return;CAB4K[CAB4.k]={d:CAB4.d,CFM,sc:stfCtx,st:stfTex,v:Object.assign({},CAB4V),h:CAB4S.hit,pm:WIP.pm,seats:SEATS.cab.map(q=>Object.assign({},q,{p:q.p.slice()}))};}
 function cab4Use(){const k=cab4Kind();if(TOHOKU||SAVE.cab4===false||CAB4.k===k||CAB4.want===k||CAB4.st==='load'&&!CAB4.k)return;
   if(!CAB4K[k]){cab4Load(k);return;}cab4Stash();const q=CAB4K[k];CAB4.want='';for(const c of cabG.children)c.visible=false;CAB4.d=q.d;CFM=q.CFM;stfCtx=q.sc;stfTex=q.st;STF204.k='';Object.assign(CAB4V,q.v);CAB4S.hit=q.h;WIP.pm=q.pm;SEATS.cab.forEach((s,i)=>Object.assign(s,q.seats[i],{p:q.seats[i].p.slice()}));q.d.root.visible=true;CAB4.k=k;CAB4.st='ok';q.d.spdK='';auxT=0;LOOK.vm='';cab4Draw();}
-function cab4Load(kd){if(!kd&&CAB4.st)return;const k0=kd||cab4Kind();if(!CAB4.k)CAB4.st='load';CAB4.want=k0;const no=e=>{if(e)CAB4.err=String(e&&e.message||e);if(CAB4.k)return;if(k0!=='S'&&SAVE.cab4!==false){console.warn('cab',k0,e);cab4Load('S');return;}CAB4.st='none';cabBlend();};
+/* v231: a cab that fails while it is being built (no memory for its pictures) must not leave half a cab behind: the one before stays in use, two more tries after 4 s each */
+function cab4Back(k0){const k=CAB4.k,q=CAB4K[k];if(!q)return;CAB4.d=q.d;CFM=q.CFM;stfCtx=q.sc;stfTex=q.st;STF204.k='';Object.assign(CAB4V,q.v);CAB4S.hit=q.h;WIP.pm=q.pm;SEATS.cab.forEach((s,i)=>Object.assign(s,q.seats[i],{p:q.seats[i].p.slice()}));for(const c of cabG.children)c.visible=c===q.d.root;CAB4.st='ok';LOOK.vm='';
+  CAB4.nt=(CAB4.nt||0)+1;if(CAB4.nt<3)setTimeout(()=>{if(CAB4.want===k0)CAB4.want='';},4000);}
+/* v231: after the browser has lost the graphics card and got it back, pictures whose canvas was given back (cvFree) are built anew */
+function cvLost(){if(TOHOKU||!renderer)return;renderer.domElement.addEventListener('webglcontextrestored',()=>{setTimeout(()=>{for(const k in CAB4K){const r=CAB4K[k].d.root;if(r&&r.parent)r.parent.remove(r);delete CAB4K[k];}if(CAB4.k||CAB4.st==='ok'){CAB4.k='';CAB4.d=null;CAB4.st='load';cab4Load(cab4Kind());}if(RM.on)for(const [k,m] of [...RM.near])rmDrop(RM.near,k,m);},200);});}
+function cab4Load(kd){if(!kd&&CAB4.st)return;const k0=kd||cab4Kind();if(!CAB4.k)CAB4.st='load';CAB4.want=k0;const no=e=>{if(e)CAB4.err=String(e&&e.message||e);if(CAB4.k){cab4Back(k0);return;}if(k0!=='S'&&SAVE.cab4!==false){console.warn('cab',k0,e);cab4Load('S');return;}CAB4.st='none';cabBlend();};
   if(SAVE.cab4===false){no();return;}
   fetch(CAB4F[k0]).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)throw 'no file';if(j.parts)return cabVLoad(j,k0);const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
     const dv=new DataView(u.buffer);if(dv.getUint32(0,true)!==0x46546C67)throw 'not glb';const n=dv.getUint32(12,true),g=JSON.parse(new TextDecoder().decode(u.subarray(20,20+n))),b0=28+n;
@@ -2771,11 +2781,11 @@ function cab4Cloth(){const W=512,c=document.createElement('canvas');c.width=c.he
 function cab4Build(g,buf,b0,ims,kd){
   const T=THREE,an=Math.min(8,renderer.capabilities.getMaxAnisotropy()),acc=i=>{const a=g.accessors[i],v=g.bufferViews[a.bufferView],o=b0+(v.byteOffset||0)+(a.byteOffset||0),k={SCALAR:1,VEC2:2,VEC3:3}[a.type],C=a.componentType===5126?Float32Array:a.componentType===5125?Uint32Array:Uint16Array;return new C(buf.slice(o,o+a.count*k*C.BYTES_PER_ELEMENT));};
   {const q=g.materials.find(m=>/Pilot fascia/.test(m.name)),i=q&&g.textures[q.pbrMetallicRoughness.baseColorTexture.index].source;if(i!=null)ims[i]=cab4Unit(ims[i]);}
-  const tx={},tex=(t,srgb)=>{if(!t)return null;const i=g.textures[t.index].source,k=i+'|'+srgb;if(!tx[k]){const q=tx[k]=new T.Texture(ims[i]);q.flipY=false;q.wrapS=q.wrapT=T.RepeatWrapping;q.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;q.anisotropy=an;q.needsUpdate=true;}return tx[k];};
+  const tx={},tex=(t,srgb)=>{if(!t)return null;const i=g.textures[t.index].source,k=i+'|'+srgb;if(!tx[k]){const q=tx[k]=new T.Texture(ims[i]);q.flipY=false;q.wrapS=q.wrapT=T.RepeatWrapping;q.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;q.anisotropy=an;q.needsUpdate=true;if(ims[i].getContext)cvFree(q);}return tx[k];};
   const mats=g.materials.map(q=>{const p=q.pbrMetallicRoughness||{},c=p.baseColorFactor||[1,1,1,1],e=q.emissiveFactor||[0,0,0],es=q.extensions&&q.extensions.KHR_materials_emissive_strength?q.extensions.KHR_materials_emissive_strength.emissiveStrength:1,bl=q.alphaMode==='BLEND';
     const m=new T.MeshStandardMaterial({map:tex(p.baseColorTexture,true),emissiveMap:tex(q.emissiveTexture,true),roughness:p.roughnessFactor==null?1:p.roughnessFactor,metalness:p.metallicFactor==null?1:p.metallicFactor,side:T.DoubleSide,envMap:ENVT,envMapIntensity:.55});
     m.color.setRGB(c[0],c[1],c[2]);m.emissive.setRGB(e[0],e[1],e[2]);m.emissiveIntensity=es;m.name=q.name;if(bl){m.transparent=true;m.opacity=c[3];m.depthWrite=false;if(/Cobalt/.test(q.name)){m.blending=T.CustomBlending;m.blendSrc=T.SrcAlphaFactor;m.blendDst=T.OneMinusSrcAlphaFactor;m.blendSrcAlpha=T.OneFactor;m.blendDstAlpha=T.ZeroFactor;}   /* v200: same look; leaves its .8 in the picture's alpha, so the motion blur knows what is seen through the sun visor */}else{selfLit(m,.3);cab4Neut(m);}TRM.push(m);return m;});
-  if(kd==='A')for(const m of mats)if(/Woven check/.test(m.name)){const t=m.map=new T.CanvasTexture(cab4Cloth());t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(.28,.28);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;m.color.setHex(0xffffff);}
+  if(kd==='A')for(const m of mats)if(/Woven check/.test(m.name)){const t=m.map=new T.CanvasTexture(cab4Cloth());t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(.28,.28);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;cvFree(t);m.color.setHex(0xffffff);}
   const root=new T.Group(),D=CAB4.d={root,mats};root.position.set(0,EYE-CAB4.eye[1],.04-CAB4.eye[2]);
   const geo=p=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(acc(p.attributes.POSITION),3));q.setAttribute('normal',new T.BufferAttribute(acc(p.attributes.NORMAL),3));if(p.attributes.TEXCOORD_0!=null)q.setAttribute('uv',new T.BufferAttribute(acc(p.attributes.TEXCOORD_0),2));q.setIndex(new T.BufferAttribute(acc(p.indices),1));return q;};
   const add=(par,q,m,ro)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;if(m.transparent)e.renderOrder=ro||5;else e.castShadow=e.receiveShadow=true;par.add(e);return e;};
@@ -2797,11 +2807,20 @@ function cab4Build(g,buf,b0,ims,kd){
   /* confirm button = the model's right-hand button under its 'confirm' label: tap area and a light on its face while a confirm is wanted */
   {const gl=new T.Mesh(new T.CircleGeometry(.0132,28),new T.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.92,depthWrite:false,toneMapped:false}));gl.position.set(-.125,.8135,-1.5385);gl.rotation.x=-.17;gl.renderOrder=4;gl.visible=false;gl.frustumCulled=false;root.add(gl);
     const hit=new T.Mesh(new T.SphereGeometry(.045,8,6),new T.MeshBasicMaterial({visible:false}));hit.position.copy(gl.position);root.add(hit);CFM={hit,glow:gl,need:CFM?CFM.need:false,t:-9};}
-  cab4Watch(root,add);cab4Staff(root,add);cab4Lamp(root,add);cab4Mark(root,add);cab4Wipe(root);cab4Sw(root);cab4Dot(root);cab4Merge(root);
+  cab4Watch(root,add);cab4Staff(root,add);cab4Lamp(root,add);cab4Mark(root,add);cab4Wipe(root);cab4Sw(root);cab4Dot(root);cab4Merge(root);if(kd==='A')cab4Eight(root);
   for(const c of cabG.children)c.visible=false;cabG.add(root);
   const ex=CAB4.eye[0],S=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};
   S(0,[ex,EYE+.09,.04],-.05,-.215,.90);    S(1,[ex,EYE+.12,-.05],0,-.09,1.1);S(2,[ex+.12,EYE-.02,-.30],-.10,-.42,1.1);S(3,[ex+.12,EYE+.03,-.10],0,-.85,.85);S(4,[0,3.13,.60],0,-.25,.68);S(5,[.62,3.16,.50],.42,-.32,.72);
   CAB4.st='ok';LOOK.vm='';cab4Draw();}
+ 
+function cab4Eight(root){const T=THREE,D=CAB4.d;let M=null;root.traverse(m=>{if(m.isMesh&&m.material&&/Pilot fascia/.test(m.material.name||''))M=m;});if(!M)return;const P=M.geometry.attributes.position,U=M.geometry.attributes.uv,I=M.geometry.index.array,g=D.p8=new T.Group();
+  const hit=(u,v)=>{for(let i=0;i<I.length;i+=3){const a=I[i],b=I[i+1],c=I[i+2],x1=U.getX(a),y1=U.getY(a),x2=U.getX(b),y2=U.getY(b),x3=U.getX(c),y3=U.getY(c),d=(y2-y3)*(x1-x3)+(x3-x2)*(y1-y3);if(Math.abs(d)<1e-9)continue;const p=((y2-y3)*(u-x3)+(x3-x2)*(v-y3))/d,q=((y3-y1)*(u-x3)+(x1-x3)*(v-y3))/d,r=1-p-q;if(p>-1e-4&&q>-1e-4&&r>-1e-4){const o=new T.Vector3();for(const [k,w] of [[a,p],[b,q],[c,r]])o.addScaledVector(new T.Vector3().fromBufferAttribute(P,k),w);return o;}}return null;};
+  const put=(x0,y0,x1,y1,W,H,fn,h)=>{const a=hit(x0/1440,y0/1240),b=hit(x1/1440,y0/1240),c=hit(x0/1440,y1/1240);if(!a||!b||!c)return;const X=b.clone().sub(a),Y=a.clone().sub(c),w=X.length(),l=Y.length(),n=X.clone().cross(Y).normalize(),cv=document.createElement('canvas');cv.width=W;cv.height=H;const q=cv.getContext('2d');q.textAlign='center';q.textBaseline='middle';fn(q,W,H);const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());cvFree(t,1);
+    const m=new T.MeshStandardMaterial({map:t,transparent:true,roughness:.5,metalness:0,envMap:ENVT,envMapIntensity:.3});selfLit(m,.3);cab4Neut(m);TRM.push(m);D.mats.push(m);const e=new T.Mesh(new T.PlaneGeometry(w,l),m);e.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X.normalize(),Y.normalize(),n));e.position.copy(b).add(c).multiplyScalar(.5).addScaledVector(n,h||.0009);e.frustumCulled=false;e.receiveShadow=true;e.renderOrder=3;g.add(e);return e;};
+  put(1078,1146,1244,1234,664,352,(q,W,H)=>{q.fillStyle='#2fa98a';q.beginPath();q.roundRect(0,0,W,H,26);q.fill();q.fillStyle='#f2f8f6';q.font='700 236px '+CM4.nu;q.fillText('8',W*.33,H*.53);q.font='700 200px '+CM4.kj;q.fillText('両',W*.64,H*.54);});
+  put(1265,66,1380,316,64,128,(q,W,H)=>{q.fillStyle='rgba(15,18,27,.78)';q.fillRect(0,0,W,H);});
+  put(62,566,236,740,680,680,(q,W,H)=>{q.translate(W/2,H/2);q.rotate(Math.PI/4);const s=W*.66;q.fillStyle='#e2581a';q.beginPath();q.roundRect(-s/2,-s/2,s,s,24);q.fill();q.fillStyle='#f0641e';q.beginPath();q.roundRect(-s/2+10,-s/2+10,s-20,s-20,18);q.fill();q.rotate(-Math.PI/4);q.fillStyle='#141210';q.font='600 430px '+CM4.nu;q.fillText('8',0,22);},.004);
+  g.visible=false;root.add(g);}
  
  
 
@@ -2942,7 +2961,7 @@ function cab4Frame(dt){if(CAB4.k==='V'||CAB4.k==='W'){cabVFrame(dt);return;}cab4
   if(G.met)for(const k of ['bc','mr']){const h=D['nd_'+k];if(h)h.quaternion.setFromAxisAngle(CAB4G.n,h.userData.a0-(clamp(G.met[k],0,1500)/1500*260-130)*R);}
   if(D.nd_kv&&G.met){const h=D.nd_kv;h.position.copy(CAB4Q).multiplyScalar(.129+.792*clamp(G.met.kv,0,40)/40-h.userData.f0);}
   if(D.dl){const on=G.door==='closed'?1:0;D.dk=D.dk==null?on:D.dk+(on-D.dk)*Math.min(1,dt*18);D.dl.emissiveIntensity=D.dk*CAB4L.lit;D.dl.color.setRGB(.36-.26*D.dk,.295-.245*D.dk,.215-.215*D.dk);}
-  cab4Hands(D);
+  cab4Hands(D);if(D.p8)D.p8.visible=SV.ser==='R';
   if(D.ato)cab4AtoStep(dt);if(D.wpb)cab4WipeStep();if(D.swk){const a=-CAB4S.a[WIP.mode]*R;D.swa=D.swa==null?a:D.swa+(a-D.swa)*Math.min(1,dt*22);D.swk.rotation.z=D.swa;}}
  
 
@@ -3151,13 +3170,13 @@ function cab4Staff(root,add){const T=THREE,D=CAB4.d,W=.256,H=.181,CW=.272,CH=.19
   const mk=(o,k)=>{const m=new T.MeshStandardMaterial(Object.assign({envMap:ENVT,envMapIntensity:.4,metalness:0},o));selfLit(m,k);cab4Neut(m);TRM.push(m);return m;};
   const G4=D.stf=new T.Group();G4.position.set(-.238,.7705,-1.232);G4.rotation.x=A;root.add(G4);   /* origin = middle of the near edge; the card runs away from the driver (-z) */
   {const s=new T.Shape(),ta=Math.tan(A),z0=.016,z1=CH-.014;s.moveTo(z0,-.0002);s.lineTo(z1,-.0002);s.lineTo(z1,-z1*ta-.001);s.lineTo(z0,-z0*ta-.001);s.closePath();const e=add(G4,new T.ExtrudeGeometry(s,{depth:W-.012,bevelEnabled:false}).translate(0,0,-(W-.012)/2).rotateY(Math.PI/2),mk({color:0xb4b4b0,roughness:.75},.2));e.position.set(0,0,0);}   /* wedge: shape x -> -z */
-  {const q=document.createElement('canvas');q.width=360;q.height=280;const h=q.getContext('2d');h.shadowColor='#000';h.shadowOffsetX=1000;for(const [b,a,d] of [[26,.34,4],[9,.42,0]]){h.globalAlpha=a;h.shadowBlur=b;h.fillStyle='#000';h.fillRect(-1000+180-136+d,140-97+d*.6,272-2*d,194-2*d);}const s=new T.CanvasTexture(q),e=add(root,new T.PlaneGeometry(.36,.28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:s,transparent:true,depthWrite:false}));e.position.set(-.238,.7706,-1.232-CH*Math.cos(A)/2);e.renderOrder=1;}   /* soft contact shadow on the desk */
+  {const q=document.createElement('canvas');q.width=360;q.height=280;const h=q.getContext('2d');h.shadowColor='#000';h.shadowOffsetX=1000;for(const [b,a,d] of [[26,.34,4],[9,.42,0]]){h.globalAlpha=a;h.shadowBlur=b;h.fillStyle='#000';h.fillRect(-1000+180-136+d,140-97+d*.6,272-2*d,194-2*d);}const s=cvFree(new T.CanvasTexture(q)),e=add(root,new T.PlaneGeometry(.36,.28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:s,transparent:true,depthWrite:false}));e.position.set(-.238,.7706,-1.232-CH*Math.cos(A)/2);e.renderOrder=1;}   /* soft contact shadow on the desk */
   {const e=add(G4,new T.PlaneGeometry(W,H).rotateX(-Math.PI/2),mk({map:t,roughness:.86},.3));e.position.set(0,.0009,-CH/2);e.castShadow=false;D.stfC=e;}
   /* clear hard case: one sheet with round corners (alpha from a canvas: thin film, welded edge, fine scratches) and a thin rim. What it mirrors is added to its opacity, so highlights stand on the clear sheet */
   const q=document.createElement('canvas');q.width=1088;q.height=788;{const h=q.getContext('2d'),k=4000,rr=(d,r)=>{h.beginPath();h.roundRect(d*k,d*k,(CW-2*d)*k,(CH-2*d)*k,r*k);};let sd=77;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
     h.save();rr(.0003,.009);h.clip();h.fillStyle='rgba(236,243,241,.045)';h.fillRect(0,0,1088,788);h.strokeStyle='rgba(236,243,241,.2)';h.lineWidth=.0062*k;rr(.0003,.009);h.stroke();h.strokeStyle='rgba(250,254,253,.5)';h.lineWidth=2.2;rr(.0035,.0062);h.stroke();h.strokeStyle='rgba(120,130,130,.28)';h.lineWidth=1.6;rr(.0041,.0058);h.stroke();
     for(let i=0;i<46;i++){const x=rnd()*1088,y=rnd()*788,a=rnd()*6.28,l=20+rnd()*130;h.strokeStyle='rgba(255,255,255,'+(.05+rnd()*.1).toFixed(2)+')';h.lineWidth=.7+rnd()*.5;h.beginPath();h.moveTo(x,y);h.quadraticCurveTo(x+Math.cos(a)*l*.5+rnd()*8,y+Math.sin(a)*l*.5+rnd()*8,x+Math.cos(a)*l,y+Math.sin(a)*l);h.stroke();}h.restore();}
-  const ct=new T.CanvasTexture(q);ct.colorSpace=T.SRGBColorSpace;ct.anisotropy=an;
+  const ct=new T.CanvasTexture(q);ct.colorSpace=T.SRGBColorSpace;ct.anisotropy=an;cvFree(ct);
   const cm=o=>{const m=mk(Object.assign({transparent:true,depthWrite:false,roughness:.11,envMapIntensity:1.5},o),.25),f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=(sh,r)=>{f.call(m,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a=min(1.,diffuseColor.a+max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b)));\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>k.call(m)+'stf';return m;};
   {const e=add(G4,new T.PlaneGeometry(CW,CH,24,18).rotateX(-Math.PI/2),cm({map:ct}));const p=e.geometry.attributes.position,N=e.geometry.attributes.normal,v=new T.Vector3();for(let i=0;i<p.count;i++){const x=p.getX(i)/CW,z=p.getZ(i)/CH;v.set(.05*Math.sin(x*5.1+z*2.3+.6),1,.07*Math.sin(z*4.4-x*2.9+1.2)).normalize();N.setXYZ(i,v.x,v.y,v.z);}e.position.set(0,.0022,-CH/2);e.castShadow=false;e.renderOrder=2;}
   {const s=new T.Shape(),o=(S,w,h,r)=>{const a=w/2,b=h/2;S.moveTo(-a+r,-b);S.lineTo(a-r,-b);S.absarc(a-r,-b+r,r,-Math.PI/2,0);S.lineTo(a,b-r);S.absarc(a-r,b-r,r,0,Math.PI/2);S.lineTo(-a+r,b);S.absarc(-a+r,b-r,r,Math.PI/2,Math.PI);S.lineTo(-a,-b+r);S.absarc(-a+r,-b+r,r,Math.PI,Math.PI*1.5);return S;};o(s,CW-.0002,CH-.0002,.0092);s.holes.push(o(new T.Path(),CW-.0024,CH-.0024,.0081));
@@ -3179,11 +3198,12 @@ function cab4AtoStep(dt){const D=CAB4.d,n=performance.now(),p=n-ATO.t<190?1:0,on
 
  
 
-const CABV={eye:[0,1.365,.495],dy:-.395},PX222=.3,WS222=[1.2,1.2],WA225=[1.47,.64];       /* eye .13 m lower over the same floor: a seated driver (the delivered 1.495 looked down on the desk) */
+ 
+const CABV={eye:[-.18,1.365,.495],dy:-.395},PX222=0,WS222=[1.1,1.1],WA225=[1.30,1.30];       /* eye .13 m lower over the same floor: a seated driver (the delivered 1.495 looked down on the desk) */
 async function cabVLoad(j,k0){const z=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)),buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),im={};
   await Promise.all(Object.keys(j.mats).filter(n=>j.mats[n].t).map(n=>new Promise((ok,ng)=>{const e=new Image();e.onload=()=>{im[n]=e;ok();};e.onerror=()=>ng('picture');e.src='data:image/png;base64,'+j.mats[n].t;})));
   if(cab4Kind()!==k0&&CAB4.k){CAB4.want='';return;}cab4Stash();CAB4S.hit=null;CAB4V.g=null;cabVBuild(j,buf,im);CAB4.k=k0;CAB4.want='';STF204.k='';auxT=0;cab4Stash();}
-function cabVBuild(j,buf,im){const T=THREE,an=Math.min(8,renderer.capabilities.getMaxAnisotropy()),D=CAB4.d={root:new T.Group(),mats:[],V:true,atoVis:false,g:{}},root=D.root,E=CABV.eye,S=j.scale;root.position.set(0,EYE-E[1]+CABV.dy,.04-E[2]);
+function cabVBuild(j,buf,im){const T=THREE,an=Math.min(8,renderer.capabilities.getMaxAnisotropy()),D=CAB4.d={root:new T.Group(),mats:[],V:true,atoVis:false,g:{}},root=D.root,E=CABV.eye,S=j.scale,fg=new T.Group();fg.position.x=E[0];root.add(fg);root.position.set(0,EYE-E[1]+CABV.dy,.04-E[2]);
   const live={},mat={};
   for(const n in j.mats){const q=j.mats[n];if(live[n]){const [k,w,h]=live[n],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#05070a';x.fillRect(0,0,w,h);const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;D[k]=[x,t,c];mat[n]=new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.DoubleSide});continue;}
     const m=new T.MeshStandardMaterial({roughness:q.r,metalness:q.m,side:T.DoubleSide,envMap:ENVT,envMapIntensity:.5});m.color.setRGB(q.c[0],q.c[1],q.c[2]);m.name=n;
@@ -3196,15 +3216,15 @@ function cabVBuild(j,buf,im){const T=THREE,an=Math.min(8,renderer.capabilities.g
   const std=(c,r,k,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.4,side:T.DoubleSide},o));selfLit(m,k);cab4Neut(m);TRM.push(m);return m;};
   /* the model is open between the dashboard and the foot of the windscreen: a dark sill closes the slit */
   {const a=[];for(let i=0;i<=40;i++)a.push(-1.35+2.7*i/40);const v=[],ix=[];a.forEach((t,i)=>{const x=1.09*Math.sin(t);v.push(x,1.0,-1.31,x,1.07+.055*Math.cos(t),-1.31);if(i<40){const b=i*2;ix.push(b,b+1,b+2,b+1,b+3,b+2);}});const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));q.setIndex(ix);q.computeVertexNormals();const e=new T.Mesh(q,mat.trim);e.frustumCulled=false;e.receiveShadow=true;root.add(e);}
-  if(mat.table)mat.table.color.copy(cvCol('#586a80'));cabVPanel(root,D,mat);cabVBody(root,D,mat);
+  if(mat.table)mat.table.color.copy(cvCol('#586a80'));cabVPanel(fg,D,mat);cabVBody(fg,D,mat);
 
 
 
-  cabVPillar(root,D,mat);cabVMark(root,D);cabVAto(root,D,mat);
-  cabVGlass(root,D);cab4Staff(root,(par,q,m,ro)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;if(m.transparent)e.renderOrder=ro||5;else e.castShadow=e.receiveShadow=true;par.add(e);return e;});
-  {const c=D.stf,d=new T.Vector3(0,.7835,-.080).sub(c.position);for(const o of root.children)if(o===c||o.isMesh&&o.material.isMeshBasicMaterial&&o.renderOrder===1)o.position.add(d);}   /* between the two levers */
+  cabVPillar(root,D,mat);cabVMark(root,D);cabVAto(fg,D,mat);
+  cabVGlass(root,D);cab4Staff(fg,(par,q,m,ro)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;if(m.transparent)e.renderOrder=ro||5;else e.castShadow=e.receiveShadow=true;par.add(e);return e;});
+  {const c=D.stf,d=new T.Vector3(0,.7835,-.080).sub(c.position);for(const o of fg.children)if(o===c||o.isMesh&&o.material.isMeshBasicMaterial&&o.renderOrder===1)o.position.add(d);}   /* between the two levers */
   for(const c of cabG.children)c.visible=false;cabG.add(root);
-  const Q=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};const ey=EYE+CABV.dy;Q(0,[0,ey-.02,.04],0,-.29,.8);Q(1,[0,ey,-.06],0,-.04,1.12);Q(2,[0,ey-.09,-.28],0,-.56,1.12);Q(3,[0,ey,-.06],0,-.92,.86);Q(4,[0,ey+.12,.3],0,-.3,.72);Q(5,[.52,ey+.06,.2],.4,-.34,.74);
+  const Q=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};const ey=EYE+CABV.dy,ex=E[0];Q(0,[ex,ey-.02,.04],0,-.29,.8);Q(1,[ex,ey,-.06],0,-.04,1.12);Q(2,[ex,ey-.09,-.28],0,-.56,1.12);Q(3,[ex,ey,-.06],0,-.92,.86);Q(4,[ex,ey+.12,.3],0,-.3,.72);Q(5,[ex+.52,ey+.06,.2],.4,-.34,.74);
   CAB4.st='ok';LOOK.vm='';cabVDraw();}
 /* v222: the pillar follows the inside of the glass from its foot (with a small block) to the arch; rounded section 7 x 6 cm by eye from the photos */
 function cabVPillar(root,D,mat){const T=THREE,f=y=>{const t=Math.min(1,Math.max(0,(y-.09)/1.22)),a=Math.asin(PX222/1.09);return new T.Vector3(PX222,1.07+(.875-.82*Math.pow(t,1.36))*Math.cos(a),-y);},N=28,M=16,v=[],ix=[],p=new T.Vector3(),u=new T.Vector3(),n=new T.Vector3(),c=Math.asin(PX222/1.09);
@@ -3214,7 +3234,7 @@ function cabVPillar(root,D,mat){const T=THREE,f=y=>{const t=Math.min(1,Math.max(
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));q.setIndex(ix);q.computeVertexNormals();const m=mat.gray;for(const g of [q,new T.BoxGeometry(.13,.05,.1).translate(PX222,1.105,-1.235)]){const e=new T.Mesh(g,m);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;root.add(e);}}
 /* v222: the upright white line on the sill of both side windows, on the line from the driver's eye to the hanging target at the stop position (as cab4Mark of the N700 cabs) */
 function cabVMark(root,D){const T=THREE,E=CABV.eye,tz=E[2]-STOPM-.04,mk=(c,r,k)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.35});selfLit(q,k);cab4Neut(q);TRM.push(q);return q;},dk=mk(0x0c0d0f,.7,.15),wh=mk(0xffffff,.5,.42);
-  for(const sg of [1,-1]){const x=sg*1.0,z=E[2]+(tz-E[2])*Math.abs(x)/(1.75+STOPL);for(const [w,h,d,m,y] of [[.02,.075,.084,dk,0],[.026,.079,.013,wh,0]]){const e=new T.Mesh(new T.BoxGeometry(w,h,d),m);e.position.set(x,1.195+y,z);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;root.add(e);}}}
+  for(const sg of [1,-1]){const x=sg*1.0,z=E[2]+(tz-E[2])*(x-E[0])/(sg*(1.75+STOPL)-E[0]);for(const [w,h,d,m,y] of [[.02,.075,.084,dk,0],[.026,.079,.013,wh,0]]){const e=new T.Mesh(new T.BoxGeometry(w,h,d),m);e.position.set(x,1.195+y,z);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;root.add(e);}}}
 /* v222: ATO button on the desk between the master controller and the reverser (the real cab has none; place chosen by us). Same working as the green one of the N700 cabs: cab4AtoTap / cab4AtoStep */
 function cabVAto(root,D,mat){const T=THREE,o=new T.Group(),g=D.ato=new T.Group(),r=.021;o.position.set(.412,.80,-.045);o.rotation.x=-.95;root.add(o);
   const me=(q,m,par)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;par.add(e);return e;};
@@ -3245,17 +3265,19 @@ function cabVFrame(dt){cab4AtoStep(dt);cabVKnob(dt);const D=CAB4.d,T=THREE,R=Mat
  
 
 
-const WP5={x:.062,l:.05,a0:.07,a1:1.47,r0:.39,r1:.82};
+
+const WP5={x:.07,l:.04,a0:.12,a1:1.30,r0:.35,r1:.85,j:.60,o:t=>.024+.07*(.60-t)};
 function cabVTap(e){const D=CAB4.d;if(!D||!D.V||!D.monM)return false;const r=renderer.domElement.getBoundingClientRect(),c=new THREE.Raycaster();c.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);if(D.wkH&&c.intersectObject(D.wkH,false).length){$('lWip').click();return true;}if(!c.intersectObject(D.monM,false).length)return false;D.mr=!D.mr;auxT=0;return true;}
 function cabVWipe(w){const D=CAB4.d,T=THREE;let W=D.wp;
   if(!W){const V=[],I=[],Y=[],NY=60,pt=(a,y)=>{const t=Math.min(1,Math.max(0,(y-.09)/1.22));return [1.09*Math.sin(a),1.07+(.875-.82*Math.pow(t,1.36))*Math.cos(a),-y];};
     {let L=0,p=pt(0,1.3);Y.push([0,1.3]);for(let i=1;i<=NY;i++){const y=1.3-.9*i/NY,q=pt(0,y);L+=Math.hypot(p[1]-q[1],p[2]-q[2]);Y.push([L,y]);p=q;}}
-    const poly=(P,hw,h0,h1)=>{const b=V.length;P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],c=P[Math.min(P.length-1,i+1)],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1,nx=-(c[1]-a[1])/l*hw,ny=(c[0]-a[0])/l*hw;V.push([p[0]-nx,p[1]-ny,h0],[p[0]+nx,p[1]+ny,h0],[p[0]+nx,p[1]+ny,h1],[p[0]-nx,p[1]-ny,h1]);});
+    const poly=(P,hw0,h0,h1)=>{const b=V.length;P.forEach((p,i)=>{const hw=typeof hw0==='function'?hw0(i/(P.length-1)):hw0,a=P[Math.max(0,i-1)],c=P[Math.min(P.length-1,i+1)],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1,nx=-(c[1]-a[1])/l*hw,ny=(c[0]-a[0])/l*hw;V.push([p[0]-nx,p[1]-ny,h0],[p[0]+nx,p[1]+ny,h0],[p[0]+nx,p[1]+ny,h1],[p[0]-nx,p[1]-ny,h1]);});
       for(let i=0;i<P.length-1;i++)for(let k=0;k<4;k++){const a=b+i*4+k,c=b+i*4+(k+1)%4;I.push(a,c,a+4,c,c+4,a+4);}const z=b+(P.length-1)*4;I.push(b,b+2,b+1,b,b+3,b+2,z,z+1,z+2,z,z+2,z+3);},
       line=(t0,t1,o,n,hw,h0,h1)=>poly([...Array(n+1)].map((_,i)=>[t0+(t1-t0)*i/n,o]),hw,h0,h1);
-    for(const o of [-.016,.016])line(.01,.6,o,12,.0046,.022,.032);line(.56,.64,0,2,.024,.018,.036);line(.5,.71,0,5,.010,.020,.029);line(.09,.105,0,1,.019,.021,.031);
-    line(WP5.r0,WP5.r1,0,12,.0075,.011,.023);line(WP5.r0-.004,WP5.r1+.004,0,12,.0022,.001,.011);
-    poly([...Array(13)].map((_,i)=>{const a=-2.2+i/12*4.3;return [.05+.042*Math.cos(a),.022+.03*Math.sin(a)];}),.0028,.012,.018);   /* washer hose */
+    const J=WP5.j,bl=(t0,t1,n,hw,h0,h1)=>poly([...Array(n+1)].map((_,i)=>{const t=t0+(t1-t0)*i/n;return [t,WP5.o(t)];}),hw,h0,h1),rd=q=>Math.sqrt(Math.max(.06,1-Math.pow(2*q-1,4)));
+    line(.0,J+.012,0,16,q=>.0078-.0036*q,.026,.037);line(.0,.13,0,4,q=>.0125-.004*q,.020,.040);   /* arm, its thicker root */
+    poly([[J,-.009],[J,WP5.o(J)+.010]],.0130,.022,.039);bl(J-.030,J+.030,4,.0125,.016,.034);   /* bracket */
+    bl(WP5.r0+.03,WP5.r1-.03,16,q=>.0035+.0055*rd(q),.013,.026);bl(WP5.r0,WP5.r1,16,.0042,.010,.016);bl(WP5.r0-.004,WP5.r1+.004,16,.0020,.001,.011);
     for(const [R,h] of [[.029,.036],[.014,.044]]){const b=V.length,n=20;for(let i=0;i<n;i++){const a=i/n*6.2832;V.push([R*Math.cos(a),R*Math.sin(a),.002],[R*Math.cos(a),R*Math.sin(a),h]);}V.push([0,0,h],[0,0,.002]);for(let i=0;i<n;i++){const a=b+i*2,c=b+(i+1)%n*2;I.push(a,c,a+1,c,c+1,a+1,a+1,c+1,b+2*n,a,b+2*n+1,c);}}
     const q=new T.BufferGeometry(),N=V.length;q.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3));q.setIndex([...I,...I.map(i=>i+N)]);const m=new T.MeshStandardMaterial({color:0x1b1d20,roughness:.55,metalness:.2,envMap:ENVT,envMapIntensity:.4,side:T.DoubleSide});selfLit(m,.2);TRM.push(m);const e=new T.Mesh(q,m);e.frustumCulled=false;D.root.add(e);
     for(const n of ['wl','wr'])if(D.g[n])D.g[n].visible=false;W=D.wp={V,Y,pt,q,w:-1};}
@@ -3302,13 +3324,15 @@ function cabVKit(par){const T=THREE,B=new Map(),k={};
   return k;}
 function cabVPanel(root,D,mat){const T=THREE,an=Math.min(16,renderer.capabilities.getMaxAnisotropy()),K=cabVKit(root),F=CM4.kj,N=CM4.nu,R=Math.PI/180,mx=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z);
   const std=(c,r,m,o)=>{const q=new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m||0,side:T.DoubleSide,envMap:ENVT,envMapIntensity:.45},o));selfLit(q,.3);cab4Neut(q);TRM.push(q);D.mats.push(q);return q;};
-  const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.textBaseline='middle';g.textAlign='center';fn(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;return [g,t,c];};
+  const cv=(w,h,fn,keep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.textBaseline='middle';g.textAlign='center';fn(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;if(!keep)cvFree(t,1);return [g,t,c];};
   const rim=std(cvCol('#44667f'),.5,0,{envMapIntensity:.35}),mfr=std(cvCol('#56718c'),.55),blk=std(0x08090a,.5,0,{envMapIntensity:.22}),sat=std(0x0f1114,.42,0,{envMapIntensity:.25}),chr=std(0xd9dcdf,.14,1,{envMapIntensity:.9}),wht=std(0xf0eee6,.3),red=std(0xc01414,.28),drk=std(0x24282d,.55),gls=new T.MeshStandardMaterial({color:0xffffff,roughness:.05,metalness:0,transparent:true,opacity:.07,depthWrite:false,envMap:ENVT,envMapIntensity:.6});TRM.push(gls);
   const slt=new T.MeshBasicMaterial({color:0x050607,side:T.DoubleSide});
   /* blue see-through sun blind along the top of the windscreen (the model had a black board hanging there) */
   {const R0=[];for(let j=0;j<=6;j++){const u=j/6,r=[];for(let i=0;i<=48;i++){const s=-1+2*i/48,x=s*.43,y=1.712-.087*u-.10*s*s*(1-.45*u),z=-.42-.15*u+.05*s*s;r.push([x,y,z]);}R0.push(r);}
-    const q=K.grid(R0),bm=new T.MeshBasicMaterial({color:0x2a5f9c,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide});K.mesh(bm,q,5);const e=R0[6].map(p=>new T.Vector3(...p));K.mesh(std(0x3a4048,.5),new T.TubeGeometry(new T.CatmullRomCurve3(e),64,.0035,8));}
-  const live=(k,w,h)=>{const q=D[k]=cv(w,h,g=>{g.fillStyle='#05070a';g.fillRect(0,0,w,h);});return new T.MeshBasicMaterial({map:q[1],toneMapped:false});};
+    const q=K.grid(R0),bm=new T.MeshBasicMaterial({color:0x2a5f9c,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide});K.mesh(bm,q,5);const e=R0[6].map(p=>new T.Vector3(...p));const bar=std(0x3a4048,.5);K.mesh(bar,new T.TubeGeometry(new T.CatmullRomCurve3(e),64,.0035,8));
+     
+    K.mesh(bar,new T.TubeGeometry(new T.CatmullRomCurve3(R0[0].map(p=>new T.Vector3(p[0],p[1]+.003,p[2]))),64,.0065,12));const dk=std(0x1d2024,.5);for(const [r,l,x] of [[.021,.090,0],[.026,.020,-.030],[.026,.020,.030]])K.mesh(dk,new T.CylinderGeometry(r,r,l,36).rotateZ(Math.PI/2).translate(x,1.737,-.418));K.mesh(dk,new T.CylinderGeometry(.050,.050,.060,40).translate(0,1.790,-.418));}
+  const live=(k,w,h)=>{const q=D[k]=cv(w,h,g=>{g.fillStyle='#05070a';g.fillRect(0,0,w,h);},1);return new T.MeshBasicMaterial({map:q[1],toneMapped:false});};
   const at=(x,y,z)=>{const e=1e-3,n=new T.Vector3(-(PV.f(x+e,y)-PV.f(x-e,y))/(2*e),.2,1).normalize(),X=new T.Vector3(0,1,0).cross(n).normalize(),m=new T.Matrix4().makeBasis(X,n.clone().cross(X),n);m.setPosition(new T.Vector3(x,y,PV.f(x,y)).addScaledVector(n,z||0));return m;};
   const grp=m=>{const g=new T.Group();m.decompose(g.position,g.quaternion,g.scale);root.add(g);return g;};
   /* ---- face with its lettering; a hole for the recess ---- */
@@ -3366,8 +3390,9 @@ function cabVPanel(root,D,mat){const T=THREE,an=Math.min(16,renderer.capabilitie
   /* pocket watch on its holder */
   {const m=c(.1080,.9560,DP+.0090);K.put(sat,K.slab(.0400,.0440,.006,-.0095,.0005,.0016),m);const g=grp(m);cab4Watch(g,(par,q,mt,ro)=>{const e=new T.Mesh(q,mt);e.frustumCulled=false;if(mt.transparent)e.renderOrder=ro||5;else e.castShadow=e.receiveShadow=true;par.add(e);return e;},1);
     D.wat.position.set(0,0,0);D.wat.rotation.set(0,0,0);D.wat.scale.setScalar(.98);K.put(sat,K.slab(.0300,.0110,.003,-.0020,.0100,.0016),m.clone().multiply(mx(0,-.0285,0)));}
-  /* narrow red strip of four fields */
-  {const m=c(.1535,.9760,DP),cr=std(0x3d0a0c,.3);K.put(sat,K.slab(.0165,.1320,.004,0,.0070,.0014),m);for(let i=0;i<4;i++)K.put(cr,K.slab(.0100,.0265,.002,.0066,.0086,.0010),m.clone().multiply(mx(0,(1.5-i)*.0305,0)));}
+   
+  {const w=.0290,h=.1300,m=c(.1535,.9760,DP),n4=cabVForm().n/4,t=cv(512,2295,(g,W,H)=>{g.fillStyle='#0f131c';g.fillRect(0,0,W,H);g.lineJoin='round';const p=H/4.25,y0=H*.025;for(let u=4;u>0;u--){const y=y0+(4-u)*p,on=u<=n4;g.globalAlpha=on?1:.22;g.strokeStyle='#eef2f6';g.lineWidth=15;g.fillStyle='#15171b';g.beginPath();g.roundRect(48,y+30,205,p*.80,52);g.fill();g.stroke();g.fillStyle='#f4f6f8';g.font='700 135px '+N;g.fillText(String(u),150,y+30+p*.41);g.font='600 62px '+N;for(let k=0;k<4;k++)g.fillText((u*4-k)+' M',388,y+88+k*(p*.80-116)/3);}});
+    K.put(mfr,K.slab(w+.0016,h+.0016,.0022,0,.0046,.0008),m);const e=K.mesh(std(0xffffff,.5,0,{map:t[1],emissiveMap:t[1]}),K.cap(K.con(w,h,.0018,0,.0049),w,h).applyMatrix4(m));e.material.emissive.setRGB(.28,.28,.28);e.receiveShadow=true;}
   /* ---- push buttons and plates under the recess ---- */
   const btn=(m,k,cap)=>{k.put(chr,k.turn([[[.0150,0],[.0150,.0030],[.0143,.0044],[.0130,.0050]],[[.0130,.0050],[.0122,.0048],[.0118,.0036],[.0118,0]]],72),m);if(cap)k.put(wht,k.turn([[[.0113,0],[.0113,.0082],[.0107,.0096],[.0092,.0103],[.0050,.0107],[0,.0108]]],64),m);};
   {const m=at(-.1640,.8340);K.put(sat,K.slab(.1120,.0460,.005,-.004,.0060,.0016),m);for(const x of [-.0280,.0280])btn(m.clone().multiply(mx(x,0,.0056)),K,1);
@@ -3404,11 +3429,11 @@ function cabVLive(dt){const D=CAB4.d,R=Math.PI/180,m=G.met,a=(v,x)=>(130-260*cla
 
 
 
-const V224={F:[[-.655,1.02],[-.655,.72],[-.655,.44],[-.60,.20],[-.46,.085],[-.28,.053],[0,.046],[.26,.053],[.40,.10],[.53,.22],[.68,.315],[.86,.350],[1.12,.352]]};
+const V224={F:[[-.655,1.02],[-.655,.72],[-.655,.44],[-.60,.20],[-.46,.085],[-.28,.053],[0,.046],[.26,.053],[.40,.10],[.53,.22],[.68,.315],[.86,.350],[1.34,.352]]};
 const cvCol=(h,k)=>{const n=parseInt(h.slice(1),16),f=v=>Math.pow(v/255,2.2)*(k==null?.8:k);return new THREE.Color(f(n>>16),f(n>>8&255),f(n&255));};
 function cabVBody(root,D,mat){const T=THREE,K=cabVKit(root),an=Math.min(16,renderer.capabilities.getMaxAnisotropy()),F=CM4.kj,R=Math.PI/180;
   const std=(c,r,m,o)=>{const q=new T.MeshStandardMaterial(Object.assign({color:typeof c==='string'?cvCol(c):c,roughness:r,metalness:m||0,side:T.DoubleSide,envMap:ENVT,envMapIntensity:.35},o));selfLit(q,.3);cab4Neut(q);TRM.push(q);D.mats.push(q);return q;};
-  const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.textBaseline='middle';g.textAlign='center';fn(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;return t;};
+  const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.textBaseline='middle';g.textAlign='center';fn(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;cvFree(t);return t;};
   const top=std('#6f7a88',.62),pad=std('#34507f',.46,0,{envMapIntensity:.5}),con=std('#6b7c8c',.6),body=std('#7c8894',.68),drk=std('#15181c',.5),blk=std('#0b0c0e',.42),wht=std('#eceae2',.34),chr=std('#dfe2e5',.16,1,{envMapIntensity:.9}),blu=std('#3a5d8c',.5),bge=std('#b39a78',.6),red=std('#b5221c',.35),grn=std('#3f8f5a',.5),flr=std('#5c5e60',.95);
   /* polyline with rounded corners */
   const rp=(P,r,n)=>{const o=[P[0]];for(let i=1;i<P.length-1;i++){const a=P[i-1],b=P[i],c=P[i+1],la=Math.hypot(a[0]-b[0],a[1]-b[1]),lc=Math.hypot(c[0]-b[0],c[1]-b[1]),q=Math.min(Array.isArray(r)?r[i]:r,la*.49,lc*.49),s=b.map((v,k)=>v+(a[k]-v)*q/la),e=b.map((v,k)=>v+(c[k]-v)*q/lc);for(let j=0;j<=n;j++){const t=j/n;o.push(b.map((v,k)=>(1-t)*(1-t)*s[k]+2*t*(1-t)*v+t*t*e[k]));}}o.push(P[P.length-1]);return o;};
@@ -3416,13 +3441,13 @@ function cabVBody(root,D,mat){const T=THREE,K=cabVKit(root),an=Math.min(16,rende
   const sweep=(P,S,g)=>{const N=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],x=b[0]-a[0],z=b[1]-a[1],l=Math.hypot(x,z)||1;return [z/l*g,-x/l*g];});return K.grid(S.map(([d,y])=>P.map((p,i)=>[p[0]+N[i][0]*d,y,p[1]+N[i][1]*d])));};
   const cu=new T.CatmullRomCurve3(V224.F.map(p=>new T.Vector3(p[0],0,p[1])),false,'centripetal'),E=cu.getPoints(200).map(p=>[p.x,p.z]);
   /* ---- desk ---- */
-  {const s=new T.Shape([...E.map(p=>new T.Vector2(p[0],-p[1])),new T.Vector2(1.14,.66),new T.Vector2(-1.04,.66),new T.Vector2(-1.04,-1.02)]),q=new T.ShapeGeometry(s);q.rotateX(-Math.PI/2).translate(0,.7818,0);K.put(top,q);
+  {const s=new T.Shape([...E.map(p=>new T.Vector2(p[0],-p[1])),new T.Vector2(1.36,.66),new T.Vector2(-1.04,.66),new T.Vector2(-1.04,-1.02)]),q=new T.ShapeGeometry(s);q.rotateX(-Math.PI/2).translate(0,.7818,0);K.put(top,q);
     const el=[];for(let i=0;i<=28;i++){const a=i/28*Math.PI*2;el.push([-Math.cos(a)*.0235,.7655+Math.sin(a)*.0300]);}K.put(pad,sweep(E,el,1));
     K.put(body,sweep(E,rp([[.006,.744],[.020,.722],[.075,.664],[.200,.655]],.03,8),1));
     for(const x of [-.232,.232]){const p=E.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)&&b[1]<.2?b:a);K.put(blk,new T.CylinderGeometry(1,1,.0050,48).rotateZ(Math.PI/2).scale(1,.0306,.0241).translate(x,.7655,p[1]));}}
   /* ---- cabinets and foot well ---- */
-  {const U=rp([[-.700,1.04],[-.700,.27],[-.450,-.05],[-.395,-.60],[.365,-.60],[.365,-.045],[.560,.070],[.630,-.060],[1.04,.060]],[0,.05,.05,.03,.03,.02,.06,.04,0],8);K.put(body,sweep(U,[[0,.70],[0,.012]],1));K.put(drk,sweep(U,[[-.004,.030],[-.004,-.004]],1));
-    const fl=new T.PlaneGeometry(2.2,2.2).rotateX(-Math.PI/2).translate(0,.003,.10);K.put(flr,fl);}
+  {const U=rp([[-.700,1.04],[-.700,.27],[-.450,-.05],[-.395,-.60],[.365,-.60],[.365,-.045],[.560,.070],[.630,-.060],[1.04,.060],[1.28,.130]],[0,.05,.05,.03,.03,.02,.06,.04,.01,0],8);K.put(body,sweep(U,[[0,.70],[0,.012]],1));K.put(drk,sweep(U,[[-.004,.030],[-.004,-.004]],1));
+    const fl=new T.PlaneGeometry(2.9,2.2).rotateX(-Math.PI/2).translate(0,.003,.10);K.put(flr,fl);}
   const face=(p,o,tl)=>{const f=new T.Vector3(o[0],0,o[1]).normalize(),X=new T.Vector3(-f.z,0,f.x),n=f.clone().multiplyScalar(-Math.cos(tl||0));n.y=Math.sin(tl||0);const m=new T.Matrix4().makeBasis(X,n.clone().cross(X),n);m.setPosition(p[0],p[1],p[2]);return m;},on=(m,x,y,z)=>m.clone().multiply(new T.Matrix4().makeTranslation(x,y,z||0));
   const pic=(m,w,h,r,z,t,ro)=>{const e=K.mesh(std(new T.Color(1,1,1),ro||.55,0,{map:t}),K.cap(K.con(w,h,r,0,z),w,h).applyMatrix4(m));e.receiveShadow=true;return e;};
   const lab=(m,w,h,s,bg,fg)=>pic(m,w,h,.0008,.0012,cv(512,Math.round(512*h/w),(g,W,H)=>{g.fillStyle=bg||'#e8e6dc';g.fillRect(0,0,W,H);g.fillStyle=fg||'#15171a';let z=H*.74;g.font='700 '+z+'px '+F;const q=g.measureText(s).width;if(q>W*.9){z*=W*.9/q;g.font='700 '+z+'px '+F;}g.fillText(s,W/2,H/2+z*.05);}));
@@ -3434,11 +3459,11 @@ function cabVBody(root,D,mat){const T=THREE,K=cabVKit(root),an=Math.min(16,rende
   {const o=[-.32,-.25],n=Math.hypot(...o),f=[o[0]/n,o[1]/n],P=(t,y)=>face([-.700+.25*t-f[0]*.001,y,.27-.32*t-f[1]*.001],f);hnd(P(.42,.40));K.put(drk,K.slab(.0022,.60,.001,0,.0006,.0003),P(.86,.34));
     const g=[-.12,-.41],k=Math.hypot(...g),h=[.12/k*1,-.41/k],Q=(t,y)=>face([.63+.41*t-h[0]*.0012,y,-.06+.12*t-h[1]*.0012],h);hnd(Q(.36,.42));K.put(drk,K.slab(.0022,.60,.001,0,.0006,.0003),Q(.14,.34));}
   /* ---- left console: screen facet, switch facet ---- */
-  {const A=[-.560,-.300],B=[-.705,-.010],dy=.232,dd=.150,tl=Math.atan2(dd,dy),C=rp([A,B,[-.705,1.04]],.045,10).reverse(),sec=rp([[0,.776],[.004,.792],[.004+dd,.792+dy],[.50,1.036]],[0,.004,.028,0],10);K.put(con,sweep(C,sec,1));
+  {const A=[-.532,-.300],B=[-.677,-.010],dy=.222,dd=.150,tl=Math.atan2(dd,dy),C=rp([A,B,[-.677,1.04]],.045,10).reverse(),sec=rp([[0,.776],[.004,.792],[.004+dd,.792+dy],[.50,1.036]],[0,.004,.028,0],10);K.put(con,sweep(C,sec,1));
     const L=Math.hypot(dd,dy),fa=(a,o,s,v,z)=>{const q=(.004+dd*v/L);return face([a[0]+o[0]*q,.792+dy*v/L,a[1]+o[1]*q],o,tl).multiply(new T.Matrix4().makeTranslation(s,0,z||0));};
     const lx=B[0]-A[0],lz=B[1]-A[1],l=Math.hypot(lx,lz),o1=[-lz/l,lx/l],mid=[(A[0]+B[0])/2,(A[1]+B[1])/2],m=fa(mid,o1,-.006,.104);
     K.put(drk,K.frame(.236,.180,.010,.204,.150,.004,-.004,.0130,.0030,.0030),m);const s=K.mesh(new T.MeshStandardMaterial({color:0x010203,roughness:.12,metalness:0,envMap:ENVT,envMapIntensity:.5}),K.cap(K.con(.206,.152,.004,0,.0034),1,1).applyMatrix4(m));TRM.push(s.material);
-    const st=fa(mid,o1,-.006,.228);K.put(drk,K.slab(.200,.027,.004,-.003,.0040,.0014),st);for(let i=0;i<8;i++)K.put(wht,K.slab(.0165,.0150,.002,.003,.0078,.0016),on(st,(i-3.5)*.0232,0));
+    const st=fa(mid,o1,-.006,.218);K.put(drk,K.slab(.200,.027,.004,-.003,.0040,.0014),st);for(let i=0;i<8;i++)K.put(wht,K.slab(.0165,.0150,.002,.003,.0078,.0016),on(st,(i-3.5)*.0232,0));
     /* small plate: two knobs, key switch */
     const p=fa([B[0],.300],[-1,0],0,.138);K.put(std('#6f8296',.55),K.slab(.300,.205,.010,-.004,.0040,.0018),p);for(const sx of [-1,1])for(const sy of [-1,1])K.put(chr,K.turn([[[.0036,.0040],[.0034,.0052],[0,.0060]]],20),on(p,sx*.138,sy*.090));
     const knob=(m,par)=>{const k=par||K;k.put(blk,k.turn([[[.0195,0],[.0195,.0040],[.0180,.0056],[.0160,.0060]],[[.0150,.0060],[.0142,.0200],[.0130,.0222],[0,.0226]]],48),m);k.put(blk,k.slab(.0070,.0330,.0030,.0060,.0280,.0016),m);k.put(wht,k.slab(.0018,.0130,.0006,.0278,.0284,.0003),on(m,0,.0090));};
@@ -3448,7 +3473,7 @@ function cabVBody(root,D,mat){const T=THREE,K=cabVKit(root),an=Math.min(16,rende
       pic(on(p,-.006,-.034,.0041),.088,.0170,.001,.0004,cv(1056,204,(g,W,H)=>{g.fillStyle='#e8e6dc';g.fillRect(0,0,W,H);g.fillStyle='#15171a';g.font='700 130px '+F;['切','間','低','高'].forEach((s,i)=>g.fillText(s,W*(i+.5)/4,H/2+6));}));}
     {const q=on(p,-.095,-.040,.004);K.put(chr,K.turn([[[.0165,0],[.0165,.0050],[.0150,.0066],[.0100,.0070],[0,.0070]]],48),q);K.put(drk,K.slab(.0030,.0130,.0010,.0068,.0074,.0003),q);lab(on(p,-.095,-.006,.0042),.046,.0135,'鎖錠');}}
   /* ---- right box ---- */
-  {const A=[.570,-.470],B=[.592,-.262],C0=[1.04,-.205],P=rp([A,B,C0],.02,8),ty=1.012;K.put(con,sweep(P,rp([[0,.776],[.016,ty],[.034,ty+.001]],[0,.012,0],8),1));{const s=new T.Shape([[.556,.470],[.600,.228],[.618,.224],[1.06,.166],[1.06,.60],[.556,.60]].map(p=>new T.Vector2(...p))),q=new T.ShapeGeometry(s);q.rotateX(-Math.PI/2).translate(0,ty,0);K.put(con,q);}const o=[.057/.4516*1,-.448/.4516],l=Math.hypot(...o),f=[o[0]/l,o[1]/l],tl=.0677,at=(s,y,z)=>{const d=.016*(y-.776)/(ty-.776);return face([(B[0]+C0[0])/2-.020+f[0]*d,y,(B[1]+C0[1])/2-.0025+f[1]*d],f,tl).multiply(new T.Matrix4().makeTranslation(s,0,z||0));};
+  {const A=[.570,-.470],B=[.592,-.262],C0=[1.04,-.205],P=rp([A,B,[1.28,-.1745]],.02,8),ty=1.012;K.put(con,sweep(P,rp([[0,.776],[.016,ty],[.034,ty+.001]],[0,.012,0],8),1));{const s=new T.Shape([[.556,.470],[.600,.228],[.618,.224],[1.06,.166],[1.28,.137],[1.28,.60],[.556,.60]].map(p=>new T.Vector2(...p))),q=new T.ShapeGeometry(s);q.rotateX(-Math.PI/2).translate(0,ty,0);K.put(con,q);}const o=[.057/.4516*1,-.448/.4516],l=Math.hypot(...o),f=[o[0]/l,o[1]/l],tl=.0677,at=(s,y,z)=>{const d=.016*(y-.776)/(ty-.776);return face([(B[0]+C0[0])/2-.020+f[0]*d,y,(B[1]+C0[1])/2-.0025+f[1]*d],f,tl).multiply(new T.Matrix4().makeTranslation(s,0,z||0));};
     K.put(std('#8c97a1',.5),K.slab(.352,.098,.006,-.004,.0040,.0016),at(0,.952));const nm=['乗務員','車掌','連絡','放送','確認'];for(let i=0;i<5;i++){const x=(i-2)*.0640;btn(at(x,.974,.004),.0135);K.put(drk,K.slab(.0430,.0185,.002,.003,.0052,.0008),at(x,.934));lab(at(x,.934,.0046),.0370,.0135,nm[i],'#15181c','#e9e7dc');}
     K.put(blu,K.slab(.372,.026,.006,-.004,.0240,.0060),at(0,.886));K.put(bge,K.slab(.352,.070,.004,-.004,.0040,.0014),at(0,.832));
     for(let i=0;i<4;i++){const x=(i-1.5)*.0800,m=at(x,.842,.004);K.put(drk,K.turn([[[.0105,0],[.0105,.0030],[.0090,.0046],[.0050,.0052]]],32),m);const t=m.clone().multiply(new T.Matrix4().makeRotationX(.95));K.put(blk,K.turn([[[.0034,.002],[.0030,.0180],[.0050,.0200],[.0062,.0260],[.0060,.0330],[.0040,.0365],[0,.0372]]],28),t);}}
@@ -3488,16 +3513,17 @@ const _v224q=new THREE.Quaternion();
 
 /* v227: the same for the 16-car 500 series (W): car/i7w_NN.json + i7w_tex.json made by int227w.py; own end doors (one leaf off the middle, Green cars two), LED text displays, seat numbers are part of the model */
 /* v229: the N700A / N700a (car/i7a_NN.json + i7a_tex.json, int222.py) and the Kyushu through train N700-8000 R (car/i7r_NN.json + i7r_tex.json, int229r.py); cars that are alike share one file (I7AL) */
-const I7={c:new Map(),cur:null,u:{uL:{value:.74},uS:{value:new THREE.Color()},uM:{value:null},uA:{value:null},uP:{value:null},uN:{value:null},uY:{value:null}},m:null,ma:null,ms:null,sg:null,old:false,ty:'',tx:{},led:{}};
-const I7AL={4:2,6:2,12:2,14:2,13:5},i7Pre=t=>t==='W'?'w':t==='R'?'r':t==='S'?'s':'a',i7File=no=>'car/i7'+i7Pre(I7.ty)+'_'+String((I7.ty==='W'||I7.ty==='R'?0:I7AL[no])||no).padStart(2,'0')+'.json';
-const i7Want=()=>!TOHOKU&&!!SV&&SAVE.int222!==false&&(ONC()===16?/^[SWAa]$/.test(ownTy220()):ownTy220()==='R');
+/* v231: newest models of all sets, and the 500 series V of 8 cars (car/i7v_NN.json + i7v_tex.json, int227w.py ... V): cars 4-6 seats 2 + 2, car 8 with the children's driving seat; floors of the N700S / N700A are pictures now (254 / 251 aisle, 253 sides) */
+const I7={c:new Map(),cur:null,u:{uL:{value:.74},uS:{value:new THREE.Color()},uM:{value:null},uA:{value:null},uP:{value:null},uN:{value:null},uY:{value:null},uG:{value:new THREE.Vector2(1,0)}},m:null,ma:null,ms:null,sg:null,old:false,ty:'',tx:{},led:{}};
+const I7AL={4:2,6:2,12:2,14:2,13:5},i7Pre=t=>/[WRSV]/.test(t)?t.toLowerCase():'a',i7File=no=>'car/i7'+i7Pre(I7.ty)+'_'+String((/[WRV]/.test(I7.ty)?0:I7AL[no])||no).padStart(2,'0')+'.json';
+const i7Want=()=>!TOHOKU&&!!SV&&SAVE.int222!==false&&(ONC()===16?/^[SWAa]$/.test(ownTy220()):/^[RV]$/.test(ownTy220()));
 function i7On(){const c=I7.cur;return !!c&&c.no===cNo213()&&i7Want();}
 const i7Sg=()=>UPD?1:-1;   /* pax frame (x, z) = car frame (x, z) * i7Sg() */
 function i7Mats(){if(I7.m)return;const mk=tr=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,envMap:ENVT,envMapIntensity:.5,side:THREE.DoubleSide,transparent:tr,depthWrite:!tr});
     m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,I7.u);
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC;attribute vec4 aP;varying vec4 vIC;varying vec4 vIP;varying vec3 vIU;').replace('#include <begin_vertex>','#include <begin_vertex>\nvIC=aC;vIP=aP;vIU=vec3(uv,objectNormal.y);');
-      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vIC;varying vec4 vIP;varying vec3 vIU;uniform float uL;uniform vec3 uS;uniform sampler2D uM;uniform sampler2D uA;uniform sampler2D uP;uniform sampler2D uN;uniform sampler2DArray uY;')
-        .replace('#include <color_fragment>','float i7t=floor(vIP.x*255.+.5);vec3 i7c=vIC.rgb*vIC.rgb;if(i7t>251.5)i7c=i7t>253.5?texture2D(uA,vIU.xy).rgb:i7t>252.5?texture2D(uN,vIU.xy).rgb:texture2D(uP,vIU.xy).rgb;else if(i7t>249.5){vec3 q=i7t>250.5?texture2D(uA,vIU.xy).rgb:texture2D(uM,vIU.xy).rgb;i7c=i7t>250.5?q*2.1+.012:q;}else if(i7t>229.5)i7c=texture(uY,vec3(vIU.xy,i7t-230.)).rgb;diffuseColor.rgb=i7c;'+(tr?'diffuseColor.a=vIC.a;':''))
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vIC;varying vec4 vIP;varying vec3 vIU;uniform float uL;uniform vec3 uS;uniform sampler2D uM;uniform sampler2D uA;uniform sampler2D uP;uniform sampler2D uN;uniform vec2 uG;uniform sampler2DArray uY;')
+        .replace('#include <color_fragment>','float i7t=floor(vIP.x*255.+.5);vec3 i7c=vIC.rgb*vIC.rgb;if(i7t>251.5)i7c=i7t>253.5?texture2D(uA,vIU.xy).rgb:i7t>252.5?texture2D(uN,vIU.xy).rgb:texture2D(uP,vIU.xy).rgb;else if(i7t>249.5)i7c=i7t>250.5?texture2D(uA,vIU.xy).rgb:texture2D(uM,vIU.xy).rgb;else if(i7t>229.5)i7c=texture(uY,vec3(vIU.xy,i7t-230.)).rgb;if(i7t==251.||i7t==253.)i7c=i7c*uG.x+uG.y;diffuseColor.rgb=i7c;'+(tr?'diffuseColor.a=vIC.a;':''))
         .replace('#include <roughnessmap_fragment>','float roughnessFactor=vIP.z;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vIP.y;')
         .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nfloat i7e=i7t>229.5?0.:i7t/100.;float i7o='+(tr?'1.':'vIC.a')+';float i7n=gl_FrontFacing?vIU.z:vIU.z;vec3 i7l=vec3(1.,.968,.915)*uL*(.34+.66*i7o)*(.84+.16*i7n)+uS*vIP.w;reflectedLight.directDiffuse=vec3(0.);reflectedLight.directSpecular=vec3(0.);reflectedLight.indirectDiffuse=i7e>0.?vec3(0.):i7c*(1.-.75*vIP.y)*i7l;reflectedLight.indirectSpecular*=i7o*(.25+.75*min(1.,dot(uS,vec3(.4))));reflectedLight.indirectSpecular+=i7c*vIP.y*uL*.35*i7o;totalEmissiveRadiance+=i7c*i7e;');};
     m.customProgramCacheKey=()=>'i7s'+tr;return m;};
@@ -3529,10 +3555,15 @@ function i7RSign(e,s){const cl=i7Cls(e.no,s);return i7Plate(e,1536,95,g=>{g.fill
 function i7Free(e){if(e.g){paxG.remove(e.g);e.g.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.isInstancedMesh)m.dispose();});}if(!e.shared){if(e.M)e.M.dispose();if(e.A)e.A.dispose();}if(e.L)e.L.dispose();for(const x of e.X||[])x.dispose();}
 async function i7Tex(b){const im=new Image();im.src='data:image/png;base64,'+b;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;return t;}
 /* file -> header and unpacked data; a file with 'base' holds only the parts that differ from that car (i7w_slim.py) */
-async function i7Get(no){const r=await fetch(i7File(no));if(!r.ok)throw new Error('i7 '+r.status);const h=await r.json(),z=new Uint8Array(await (await fetch('data:application/octet-stream;base64,'+h.b64)).arrayBuffer());h.b64=null;const buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();if(!h.base)return [h,buf];const [H,B]=await i7Get(h.base);for(const p of h.parts){p.B=buf;H.parts[H.parts.findIndex(q=>q.n===p.n)]=p;}return [H,B];}
+/* v231: undo i7_pack.py (byte planes of zigzag differences), the same bytes as before come out */
+function i7Un(P,b){const s=new Uint8Array(b),B=new ArrayBuffer(Math.max(...P.map(p=>p.b[5]+p.ni*4)));let q=0;for(const p of P){const n=p.nv,m=p.ni;
+    for(let k=0;k<3;k++){const c=k<2?3:2,d=new Int16Array(B,p.b[k],n*c);for(let j=0;j<c;j++){let a=0,l=q+j*n,u=q+(c+j)*n;for(let i=j,e=n*c;i<e;i+=c){const z=s[l++]|s[u++]<<8;a+=(z>>1)^-(z&1);d[i]=a;}}q+=n*c*2;}
+    for(let k=3;k<5;k++){const d=new Uint8Array(B,p.b[k],n*4);for(let j=0;j<4;j++){let a=0;for(let i=j,e=n*4;i<e;i+=4){a+=s[q++];d[i]=a;}}}
+    const d=new Int32Array(B,p.b[5],m);for(let i=0;i<m;i++){const z=s[q+i]|s[q+m+i]<<8|s[q+2*m+i]<<16|s[q+3*m+i]<<24;d[i]=(z>>>1)^-(z&1);}q+=m*4;}return B;}
+async function i7Get(no){const r=await fetch(i7File(no));if(!r.ok)throw new Error('i7 '+r.status);const h=await r.json(),z=new Uint8Array(await (await fetch('data:application/octet-stream;base64,'+h.b64)).arrayBuffer());h.b64=null;const buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(b=>h.k?i7Un(h.parts,b):b);if(!h.base)return [h,buf];const [H,B]=await i7Get(h.base);for(const p of h.parts){p.B=buf;H.parts[H.parts.findIndex(q=>q.n===p.n)]=p;}return [H,B];}
 function i7Load(no){if(no<1||no>ONC()||I7.c.has(no))return;const e={no,g:null,t:performance.now(),st:'load'};I7.c.set(no,e);
-  (async()=>{const ty=I7.ty,tw=ty==='W',ta=ty==='A'||ty==='a',[h,buf0]=await i7Get(no);
-    i7Mats();if(tw){const x=await i7STex('w'),gr=h.meta.green;e.M=gr?x.s:x.m;e.A=gr?x.g:x.f;e.P=x.p;e.N=x.n;e.shared=true;}else if(ta){const x=await i7STex('a'),gr=h.meta.green;e.M=ty==='a'?(gr?x.kg:x.k):gr?x.mg:x.m;e.A=gr?x.ag:x.a;e.shared=true;}else if(ty==='R'){const x=await i7STex('r');e.M=x.n;e.A=x.n;e.P=x.p;e.N=x.n;e.Y=x.l;e.shared=true;}else{e.M=await i7Tex(h.tex.m);e.A=await i7Tex(h.tex.a);}if(I7.c.get(no)!==e)return;
+  (async()=>{const ty=I7.ty,tv=ty==='V',tw=ty==='W',ta=ty==='A'||ty==='a',[h,buf0]=await i7Get(no);
+    i7Mats();if(tv){const x=await i7STex('v'),q=h.meta;e.M=x[q.mt];e.A=x[q.ft];e.P=x.p;e.N=x.n;e.Y=x.l;e.shared=true;}else if(tw){const x=await i7STex('w'),gr=h.meta.green;e.M=gr?x.s:x.m;e.A=gr?x.g:x.f;e.P=x.p;e.N=x.n;e.shared=true;}else if(ta){const x=await i7STex('a'),gr=h.meta.green;e.M=ty==='a'?(gr?x.kg:x.k):gr?x.mg:x.m;e.A=gr?x.ag:x.a;e.N=gr?x.fg:x.f;e.shared=true;}else if(ty==='R'){const x=await i7STex('r');e.M=x.n;e.A=x.n;e.P=x.p;e.N=x.n;e.Y=x.l;e.shared=true;}else{const x=await i7STex('s'),gr=h.meta.green;e.M=gr?x.mg:x.m;e.A=gr?x.ag:x.a;e.N=gr?x.fg:x.f;e.shared=true;}if(I7.c.get(no)!==e)return;
     const g=new THREE.Group(),P={},S=h.scale,sg=i7Sg();e.h=h.meta;
     for(const p of h.parts){const buf=p.B||buf0,o=p.b,G=new THREE.BufferGeometry(),f=new Float32Array(p.nv*3),q=new Int16Array(buf,o[0],p.nv*3),w=new Int16Array(buf,o[2],p.nv*2),uv=new Float32Array(p.nv*2);for(let i=0;i<f.length;i++)f[i]=q[i]/32767*S[i%3];for(let i=0;i<uv.length;i++)uv[i]=w[i]/32767*(p.us||h.us);
       const d=new Int32Array(buf,o[5],p.ni),ix=new Uint32Array(p.ni);let a=0;for(let i=0;i<p.ni;i++){a+=d[i];ix[i]=a;}
@@ -3542,16 +3573,16 @@ function i7Load(no){if(no<1||no>ONC()||I7.c.has(no))return;const e={no,g:null,t:
     mesh('op');mesh('pq');mesh('al');mesh('sg');
     for(const n in P)if(/^[st]\d+$/.test(n)){const p=P[n].p,m=new THREE.InstancedMesh(P[n].G,n[0]==='t'?I7.ma:I7.m,p.r.length);p.r.forEach((i,k)=>{if(UPD)M.makeTranslation(0,0,T.rows[i]);else{M.makeRotationY(Math.PI);M.setPosition(2*p.cx,0,T.rows[i]);}m.setMatrixAt(k,M);});add(m,n);}   /* seats face the running direction */
     const pr=n=>{const q=new THREE.Group();q.add(new THREE.Mesh(P[n].G,I7.m));const a=new THREE.Mesh(P[n+'g'].G,I7.ma);a.renderOrder=6;q.add(a);q.children.forEach(m=>m.frustumCulled=false);g.add(q);return q;};
-    e.ed=[];e.gd=[];e.sd=[];const DL=T.w?(T.green?[['ed',-.25,-.49],['ef',.25,.49]]:[['ed',T.door[0],-.70]]):[['ed',T.door[0],2*T.door[1]+(T.green?-.06:.02)]];
+    e.ed=[];e.gd=[];e.sd=[];const DL=T.w?(T.green||T.lf===2?[['ed',-.25,-.49],['ef',.25,.49]]:[['ed',T.door[0],T.lf?(T.door[0]<-.1?-.88:-.99):-.70]]):[['ed',T.door[0],2*T.door[1]+(T.green?-.06:.02)]];
     for(const s of [-1,1]){const k=T.dk.find(d=>d.s===s),i=s*sg<0?0:1;e.ed[i]=k.wall?[]:DL.map(([n,x0,dx])=>{const D=pr(n);D.position.set(x0,0,T.ze[s<0?0:1]+s*.066);D.userData={x0,dx};return D;});if(!k.cab){const q=pr('gd');q.position.z=s*12.436;e.gd[i]=q;}
       if(k.ud!=null)for(const sx of [-1,1]){const q=pr('sd'),zd=k.L+s*k.ud;q.position.set(sx*1.60,0,zd);if(s>0)q.rotation.y=Math.PI;e.sd.push({q,s,sx,zd});}
       const L=T.lcd[s<0?0:1],W=T.w?.31:T.r?.495:ta?.512:.605,sign=(w,h,x,y,z,mt)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt);m.position.set(x,y,z);if(s>0)m.rotation.y=Math.PI;add(m,'lcd');};sign(2*W,L[2]-L[1],T.r?-s*.065:0,(L[1]+L[2])/2,L[0]-s*(T.r?.004:.002),T.w||T.r||ta?i7WLed(T.w?'W':T.r?'R':'A'):I7.lcd);
       if(T.r)sign(2.1,L[2]-L[1],0,(L[1]+L[2])/2,L[0]-s*.002,i7RSign(e,s));if(T.st){const q=T.st[s<0?0:1];sign(q[1]-q[0],q[3]-q[2],(q[0]+q[1])/2,(q[2]+q[3])/2,L[0]-s*.002,i7Stat(e,s));}}
     if(!T.w&&!T.r)i7Lbl(e,add);g.rotation.y=UPD?0:Math.PI;g.position.y=PFL;g.visible=false;paxG.add(g);e.g=g;e.st='ok';})().catch(x=>{e.st='none';console.warn('i7s',no,x);});}
-/* row number + seat letters on the edge of the luggage racks, over every row (A B C on +x) */
+/* row number + seat letters under the edge of the luggage racks, over every row (A B C on +x). v231: on the sloping underside of the new racks, 3 mm clear of it */
 function i7Lbl(e,add){const R=e.h.rows,gr=e.h.green,CW=384,CH=80,NC=4,c=document.createElement('canvas');c.width=CW*NC;c.height=CH*Math.ceil(R.length/2);const x=c.getContext('2d'),F='"Helvetica Neue","Segoe UI",Arial,sans-serif',p=[],u=[],ix=[];x.fillStyle='#23272d';x.textBaseline='middle';let k=0;
   R.forEach((z,i)=>{for(const sx of [1,-1]){const cx=(k%NC)*CW,cy=Math.floor(k/NC)*CH,t=gr?(sx>0?'A B':'C D'):(sx>0?(e.no===11&&(i===11||i===12)?'A B':'A B C'):'D E');x.font='700 62px '+F;x.textAlign='right';x.fillText(String(i+1),cx+130,cy+42);x.fillRect(cx+150,cy+12,4,56);x.font='600 54px '+F;x.textAlign='left';x.fillText(t,cx+174,cy+43);
-      const o=p.length/3,w=.168*sx,X=1.005*sx,u0=cx/c.width,u1=(cx+CW)/c.width,v1=1-cy/c.height,v0=1-(cy+CH)/c.height;p.push(X,1.893,z-w,X,1.893,z+w,X,1.963,z+w,X,1.963,z-w);u.push(u0,v0,u1,v0,u1,v1,u0,v1);ix.push(o,o+1,o+2,o,o+2,o+3);k++;}});
+      const o=p.length/3,w=.168*sx,X=1.128*sx,Y=1.2002*sx,u0=cx/c.width,u1=(cx+CW)/c.width,v1=1-cy/c.height,v0=1-(cy+CH)/c.height;p.push(Y,1.8232,z-w,Y,1.8232,z+w,X,1.8425,z+w,X,1.8425,z-w);u.push(u0,v0,u1,v0,u1,v1,u0,v1);ix.push(o,o+1,o+2,o,o+2,o+3);k++;}});
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));G.setIndex(ix);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();e.L=t;
   const m=add(new THREE.Mesh(G,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide})),'lbl');m.renderOrder=4;}
 function i7Drop(){if(I7.c.size<=3)return;const L=[...I7.c.values()].filter(e=>e!==I7.cur&&e.st!=='load'&&Math.abs(e.no-cNo213())>1).sort((a,b)=>a.t-b.t);for(const e of L){if(I7.c.size<=3)break;I7.c.delete(e.no);i7Free(e);}}
@@ -3564,7 +3595,7 @@ function i7Upd(){const want=i7Want(),no=cNo213();if(want){i7Type();i7Load(no);co
   else if(!ok&&I7.cur&&(!want||!e||e.st==='none')){I7.cur=null;I7.old=false;PXD.seatNo=-1;i7Seats(null);}
   for(const q of I7.c.values())if(q.g)q.g.visible=ok&&q===e;
   for(const m of paxG.children){const mine=ok&&I7.c.size&&[...I7.c.values()].some(q=>q.g===m),v=ok&&!mine?2:1;if(m.layers.mask!==v)m.traverse(k=>k.layers.mask=v);}
-  if(ok){I7.u.uM.value=e.M;I7.u.uA.value=e.A;I7.u.uP.value=e.P||null;I7.u.uN.value=e.N||null;I7.u.uY.value=e.Y||null;if(e.shared)i7WLed(e.h.w?'W':e.h.r?'R':'A');const d=SKY.day*(1-tunF)*(1-.45*WX.rain);I7.u.uS.value.setRGB(1.55*d+.02,1.68*d+.022,1.85*d+.03);i7Place(e);}
+  if(ok){I7.u.uM.value=e.M;I7.u.uA.value=e.A;I7.u.uP.value=e.P||null;I7.u.uN.value=e.N||null;I7.u.uY.value=e.Y||null;{const a=!e.h.w&&!e.h.r&&I7.ty!=='S';I7.u.uG.value.set(a?2.1:1,a?.012:0);}/* v231: the dark carpet of the N700A a little lighter */if(e.shared&&I7.ty!=='S')i7WLed(e.h.w?'W':e.h.r?'R':'A');const d=SKY.day*(1-tunF)*(1-.45*WX.rain);I7.u.uS.value.setRGB(1.55*d+.02,1.68*d+.022,1.85*d+.03);i7Place(e);}
   return ok;}
 /* seat views: the window seats of the row nearest to the middle, the aisle, the front end door */
 function i7Seats(e){const S=SEATS.pax;if(!I7.s0)I7.s0=S.map(q=>q.p.slice());S.forEach((q,i)=>{q.p[0]=I7.s0[i][0];q.p[1]=I7.s0[i][1];q.p[2]=I7.s0[i][2];});if(!e)return;const sg=i7Sg(),R=e.h.rows.map(z=>z*sg);let b=R[0];for(const z of R)if(Math.abs(z+1.36)<Math.abs(b+1.36))b=z;const gr=e.h.green||e.h.two,ax=gr?0:-e.h.door[0]*(UPD?-1:1),zf=Math.min(...e.h.ze.map(z=>z*sg)),zb=Math.max(...e.h.ze.map(z=>z*sg));
@@ -3575,7 +3606,7 @@ const i7End=(e,s)=>e.h.dk.find(d=>d.s===s);
 function i7Door(z){const e=I7.cur,s=Math.sign(z*i7Sg())||1,k=i7End(e,s);return k.ud==null?null:(k.L+s*k.ud)*i7Sg();}   /* side door centre (pax z) at the end z lies in */
 /* where one may walk (pax frame) */
 function i7OK(x,z){const e=I7.cur,sg=i7Sg(),cx=x*sg,cz=z*sg,s=cz>(e.h.ze[0]+e.h.ze[1])/2?1:-1,k=i7End(e,s),ze=e.h.ze[s<0?0:1],d=(cz-ze)*s,i=s*sg<0?0:1,ax=Math.abs(x);
-  if(e.h.mid!=null&&Math.abs(cz-e.h.mid)<.42)return ax<=.30;if(d<=-.24)return ax<=1.25;if(k.wall)return false;if(d<.34)return (e.h.door&&!e.h.green?Math.abs(cx-e.h.door[0])<=(e.h.two?.32:.23):ax<=.34)&&PXD.eo[i]>.75;const u=(cz-k.L)*s;
+  if(e.h.mid!=null&&Math.abs(cz-e.h.mid)<.42)return ax<=.30;if(I7.ty==='V'&&e.no===8&&cz<-3.7)return false;if(d<=-.24)return ax<=1.25;if(k.wall)return false;if(d<.34)return (e.h.door&&!e.h.green?Math.abs(cx-e.h.door[0])<=(e.h.two||e.h.lf?.32:.23):ax<=.34)&&PXD.eo[i]>.75;const u=(cz-k.L)*s;
   if(u>k.D-.24){const nx=PAXCAR+(i?1:-1);return !k.cab&&u<k.D+.7&&ax<=.34&&PXD.go[i]>.75&&nx>=0&&nx<ONC();}
   for(const [q,a,b] of k.sol)if(Math.sign(cx)===q&&ax>(I7.ty==='S'&&q<0&&e.no===7&&s<0&&a>1.5&&b-a>1.7?.22:.34)&&u>a-.2&&u<b+.2)return false;
   if(ax<=1.22)return true;return k.ud!=null&&Math.abs(u-k.ud)<=.30&&Math.sign(x)===PXD.side&&OWND>.95&&ax<=2.3;}
@@ -3839,7 +3870,7 @@ function buildCab(){CABREF.faces.length=0;
 
     const g=new THREE.Group();g.position.set(.115,.008,.066);    g.rotation.x=Math.PI/2;PB.add(g);const capM=new THREE.MeshBasicMaterial({color:0xd9dcdf});const cap=new THREE.Mesh(new THREE.CylinderGeometry(.0118,.0128,.012,28),capM);cap.position.y=.009;g.add(cap);
     const hit=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.01;g.add(hit);CFM={g,cap,capM,hit,need:false,t:-9};}    
-  buildPax();if(!TOHOKU){if(typeof cab4Load==='function')cab4Load();else cabBlend();}
+  buildPax();if(!TOHOKU){if(typeof cab4Load==='function'){cvLost();cab4Load();}else cabBlend();}
 }
 /* 右のモニタ(1枚。運転曲線: 制限・ATCパターン・計画・実績と勾配)と、机の上のスタフ(行路表) */
 const RCH=[];
@@ -4745,10 +4776,11 @@ function stKitBuild(st){const k=st.km*1000,c=st.cfg,ud=STK.userData;pathAt(k);ud
   let ei=0;for(const l in EG){if(!ud.eg[ei])ud.eg[ei]={ga:ud.mk(),gb:ud.mk()};const g=ud.eg[ei++];g.lat=+l;g.nv=EG[l].nv;g.out=EG[l].out;g.go=0;g.w=EG[l].w||N7GW;set(g.ga,EG[l].A);set(g.gb,EG[l].B);}for(;ei<ud.eg.length;ei++){ud.eg[ei].ga.visible=ud.eg[ei].gb.visible=false;ud.eg[ei].lat=null;}}
 /* v222: moves the corners of the platform-door leaves (o = 0 shut .. 1 open); written only while the opening changes */
 function leafGo222(m,o){const L=m.userData.lv;if(L&&L.o!==o){L.o=o;const A=m.geometry.attributes.position,a=A.array,p=L.p,v=L.v;for(let i=0,k=0;i<p.length;i+=3,k+=4){const d=Math.min(o*v[k+2],v[k+3]);a[i]=p[i]+v[k]*d;a[i+2]=p[i+2]+v[k+1]*d;}A.needsUpdate=true;}if(m.userData.gl)leafGo222(m.userData.gl,o);}
-const leafEs222=o=>o*o*(3-2*o),leafSt222=(g,to,dt)=>{g.go=to>g.go?Math.min(to,g.go+dt/2.6):Math.max(to,g.go-dt/2.6);const o=leafEs222(g.go);leafGo222(g.ga,o);leafGo222(g.gb,o);};
+let CLS231=2.6;   /* v231: seconds the leaves take to shut (JR West 5.6-7.3 s on videos: 5.2 here, the same as the buzzer) */
+const leafEs222=o=>o*o*(3-2*o),leafSt222=(g,to,dt)=>{g.go=to>g.go?Math.min(to,g.go+dt/2.6):Math.max(to,g.go-dt/CLS231);const o=leafEs222(g.go);leafGo222(g.ga,o);leafGo222(g.gb,o);};
 function stKitUpdate(s,cx,cy,cz,dt){let st=null;for(const t of ST){const k=t.km*1000;if(k+720>s&&k-2600<s){st=t;break;}}
   if(!st||!st.cfg||!st.cfg.pl){if(STK)STK.visible=false;HO.stHn.value=0;return;}if(!STK)stKitInit();if(!STP.st)stpLoad();const ud=STK.userData;if(ud.st!==st||ud.ox!==st.cfg.ox||ud.o8!==((OWN8()||OWNW())&&SV.ser)){stKitBuild(st);ud.ox=st.cfg.ox;ud.o8=(OWN8()||OWNW())&&SV.ser;}
-  STK.visible=true;STK.position.set(ud.x-cx,ud.y-cy,ud.z-cz);{const H=ud.holes||[];HO.stHo.value.copy(STK.position);if(HO.stN!==H){HO.stN=H;H.forEach((h,i)=>{HO.stHa.value[i].set(h[0],h[1],h[2],h[3]);HO.stHb.value[i].set(h[4],h[5],h[6],0);});}HO.stHn.value=H.length;}
+  CLS231=gk231(st)>1?5.2:2.6;STK.visible=true;STK.position.set(ud.x-cx,ud.y-cy,ud.z-cz);{const H=ud.holes||[];HO.stHo.value.copy(STK.position);if(HO.stN!==H){HO.stN=H;H.forEach((h,i)=>{HO.stHa.value[i].set(h[0],h[1],h[2],h[3]);HO.stHb.value[i].set(h[4],h[5],h[6],0);});}HO.stHn.value=H.length;}
   if(ESC.tex)ESC.tex.offset.y=(performance.now()/1000*.5/.4)%1;   /* escalator steps run at 0.5 m/s */
   const open=G.mode==='run'&&G.atStation===st&&(G.door==='open'||G.door==='opening')?1:0;if(!TOHOKU)leafSt222(ud,open,dt);else{ud.go+=(open-ud.go)*Math.min(1,dt*1.6);const d=ud.go*(N7GW-.08);ud.ga.position.set(-ud.ax*d,0,-ud.az*d);ud.gb.position.set(ud.ax*d,0,ud.az*d);}
   for(const g of ud.eg){if(g.lat==null)continue;let o=0;if(OTD.st===st)for(const q of OTD.L)if(Math.abs(Math.abs(q[0]-g.lat)-1.75)<.6&&!(g.nv&&q[2]==='V')&&!(g.out&&n7Is8(q[2])))o=Math.max(o,q[1]>.02?1:0);if(!TOHOKU){leafSt222(g,o,dt);continue;}g.go+=(o-g.go)*Math.min(1,dt*1.6);const d2=g.go*(g.w-.08);g.ga.position.set(-ud.ax*d2,0,-ud.az*d2);g.gb.position.set(ud.ax*d2,0,ud.az*d2);}
@@ -5467,7 +5499,7 @@ function ph185Mat(mat,m,geo,N){if(SANYO&&!m.syn){const A=new Float32Array((N+1)*
 function ph185Hi(m){if(OFF192.on||m.hi||m.cm||m.far||m.z!==17||m.dead)return;const base=m.mesh?m.mesh.material.map&&m.mesh.material.map.image:m.img;if(!base)return;m.hi=1;RM.hiN=(RM.hiN||0)+1;
   const im4=[],ok=[0,0,0,0];let left=4,fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(to);RM.hiN--;for(const im of im4)im.onload=im.onerror=null;const n=ok.reduce((a,b)=>a+b,0);if(m.dead)return;if(!n){m.hi=3;RM.hiNg=(RM.hiNg||0)+1;return;}
     const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');if(n<4)g.drawImage(base,0,0,512,512);for(let q=0;q<4;q++)if(ok[q])g.drawImage(im4[q],(q&1)*256,(q>>1)*256,256,256);
-    m.hi=2;RM.hiOk=(RM.hiOk||0)+1;if(!m.mesh){m.hiImg=cv;if(m.img)m.img=cv;return;}const mt=m.mesh.material,old=mt.map,tex=new THREE.Texture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;mt.map=tex;if(old)old.dispose();};
+    m.hi=2;RM.hiOk=(RM.hiOk||0)+1;if(!m.mesh){m.hiImg=cv;if(m.img)m.img=cv;return;}const mt=m.mesh.material,old=mt.map,tex=new THREE.Texture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;if(!TOHOKU)cvFree(tex);mt.map=tex;if(old)old.dispose();};
   const to=setTimeout(end,9000);
   for(let q=0;q<4;q++){const im=new Image();im4.push(im);im.crossOrigin='anonymous';im.onload=()=>{ok[q]=1;if(--left===0)end();};im.onerror=()=>{if(--left===0)end();};
     im.src='https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/18/'+(m.x*2+(q&1))+'/'+(m.y*2+(q>>1))+'.jpg';}}
@@ -5602,7 +5634,7 @@ function rmNrm205(geo){const p=geo.attributes.position.array,I=geo.index.array;l
 function rmMeshZ(m,B){const {cK,N,pos,uv}=B;
   const idx=rmIxF205(N);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(new THREE.BufferAttribute(idx,1));
-  geo.setAttribute('aKt',new THREE.BufferAttribute(cK,1,true));rmNrm205(geo);if(!TOHOKU&&!m.far&&!(N&1)&&!RMIX203.off){let cut=false;for(let i=0;i<cK.length;i++)if(cK[i]){cut=true;break;}RMIX203.n++;if(!cut){RMIX203.c++;geo.setIndex(new THREE.BufferAttribute(rmIx203(N),1));}}const tex=new THREE.Texture(m.img);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;m.img=null;
+  geo.setAttribute('aKt',new THREE.BufferAttribute(cK,1,true));rmNrm205(geo);if(!TOHOKU&&!m.far&&!(N&1)&&!RMIX203.off){let cut=false;for(let i=0;i<cK.length;i++)if(cK[i]){cut=true;break;}RMIX203.n++;if(!cut){RMIX203.c++;geo.setIndex(new THREE.BufferAttribute(rmIx203(N),1));}}const tex=new THREE.Texture(m.img);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;if(!TOHOKU&&m.hi)cvFree(tex);m.img=null;
   const mat=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});mat.onBeforeCompile=m.far?(m.syn?rmPCF:rmPF):m.syn?rmPC:rmPN;mat.customProgramCacheKey=m.far?(m.syn?()=>'rmCMF':()=>'rmFar'):m.syn?()=>'rmCM':()=>'rmNear';       /* both patches come from one function, so three.js would take them for the same program and give the near tiles the far shader */ph185Mat(mat,m,geo,N);mat.color.setScalar(RM.dim<0?1.15:RM.dim*1.15);
   m.mesh=new THREE.Mesh(geo,mat);m.mesh.renderOrder=m.far?-2:-1;RM.grp.add(m.mesh);
   for(const w of RM.wt.values())rmBedFit(m,w);if(!m.far){const so=new THREE.Mesh(geo,rmShMat());so.receiveShadow=true;so.renderOrder=-1;m.mesh.add(so);m.so=so;}}   /* v172: building shadows on the photo ground: a ShadowMaterial copy of the tile (only the shadowed part, darkened) */
@@ -5624,7 +5656,7 @@ function rmLoadTile(map,z,x,y,k,far){const m={z,x,y,far,lat0:rmLat(y+.5,z),lon0:
 const RM_HI=670;/* v185: was 450 */    
 function rmHi(m){if(m.hi||m.cm||m.far||m.z!==17||m.dead)return;m.hi=1;RM.hiN=(RM.hiN||0)+1;   // the 4 z18 tiles of this z17 tile in one 512 px texture; online only, stays z17 if any of them is missing
   const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');let left=4,bad=false;
-  const done=()=>{if(m.dead)return;m.hi=2;RM.hiOk=(RM.hiOk||0)+1;if(!m.mesh){m.hiImg=cv;if(m.img)m.img=cv;return;}const mt=m.mesh.material,old=mt.map,tex=new THREE.Texture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;mt.map=tex;if(old)old.dispose();};
+  const done=()=>{if(m.dead)return;m.hi=2;RM.hiOk=(RM.hiOk||0)+1;if(!m.mesh){m.hiImg=cv;if(m.img)m.img=cv;return;}const mt=m.mesh.material,old=mt.map,tex=new THREE.Texture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.needsUpdate=true;if(!TOHOKU)cvFree(tex);mt.map=tex;if(old)old.dispose();};
   for(let j=0;j<2;j++)for(let i=0;i<2;i++){const im=new Image();im.crossOrigin='anonymous';
     im.onload=()=>{if(bad)return;g.drawImage(im,i*256,j*256,256,256);if(--left===0){RM.hiN--;done();}};
     im.onerror=()=>{if(bad)return;bad=true;RM.hiN--;RM.hiNg=(RM.hiNg||0)+1;};
@@ -7271,7 +7303,7 @@ function render(dt){
   // 上り列車
   if(G.mode==='run'&&!G.paused){const gdt=dt*SAVE.accel;
     if(!UP.on){UP.next-=gdt;if(UP.next<=0&&!upAllowed(s))UP.next=4;if(UP.next<=0){UP.on=true;if(!TOHOKU)UPS.ty=n7Any();UP.s=s+2300;UP.cons=pickCons(UP.s);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.v=Math.min(limitAt(UP.s),TOHOKU?(UP.cons.length>1||UP.cons[0][0]==='E5'?320:UP.cons[0][0]==='E6'?320:275):SANYO?UPS.ty==='V'||UPS.ty==='E'?285:300:270)/3.6*.97;UP.next=35+Math.random()*80;UP.whoosh=false;}}
-    else{UP.s-=UP.v*gdt;{const vs=TOHOKU?s:(VS||s);if(!UP.whoosh&&UP.s+n7H8(UPS.ty)<vs+90){UP.whoosh=true;sfxWhoosh(G.v+UP.v,TOHOKU?0:(UP.s+404.7-n7H8(UPS.ty)-vs)/(G.v+UP.v)/SAVE.accel);}}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}    
+    else{UP.s-=UP.v*gdt;{const pv=pf231(),vs=TOHOKU?s:pv?STW.s:(VS||s),rv=(pv?0:G.v)+UP.v;if(!UP.whoosh&&UP.s+n7H8(UPS.ty)<vs+90){UP.whoosh=true;sfxWhoosh(rv,TOHOKU?0:(UP.s+404.7-n7H8(UPS.ty)-vs)/rv/SAVE.accel);}}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}    
   updateParked(s);
   if(!TOHOKU)sanUpd(s);
   if(SKL&&skCars)skUpdate(s,G.mode==='run'&&!G.paused?dt*SAVE.accel:0);
@@ -7287,11 +7319,16 @@ function render(dt){
     upCars.instanceMatrix.needsUpdate=true;if(N7.ok)n7Put(UPS,UP.s+202.35,upLatAt,false);else carbSet(UPS);noseM(upNose,UP.s,upLatAt,Math.PI);if(upCars.userData.tail)noseM(upCars.userData.tail,UP.s+NCAR*25,upLatAt,0);}   /* v78: the far end of an oncoming train has its nose too */
   // すれ違い・追い抜きの音: 編成が真横にいるあいだ続く
   {let lv=0,pan=0,hz=4;const run=G.mode==='run'&&!G.paused;
-    const sv9=TOHOKU?s:(VS||s);   /* v203: where the listener sits (car of the passenger view), not the head of the train */
-    if(run&&!TOHOKU)for(const w of UPW.on){if(w.v<.5)continue;const rel=G.v+w.v;if(!w.q.wh&&rel>40&&w.lo<sv9+90&&w.hi>sv9){w.q.wh=1;sfxWhoosh(rel,(w.hi-sv9)/rel/SAVE.accel);}
+    const pv=pf231(),ov=pv?0:G.v,sv9=TOHOKU?s:pv?STW.s:(VS||s);   /* v231: standing on the platform the listener does not move (ov 0) *//* v203: where the listener sits (car of the passenger view), not the head of the train */
+    let pw=0;if(pv){const d=sv9-s,dx=d>0?d:Math.max(0,s-OKB()-ONC()*25-sv9),nr=1/(1+Math.pow(dx/14,1.7)),q=clamp(G.v/90,.1,1);   /* own train: the same numbers as for any other train beside the listener, falling off before its head and behind its tail */
+      if(STW.ws!==STW.st||d>Math.max(160,G.v*2)){STW.ws=STW.st;STW.wh=d<0;}
+      if(run&&!STW.wh&&d<G.v*.6){STW.wh=true;if(G.v>14)sfxWhoosh(G.v,(d+OKB()+ONC()*25)/G.v/SAVE.accel);}
+      if(run&&G.v>6){lv=q*(.4+.6*clamp(G.v/90,0,1))*nr;pan=(plat(sv9)-STW.lat)*STW.sg>=0?.35:-.35;hz=G.v/25;}
+      if(AE&&AE.own){pw=1/(1+Math.pow(Math.hypot(dx,3)/13,1.7));AE.own(pw,pw*(1-clamp((G.v*3.6-70)/60,0,1)));}}else if(AE&&AE.own)AE.own(1,1);
+    if(run&&!TOHOKU)for(const w of UPW.on){if(w.v<.5)continue;const rel=ov+w.v;if(!w.q.wh&&rel>40&&w.lo<sv9+90&&w.hi>sv9){w.q.wh=1;sfxWhoosh(rel,(w.hi-sv9)/rel/SAVE.accel);}
       if(w.lo<sv9&&w.hi>sv9){const k=clamp(rel/90,0,1),l2=Math.max(Math.min(.25,.013*rel),k*(.4+.6*k));if(l2>lv){lv=l2;pan=.7;hz=rel/25;}}}
-    if(run&&UP.on&&UP.s+n7H8(UPS.ty)<sv9&&UP.s+(TOHOKU?UP.len||TLEN:404.7-n7H8(UPS.ty))>sv9){const rel=G.v+UP.v;lv=clamp(rel/150,.1,1);lv=lv*(.35+.65*lv);pan=.7;hz=rel/25;}
-    if(run)for(const tr of TRF.vis){const rel=Math.abs(G.v-tr.v),dl=trfLat(tr,s)-pl0,h8=SANYO?n7H8(n7Ty(tr)):0;if(tr.s-(TOHOKU?TLEN:398-h8)<sv9&&tr.s+(TOHOKU?0:6-h8)>sv9&&rel>6&&Math.abs(dl)<16&&(TOHOKU||tr.v>=2||G.v<2)){const l2=clamp(rel/90,.1,1)*(.4+.6*clamp(rel/90,0,1));if(l2>lv){lv=l2;pan=dl>=0?.7:-.7;hz=rel/25;}}}
+    if(run&&UP.on&&UP.s+n7H8(UPS.ty)<sv9&&UP.s+(TOHOKU?UP.len||TLEN:404.7-n7H8(UPS.ty))>sv9){const rel=ov+UP.v;lv=clamp(rel/150,.1,1);lv=lv*(.35+.65*lv);pan=.7;hz=rel/25;}
+    if(run)for(const tr of TRF.vis){const rel=Math.abs(ov-tr.v),dl=pv?trfLat(tr,sv9)-STW.lat:trfLat(tr,s)-pl0,h8=SANYO?n7H8(n7Ty(tr)):0;if(tr.s-(TOHOKU?TLEN:398-h8)<sv9&&tr.s+(TOHOKU?0:6-h8)>sv9&&rel>6&&Math.abs(dl)<16&&(TOHOKU||tr.v>=2||ov<2)){const l2=clamp(rel/90,.1,1)*(.4+.6*clamp(rel/90,0,1));if(l2>lv){lv=l2;pan=dl>=0?.7:-.7;hz=rel/25;}}}
     if(AE&&AE.pass)AE.pass(tunF>.5?lv*1.25:lv,pan,hz);
     if(AE&&AE.stn){ const sd=run&&TOHOKU?stDiv(s):null,k=sd?clamp(G.v/78,0,1)*sd[1]:0;AE.stn(k*k*(.25+.75*k),G.v/10);}}
   }
@@ -7399,9 +7436,10 @@ function buildAudio(ctx){
   const dest=ctx.destination,bus=ctx.createGain(),shelf=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor(),out=ctx.createGain();
   shelf.type='highshelf';shelf.frequency.value=4200;shelf.gain.value=-6;lp.type='lowpass';lp.frequency.value=8500;lp.Q.value=.5;
   comp.threshold.value=-22;comp.knee.value=16;comp.ratio.value=5;comp.attack.value=.006;comp.release.value=.3;out.gain.value=0;
-  bus.connect(shelf);shelf.connect(lp);lp.connect(comp);comp.connect(out);if(TOHOKU)out.connect(dest);else{const h=ctx.createGain(),ws=ctx.createWaveShaper(),cv=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i/2048-1)*3,a=Math.abs(x);cv[i]=Math.sign(x)*(a<.75?a:.75+.24*Math.tanh((a-.75)/.24));}ws.curve=cv;h.gain.value=1/3;out.connect(h);h.connect(ws);ws.connect(dest);}   /* v200: above .75 the peaks are rounded off instead of cut (tunnel boom + bell + horn at full volume) */
+   
+  const ownA=ctx.createGain(),ownB=ctx.createGain(),xb=TOHOKU?bus:shelf;bus.connect(ownA);ownA.connect(shelf);shelf.connect(lp);lp.connect(comp);comp.connect(out);if(TOHOKU)out.connect(dest);else{const h=ctx.createGain(),ws=ctx.createWaveShaper(),cv=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i/2048-1)*3,a=Math.abs(x);cv[i]=Math.sign(x)*(a<.75?a:.75+.24*Math.tanh((a-.75)/.24));}ws.curve=cv;h.gain.value=1/3;out.connect(h);h.connect(ws);ws.connect(dest);}   /* v200: above .75 the peaks are rounded off instead of cut (tunnel boom + bell + horn at full volume) */
     
-   let rbus=bus,wind=null;if(!TOHOKU){rbus=ctx.createGain();rbus.gain.value=RVOL;const s2=ctx.createBiquadFilter(),l2=ctx.createBiquadFilter(),c2=ctx.createDynamicsCompressor();s2.type='highshelf';s2.frequency.value=4200;s2.gain.value=-6;l2.type='lowpass';l2.frequency.value=8500;l2.Q.value=.5;c2.threshold.value=-10;c2.knee.value=8;c2.ratio.value=8;c2.attack.value=.004;c2.release.value=.25;rbus.connect(s2);s2.connect(l2);l2.connect(c2);c2.connect(out);
+   let rbus=bus,wind=null;if(!TOHOKU){rbus=ctx.createGain();rbus.gain.value=RVOL;const s2=ctx.createBiquadFilter(),l2=ctx.createBiquadFilter(),c2=ctx.createDynamicsCompressor();s2.type='highshelf';s2.frequency.value=4200;s2.gain.value=-6;l2.type='lowpass';l2.frequency.value=8500;l2.Q.value=.5;c2.threshold.value=-10;c2.knee.value=8;c2.ratio.value=8;c2.attack.value=.004;c2.release.value=.25;rbus.connect(s2);s2.connect(l2);l2.connect(c2);c2.connect(ownB);ownB.connect(out);
       /* v201 wind along the body (synthesized, level and timbre estimated). Level with the cube of the speed and pitch in step with the speed, as noise made by an air flow does. Left and right are different noise (wide), both waver slowly like gusts.
          Until now the wind layers were turned down to .18 as soon as the running recordings were there, so the wind could hardly be heard */
       wind={g:ctx.createGain(),lp:ctx.createBiquadFilter(),b:[],h:[]};wind.g.gain.value=0;wind.lp.type='lowpass';wind.lp.frequency.value=6000;wind.lp.Q.value=.5;const mg=ctx.createChannelMerger(2),pk=makeNoise(ctx,'pink',5,71),gb=ctx.createBuffer(1,160000,8000),gd=gb.getChannelData(0);
@@ -7481,7 +7519,7 @@ function buildAudio(ctx){
   const sfx0=gain(1);
   if(smp){sfx0.connect(comp);const eqIn=filt('highpass',45,.6),eqHS=filt('highshelf',220),eqLP=filt('lowpass',9000,.5);eqHS.gain.value=10;eqIn.connect(eqHS);eqHS.connect(eqLP);eqLP.connect(rbus);LP.eq=eqLP;LP.eqIn=eqIn;   // the running recordings are mostly below 200 Hz, which the iPad speaker barely plays: lift the part above it
     for(const k of ['run0','run1','run2','motor0','motor1','motor2','motor3','motor4','motor5','flange0','rub','loop']){const b=smp[k];if(!b)continue;const s=ctx.createBufferSource(),g=gain(0);s.buffer=b;s.loop=true;s.start(0,(k.length*1.7)%b.duration);s.connect(g);g.connect(k.startsWith('run')?eqIn:bus);LP[k]={s,g,b};}}
-  const E={ctx};let n700R=null;   /* v221: traction sound of the N700-8000 R sets (src/n700r221.js), made when such a train is first driven. Recordings with permission can replace it: window.N700R_AUTHORIZED_LOOPS=[{mode:'power'|'regen',kmh,buffer}] before that */
+  const E={ctx,own(a,b){P(ownA.gain,a,.1);P(ownB.gain,b,.1);if(E.ann)P(E.ann.gain,a>=1?1:0,.1);},ownG:[ownA,ownB]};let n700R=null;   /* v221: traction sound of the N700-8000 R sets (src/n700r221.js), made when such a train is first driven. Recordings with permission can replace it: window.N700R_AUTHORIZED_LOOPS=[{mode:'power'|'regen',kmh,buffer}] before that */
   const LG=(k,rms,rate,tc)=>{const l=LP[k];if(!l)return;l.g.gain.setTargetAtTime(rms/l.b.rms,ctx.currentTime,tc||.15);l.s.playbackRate.setTargetAtTime(rate||1,ctx.currentTime,.15);};
   const LGA=(k,g,rate)=>{const l=LP[k];if(!l)return;l.g.gain.setTargetAtTime(g,ctx.currentTime,.12);l.s.playbackRate.setTargetAtTime(rate,ctx.currentTime,.15);};
   const start=(b,lev,dest)=>{const s=ctx.createBufferSource(),g=gain(lev);s.buffer=b;s.connect(g);g.connect(dest||sfx0);s.start(ctx.currentTime+.01);return {s,g};};
@@ -7580,6 +7618,15 @@ function buildAudio(ctx){
     [[1/3,70,.4],[2/3,75,.4],[1,79,.4],[4/3,82,.4],[5/3,87,.4],[2,91,1.5],[3.5,89,.5],[4,89,.75],[4.75,87,.25],[5,87,.4],[16/3,86,.4],[17/3,84,.4],[6,84,1.3],
      [25/3,62,.4],[26/3,65,.4],[9,70,.4],[28/3,74,.4],[29/3,77,.4],[10,86,1.5],[11.5,84,.5],[12,84,.75],[12.75,82,.25],[13,82,.4],[40/3,80,.4],[41/3,79,.4],[14,79,1.5]].slice(0,nNotes||99)
       .forEach(([b,m,d])=>{const f=440*Math.pow(2,(m-69)/12);note(t0+b*B,[[f,1],[2*f,.28],[3*f,.08]],L,.008,.28,.35,d*B*.95,.07);});};
+  /* v231: platform doors of JR West, measured on videos of Okayama 22 / 23 and Hiroshima 14 (only measured, synthesized here). Opening: three rising notes (1314, 1478, 1657 Hz, strong octaves, 1970 Hz under the first two), again every 1.70 s.
+     Closing: a 120 Hz buzzer as long as the leaves move (5.6-7.3 s there), strongest at 1.7-2.4 and 2.8-4.5 kHz, no melody. Level estimated */
+  E.gateW=function(lev){const t0=ctx.currentTime+.05,L=(lev||1)*.034;for(let r=0;r<3;r++){const t=t0+r*1.7;
+    note(t,[[1314,.6],[2627,1],[1970,.55]],L,.008,.22,.4,.34,.07);note(t+.32,[[1478,.75],[2957,.75],[1970,.4]],L,.008,.22,.4,.34,.07);note(t+.64,[[1657,.9],[3314,.9]],L,.008,.3,.35,.62,.16);}};
+  const bz231=(()=>{const n=60,a=new Float32Array(n+1),D={10:-60,11:-59,12:-58,13:-57,14:-56,15:-55,16:-54,17:-51,18:-54,19:-56,20:-58,21:-60,22:-60,23:-58,24:-58,25:-57,26:-59,27:-60,28:-58,29:-56,30:-61,31:-58,32:-58,33:-58,34:-60,35:-59,36:-63,37:-63,38:-70};
+    for(let k=1;k<=n;k++)a[k]=Math.pow(10,((k<10?-68:D[k]||(k<43?-76:k<56?-74:-72))+51)/20)*(k%3?1:-1);return TOHOKU?null:ctx.createPeriodicWave(new Float32Array(n+1),a,{disableNormalization:true});})();
+  E.gateCloseW=function(lev,k){const L=lev||1,t=ctx.currentTime+.35,T=5.2;
+    if(k===2&&bz231){const o=ctx.createOscillator(),g=gain(0);o.setPeriodicWave(bz231);o.frequency.value=120.05;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.017*L,t+.02);g.gain.setValueAtTime(.017*L,t+T);g.gain.linearRampToValueAtTime(0,t+T+.03);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+T+.1);}
+    const s=burst(pink,t,T+.6),f=filt('bandpass',260,.8);s.connect(f);shot(f,t,.06*L,.3,T-.5,.18).connect(xb);tone(88,t+T,.075*L,.004,.05,sfx);};
   // 戸閉後: 620Hz/769Hz が交互に鳴る発車ブザー(約3.1秒)。ノッチを入れたら departStop() で止める
   let depBus=null;
   E.depart=function(){const t=ctx.currentTime+.05,bus=gain(1);bus.connect(sfx);depBus=bus;
@@ -7607,7 +7654,7 @@ function buildAudio(ctx){
       pon(t+.3,PON.filter(p=>p[0]!==1353.2).map(p=>[p[0],Math.max(p[1],p[2])]),.15,.006,1.25,1.33,.012,b);};
   }
   const passF=filt('bandpass',900,.6),passG=gain(0),passLG=gain(0),passL=osc('sine',4),passPan=ctx.createStereoPanner?ctx.createStereoPanner():null;
-  passL.connect(passLG);passLG.connect(passG.gain);chain(loop(pink,3.3),passF,passG);if(passPan){passG.connect(passPan);passPan.connect(bus);}else passG.connect(bus);
+  passL.connect(passLG);passLG.connect(passG.gain);chain(loop(pink,3.3),passF,passG);if(passPan){passG.connect(passPan);passPan.connect(xb);}else passG.connect(xb);
   E.pass=function(lv,pan,hz){P(passG.gain,lv*.42,.06);P(passLG.gain,lv*.1,.06);P(passL.frequency,clamp(hz||4,1,14),.1);P(passF.frequency,380+lv*1050,.12);if(passPan)P(passPan.pan,pan||0,.12);};   // 列車が横にいるあいだ鳴り続ける
   /* v50: the sound of running through a station (platform roofs and walls throw the noise back): louder and higher with speed, fluttering at the rate the roof posts go by */
   const stnF=filt('bandpass',900,.5),stnG=gain(0),stnLG=gain(0),stnL=osc('sine',6);stnL.connect(stnLG);stnLG.connect(stnG.gain);chain(loop(pink,2.1),stnF,stnG);stnG.connect(bus);
@@ -7615,13 +7662,13 @@ function buildAudio(ctx){
    
   E.whoosh=function(pan,rel,T){rel=rel>0?rel:140;const K=clamp(rel/140,.18,1.25),X=clamp(140/rel,.7,3.4),FQ=.5+.5*Math.min(K,1.15),LV=clamp(K*K,.1,1.2);   /* v49: follows the closing speed (m/s): slow = long, low and quiet; fast = short, sharp and loud */
     const H=T>0?clamp(T,1.2*X,30):0,t=ctx.currentTime+.02,s=burst(pink,t,Math.max(3.4*X,H?H+1.4:0)),bp=filt('bandpass',500*FQ,.7);
-    if(NW){const p0=pan||.6;let o=bus;if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime(p0*.15,t);pn.pan.linearRampToValueAtTime(p0,t+.5*X);pn.pan.linearRampToValueAtTime(p0*.4,t+2.4*X);pn.connect(bus);o=pn;}   // v38: pressure thud + a band that drops in pitch (Doppler), swinging across the stereo field
+    if(NW){const p0=pan||.6;let o=xb;if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime(p0*.15,t);pn.pan.linearRampToValueAtTime(p0,t+.5*X);pn.pan.linearRampToValueAtTime(p0*.4,t+2.4*X);pn.connect(xb);o=pn;}   // v38: pressure thud + a band that drops in pitch (Doppler), swinging across the stereo field
       const s2=burst(pink,t,2.8*X),d=filt('bandpass',1500*FQ,4);d.frequency.setValueAtTime(1500*FQ,t);d.frequency.setValueAtTime(1500*FQ,t+.4*X);d.frequency.exponentialRampToValueAtTime(500*FQ,t+.85*X);s2.connect(d);shot(d,t,.5*LV,.3*X,.3*X,.4*X).connect(o);
-      if(K>.3){const s3=burst(brown,t+.28,1.4),f3=filt('lowpass',95,.7);s3.connect(f3);shot(f3,t+.28,1.5*LV,.025,.05,.18).connect(bus);tone(52,t+.3,.7*LV,.012,.11);tone(34,t+.3,.5*LV,.02,.17);}}   // v56: heavier pressure pulse
+      if(K>.3){const s3=burst(brown,t+.28,1.4),f3=filt('lowpass',95,.7);s3.connect(f3);shot(f3,t+.28,1.5*LV,.025,.05,.18).connect(xb);tone(52,t+.3,.7*LV,.012,.11,xb);tone(34,t+.3,.5*LV,.02,.17,xb);}}   // v56: heavier pressure pulse
     bp.frequency.setValueAtTime(500*FQ,t);bp.frequency.linearRampToValueAtTime(1300*FQ,t+.9*X);if(H){bp.frequency.linearRampToValueAtTime(950*FQ,t+H);bp.frequency.linearRampToValueAtTime(560*FQ,t+H+.5);}else bp.frequency.linearRampToValueAtTime(600*FQ,t+3*X);
     const g=gain(0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55*LV,t+.45*X);g.gain.setTargetAtTime(.4*LV,t+.5*X,.4*X);g.gain.setTargetAtTime(0,t+(H||1.9*X),H?.16:.3*X);
     s.connect(bp);bp.connect(g);
-    if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime((pan||.6)*.4,t);pn.pan.linearRampToValueAtTime(pan||.6,t+1.2*X);g.connect(pn);pn.connect(bus);}else g.connect(bus);};
+    if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime((pan||.6)*.4,t);pn.pan.linearRampToValueAtTime(pan||.6,t+1.2*X);g.connect(pn);pn.connect(xb);}else g.connect(xb);};
   E.boom=function(k){const t=ctx.currentTime+.02,s=burst(brown,t,3.2),f=filt('lowpass',95,.7);s.connect(f);shot(f,t,.9*k,.09,.05,.45).connect(bus);
     {const sp2=burst(pink,t,.9),fp=filt('lowpass',320,.6);sp2.connect(fp);shot(fp,t,.6*k,.02,.05,.14).connect(bus);}   // v56: the short 'bof' of the air being pushed in
     if(NW){const o=ctx.createOscillator();o.frequency.setValueAtTime(82,t);o.frequency.exponentialRampToValueAtTime(40,t+.5);shot(o,t,.5*k,.03,.06,.22).connect(bus);o.start(t);o.stop(t+2.6);}   // v38: 40-80 Hz punch of the pressure wave
@@ -7638,7 +7685,7 @@ function buildAudio(ctx){
 
   E.gateClose=function(lev){const L=(lev||1),d=TOHOKU?0:1.6,t=ctx.currentTime+.05+d;
     if(TOHOKU){for(let i=0;i<4;i++){tone(1318.5,t+i*.5,.035*L,.006,.07,sfx);tone(1046.5,t+i*.5+.22,.03*L,.006,.07,sfx);}}else E.gate(L*.8,d,13);
-    const s=burst(pink,t+.6,2.5),f=filt('bandpass',260,.8);s.connect(f);shot(f,t+.6,(TOHOKU?.05:.06)*L,.25,1.7,.18).connect(bus);tone(88,t+2.95,(TOHOKU?.06:.075)*L,.004,.05,sfx);};
+    const s=burst(pink,t+.6,2.5),f=filt('bandpass',260,.8);s.connect(f);shot(f,t+.6,(TOHOKU?.05:.06)*L,.25,1.7,.18).connect(xb);tone(88,t+2.95,(TOHOKU?.06:.075)*L,.004,.05,sfx);};
    
   E.pon=function(lev){const t=ctx.currentTime+.03,L=.085*(lev||1);tone(554.35,t,L,.005,.27,sfx);tone(1940.5,t,L*.0165,.003,.25,sfx);tone(1108.8,t,L*.004,.005,.27,sfx);};
   E.pshh=function(){const t=ctx.currentTime+.05,s=burst(pink,t,2.4),f=filt('highpass',2600,.5);s.connect(f);shot(f,t,.07,.04,.12,.28).connect(bus);};
@@ -7656,7 +7703,7 @@ function buildAudio(ctx){
     E.hornOff=function(){if(!hornN)return;const h=hornN,t=ctx.currentTime;hornN=null;h.g.gain.setTargetAtTime(0,t+.02,.02);try{h.s.stop(t+.2);}catch(e){}playPk('klaxon2',.6);};
     E.pip=function(){playPk('pip',.16);};}
   if(smp&&!TOHOKU){const MT=[['motor0',.2,19.8,19.8,.195,1,1],['motor1',20.2,89.8,89.4,.248,.65,1.49],['motor2',86,159,109.8,.248,1,1.98],['motor3',60.2,85.8,79.8,.197,2.16,2.86],['motor4',90.2,157.6,120.8,.195,1.5,3.42],['motor5',17.6,59.8,55,.234,1,1.49]];
-    const OV=[0,1].map(n=>{const g=gain(0),lp=filt('lowpass',2000,.5),pn=ctx.createStereoPanner?ctx.createStereoPanner():null,o={};lp.connect(g);if(pn){g.connect(pn);pn.connect(bus);}else g.connect(bus);
+    const OV=[0,1].map(n=>{const g=gain(0),lp=filt('lowpass',2000,.5),pn=ctx.createStereoPanner?ctx.createStereoPanner():null,o={};lp.connect(g);if(pn){g.connect(pn);pn.connect(xb);}else g.connect(xb);
       for(const k of ['run2','rub',...MT.map(m=>m[0])]){const b=smp[k];if(!b)continue;const s=ctx.createBufferSource(),q=gain(0);s.buffer=b;s.loop=true;s.start(0,(n*3.1+k.length)%b.duration);s.connect(q);q.connect(lp);o[k]={s,q,b};}return {g,lp,pn,o};});
     E.othG=OV;E.oth=function(i,d){const v=OV[i];if(!d){P(v.g.gain,0,.2);return;}P(v.g.gain,d.lev,.15);P(v.lp.frequency,d.lp,.15);if(v.pn)P(v.pn.pan,d.pan,.12);const vk=d.vk,L=(k,g,r)=>{const l=v.o[k];if(!l)return;P(l.q.gain,g,.12);P(l.s.playbackRate,r,.15);};
       L('run2',.11/v.o.run2.b.rms*Math.pow(clamp(vk/230,0,1.2),1.1)*(1-clamp((vk-110)/60,0,1)),clamp(.5+vk/380,.5,1.3));   // faster than that the passing sound takes over
@@ -7700,7 +7747,9 @@ function mediaBless(){for(const a of [ANN.el,DOORSND.open,DOORSND.close]){if(!a|
   const tk=a._bl=(a._tk=(a._tk||0)+1),m=a.muted;a.muted=true;let q;try{q=a.play();}catch(e){a._bl=0;a.muted=m;continue;}
   const done=ok=>{if(a._bl!==tk)return;try{a.pause();a.currentTime=0;}catch(e){}a.muted=false;a._bl=0;if(ok)a._ok=1;};if(q&&q.then)q.then(()=>done(1),()=>done(0));else done(1);}}
 ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(G.mode!=='title'||AC)initAudio();try{mediaBless();}catch(e){}},true));
-const sfxBell=()=>{if(AE)AE.bell();},sfxBellUp=()=>{if(AE)AE.bellUp();},sfxBuzz=()=>{if(AE)AE.buzz();},sfxDepart=()=>{if(AE)AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&G.v>2)AE.whoosh(.65,r,T);};
+/* v231: standing on a platform (view 'on the platform') the sounds of the own cab are not heard */
+const pf231=()=>!TOHOKU&&curView()==='ext'&&!!LOOK.T&&!!LOOK.T.stn&&!!STW.st;
+const sfxBell=()=>{if(AE&&!pf231())AE.bell();},sfxBellUp=()=>{if(AE&&!pf231())AE.bellUp();},sfxBuzz=()=>{if(AE&&!pf231())AE.buzz();},sfxDepart=()=>{if(AE&&!pf231())AE.depart();},sfxDoor=()=>{const cl=G.door==='closing'||G.door==='closed';if(TOHOKU&&AE&&doorPlay(cl?'close':'open'))return;if(AE)AE.door(cl,SAVE.view);if(TOHOKU&&AE)setTimeout(()=>say(cl?'ドアが閉まります。ご注意ください。':'ドアが開きます。'),cl?350:1150);},sfxWhoosh=(r,T)=>{if(AE&&G.v>2)AE.whoosh(.65,r,T);};
  
 
 const OTHS=[null,null],OTHM=new Map();
@@ -8394,10 +8443,10 @@ function drainFX(){
     FX.sndP=on?{s:G.s,lim:G.sigLim,atc:G.atcShow,vw}:null;}
   if(FX.depart){FX.depart=0;sfxDepart();G.depSnd=true;}
   if(G.depSnd&&(G.pn>0||G.v>0.3)){G.depSnd=false;if(AE)AE.departStop();}   // ノッチを入れたら発車ブザー・ベルを止める
-  if(FX.gateMel){FX.gateMel=0;FX.doorChime=0;if(AE&&AE.gate)AE.gate(SAVE.view==='cab'?.6:1);FX.doorAt=G.time+2.6;}
+  if(FX.gateMel){const k=FX.gateMel,l=SAVE.view==='cab'?.6:1;FX.gateMel=0;FX.doorChime=0;if(AE&&AE.gate){if(k===1)AE.gate(l);else if(k===2)AE.gateW(l);}FX.doorAt=G.time+2.6;}
   if(FX.doorAt&&G.time>=FX.doorAt){FX.doorAt=0;sfxDoor();}   /* v56: the train doors follow the gate by 2.6 s of game time (was a real-time timer, which drifted at x2 / x4 speed and ran on during a pause) */   // 可動柵が先に開き、車両の扉(とチャイム)はそのあと
   if(FX.pon){if(AE&&AE.pon)AE.pon(FX.pon);FX.pon=0;}   /* v215 */
-  if(FX.gateCls){FX.gateCls=0;if(AE&&AE.gateClose)AE.gateClose(SAVE.view==='cab'?.6:1);}
+  if(FX.gateCls){const k=FX.gateCls,l=SAVE.view==='cab'?.6:1;FX.gateCls=0;if(AE&&AE.gateClose){if(k>1)AE.gateCloseW(l,k);else AE.gateClose(l);}}
   if(FX.doorChime){FX.doorChime=0;sfxDoor();}
   if(G.bn!==FX.nb||G.pn!==FX.np||G.rev!==FX.nr){if(FX.nb!==undefined&&!G.ato&&AE&&AE.notch&&SAVE.view==='cab'&&G.mode!=='title')AE.notch(G.bn!==FX.nb?0:G.pn!==FX.np?1:2,G.bn===8?1.5:1,G.bn!==FX.nb?(G.bn===8?'max':G.bn===0?'off':G.bn>FX.nb?'up':'down'):G.pn!==FX.np?(G.pn===0?'off':G.pn>=13?'max':G.pn>FX.np?'up':'down'):(G.rev==='N'?'off':'on'));FX.nb=G.bn;FX.np=G.pn;FX.nr=G.rev;}
   if(FX.toast){showToast(FX.toast);FX.toast=null;}
