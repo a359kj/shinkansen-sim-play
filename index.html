@@ -1710,6 +1710,7 @@ function skyUpdate(dt,tun){
   sun.intensity=Math.PI*SKY.sunI*LK[0]*(1-tun*.94);hemi.intensity=Math.PI*SKY.hemiI*LK[1]*lerp(1,.5,tun);   /* v43 (r170): light units changed, x pi keeps the r128 brightness */
   hemi.color.copy(U.top.value).lerp(U.hor.value,.55).convertSRGBToLinear();hemi.groundColor.setHex(0x8a8474).convertSRGBToLinear().multiplyScalar(lerp(.4,1,SKY.day));
   for(const m of TRM)if(m.envMap)m.envMapIntensity=.55*(1-tun*.85)*lerp(.2,1,SKY.day);
+  if(!TOHOKU&&typeof N7TY!=='undefined'){const h=hemi.color,l=.3*h.r+.59*h.g+.11*h.b,k=c=>lerp(1,clamp(l/Math.max(c,.001),.35,1.5)*.72,tun);for(const t in N7TY)for(const m of [N7TY[t].mat,N7TY[t].xmat])if(m){const c=m.userData.c223||(m.userData.c223=m.color.clone());m.color.setRGB(c.r*k(h.r),c.g*k(h.g),c.b*k(h.b));}}   /* v223: the blue sky light reached the trains inside tunnels too (a passing train was bright blue in the dark): its colour is taken out again there */
   camera.getWorldDirection(_v3);camera.getWorldPosition(_c3);
   {const big=!!(RM.on&&!TOHOKU),R=big?LT203?130:240:95,SM=LT203?2048:4096;if(RM.shB!==big){RM.shB=big;const sc=sun.shadow.camera;sc.left=sc.bottom=-R;sc.right=sc.top=R;sc.far=big?1600:520;sc.updateProjectionMatrix();sun.shadow.bias=big?-.000065:-.0009;sun.shadow.normalBias=big?.085:0;const ms=big?SM:2048;sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
    /* v172: on the real map the sun shadow covers +-240 m (buildings near the line, 4096 map = 12 cm texels), centred 110 m ahead, snapped to whole texels in light space so it does not crawl */
@@ -1908,6 +1909,21 @@ function stg218(st,s0,s1,ox,oy,oz,C,X,hs){if(X==null)X=sanLat();if(X==null)retur
       else for(const [y,rx,ry,t] of [[.06,.066,.068,.034],[-.058,.078,.074,.036]])for(let i=0;i<20;i++){const g=j=>j/20*Math.PI*2,o=j=>[Math.cos(g(j))*rx,y+Math.sin(g(j))*ry],n=j=>[Math.cos(g(j))*(rx-t),y+Math.sin(g(j))*(ry-t)];face(-.011,o(i),o(i+1),n(i+1),n(i),BK);}
       for(const y of [-.2,.19])box(-.007,.007,H+y,H+y+.014,-.012,-.003,C(0xb9bdc1));
       const RY=stRoofY(st,cx);for(let y=H+.27,i=0;y<RY;y+=.3,i++)box(-.013,.013,y,Math.min(RY,y+.3),-.013,.013,i%2?BK:RD);}}}
+const tube223=s=>{if(TOHOKU||!inR(TUN,s))return false;const d=stDiv(s);return !!d&&d[1]<.999&&!d[0].cfg.tr.length&&Math.abs(d[0].cfg.up-4.2)<.3;};
+const eye223=v=>!TOHOKU&&STW.st&&curView()==='ext'&&LOOK.T&&LOOK.T.stn?STW.s:v;   /* v223: standing on a platform the light and the map go by the platform, not by the head of the own train (it is in the next tunnel at Shin-Kobe and Atami while the viewer stands in the daylight) */
+const MOU223={k:'',l:[],w:{}};
+function mou223(){const k=TUN.length+'|'+(TUN[0]||'')+'|'+RM.on;if(MOU223.k!==k){MOU223.k=k;MOU223.l=[];if(!TOHOKU)for(const t of TUN)for(const [s,d] of [[t[0],1],[t[1],-1]])if(tube223(s+d*3))MOU223.l.push({s,d});}
+  for(let i=0;i<2;i++){let m=null;const L=MOU223.l.filter(q=>Math.abs(q.s-G.s)<1500);m=L[i];const U=RM.U;if(!m){U.rmMh.value[i].set(0,0,0);continue;}
+    const w=MOU223.w[m.d]&&MOU223.w[m.d].find(x=>Math.abs(x-m.s)<26);pathAt(w===undefined?m.s:w);U.rmMo.value[i].set(_p.x-cam.x,_p.z-cam.z,m.d*Math.sin(_p.th),-m.d*Math.cos(_p.th));U.rmMh.value[i].set(_p.y-cam.y,m.d,both223()?2:hill223(m.d));}}
+const hill223=d=>SANYO&&(UPD?d<0:d>0)?(UPD?-1:1):0,both223=()=>!SANYO;   /* Shin-Kobe, Kobe tunnel side: the hill stands on the mountain side of the track right in front of the wall */
+/* v223: flat concrete front wall of a tunnel mouth close to a station (photos of both ends of Shin-Kobe, looked at only: round arch in a plain upright wall wider and higher than the arch, the Rokko tunnel side dark and weathered, the Kobe tunnel side pale). d = side the open air is on along the track (-1 / 1). Sizes are estimates */
+function head223(P,quad,C,f,d,dark){{const W=MOU223.w,k=-d;(W[k]=W[k]||[]).indexOf(f.s)<0&&W[k].push(f.s);}const W=C(dark?0x5d5e58:0x8f908a),RM2=C(dark?0x74756e:0xa5a69f),TP=C(dark?0x6b6c66:0x9c9d96),T=13.2,z=d*.05,z2=d*.3,x0=-16.5,x1=20.7;
+  const q=(A,B,D,E,c,s)=>{quad(A,B,D,E,c,s);quad(E,D,B,A,c,s);},Q=(a,b,c2,d2,zz,c,s)=>q(P(f,a[0],a[1],zz),P(f,b[0],b[1],zz),P(f,c2[0],c2[1],zz),P(f,d2[0],d2[1],zz),c,s);
+  for(let x=x0;x<-2.71;x+=4.6)Q([x,-5],[x+4.6,-5],[x+4.6,T],[x,T],z,W,.9);for(let x=6.9;x<x1-.01;x+=4.6)Q([x,-5],[x+4.6,-5],[x+4.6,T],[x,T],z,W,.9);
+  for(let i=0;i<8;i++){const p=ARCH[i],r=ARCH[i+1],px=2.1+p[0],rx=2.1+r[0],ox=v=>2.1+v[0]*1.1,oy=v=>v[1]*1.07;if(rx>px)Q([px,p[1]],[rx,r[1]],[rx,T],[px,T],z,W,.9);
+    Q([px,p[1]],[rx,r[1]],[ox(r),oy(r)],[ox(p),oy(p)],z2,RM2,1);q(P(f,ox(p),oy(p),z),P(f,ox(r),oy(r),z),P(f,ox(r),oy(r),z2),P(f,ox(p),oy(p),z2),RM2,.8);q(P(f,px,p[1],-d*.1),P(f,rx,r[1],-d*.1),P(f,rx,r[1],z2),P(f,px,p[1],z2),RM2,.55);}
+  const hs=hill223(-d);if(hs){const x=hs>0?x1:x0,e=d*34,C2=C(0x8b8c86);q(P(f,x,-5,0),P(f,x,-5,e),P(f,x,2.4,e),P(f,x,T,0),W,.8);q(P(f,x,2.4,e),P(f,x,T,0),P(f,x+hs*.5,T,0),P(f,x+hs*.5,2.4,e),TP,1);q(P(f,hs>0?7:-2.8,-.32,0),P(f,x,-.32,0),P(f,x,-.32,e),P(f,hs>0?7:-2.8,-.32,e),C2,.9);}   /* retaining wall and floor on the hill side */
+  Q([x0-.2,T],[x1+.2,T],[x1+.2,T+.45],[x0-.2,T+.45],z2,TP,1);q(P(f,x0-.2,T,z),P(f,x1+.2,T,z),P(f,x1+.2,T,z2),P(f,x0-.2,T,z2),TP,.6);q(P(f,x0-.2,T+.45,-d*.6),P(f,x1+.2,T+.45,-d*.6),P(f,x1+.2,T+.45,z2),P(f,x0-.2,T+.45,z2),TP,1);}
 function stDiv(s){ // 駅構内: [駅, 広がり係数0..1]
   const st=stationNear(s,430);if(!st)return null;const d=Math.abs(s-st.km*1000);let t=d<215?1:clamp(1-(d-215)/200,0,1);t=t*t*(3-2*t);return [st,t];}
  
@@ -1941,10 +1957,10 @@ function buildChunk(ch,ci){
   for(let k=0;k<n;k++){
     const a=fr[k],b=fr[k+1],sm=(a.s+b.s)/2,tun=inR(TUN,sm),brg=inR(BRG,sm),via=inR(VIA,sm),deck=!!(brg||via),sd=DV[k]&&DV[k+1]?stDiv(sm):null;
     const rmX=RM.on&&!TOHOKU&&!tun,ga=rmX?deck?rmPierG(a.s+.5):groundOff(a.s+.5):GO[k],gb=rmX?deck?rmPierG(b.s-.5):groundOff(b.s-.5):GO[k+1],run=rmX&&deck?(via||brg):null,shortD=!!run&&!brg&&run[1]-run[0]<150,sl219=slab219(sm),slabD=deck&&!shortD&&sl219,tS=tun&&sl219,bla=BL[k],blb=BL[k+1],bra=BR[k],brb=BR[k+1];
-    const inSt=sd&&sd[1]>=0.999,sea=inR(SEA,sm),lake=inR(LAKE,sm);
+    const inSt=sd&&sd[1]>=0.999,sea=inR(SEA,sm),lake=inR(LAKE,sm),tn223=!TOHOKU&&tun&&sd&&!inSt&&!sd[0].cfg.tr.length&&Math.abs(sd[0].cfg.up-4.2)<.3;    
     SUNF=tun?0:1;   // トンネルの中は太陽が当たらない(照明の明るさを焼き込む)
     // 道床・軌道
-    strip(a,b,bla,-.25,bra,-.25,blb,-.25,brb,-.25,slabD||tS?SLAB:BALL,tun?.45:1,!TOHOKU&&slabD?bla-512:undefined,a.s-s0,bra-512,b.s-s0);
+    if(tn223)strip(a,b,-3.6,-.25,7.8,-.25,-3.6,-.25,7.8,-.25,tS?SLAB:BALL,.45);else strip(a,b,bla,-.25,bra,-.25,blb,-.25,brb,-.25,slabD||tS?SLAB:BALL,tun?.45:1,!TOHOKU&&slabD?bla-512:undefined,a.s-s0,bra-512,b.s-s0);
     const tda=DV[k]?DV[k][1]:0,tdb=DV[k+1]?DV[k+1][1]:0,cf=sd?sd[0].cfg:null,upA=cf?4.2+(cf.up-4.2)*tda:4.2,upB=cf?4.2+(cf.up-4.2)*tdb:4.2;
     const tracks=[[0,0],[upA,upB]];
     if(cf)for(const t of cf.tr){if(t[1]==='d')tracks.push([t[0]*tda,t[0]*tdb]);else tracks.push([upA+(t[0]-cf.up)*tda,upB+(t[0]-cf.up)*tdb]);}
@@ -1982,7 +1998,7 @@ function buildChunk(ch,ci){
         strip(a,b,pA-.3,ya+4.6,pB+.3,ya+4.6,pAb-.3,yb+4.6,pB+.3,yb+4.6,RF,.85);
         if(Math.round(a.s/25)*25===a.s){const m=(pA+pB)/2;quad(P(a,m-.18,ya+1.1),P(a,m+.18,ya+1.1),P(a,m+.18,ya+4.6),P(a,m-.18,ya+4.6),C(0x8d949b),.9);
           const rp=mulberry((a.s|0)*3+1),np=Math.floor(rp()*3);for(let i=0;i<np;i++){const x=pA+1.2+rp()*(pB-pA-2.4),z=rp()*(b.s-a.s),hh=1.5+rp()*.3;quad(P(a,x-.22,ya+1.1,z),P(a,x+.22,ya+1.1,z),P(a,x+.22,ya+1.1+hh,z),P(a,x-.22,ya+1.1+hh,z),C([0x2b3440,0x4a3b35,0x6b7078,0x243a5a][Math.floor(rp()*4)]),.95);}}}}
-    const ug=!!(tun&&sd);
+    const ug=!!(tun&&sd)&&!tn223;if(tn223){if(!inR(TUN,a.s-step/2))head223(P,quad,C,a,-1,UPD);if(!inR(TUN,b.s+step/2))head223(P,quad,C,b,1,!UPD);}
     if(ug){ // 地下駅: アーチではなく箱形の空間
       const UG=C(0x4a4f57),lt=(Math.round(a.s/25)*25===a.s)?1.5:1;
       strip(a,b,bla-.8,8.4,bra+.8,8.4,blb-.8,8.4,brb+.8,8.4,UG,.55*lt);
@@ -2004,7 +2020,7 @@ function buildChunk(ch,ci){
       else{const A=RLf[k],B=RLf[k+1],A2=RRf[k],B2=RRf[k+1],e=-70-H*2.2,e2=74+H*2.2;   /* v46: the land beside a tunnel keeps rising away from the track */
         strip(a,b,-1500,ga+A[2],-500,ga+A[1],-1500,gb+B[2],-500,gb+B[1],HILL,.9);strip(a,b,-500,ga+A[1],e,ga,-500,gb+B[1],e,gb,HILL,.84);
         strip(a,b,e2,ga,500,ga+A2[1],e2,gb,500,gb+B2[1],HILL,.84);strip(a,b,500,ga+A2[1],1500,ga+A2[2],500,gb+B2[1],1500,gb+B2[2],HILL,.9);}
-      if(!inR(TUN,a.s-step/2)){ // 坑口
+      if(!inR(TUN,a.s-step/2)&&!tn223){ // 坑口
         const PC=RS?C(0x62645e):C(0xa9aba6);   /* v96: darker, weathered concrete in the real map (the pale walls glared from the cab) */
         if(!RS){quad(P(a,-70,-.25),P(a,-2.7,-.25),P(a,-2.7,H),P(a,-70,H),HILL,.7);quad(P(a,6.9,-.25),P(a,74,-.25),P(a,74,H),P(a,6.9,H),HILL,.7);
         quad(P(a,-2.7,9),P(a,6.9,9),P(a,6.9,H),P(a,-2.7,H),HILL,.7);}
@@ -3789,7 +3805,7 @@ function n7Read(url,k0){return fetch(url).then(r=>r.ok?r.json():null).then(async
         aD:new THREE.BufferAttribute(bd[1]?new Int16Array(buf.slice(bd[0],bd[0]+p.nv*4)):new Int16Array(p.nv*2),2,true),aML:new THREE.BufferAttribute(new Uint8Array(buf.slice(bm[0],bm[0]+p.nv*2)),2),
         ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(bi[0],bi[0]+p.ni*4)),1),nt:p.ni/3};N7P[p.n]=g;}
     const W=h.pal.length,T=new Float32Array(W*3*4);h.pal.forEach((m,i)=>m.forEach((r,j)=>T.set(r,(j*W+i)*4)));const tx=new THREE.DataTexture(T,W,3,THREE.RGBAFormat,THREE.FloatType);tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.needsUpdate=true;
-    const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:1,metalness:0,clearcoat:1,clearcoatRoughness:.23,envMap:ENVT,envMapIntensity:.55,side:THREE.DoubleSide});const U={uPal:{value:tx},uNt:N7.u.uNt};m.onBeforeCompile=sh=>n7Patch(sh,U);m.customProgramCacheKey=()=>'n7s222';TRM.push(m);
+    const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:1,metalness:0,clearcoat:1,clearcoatRoughness:.23,envMap:ENVT,envMapIntensity:.55,side:THREE.DoubleSide});const U={uPal:{value:tx},uNt:N7.u.uNt};m.onBeforeCompile=sh=>n7Patch(sh,U);m.customProgramCacheKey=()=>'n7s223';TRM.push(m);
     const TS=h.types||{[k0]:{xp:[]}},NW={};for(const k in TS){const t=TS[k],nc=Object.keys(h.boards).length,T7=NW[k]={P:N7P,X:{},mat:m,bd:h.boards,lamp:h.lamp,nc,eo:k==='V'?88.5:nc===8?88.675:188.675,ba:k==='V'?-10.1:-9.925,bb:k==='V'?7.32:k==='E'?7.5:7.575};if(!t.tex)continue;
       const im=new Image();im.src='data:image/png;base64,'+t.tex;t.tex=null;await im.decode();const pt=new THREE.Texture(im);pt.colorSpace=THREE.SRGBColorSpace;pt.flipY=false;pt.anisotropy=8;pt.needsUpdate=true;   /* car numbers, stickers, logos */
       const q=T7.xmat=new THREE.MeshPhysicalMaterial({color:0xffffff,map:pt,transparent:true,depthWrite:false,roughness:.3,metalness:k==='S'?0:.08,clearcoat:k==='S'?.3:1,clearcoatRoughness:.23,envMap:ENVT,envMapIntensity:.55});if(k!=='S')q.color.setRGB(.9,.905,.905);
@@ -3812,7 +3828,7 @@ vec3 n7Room(vec3 p,vec3 d){d=normalize(d);vec3 a=vec3(-1.62,1.3,-.66),b=vec3(1.7
 float e=min(min(q.y-a.y,b.y-q.y),min(q.z-a.z,b.z-q.z)+.0);float o=.72+.28*smoothstep(0.,.35,max(e,min(abs(q.x-a.x),.35)*.0));
 vec3 c=vec3(.62,.61,.57);if(k==t.y)c=d.y<0.?vec3(.16,.165,.17):vec3(1.05,1.03,.95);else if(k!=t.z){c=vec3(.55,.55,.53);if(abs(q.z)<.17&&q.y>2.3&&q.y<3.)c=vec3(.2,.26,.3);if(abs(abs(q.z)-.4)<.012)c*=.5;}
 return c*o*mix(.75,1.,smoothstep(-1.6,1.6,q.x));}`)
-    .replace('#include <color_fragment>','if(vCl.x>0.)discard;diffuseColor.rgb=vCl.y>.5?vec3(0.):vC.rgb;')
+    .replace('#include <color_fragment>','if(vCl.x>0.)discard;diffuseColor.rgb=vCl.y>.5?vec3(0.):vC.rgb*diffuse;')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=vCl.y>.5?1.:vM.y;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vCl.y>.5?0.:vM.x;')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vCl.y>.5?n7Room(vHp,vHd)*(.34+.22*uNt):vE+vM.w*uNt*vec3(.62,.55,.42);')
     .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
@@ -4860,7 +4876,7 @@ function geoAt(s){const D=Math.PI/180,a=geoLL(s-60,_ga),b=geoLL(s+60,_gb),c=geoL
 
 
 const RM={wt:new Map(),nW:0,on:false,state:'',err:'',osmErr:'',blocked:false,grp:null,near:new Map(),far:new Map(),dem:new Map(),cells:new Map(),bv:new Map(),cs:new Map(),ws:new Map(),ovFail:0,demOk:0,elev:null,loading:0,ok:0,fail:0,hOff:null,lastReqS:-1e9,lastReqT:-1e9,busy:false,ep:0,t:0,tick:0,uiT:0,dim:-1,lite:false,nB:0,
-  U:{rmP:{value:new THREE.Vector3()},rmD:{value:new THREE.Vector2(0,-1)},rmY:{value:0},rmN:{value:0},rmA:{value:new THREE.Vector2(420,420)}}};
+  U:{rmP:{value:new THREE.Vector3()},rmD:{value:new THREE.Vector2(0,-1)},rmY:{value:0},rmN:{value:0},rmA:{value:new THREE.Vector2(420,420)},rmMo:{value:[new THREE.Vector4(0,0,0,1),new THREE.Vector4(0,0,0,1)]},rmMh:{value:[new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,0)]}}};
 const RME=6378137,RMD=Math.PI/180,CLA=.01,CLO=.0125,RM_EP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const rmX=(lon,z)=>(lon+180)/360*Math.pow(2,z),rmYt=(lat,z)=>{const r=lat*RMD;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);};
 const rmLon=(x,z)=>x/Math.pow(2,z)*360-180,rmLat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/Math.pow(2,z))))/RMD;
@@ -5125,8 +5141,8 @@ function rmPatch(far){return sh=>{Object.assign(sh.uniforms,RM.U);
      
 
      
-    else{sh.vertexShader=RM_DROP+'varying vec3 vRw;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 wq=modelMatrix*vec4(transformed,1.);vec2 rd=wq.xz-rmP.xz;float al=dot(rd,rmD),la=abs(dot(rd,vec2(-rmD.y,rmD.x))-2.1);float dy=rmDrop(wq);transformed.y-=dy;vRw=vec3(al,wq.y-dy-rmY,la);}');
-      sh.fragmentShader='uniform vec2 rmA;varying vec3 vRw;\n'+sh.fragmentShader.replace('void main() {','void main() {\n{float aa=abs(vRw.x);if((vRw.x>rmA.x-28.||-vRw.x>rmA.y-28.)&&aa<260.&&vRw.z<5.9+aa*aa/6000.&&vRw.y>-1.5-aa*.04&&vRw.y<11.5+aa*.04)discard;}');}};}
+    else{sh.vertexShader=RM_DROP+'varying vec3 vRw,vRq;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 wq=modelMatrix*vec4(transformed,1.);vec2 rd=wq.xz-rmP.xz;float al=dot(rd,rmD),la=abs(dot(rd,vec2(-rmD.y,rmD.x))-2.1);float dy=rmDrop(wq);transformed.y-=dy;vRw=vec3(al,wq.y-dy-rmY,la);vRq=wq.xyz;}');
+      sh.fragmentShader='uniform vec2 rmA;uniform vec4 rmMo[2];uniform vec3 rmMh[2];varying vec3 vRw,vRq;\n'+sh.fragmentShader.replace('void main() {','void main() {\n{float aa=abs(vRw.x);if((vRw.x>rmA.x-28.||-vRw.x>rmA.y-28.)&&aa<260.&&vRw.z<5.9+aa*aa/6000.&&vRw.y>-1.5-aa*.04&&vRw.y<11.5+aa*.04)discard;\nfor(int i=0;i<2;i++){if(rmMh[i].y==0.)continue;vec2 q=vRq.xz-rmMo[i].xy,d=rmMo[i].zw;float a=dot(q,d),l=dot(q,vec2(-d.y,d.x))*rmMh[i].y-2.1,h=vRq.y-rmMh[i].x;if(a>-6.&&a<260.&&abs(l)<5.9+a*a/6000.&&h>-1.5-a*.04&&h<11.5+a*.04)discard;if(rmMh[i].z>1.5){if(a>-2.6&&a<.6&&abs(l)>4.&&abs(l)<18.6&&h>-1.)discard;}else if(rmMh[i].z!=0.&&a>-36.&&a<.6&&l*rmMh[i].z>4.&&l*rmMh[i].z<18.6&&h>-1.5)discard;}}');}};}   /* v223: the same cut fixed to the mouths beside a station (rmMo: place and direction into the tunnel, rmMh: rail height, direction along the line, side of the hill in front of the wall), because from the platform the train can be 400 m away from the mouth */
 const rmPN=rmPatch(false),rmPF=rmPatch(true);
  
 
@@ -6234,7 +6250,7 @@ function rmRidge179(s,th,hd){if(SANYO&&!SYD.ridge)return;
 function rmUpdate(dt){if(ridge179)for(const b of ridge179.bands)b.obj.visible=false;if(RM.U.rmNt)RM.U.rmNt.value=1-SKY.day;if(RM.U.rmPx)RM.U.rmPx.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,renderer.domElement.height);   /* metres per pixel at 1 m (the facade fades by it) */if(!RM.on)return;const hide=tunF>.5||G.mode!=='run';if(!hide)hdMove(Math.min(dt,.1));   /* in tunnels nothing is loaded, updated or drawn */
    
 
-  if(G.mode!=='run'){RM.grp.visible=false;RM.snap=true;return;}RM.grp.visible=!hide&&RM.hOff!==null&&!(STW.st&&(STW.hv||0)<-.6);   /* v159: walking below the platform (stairs, corridor, hall): the real-map ground cuts through it, and nothing outside shows there */{const tq=inR(TUN,G.s);RM.ms=tq?Math.max(G.s,tq[1]-300):G.s;}
+  if(G.mode!=='run'){RM.grp.visible=false;RM.snap=true;return;}RM.grp.visible=!hide&&RM.hOff!==null&&!(STW.st&&(STW.hv||0)<-.6);   /* v159: walking below the platform (stairs, corridor, hall): the real-map ground cuts through it, and nothing outside shows there */{const tq=inR(TUN,eye223(G.s));RM.ms=tq?Math.max(G.s,tq[1]-300):G.s;}
   fog.near=lerp(400,8,tunF);fog.far=lerp(5200,650,tunF);if(!TOHOKU&&tunF<.5)fog.near=-fog.near;   /* v176: exponential aerial haze (fog_fragment) */
   pathAt(G.s);const px=_p.x-cam.x,py=_p.y-cam.y,pz=_p.z-cam.z,th=_p.th,g=geoAt(RM.ms),latT=g.lat/RMD,lonT=g.lon/RMD,cT=Math.cos(g.lat);
   if(!hide&&!TOHOKU)rmRidge179(G.s,th,g.hd);
@@ -6244,8 +6260,8 @@ function rmUpdate(dt){if(ridge179)for(const b of ridge179.bands)b.obj.visible=fa
   if(!rm5.active.size&&!rm5.wait&&GL.st!=='load')rm5Ahead();const e=rmElev(latT,lonT,14);RM.elev=e;{const cs=rmCs(G.s);if(cs!==null){if(RM.hOff===null)RM.rbT=performance.now()+2500;RM.hOff=cs;}if(RM.rbT&&performance.now()>RM.rbT){RM.rbT=0;rebuildChunks();}}   /* the chunks built before the elevation arrived are built once more, so the hand-made scenery sits on the real ground */
 
   RM.grp.position.set(0,-cam.y+(+SAVE.rmH||0),0);RM.grp.rotation.y=0;
-  const U=RM.U;U.rmP.value.set(px,py,pz);U.rmD.value.set(Math.sin(th),-Math.cos(th));U.rmY.value=py-.9;
-  {const vs=VS||G.s;let lo=-1e9,hi=1e9,cur=null;for(const t of TUN){if(t[0]<=vs&&vs<t[1])cur=t;if(t[1]<=vs)lo=t[1];if(t[0]>vs){hi=t[0];break;}}
+  mou223();const U=RM.U;U.rmP.value.set(px,py,pz);U.rmD.value.set(Math.sin(th),-Math.cos(th));U.rmY.value=py-.9;
+  {const vs=eye223(VS||G.s);let lo=-1e9,hi=1e9,cur=null;for(const t of TUN){if(t[0]<=vs&&vs<t[1])cur=t;if(t[1]<=vs)lo=t[1];if(t[0]>vs){hi=t[0];break;}}
     if(cur){if(vs-cur[0]<cur[1]-vs){hi=cur[0];lo=-1e9;for(const t of TUN){if(t[1]<=cur[0])lo=t[1];else break;}}else lo=cur[1];}
     U.rmA.value.set(clamp(hi-G.s,-420,420),clamp(G.s-lo,-420,420));}   // the strip pressed down along the track stops at tunnel mouths (the real hill stays over the tunnel)
   RM.tick-=dt;if(RM.tick<=0){RM.tick=.3;rmManage(latT,lonT);}if(!TOHOKU)rmRunJobs(hide);
@@ -6979,7 +6995,7 @@ function render(dt){
   for(const ch of chunks){ch.mesh.position.set(ch.ox-cam.x,ch.oy-cam.y,ch.oz-cam.z);}
   // トンネル内の明るさ
    
-  const sv=VS=curView()==='pax'?s-15.1-PAXCAR*25:s,tu=inR(TUN,sv);let f=0;if(tu)f=clamp(Math.min((sv-tu[0])/40,(tu[1]-sv)/(sv<s?40:160)),0,1)*(stDiv(sv)?.45:1);tunF+=(f-tunF)*Math.min(1,dt*6);
+  VS=curView()==='pax'?s-15.1-PAXCAR*25:s;const sv=eye223(VS),tu=inR(TUN,sv);let f=0;if(tu)f=clamp(Math.min((sv-tu[0])/40,(tu[1]-sv)/(sv<s?40:160)),0,1)*(stDiv(sv)&&!tube223(sv)?.45:1);tunF+=(f-tunF)*Math.min(1,dt*6);
   skyUpdate(dt,tunF);
   _c.copy(DAY).lerp(DARK,tunF);fog.color.copy(_c);fog.near=lerp(lerp(150,40,WX.rain),8,tunF);fog.far=lerp(lerp(1900,720,WX.rain),650,tunF);
   const g=groundOff(s);ring.position.y=g-2.95-30;const u=urbanAt(s);ringS+=((0.3+.9*clamp(1-u*1.2,0,1))-ringS)*Math.min(1,dt*.5);ring.scale.y=ringS;
