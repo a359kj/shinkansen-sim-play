@@ -1186,12 +1186,12 @@ function Finv(d){if(d<=0)return 0;if(d>=FT[340])return 340;let lo=0,hi=340;while
 const D30=TOHOKU?110:112;   /* v82: back near 110 m: from 30 km/h a steady B3 stops in about 105 m (+ about 1 s to react) */ //   /* v76: Tokaido 30 point 45 m before the stop mark (was 110 m: a normal 70 km/h platform entry with one steady brake hit the 30 pattern) */
 const patV=(vt,d)=>d<=0?vt:Finv(Fd(vt)+d);
 
- 
-
-
-
-
-
+/* v222: performance and sound of the 500 series from the BVE data "500系新幹線電車" by F81 tec200 (model: set W1, 16 cars, all motored).
+   Copyright of the data: F81 tec200. v232: the permission of the author has been obtained, so the page brings them along as car/tec500.zip (with the author's Read me); they are read when a 500 series is chosen and then kept on the device (IndexedDB 'f'/'t5zip'). Another zip can still be picked in the settings. Where the file is missing it works as before.
+   Without it the 500 series keeps the performance of v220 and the sounds it had.
+   Taken over from W1 for the 8-car V set (all 8 cars motored too, same 275 kW motors): force per motor car, mass and inertia per car, resistance factors per unit of weight, brake force per car. The numbers themselves (Parameters.txt) are read from the zip too, they are not written here.
+   Notches: power P1-P13 = W1 P1-P13. Brake lever B1-B7 = W1 level n x 8/7 (B7 = W1 B8), emergency = W1 emergency (its own pressure rate) - never the same value.
+   Motor sound: four tables (volume / frequency, power / brake) by speed for motor0-7; an empty cell = no point, 0 = silent; no value is made up outside the first and last point of a channel; a negative frequency (slip) is silent. */
 const T5={st:'none',P:null,B:null,ent:null,dec:0,msg:''};
 async function t5Open(buf){const d=new DataView(buf),n=buf.byteLength,td=new TextDecoder();let e=n-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('ZIPとして読めません');
   let p=d.getUint32(e+16,true);const c=d.getUint16(e+10,true),o={};for(let i=0;i<c;i++){if(d.getUint32(p,true)!==0x02014b50)break;const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),us=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),lo=d.getUint32(p+42,true);
@@ -1223,10 +1223,12 @@ function t5Engine(ctx,B,runIn,bus,one){const P=(p,v,tc)=>p.setTargetAtTime(v,ctx
     const cv=clamp((st.curve||0)*2,0,1)*.3*clamp(vk/60,0,1);L('flange0',run*cv*.03,1.1);L('rub',run*.03*(st.regen>.02&&vk>1&&vk<15?1:0));L('loop',run*(V==='cab'?.006:V==='pax'?.007:.005),.3);
     if(run){if(st.bc<bc-.5&&!fall&&bc>90){fall=true;if(st.bn===0)one('airzero',.02);}    else if(st.bc>bc+.2)fall=false;bc=st.bc;if(cp&&!st.comp)one('cpend',.012*(1-.75*clamp(vk/200,0,1)));cp=st.comp;}}};}
 /* ---- settings row */
-function t5Row(){const r=$('t5Row');if(!r)return;r.style.display=OWN5()?'':'none';$('t5St').textContent=T5.msg||(T5.st==='ok'?'読み込み済み（性能・音: F81 tec200さんの500系データ・個人利用）':'500_Claude のZIPを1回だけ選んでね。この端末の中だけに保存され、ページには入りません。選ぶまでは今までの音と性能で走ります。');$('t5Lb').firstChild.nodeValue=T5.st==='ok'?'500系データを選び直す':'500系データ（ZIP）を選ぶ';}
+/* v232: read the zip that comes with the page, once, when a 500 series is chosen; never swapped in during a run */
+async function t5Auto(){if(T5.au||!T5.chk||T5.st==='ok'||!OWN5())return;T5.au=1;T5.msg='500系の音と性能を読み込み中…（初回だけ）';try{const r=await fetch('car/tec500.zip');if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();try{await annDB('readwrite',s=>s.put(b,'t5zip'));}catch(x){}while(G.mode!=='title')await new Promise(q=>setTimeout(q,1000));if(T5.st!=='ok')await t5Set(b);}catch(x){console.warn('tec500.zip',x);}T5.msg='';t5Apply();}
+function t5Row(){const r=$('t5Row');if(!r)return;t5Auto();r.style.display=OWN5()?'':'none';$('t5St').textContent=T5.msg||(T5.st==='ok'?'読み込み済み（性能・音: © F81 tec200さんの「500系新幹線電車」・作者の許可を得て使用）':'500系データが読めませんでした。ZIPを選ぶと読み込めます。それまでは今までの音と性能で走ります。');$('t5Lb').firstChild.nodeValue=T5.st==='ok'?'500系データを選び直す':'500系データ（ZIP）を選ぶ';}
 function t5Apply(){if(OWN5()&&G.mode==='title')applyService(SV.id);t5Row();}
 if(!TOHOKU)setTimeout(()=>{$('t5File').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;T5.msg='読み込み中…';t5Row();try{const b=await f.arrayBuffer();await t5Set(b);await annDB('readwrite',s=>s.put(b,'t5zip'));try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(x){}T5.msg='';}catch(x){T5.msg='読み込めませんでした: '+(x.message||x);}t5Apply();});
-  annDB('readonly',s=>s.get('t5zip')).then(async b=>{if(!b)return;try{await t5Set(b);}catch(x){console.warn('t5zip',x);}t5Apply();});},0);
+  annDB('readonly',s=>s.get('t5zip')).then(async b=>{if(!b)return;try{await t5Set(b);}catch(x){console.warn('t5zip',x);}t5Apply();}).catch(()=>{}).then(()=>{T5.chk=1;t5Row();});},0);
 
 /* ================= 車両性能 ================= */
  
@@ -3371,7 +3373,7 @@ function cabVDraw(){const D=CAB4.d;if(!D||!D.V)return;const title=G.mode==='titl
   const up=(q,k,f)=>{if(q.k===k)return;q.k=k;const g=q[0];g.setTransform(1,0,0,1,0,0);g.textBaseline='middle';f(g,q[2].width,q[2].height);q[1].needsUpdate=true;},red='#ff4a3c',gn='#6be9a1',sc=sig===0||G.atcEB?red:gn;
    
   up(D.spd,[Math.round(G.v*36),sig,A.tgS|0,!!G.atcShow,!!G.atcEB,G.s/100|0,title,FONT204()].join(),g=>cab4Spd(g,title));
-  const s3=n=>String(n).padStart(3,'0');cab4Seg(D.atc,s3(sig),sc===red?'#ff5a48':'#7dee52','#12200f','#07120a');cab4Seg(D.vel,s3(v),'#ff8a2e','#3a1606','#160803');
+  const s3=n=>String(n).padStart(3,'0');cab4Seg(D.atc,s3(sig),sc===red?'#ff5a48':'#7dee52','#0a130a','#060d08');cab4Seg(D.vel,s3(v),'#ff9a2e','#170a05','#0e0704');
   up(D.wrn,[!!G.atcShow,sv,eb].join(),(g,W,H)=>{g.fillStyle='#111317';g.fillRect(0,0,W,H);[['電源',0],['正常',0],['故障',0],['空転',0],['VCB',0],['ATC',!!G.atcShow,'#ffb02e'],['常用',sv,'#ffb02e'],['非常',eb,'#ff2c44']].forEach((q,i)=>{const x=i*188,on=q[1];g.fillStyle=on?q[2]:'#14161a';g.strokeStyle=on?q[2]:'#3b3f45';g.lineWidth=6;g.beginPath();g.roundRect(x+20,9,130,130,18);g.fill();g.stroke();cm4T(g,q[0],x+85,76,48,on?'#1b0d02':'#565b62','center',F,700);});});
 
 }
@@ -3455,11 +3457,11 @@ function cabVPanel(root,D,mat){const T=THREE,an=Math.min(16,renderer.capabilitie
   const W=PV.x1-PV.x0,H=PV.y1-PV.y0,cx=(PV.x0+PV.x1)/2,cy=(PV.y0+PV.y1)/2,HL=H*Math.hypot(1,.2),C=at(cx,cy),c=(x,y,z)=>C.clone().multiply(mx(x-cx,y-cy,z||0)),DP=-.026;
   K.put(blk,K.frame(W+.014,HL+.014,.009,W-.002,HL-.002,.006,-.003,.0042,DP,.0018),C);
   {const S=4600,t=cv(Math.round(W*S),Math.round(HL*S),(g,w,h)=>{const X=x=>(x-PV.x0)*S,Y=y=>h/2-(y-cy)*S,q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#0b0c0e');q.addColorStop(1,'#17191c');g.fillStyle=q;g.fillRect(0,0,w,h);const tx=(s,x,y,z,f,c)=>{g.font='700 '+z*S+'px '+(f||F);g.fillStyle=c||'#e9e7dc';g.fillText(s,X(x),Y(y));};
-      tx('ATC',-.2375,1.0445,.0100,N);tx('信号',-.2235,.9925,.0066);tx('速度',-.2350,.9375,.0066);tx('km/h',-.2110,.9375,.0072,N);tx('戸じめ',.1080,1.0160,.0075);
+      tx('ATC',-.2355,1.0375,.0082,N);tx('速',-.2445,.9908,.0064);tx('度',-.2365,.9908,.0064);tx('km/h',-.2250,.9688,.0062,N);tx('戸じめ',.1080,1.0160,.0075);
       for(let i=0;i<14;i++)for(let j=0;j<4;j++){g.fillStyle='#020303';g.beginPath();g.arc(X(-.2235+(i-6.5)*.0043),Y(.9030+(j-1.5)*.0043),.00145*S,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.10)';g.lineWidth=1.5;g.stroke();}}),e=K.mesh(std(0xffffff,.6,0,{map:t[1]}),new T.PlaneGeometry(W,HL).translate(0,0,DP+.0004).applyMatrix4(C));e.receiveShadow=true;}
-  /* ATC signal and speed windows, in their own column */
-  {const w=.0400,h=w*190/420; for(const [k,y] of [['atc',1.0160],['vel',.9610]]){const m=c(-.2235,y,DP);const q=live(k,420,190);K.put(sat,K.frame(w+.009,h+.009,.003,w,h,.0012,0,.0090,.0032,.0010),m);K.mesh(q,new T.PlaneGeometry(w,h).translate(0,0,.0045).applyMatrix4(m));}
-    for(let i=0;i<3;i++){const m=c(-.2090+(i-1)*.0100,1.0445,DP),l=std(i?0x1d2320:0x46d860,.35);if(!i){l.emissive.setRGB(.1,.8,.2);l.emissiveIntensity=.9;D.dot=l;}K.put(sat,K.turn([[[.0040,0],[.0040,.0014],[.0034,.0020],[.0029,.0016]]],40),m);K.put(l,K.turn([[[.0029,.0012],[.0022,.0022],[.0011,.0027],[0,.0028]]],32),m);}}
+   
+  {const w=.0265,h=.0124;for(const [k,y] of [['atc',1.0125],['vel',.9795]]){const m=c(-.2330,y,DP),q=live(k,420,190),p=new T.PlaneGeometry(w,h).translate(0,0,.0014).applyMatrix4(m),U=p.attributes.uv;for(let i=0;i<4;i++)U.setXY(i,(46+U.getX(i)*334)/420,(6+U.getY(i)*178)/190);K.mesh(q,p);}
+    for(let i=0;i<3;i++){const m=c(-.2330+(1-i)*.0090,1.0262,DP),l=std(i?0x1d2320:0x46d860,.35);if(!i){l.emissive.setRGB(.1,.8,.2);l.emissiveIntensity=.9;D.dot=l;}K.put(sat,K.turn([[[.0040,0],[.0040,.0014],[.0034,.0020],[.0029,.0016]]],40),m);K.put(l,K.turn([[[.0029,.0012],[.0022,.0022],[.0011,.0027],[0,.0028]]],32),m);}}
   /* speed screen (the one of the N700) */
   {const w=.1950,h=w*896/1200,m=c(-.0500,.9860,DP);K.put(sat,K.frame(w+.026,h+.022,.007,w,h,.003,0,.0165,.0060,.0026),m);K.mesh(live('spd',1200,896),new T.PlaneGeometry(w,h).translate(0,0,.0065).applyMatrix4(m));K.mesh(gls,new T.PlaneGeometry(w,h).translate(0,0,.0090).applyMatrix4(m),5);
     for(const sx of [-1,1])for(const sy of [-1,1])K.put(chr,K.turn([[[0,.0172],[.0017,.0170],[.0022,.0162]]],24),m.clone().multiply(mx(sx*(w/2+.0078),sy*(h/2+.0050),0)));}

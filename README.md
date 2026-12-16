@@ -13,4 +13,5 @@ iPad で遊ぶために個人で作った、東海道・山陽新幹線の運転
 
 - 3D 表示: [three.js](https://threejs.org/)（MIT License）
 - 文字: Chakra Petch、M PLUS Rounded 1c、BIZ UDPGothic、Fira Sans Condensed、DotGothic16（SIL Open Font License 1.1）
+- 500系の性能と音（`car/tec500.zip`）: BVE 車両データ「500系新幹線電車」© 2016 F81 tec200。作者の許可を得て使用しています。著作権は作者にあります。再配布・転載はしないでください（作者の利用規定は ZIP の中の Read me.txt）
 - 質感・空の写真: [ambientCG](https://ambientcg.com/)、[Poly Haven](https://polyhaven.com/)（CC0）
