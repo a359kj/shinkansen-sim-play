@@ -177,7 +177,7 @@ body.ipad #lamps .lamp{font-size:12px;padding:6px 0} body.ipad #lamps button.lam
 .annRow button.on{background:var(--warn);color:#231c00}
 .annRow select,.annRow input{min-height:44px;font-size:16px;background:#12151a;color:#e8ecef;border:1px solid #3a4048;border-radius:8px;padding:0 6px;width:100%}
 .annRow .t{display:grid;grid-template-columns:1fr 1fr;gap:4px}.annRow small{grid-column:2/4;color:#8d96a0;font-size:12px;margin-top:-4px}
-#lConfirm.need{background:var(--warn);color:#231c00;border-color:var(--warn);animation:blink .6s steps(2) infinite}
+.thumb.a{background:#1c9f7c;color:#fff}#lAto.need{background:#1c9f7c;color:#fff;border-color:#1c9f7c;animation:blink .6s steps(2) infinite}#lConfirm.need{background:var(--warn);color:#231c00;border-color:var(--warn);animation:blink .6s steps(2) infinite}
 @keyframes blink{50%{opacity:.45}}
 #lDoor.on.w{background:#ffb52e;color:#231300;border-color:#ffb52e} body.c3d:not(.th) #lDoor{display:none !important}    
 #speedo{width:100% !important;max-width:330px;height:auto !important;aspect-ratio:1.12;max-height:100%;border-radius:6px;border:2px solid #2a2e34;background:#000}
@@ -214,7 +214,7 @@ body.c3d #lamps{display:grid !important;grid-template-columns:none !important;gr
 body.c3d #lamps .lamp{padding:5px 0;min-height:0;opacity:.92}
 body.c3d #lamps div.lamp:not(.on):not(.go){visibility:hidden}
 body.c3d #lAtc,body.c3d #lYk,body.c3d #lEb{display:none !important}   /* v76: no pattern/ATC lamps in the cab view (the cab screen shows them) */
-body.c3d #lamps button.lamp{min-height:36px !important;font-size:12.5px !important;background:#0b0d10b0}
+body.c3d #lamps button.lamp{min-height:36px !important;font-size:12.5px !important;background:#0b0d10b0}body.c3d #lamps button.lamp.on.g{background:var(--go)}body.c3d #lamps #lAto.on,body.c3d #lamps #lAto.need{background:#1c9f7c;border-color:#1c9f7c;color:#fff}body.c3d #lamps #lConfirm.need{background:var(--warn)}
 body.c3d #hud{left:var(--hcw,0px);right:var(--hcw,0px)}
 body.c3d #depart{bottom:74px !important}
 #walk{position:absolute;left:calc(var(--hcw,0px) + 18px);bottom:110px;z-index:4;width:136px;height:136px;border-radius:50%;background:radial-gradient(#ffffff14,#0b0d10a8);border:1px solid #ffffff45;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#walk[hidden]{display:none}#walk i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#ffffffd0;box-shadow:0 2px 8px #0008;pointer-events:none}
@@ -308,7 +308,7 @@ body.c3d #depart.sg{right:calc(12px + var(--hcw,0px))}
     <canvas id="speedo"></canvas>
     <div id="lamps">
       <div class="lamp o" id="lAtc">ATCブレーキ</div><div class="lamp y" id="lYk">パターン接近</div><div class="lamp r" id="lEb">ATC非常</div>
-      <button class="lamp" id="lConfirm">確認</button><button class="lamp g" id="lCruise">定速</button><button class="lamp" id="lHorn" hidden>警笛</button><button class="lamp" id="lWip" hidden>ワイパー 切</button><button class="lamp" id="lRev" hidden>レバーサ 前</button><div class="lamp w" id="lDoor">戸じめ</div>
+      <button class="lamp" id="lConfirm">確認</button><button class="lamp g" id="lCruise">定速</button><button class="lamp" id="lHorn" hidden>警笛</button><button class="lamp" id="lWip" hidden>ワイパー 切</button><button class="lamp g" id="lAto" hidden>ATO</button><button class="lamp" id="lRev" hidden>レバーサ 前</button><div class="lamp w" id="lDoor">戸じめ</div>
     </div>
   </div>
   <div class="hcol" id="colB">
@@ -1173,7 +1173,7 @@ function startRun(key){auxT=0;N7R++;G.ponD=-1;PON.st=null;FX.pon=0;
   annUse194();const lead=(st.key==='tokyo'&&(ANN.url||!TOHOKU))?annPreLen()+(TOHOKU?38:80):30;    
   Object.assign(G,{mode:'run',paused:false,s:st.stopPos,v:0,time:st.dep-lead,pn:0,bn:5,pcut:false,effT:0,effB:brakeOf(5,0),acc:0,
     door:'open',doorT:0,depTime:st.dep,atStation:st,stopSt:nextStopAfter(st.i),startKey:st.key,atcBrake:false,atcEB:false,atcCount:0,ebUsed:false,
-    confirmed:false,noConfirm:false,cruise:false,warped:false,brkLog:[],passIdx:st.i+1,results:[],record:{},wasMoving:false,hintT:0,cardT:0,finalAt:0,done:false});
+    confirmed:false,noConfirm:false,cruise:false,warped:false,brkLog:[],passIdx:st.i+1,results:[],record:{},wasMoving:false,hintT:0,cardT:0,finalAt:0,done:false,ato:0,atoUsed:false});
   G.boardN=TOHOKU?0:PAXSTART();G.boardT0=G.time+1;   /* at the start station most people are already on board */
   G.doorCloseAt=Math.max(st.dep-10,boardDone());G.record[st.key]={dep:0};G.rev=TOHOKU?'N':'F';
   trafficInit();evStart212();trafficTick(0);
@@ -1183,7 +1183,10 @@ function rl(cur,tgt,up,dn,dt){return cur+clamp(tgt-cur,-dn*dt,up*dt);}   // ジ�
 function lagged(key,target,delay){const H=G.lagH||(G.lagH={}),h=H[key]||(H[key]=[]);if(h.length&&h[h.length-1][0]>G.time)h.length=0;if(!h.length||h[h.length-1][1]!==target)h.push([G.time,target]);const cut=G.time-delay;let v=h[0][1];for(let i=0;i<h.length&&h[i][0]<=cut;i++)v=h[i][1];while(h.length>2&&h[1][0]<=cut)h.shift();return v;}
 function setPower(n){n=clamp(n,0,PMAX);if(n===G.pn)return;G.pn=n;G.cruise=false;}          // マスコン 切(0)・1〜13
 function setBrake(n){n=clamp(n,0,8);if(n===G.bn)return;G.brkLog.push(G.time);if(n===8)G.ebUsed=true;if(n>0)G.cruise=false;G.bn=n;}  // 運転(0)・1〜7・非常(8)
-function toggleCruise(){if(G.cruise){G.cruise=false;return;}if(G.pn>0&&G.bn===0&&G.v*3.6>=30&&!G.atcBrake){G.cruise=true;G.cruiseV=Math.round(G.v*3.6);}
+const ATOB=()=>G.ato?0:G.bn,ATOP=()=>G.ato?0:G.pn;   /* v217: where the handles stand (at rest under ATO); handB / handP = moved by the driver, which ends the ATO */
+function handB(n){n=clamp(n,0,8);if(G.ato){if(n<=0)return;atoOff('ブレーキを扱ったので ATO を切りました');}setBrake(n);}
+function handP(n){n=clamp(n,0,PMAX);if(G.ato){if(n<=0)return;atoOff('マスコンを扱ったので ATO を切りました');}setPower(n);}
+function toggleCruise(){if(G.ato)return;if(G.cruise){G.cruise=false;return;}if(G.pn>0&&G.bn===0&&G.v*3.6>=30&&!G.atcBrake){G.cruise=true;G.cruiseV=Math.round(G.v*3.6);}
   else FX.toast='定速は力行中（30km/h以上）に使えます';}
 
 /* ATC-NS: 一段ブレーキ。停車駅では (分岐器70 →) 30km/h までATCが減速し、30信号・30km/h以下で
@@ -1380,7 +1383,7 @@ function atcUpdate(){
     if(A.stopBrk||(vk>pat+0.5&&!(mOK&&vk<pat+4))||(hold&&G.v>0)||(sig30&&G.confirmed&&vk>32&&!(mb>=2.2))||(A.dyn&&pat<1&&G.door==='closed')){G.atcBrake=true;G.cruise=false;}
   }else if(hold||A.stopBrk){/* 確認待ち / 停止限界のパターンで停止中 */}
   else if(sig30&&G.confirmed){if(vk<=(TOHOKU?29:30.5)||(!TOHOKU&&mb>=2.2))G.atcBrake=false;}
-  else if(!TOHOKU&&mb>0&&mb>=bPat(vk)-.05&&vk<=pat)G.atcBrake=false;   // 確認後に30を超えてかかったぶんは、30を下回れば緩む
+  else if(!TOHOKU&&mb>0&&mb>=bPat(vk)-.05&&vk<=pat&&!(A.dyn&&pat<1&&G.door==='closed'))G.atcBrake=false;   // 確認後に30を超えてかかったぶんは、30を下回れば緩む
   else if(pat<lim-0.5){if(A.dyn){if(pat>=1&&vk<=pat-8)G.atcBrake=false;}else if(stopPat&&tgt===30?(TOHOKU?false:vk<=30):vk<=tgt-1)G.atcBrake=false;}   /* v82 Tokaido: the ATC brake releases at 30 (then confirm and stop with about B3) */   // 30への停車パターンは確認扱いまで緩めない      // パターン追従中は目標速度に下がるまで緩めない(当たって緩んでの繰り返しを防ぐ)
   else if(vk<lim-3)G.atcBrake=false;
   if(hold&&G.v===0&&G.atcBrake&&st&&st.stopPos-s>6&&!G.noConfirm){G.noConfirm=true;FX.toast='ATCブレーキで停止しました。「確認」を押してください';}
@@ -1405,16 +1408,16 @@ function tick(dt){
   const canGo=G.door==='closed';
   trafficTick(dt);
   atcUpdate();
-  if(G.auto)autoDrive(canGo);
+  const aT=G.ato>0&&!G.auto;if(G.auto)autoDrive(canGo);else if(aT)atoDrive(canGo,dt);
   const dir=!TOHOKU&&G.rev==='R'?-1:1,vk=G.v*3.6,gr=GRADK*gradeAt(G.s)*dir,rs=G.v>0?resist(vk):0;   /* v126: reversing (Tokaido, after overrunning the stop mark) */
-  let tr=0,bk=G.bn>0?brakeOf(G.bn,vk):0;if(!TOHOKU){G.bkD=rl(G.bkD||0,lagged('brk',bk,0.1),110,125,dt);bk=G.bkD;}   // 東海道: ブレーキ投入遅延0.1秒・ジャーク(Up 110/Down 125)。ATC分は下の処理のまま
+  const aN=aT&&G.ato>0;let tr=0,bk=aN?ATO.bk:G.bn>0?brakeOf(G.bn,vk):0;if(!TOHOKU){G.bkD=rl(G.bkD||0,lagged('brk',bk,0.1),110,125,dt);bk=G.bkD;}   // 東海道: ブレーキ投入遅延0.1秒・ジャーク(Up 110/Down 125)。ATC分は下の処理のまま
   // ATCブレーキが動作したら、マスコンを一度「切」に戻すまで力行は戻らない(ノッチを入れたままだと 当たる→緩む を繰り返すため)
-  if((G.atcBrake||G.atcEB)&&G.pn>0&&!G.auto&&!G.pwrLock){G.pwrLock=true;FX.toast='ATCブレーキ動作　マスコンを「切」に戻すと力行できます';}
-  if(G.pn===0||G.auto)G.pwrLock=false;
+  if((G.atcBrake||G.atcEB)&&G.pn>0&&!G.auto&&!aN&&!G.pwrLock){G.pwrLock=true;FX.toast='ATCブレーキ動作　マスコンを「切」に戻すと力行できます';}
+  if(G.pn===0||G.auto||aN)G.pwrLock=false;
   const pwOK=G.bn===0&&canGo&&!G.atcBrake&&!G.atcEB&&!G.pwrLock&&G.rev!=='N';   // レバーサが「切」だと力行しない
   G.pcut=G.pn>0&&!pwOK;   // ブレーキ1段以上で力行は切れる
   if(G.pn>0&&pwOK){
-    const mx=tracN(G.pn,vk);
+    const mx=aN?Math.min(ATO.tr,tracN(PMAX,vk)):tracN(G.pn,vk);
     if(G.cruise){const want=rs+gr+(Math.min(G.cruiseV,G.atc.pat-3)-vk)*0.6;tr=clamp(want,0,mx);if(want<0)bk=clamp(-want,0,1.2);}
     else tr=mx;
     if(dir<0&&vk>=5)tr=0;
@@ -1469,9 +1472,9 @@ function arrive(st,err){
   const shock=Math.max(0,G.stopDecel-0.9)*6;
   const jerk=G.jkPk||0,smo=Math.round(clamp(20-clamp((jerk-1.2)*3.5,0,8)-clamp((G.jkD||0)*1.2,0,5)-shock-(G.ebUsed||G.atcEB?10:0),0,20));   // Gの変化が小さいほど高得点
   const atc=Math.max(0,15-(G.atcCount?15:0)-(G.noConfirm?10:0));   // ATC常用ブレーキは通常の扱いなので減点しない
-  const res={evl,redo,jerk,jerkD:G.jkD||0,noConfirm:G.noConfirm,key:st.key,name:st.name,err,over,delay:d,n,stopDecel:G.stopDecel,atcCount:G.atcCount,pos,tim,smo,atc,total:pos+tim+smo+atc};
+  const res={ato:G.ato>0,evl,redo,jerk,jerkD:G.jkD||0,noConfirm:G.noConfirm,key:st.key,name:st.name,err,over,delay:d,n,stopDecel:G.stopDecel,atcCount:G.atcCount,pos,tim,smo,atc,total:pos+tim+smo+atc};
   G.results.push(res);(G.record[st.key]=G.record[st.key]||{}).arr=d;
-  G.atStation=st;G.door='opening';G.doorT=G.time+1.5;FX.doorChime++;FX.card=res;G.cruise=false;if(!TOHOKU&&PFD[st.name]===2)FX.gateMel=1;   // 可動柵のある駅は「乙女の祈り」
+  G.atStation=st;G.door='opening';G.doorT=G.time+1.5;FX.doorChime++;FX.card=res;G.cruise=false;if(G.ato)G.ato=2;if(!TOHOKU&&PFD[st.name]===2)FX.gateMel=1;   // 可動柵のある駅は「乙女の祈り」
   if(st.dep==null){G.depTime=0;G.finalAt=G.time+6;}
   else{G.boardN=TOHOKU?0:paxAt(st.name);G.boardT0=G.time+1.5;G.doorCloseAt=Math.max(G.time+10,st.dep-10,boardDone());G.depTime=Math.max(st.dep,G.doorCloseAt+6);}
 }
@@ -1505,6 +1508,66 @@ function autoDrive(canGo){
   if(n>0&&vk>tgt-3)n=1;
   setNotch(n);
 }
+
+ 
+
+
+
+
+const ATO={eV:0,eR:999,rd:0,c:0,tr:0,bk:0,ff:0,pp:null,nt:-9,t:-9,sm:false};
+function atoOff(msg){if(!G.ato)return;const still=G.v<.01;G.ato=0;G.pn=0;G.bn=still?5:0;ATO.tr=ATO.bk=ATO.c=0;ATO.sm=false;if(msg)FX.toast=msg;}   /* standing: the brake stays on (B5), so the train does not roll */
+function atoPress(){if(TOHOKU||G.mode!=='run'||G.paused)return;ATO.t=performance.now();if(AE&&AE.sw)AE.sw(G.ato!==1);
+  if(G.ato===1){atoOff('ATOを切りました。ここからは手動です');return;}
+  if(G.done){FX.toast='終着です';return;}
+  if(G.needBack||G.rev!=='F'){FX.toast='停止位置を直してから押してください';return;}
+  if(G.atcEB||G.bn===8){FX.toast='非常ブレーキを緩めてから押してください';return;}
+  if(G.atStation&&G.door!=='closed'){FX.toast='ドアが閉まってから押してください';return;}
+  ATO.c=clamp(G.effT-G.effB,-2.5,2.5);ATO.ff=0;ATO.pp=null;ATO.sm=false;ATO.nt=-9;G.ato=1;G.atoUsed=true;G.cruise=false;
+  FX.toast=G.atStation?(G.time<G.depTime?'ATO　定刻になったら発車します':'ATO　出発'):'ATO　自動運転に入りました';}
+/* km/h/s of traction (f > 0) or brake (f < 0) -> commands and the notch shown */
+function atoOut(f,vk){const now=G.time,due=now-ATO.nt>.5||now<ATO.nt;
+  if(f>0){ATO.tr=Math.min(f,tracN(PMAX,vk));ATO.bk=0;G.bn=0;if(due||!G.pn){let n=1;while(n<PMAX&&tracN(n,vk)<ATO.tr-.015)n++;G.pn=n;ATO.nt=now;}}
+  else if(f<0){ATO.bk=Math.min(-f,brakeOf(7,vk));ATO.tr=0;G.pn=0;if(due||!G.bn){let n=1;while(n<7&&(brakeOf(n,vk)+brakeOf(n+1,vk))/2<ATO.bk)n++;G.bn=n;ATO.nt=now;}}
+  else{ATO.tr=ATO.bk=0;G.pn=G.bn=0;}}
+/* seconds from x (at speed v m/s) to the stop when running right under the pattern */
+function atoRun(x,v,st){let T=0,C=0;const pr=G.atc.pre;G.atc.pre=null;   /* the train ahead moves on: not part of the estimate */
+  const D=st.stopPos;for(let n=0;n<400&&x<D-.5;n++){const r=D-x,h=r>1500?100:r>200?25:5,m=x+h/2,p=atcPatAt(m)[1],q=Math.min(p-clamp(1.6+p*.011,1.6,4.5),Math.sqrt(.72*Math.max(D-m,.5))*3.6)/3.6,w=Math.max(.5,Math.min(q,Math.sqrt(v*v+2*h*Math.max(.02,(tracN(PMAX,v*3.6)-resist(v*3.6)-GRADK*gradeAt(m))/3.6))));T+=h/w;if(p>=atcPatAt(m)[0]-1&&r>1500)C+=h/w;v=w;x+=h;}ATO.eC=C;G.atc.pre=pr;return T;}   /* eC: the part of it before the braking */
+/* how many seconds too early the train would be at the next stop. The last 15 km are reckoned with the pattern (the timetable is easier there than a run under the pattern), what comes out is spread over the way before */
+function atoEarly(st,d){if(!st){ATO.eV=0;ATO.eR=999;return;}if(d<15000){ATO.eV=st.arr-G.time-atoRun(G.s,G.v,st);ATO.eR=ATO.eC;return;}
+  const x=st.stopPos-15000,E=atoRun(x,limitAt(x)/3.6,st),P=planAt(G.s);ATO.eR=planAt(x)-P+ATO.eC;ATO.eV=P-G.time+(st.arr-planAt(x)-E)*clamp((100000-d)/50000,0,1);}
+function atoDrive(canGo,dt){
+  const A=G.atc,v=G.v,vk=v*3.6,st=G.stopSt;
+  if(G.atcEB){atoOff('ATC非常ブレーキ　ATOを切りました');return;}
+  if(G.needBack||G.rev!=='F'){atoOff();return;}
+  const hold=()=>{ATO.c=0;ATO.ff=0;ATO.pp=null;ATO.sm=false;ATO.nt=-9;ATO.tr=0;ATO.bk=brakeOf(5,0);G.pn=0;G.bn=5;};
+  if(G.ato===2||!canGo||(G.atStation&&G.time<G.depTime)){hold();return;}
+  if(!G.confirmed&&(A.sig30||(A.stopPat&&A.target===30&&A.sig<=45)))G.confirmed=true;   /* the confirm at 30 is part of the automatic stop */
+  if(v<.05&&A.pat<3){hold();return;}   /* the way ahead is not set */
+  const d=st?st.stopPos-G.s:1e9;
+  /* 1. speed to keep: under the ATC pattern, slower when ahead of the timetable */
+  const mg=clamp(1.6+A.pat*.011,1.6,4.5);let tgt=Math.min(A.pat,atcPatAt(G.s+v*1.2)[1]+.3)-mg;
+  if(!(Math.abs(G.time-ATO.eT)<1)||ATO.eS!==st){ATO.eT=G.time;ATO.eS=st;atoEarly(st,d);}
+  {const e=Math.max(0,ATO.eV-1),L=A.lim,w=L<100?0:Math.min(L*.4,L*1.15*e/(ATO.eR+1.15*e+.01));ATO.rd=ATO.rd==null?w:ATO.rd+clamp(w-ATO.rd,-2*dt,2*dt);}   /* too early: that much slower, spread over the time left */
+  const keep=A.lim-mg-ATO.rd;
+  {let r=0;if(ATO.pp!=null&&dt>0&&A.pat<A.lim-.01){r=(A.pat-ATO.pp)/dt;if(r<-6||r>0)r=ATO.ff;}ATO.pp=A.pat;ATO.ff+=(r-ATO.ff)*Math.min(1,dt/.4);}   /* how fast the pattern falls */
+  let a=Math.min(ATO.ff*clamp(1-(tgt-vk)/6,0,1)+.38*(tgt-vk),Math.max(-.8,.38*(keep-vk))),up=.8,dn=vk>tgt+2.5?2.2:.9;a=clamp(a,-2.6,2.6);if(a>0&&vk>15)a=Math.min(a,Math.max(0,(atcPatAt(G.s+v*9)[1]-mg-vk)/4));   /* no power toward a pattern that is about to come down */
+  /* 2. stop at the mark: even brake of 1.3 km/h/s, .8 over the last 3.8 m */
+  if(st&&d<500&&d>-1){const b=.36,b1=.22,v1=1.3,d1=v1*v1/(2*b1),dv=x=>x<=0?0:x<d1?Math.sqrt(2*b1*x):Math.sqrt(v1*v1+2*b*(x-d1)),need=v>v1?(v*v-v1*v1)/(2*Math.max(d-d1,.3)):v*v/(2*Math.max(d,.03)),e=vk-dv(d)*3.6;
+    if(!ATO.sm&&v>dv(d-v*.75))ATO.sm=true;
+    if(ATO.sm){const aP=vk>20?a:9;   /* the ATC pattern toward 30 still counts while braking for the mark */
+      if(d<.04||(v<.02&&Math.abs(d)<.3)){a=-1.2;}
+      else if(v<.32&&d<.4){a=Math.min(ATO.c,-.5);}                                     /* the last hand: leave the brake as it is */
+      else if(e<-3.5||(v<.25&&d>.4)){a=clamp((Math.max(dv(d)*3.6*.8,1.2)-vk)*.5,-.4,.8);}   /* too slow (someone braked by hand before): roll on */
+      else a=-clamp(need*3.6+.12*e,.15,3);
+      a=Math.min(a,aP);up=1.1;dn=need>.6||vk>tgt+1?2.2:1.1;}}
+  if(G.atcBrake)a=Math.min(a,0);
+  ATO.c+=clamp(a-ATO.c,-dn*dt,up*dt);
+  /* 3. force for that acceleration on this gradient */
+  let f=ATO.c+resist(vk)+GRADK*gradeAt(G.s);if(v<.05&&ATO.c>0)f=Math.max(f,.3);
+  if(!ATO.sm&&f<0&&(keep<tgt-1&&vk<tgt-.5&&vk<keep+7||f>-.1&&vk<Math.min(tgt,keep)+1.5))f=0;   /* coast instead of a trace of brake */
+  if(Math.abs(f)<.012)f=0;
+  atoOut(f,vk);}
+
 
 /* ================= 3D ================= */
 const view=$('view'),canvas=$('gl');
@@ -2514,7 +2577,7 @@ function cab4Build(g,buf,b0,ims){
     if(/^(LCD_|AUX_READOUT_(UPPER|LOWER))/.test(nm)){D[nm]=add(root,geo(ps[0]),new T.MeshBasicMaterial({color:0,toneMapped:false,side:T.DoubleSide}));D[nm].castShadow=false;continue;}
     if(wn&&/^SIDE_GLASS_/.test(nm))continue;
     if(nm==='SUN_VISOR'){cab4Vis(root,add,ps.map(p=>[geo(p),mats[p.material]]));continue;}
-    for(const p of ps){const m=mats[p.material];if(nm==='04_Instrument_gauges'&&/Warm ABS|Needle/.test(m.name)){cab4Needle(root,add,geo(p),m,/Needle/.test(m.name)?'mr':'bc');continue;}if(m.transparent){const e=add(root,geo(p),m,nm==='SUN_VISOR'?6:5);if(nm==='WINDSCREEN')D.ws=e;continue;}p.win=nm==='07_Windshield_frame';p.lamp=nm==='03_Instrument_pilot'&&/Warm ABS/.test(m.name);(ST4[p.material]=ST4[p.material]||[]).push(p);}}
+    for(const p of ps){const m=mats[p.material];if(nm==='02_Cowl'&&/Jade/.test(m.name)){cab4Ato(root,geo(p),m,mats);continue;}if(nm==='04_Instrument_gauges'&&/Warm ABS|Needle/.test(m.name)){cab4Needle(root,add,geo(p),m,/Needle/.test(m.name)?'mr':'bc');continue;}if(m.transparent){const e=add(root,geo(p),m,nm==='SUN_VISOR'?6:5);if(nm==='WINDSCREEN')D.ws=e;continue;}p.win=nm==='07_Windshield_frame';p.lamp=nm==='03_Instrument_pilot'&&/Warm ABS/.test(m.name);(ST4[p.material]=ST4[p.material]||[]).push(p);}}
   for(const k in ST4){let nv=0,ni=0;const L=ST4[k].map(p=>{const a=[acc(p.attributes.POSITION),acc(p.attributes.NORMAL),p.attributes.TEXCOORD_0!=null?acc(p.attributes.TEXCOORD_0):null,acc(p.indices)];if(wn&&p.win){const q=geo(p);D.nCut=(D.nCut||0)+cab4Cut(q);a[3]=q.index.array;}if(p.lamp)a[3]=cab4LampCut(a[0],a[3]);a.push(nv);nv+=a[0].length/3;ni+=a[3].length;return a;});
     const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let o=0;for(const a of L){P.set(a[0],a[4]*3);N.set(a[1],a[4]*3);if(a[2])U.set(a[2],a[4]*2);for(let i=0;i<a[3].length;i++)I[o++]=a[3][i]+a[4];}
     const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('normal',new T.BufferAttribute(N,3));q.setAttribute('uv',new T.BufferAttribute(U,2));q.setIndex(new T.BufferAttribute(I,1));add(root,q,mats[k]);}
@@ -2540,7 +2603,7 @@ function cab4Vis(root,add,L){const g=CAB4V.g=new THREE.Group();root.add(g);CAB4V
 function cab4VisSet(){const k=CAB4V.t,d=CAB4V.d,f=CAB4V.film;CAB4V.g.position.set(0,d[1]*k,d[2]*k);if(f){const a=f.geometry.getAttribute('position'),P=CAB4V.p0,n=P.length/3,row=Math.round(n/5);for(let i=0;i<n;i++){const w=(4-Math.floor(i/row))/4*k;a.array[i*3+1]=P[i*3+1]+d[1]*w;a.array[i*3+2]=P[i*3+2]+d[2]*w;}a.needsUpdate=true;}
   CAB4V.hit.position.set(0,1.575+.06*k,-1.69+.07*k);CAB4V.hit.scale.y=1-.45*k;}
 function cab4VisStep(dt){if(CAB4V.t===CAB4V.to)return;const s=dt/.45;CAB4V.t=CAB4V.to>CAB4V.t?Math.min(CAB4V.to,CAB4V.t+s):Math.max(CAB4V.to,CAB4V.t-s);cab4VisSet();}
-function cab4VisTap(e){if(cab4SwTap(e))return true;if(!CAB4V.g)return false;const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,camera);if(!rc.intersectObject(CAB4V.hit).length)return false;CAB4V.to=CAB4V.to?0:1;SAVE.vis203=CAB4V.to?0:1;persist();return true;}
+function cab4VisTap(e){if(cab4AtoTap(e))return true;if(cab4SwTap(e))return true;if(!CAB4V.g)return false;const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,camera);if(!rc.intersectObject(CAB4V.hit).length)return false;CAB4V.to=CAB4V.to?0:1;SAVE.vis203=CAB4V.to?0:1;persist();return true;}
 function cab4Unit(im){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const X=Math.round(im.width*.875),Y=Math.round(im.height*.056),W=Math.round(im.width*.053),H=Math.round(im.height*.2),d=x.getImageData(X,Y,W,H),p=d.data;
   for(let i=0;i<p.length;i+=4){const a=Math.max(0,Math.min(1,(p[i]-p[i+1]-4)/170));if(a>0){p[i]+=(238-p[i])*a;p[i+1]+=(242-p[i+1])*a;p[i+2]+=(246-p[i+2])*a;}}x.putImageData(d,X,Y);
    
@@ -2658,14 +2721,14 @@ function cab4Wipe(root){const T=THREE,D=CAB4.d;
   m.fragmentShader=f.slice(0,a)+'if(max(rain,rn)<.02)discard;\n float sx=(p.x-('+n(W.x)+'))/'+n(W.L)+',th=asin(clamp(sx,-1.,1.)),vc='+n(W.v)+'+'+n(W.L)+'*cos(th),q=clamp(.5-th/'+n(2*W.A)+',0.,1.),ins=step(abs(th),'+n(W.A)+')*step(vc-'+n(W.lo)+',p.y)*step(p.y,vc+'+n(W.hi)+');q=.5-sin(asin(clamp(1.-2.*q,-1.,1.))/3.);\n '+f.slice(e).replace('vec2 A=drop(p,.045,.006,.013,.55,wet)','vec2 A=drop(p,.045,.006,.013,.55,mix(wet,wet*wet,ins*won))').replace('clamp(since*2.,0.,1.)','clamp(since*.7,0.,1.)');   /* q = moment of the stroke (the blade eases in and out, so the wiped front has to as well) */
   const w=new T.Mesh(D.ws.geometry,m);w.frustumCulled=false;w.renderOrder=7;w.visible=false;root.add(w);WIP.pm=w;}
 const _c4q=new THREE.Quaternion(),_c4m=new THREE.Matrix4(),_c4x=new THREE.Vector3(1,0,0),_c4y=new THREE.Vector3(0,1,0);
-function cab4Frame(dt){cab4VisStep(dt);const D=CAB4.d,k=Math.min(1,dt*14),R=Math.PI/180,b=G.bn===8?70:64*clamp(G.bn,0,7)/7,p=77*clamp(G.pn,0,13)/13,r=G.rev==='N'?18:G.rev==='R'?36:0;
+function cab4Frame(dt){cab4VisStep(dt);const D=CAB4.d,k=Math.min(1,dt*14),R=Math.PI/180,b=ATOB()===8?70:64*clamp(ATOB(),0,7)/7,p=77*clamp(ATOP(),0,13)/13,r=G.rev==='N'?18:G.rev==='R'?36:0;
   D.b=D.b==null?b:D.b+(b-D.b)*k;D.p=D.p==null?p:D.p+(p-D.p)*k;D.r=D.r==null?r:D.r+(r-D.r)*k;
   D.Brake_Pivot.quaternion.copy(D.Brake_Pivot.userData.q).multiply(_c4q.setFromAxisAngle(_c4y,D.b*R));D.Master_Pivot.quaternion.copy(D.Master_Pivot.userData.q).multiply(_c4q.setFromAxisAngle(_c4x,D.p*R));D.Direction_Pivot.quaternion.copy(D.Direction_Pivot.userData.q).multiply(_c4q.setFromAxisAngle(_c4x,D.r*R));
   {const s=lerp(.10,.3,SKY.day*(1-.85*tunF));for(const m of D.mats)if(m.userData.self)m.userData.self.value=s;if(D.dial)D.dial.userData.self.value=s;}   /* less light in the cab at night and in tunnels */
   if(G.met)for(const k of ['bc','mr']){const h=D['nd_'+k];if(h)h.quaternion.setFromAxisAngle(CAB4G.n,h.userData.a0-(clamp(G.met[k],0,1500)/1500*260-130)*R);}
   if(D.dl){const on=G.door==='closed'?1:0;D.dk=D.dk==null?on:D.dk+(on-D.dk)*Math.min(1,dt*18);D.dl.emissiveIntensity=D.dk*CAB4L.lit;D.dl.color.setRGB(.36-.26*D.dk,.295-.245*D.dk,.215-.215*D.dk);}
   const t=G.time,tw=Math.PI*2;for(const [h,a] of [[D.wh,t/43200],[D.wm,t/3600],[D.wse,Math.floor(t)/60]]){const z=-(a%1)*tw;h.rotation.z=z;h.userData.sh.position.set(Math.cos(z)*.00035-Math.sin(z)*.00055,-Math.sin(z)*.00035-Math.cos(z)*.00055,.0078);}
-  if(D.wpb)cab4WipeStep();if(D.swk){const a=-CAB4S.a[WIP.mode]*R;D.swa=D.swa==null?a:D.swa+(a-D.swa)*Math.min(1,dt*22);D.swk.rotation.z=D.swa;}}
+  if(D.ato)cab4AtoStep(dt);if(D.wpb)cab4WipeStep();if(D.swk){const a=-CAB4S.a[WIP.mode]*R;D.swa=D.swa==null?a:D.swa+(a-D.swa)*Math.min(1,dt*22);D.swk.rotation.z=D.swa;}}
  
 
 
@@ -2700,7 +2763,7 @@ function cab4SwTap(e){if(!CAB4S.hit)return false;const r=renderer.domElement.get
 /* v205 (lighter without any change to the picture): the cab took 113 of 429 draw calls and 89 of 155 in the shadow pass. Opaque parts that never move against each other and share a material become one mesh, and all shadows of the fixed parts come from one
    mesh that only the shadow pass draws. Same triangles, same materials, same order of size; only the number of calls falls. SAVE.cabMg===false keeps the parts apart (for comparing pictures) */
 function cab4Merge(root){if(SAVE.cabMg===false)return;const T=THREE,D=CAB4.d,v=new T.Vector3(),n3=new T.Matrix3();
-  const mov=new Set([D.Brake_Pivot,D.Master_Pivot,D.Direction_Pivot,D.nd_bc,D.nd_mr,D.wh,D.wm,D.wse,D.swk,D.wp2,D.wpb,CAB4V.g].concat(D.wpr||[]).filter(Boolean)),keep=new Set([D.ws,D.stfC,D.dot,D.WIPER,CAB4V.film,CAB4V.hit,CAB4S.hit,CFM&&CFM.hit,CFM&&CFM.glow].filter(Boolean));
+  const mov=new Set([D.Brake_Pivot,D.Master_Pivot,D.Direction_Pivot,D.nd_bc,D.nd_mr,D.wh,D.wm,D.wse,D.swk,D.wp2,D.wpb,CAB4V.g].concat(D.wpr||[]).filter(Boolean)),keep=new Set([D.ato,D.ws,D.stfC,D.dot,D.WIPER,CAB4V.film,CAB4V.hit,CAB4S.hit,CFM&&CFM.hit,CFM&&CFM.glow].filter(Boolean));
   const join=(L,uv,col)=>{let nv=0,ni=0;for(const [q] of L){nv+=q.attributes.position.count;ni+=q.index?q.index.count:q.attributes.position.count;}const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=uv?new Float32Array(nv*2):null,C=col?new Float32Array(nv*3):null,I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let a=0,b=0;
     for(const [q,m] of L){const p=q.attributes.position,n=q.attributes.normal,w=q.attributes.uv,c=q.attributes.color;n3.getNormalMatrix(m);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m).toArray(P,(a+i)*3);if(n)v.fromBufferAttribute(n,i).applyMatrix3(n3).normalize().toArray(N,(a+i)*3);if(U&&w){U[(a+i)*2]=w.getX(i);U[(a+i)*2+1]=w.getY(i);}if(C&&c){C[(a+i)*3]=c.getX(i);C[(a+i)*3+1]=c.getY(i);C[(a+i)*3+2]=c.getZ(i);}}
       if(q.index)for(let i=0;i<q.index.count;i++)I[b++]=q.index.getX(i)+a;else for(let i=0;i<p.count;i++)I[b++]=a+i;a+=p.count;}
@@ -2803,7 +2866,7 @@ function cab4MonR(g){const C=CM4,w=C.w,y=C.y,J=C.kj,N=C.nu,d=new Date(),vk=G.v*3
   /* rows: white names, yellow values */
   const row=(s,x,yy)=>cm4T(g,s,x,yy,46,w,'left',J,500),val=(s,x,yy,al)=>cm4T(g,s,x,yy,48,y,al||'left',N+','+J,500);
   row('ノッチ',10,222);row('列番',10,282);row('ATC',10,342);row('ブレーキ',430,222);
-  val(G.pn>0?String(G.pn):'OFF',160,222);val(trainNo(),160,282);val(String(Math.round(G.atc.sig)),262,342,'right');row('信号',282,342);cm4T(g,'（一段）',366,342,46,y,'left',J,500);if(G.bn>0)val(G.bn===8?'非常':String(G.bn),650,222);
+  val(G.pn>0?String(G.pn):'OFF',160,222);val(trainNo(),160,282);val(String(Math.round(G.atc.sig)),262,342,'right');row('信号',282,342);cm4T(g,'（一段）',366,342,46,y,'left',J,500);if(G.bn>0)val(G.bn===8?'非常':String(G.bn),650,222);if(G.ato){row('ATO',430,282);val(G.ato===1?'入':'待',650,282);}
   row('回送モード',10,482);cm4T(g,'切',256,482,46,y,'left',J,500);row('戸閉め',10,546);row('ユニット',10,646);row('空転/滑走',10,712);
   const a0=222,cw=62.6,shut=G.door==='closed';for(let i=0;i<16;i++){const x=a0+i*cw;g.fillStyle=shut?'#fff36a':'#23283a';g.fillRect(x+1.5,528,cw-3,38);g.strokeStyle=shut?'#f2d800':'#a99a1c';g.lineWidth=3;g.strokeRect(x+1.5,528,cw-3,38);}
   {const a=a0+6,b=a0+16*cw-4;g.fillStyle='#fdfeff';g.beginPath();g.moveTo(a,656);g.lineTo(a,640);g.quadraticCurveTo(a+2,618,a+28,616);g.lineTo(b-28,616);g.quadraticCurveTo(b-2,618,b,640);g.lineTo(b,656);g.closePath();g.fill();
@@ -2884,7 +2947,17 @@ function cab4Staff(root,add){const T=THREE,D=CAB4.d,W=.256,H=.181,CW=.272,CH=.19
   {const e=add(G4,new T.PlaneGeometry(CW,CH,24,18).rotateX(-Math.PI/2),cm({map:ct}));const p=e.geometry.attributes.position,N=e.geometry.attributes.normal,v=new T.Vector3();for(let i=0;i<p.count;i++){const x=p.getX(i)/CW,z=p.getZ(i)/CH;v.set(.05*Math.sin(x*5.1+z*2.3+.6),1,.07*Math.sin(z*4.4-x*2.9+1.2)).normalize();N.setXYZ(i,v.x,v.y,v.z);}e.position.set(0,.0022,-CH/2);e.castShadow=false;e.renderOrder=2;}
   {const s=new T.Shape(),o=(S,w,h,r)=>{const a=w/2,b=h/2;S.moveTo(-a+r,-b);S.lineTo(a-r,-b);S.absarc(a-r,-b+r,r,-Math.PI/2,0);S.lineTo(a,b-r);S.absarc(a-r,b-r,r,0,Math.PI/2);S.lineTo(-a+r,b);S.absarc(-a+r,b-r,r,Math.PI/2,Math.PI);S.lineTo(-a,-b+r);S.absarc(-a+r,-b+r,r,Math.PI,Math.PI*1.5);return S;};o(s,CW-.0002,CH-.0002,.0092);s.holes.push(o(new T.Path(),CW-.0024,CH-.0024,.0081));
     const e=add(G4,new T.ExtrudeGeometry(s,{depth:.0021,bevelEnabled:false,curveSegments:8}).rotateX(-Math.PI/2),cm({color:0xdfe9e6,opacity:.34}));e.position.set(0,0,-CH/2);e.castShadow=false;e.renderOrder=1;}}
+ 
 
+const atoReady=()=>G.ato===2&&G.door==='closed'&&!G.done&&!!G.atStation;
+function cab4Ato(root,q,src,mats){const T=THREE,D=CAB4.d,g=D.ato=new T.Group();q.computeBoundingBox();const b=q.boundingBox,cx=(b.min.x+b.max.x)/2,cy=(b.min.y+b.max.y)/2,r=(b.max.x-b.min.x)/2;
+  const mk=o=>{const m=new T.MeshStandardMaterial(Object.assign({roughness:src.roughness,metalness:0,envMap:ENVT,envMapIntensity:.55},o));m.emissive.setRGB(.02,.55,.33);m.emissiveIntensity=0;selfLit(m,.3);cab4Neut(m);m.name='ATO button';TRM.push(m);mats.push(m);return m;};
+  const side=mk({side:T.DoubleSide});side.color.copy(src.color);const e=new T.Mesh(q,side);e.castShadow=e.receiveShadow=true;e.frustumCulled=false;g.add(e);
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#00a987';x.fillRect(0,0,512,512);x.strokeStyle='rgba(0,40,30,.28)';x.lineWidth=7;x.beginPath();x.arc(256,256,226,0,7);x.stroke();x.fillStyle='#f4fbf8';x.textAlign='center';x.textBaseline='middle';x.font='700 168px "Helvetica Neue",Helvetica,Arial,sans-serif';x.fillText('ATO',256,266);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());const fm=mk({map:t});fm.emissiveMap=t;fm.emissive.setRGB(1,1,1);const f=new T.Mesh(new T.CircleGeometry(r*.965,48),fm);f.position.set(cx,cy,b.max.z+.0006);f.receiveShadow=true;f.frustumCulled=false;g.add(f);
+  const h=D.atoH=new T.Mesh(new T.SphereGeometry(.05,10,8),new T.MeshBasicMaterial({visible:false}));h.position.set(cx,cy,b.max.z-.01);root.add(h);D.atoM=[side,fm];D.atoK=0;root.add(g);}
+function cab4AtoTap(e){const D=CAB4.d;if(!D||!D.atoH)return false;const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,camera);if(!rc.intersectObject(D.atoH).length)return false;atoPress();return true;}
+function cab4AtoStep(dt){const D=CAB4.d,n=performance.now(),p=n-ATO.t<190?1:0,on=G.ato===1?1:atoReady()&&n%900<450?1:0;D.atoP=(D.atoP||0)+(p-(D.atoP||0))*Math.min(1,dt*30);D.ato.position.z=-.0065*D.atoP;{const q=(D.atoQ||(D.atoQ=new THREE.Vector3())).setFromMatrixPosition(D.atoH.matrixWorld).project(camera);D.atoVis=q.z<1&&Math.abs(q.x)<.97&&Math.abs(q.y)<.97;}   /* the button on the screen shows only while this one is out of sight */D.atoK+=(on-D.atoK)*Math.min(1,dt*16);D.atoM[0].emissiveIntensity=D.atoK*.55;D.atoM[1].emissiveIntensity=D.atoK*.6;}
 function cabBlend(){if(CABM.st)return;CABM.st='load';
   Promise.all([fetch('cab/cab.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}),new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='cab/cab_ao.jpg';})]).then(([buf,im])=>{
     if(!buf||!im||!cabG){CABM.st='none';return;}const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),nv=h.nv,ni=h.ni;let o=4+hl;
@@ -3496,7 +3569,7 @@ function viewUpdate(s,pl0,dt,th,pit,rol){
     LOOK.pos.y+=(PFL+1.6-LOOK.pos.y)*Math.min(1,dt*4);if(Math.abs(LOOK.pos.x)>1.8&&Math.abs(Math.abs(LOOK.pos.z)-11.3)<.45)paxExit();}   /* v76: walk inside the car (pad or I/J/K/L), standing eye height, within this car */
   camera.position.copy(LOOK.pos);camera.rotation.set(LOOK.pitch,LOOK.yaw,0);
   if(vm==='cab'){cfmUpd();if(!TOHOKU&&CAB4.st==='ok')cab4Frame(dt);}
-  if(vm==='cab'){brkH.rotation.y=lerp(BRA[0],BRA[1],G.bn/8);pwrH.rotation.x=lerp(-.35,.45,G.pn/PMAX);rvH.rotation.x=G.rev==='N'?0:G.rev==='R'?.38:-.38;}
+  if(vm==='cab'){brkH.rotation.y=lerp(BRA[0],BRA[1],ATOB()/8);pwrH.rotation.x=lerp(-.35,.45,ATOP()/PMAX);rvH.rotation.x=G.rev==='N'?0:G.rev==='R'?.38:-.38;}
   rig.updateMatrixWorld(true);
 }
 function lookBy(dx,dy){if(!isFinite(dx)||!isFinite(dy))return;const vm=curView(),kk=(camera.fov*Math.PI/180)/Math.max(200,vh+obscured)*1.25;LOOK.anim=0;
@@ -6955,16 +7028,16 @@ function makeHandle(track,up,dn,o){
   return h;
 }
 const HB=makeHandle($('hB'),$('bUp'),$('bDn'),{n:9,                       // 上から 非常,7..1,運転
-  label:i=>i===0?'非常':i===8?'運転':TOHOKU?String(8-i):'B'+(8-i),cls:i=>i===0?'eb':i===8?'nt':'bk',get:()=>8-G.bn,val:i=>8-i,set:i=>setBrake(8-i),
-  step:d=>{if(d<0)setBrake(Math.min(7,G.bn+1));else setBrake(G.bn===8?7:G.bn-1);},   // ▲ は B7 まで。非常は目盛り最上段をタップ
-  text:i=>i===0?'非常':i===8?'運転':'B'+(8-i),tcls:i=>i===0?'e':i===8?'':'b',fill:(k,i)=>k>=i&&i<8});
+  label:i=>i===0?'非常':i===8?'運転':TOHOKU?String(8-i):'B'+(8-i),cls:i=>i===0?'eb':i===8?'nt':'bk',get:()=>8-ATOB(),val:i=>8-i,set:i=>handB(8-i),
+  step:d=>{if(d<0)handB(Math.min(7,ATOB()+1));else handB(ATOB()===8?7:ATOB()-1);},   // ▲ は B7 まで。非常は目盛り最上段をタップ
+  text:i=>i===0?'非常':i===8?(G.ato?'ATO':'運転'):'B'+(8-i),tcls:i=>i===0?'e':i===8?(G.ato?'a':''):'b',fill:(k,i)=>k>=i&&i<8});
 $('hP').setAttribute('aria-valuemax',PMAX);{const e=$('pmaxTxt');if(e)e.textContent='P'+PMAX;}
 const HP=makeHandle($('hP'),$('pUp'),$('pDn'),{n:PMAX+1,                      // 上から 切,1..13
-  label:i=>i===0?'切':'P'+i,cls:i=>i===0?'nt':'pw',get:()=>G.pn,val:i=>i,set:i=>setPower(i),step:d=>setPower(G.pn+d),
-  text:i=>i===0?'切':'P'+i,tcls:i=>i===0?'':(G.pcut?'cut':'p'),fill:(k,i)=>k<=i&&i>0});
+  label:i=>i===0?'切':'P'+i,cls:i=>i===0?'nt':'pw',get:ATOP,val:i=>i,set:i=>handP(i),step:d=>handP(ATOP()+d),
+  text:i=>i===0?(G.ato?'ATO':'切'):'P'+i,tcls:i=>i===0?(G.ato?'a':''):(G.pcut?'cut':'p'),fill:(k,i)=>k<=i&&i>0});
 function layoutHandles(){HB.layout();HP.layout();}
 function syncHandles(){HB.sync();HP.sync();}
-$('lCruise').addEventListener('click',toggleCruise);for(const id of ['lCruise','lWip','lConfirm'])$(id).addEventListener('click',()=>{if(AE&&AE.sw&&G.mode==='run'&&!G.paused)AE.sw(!(id==='lWip'&&WIP.mode===0));});$('lWip').addEventListener('click',()=>wipSet());const hornOn=()=>{if(G.mode!=='run'||G.paused)return;initAudio();if(AE&&AE.hornOn){AE.hornOn();$('lHorn').classList.add('on');}if(!window.SNDDATA)showToast('警笛の録音（sounds.js）が読み込まれていません');},hornOff=()=>{if(AE&&AE.hornOff)AE.hornOff();$('lHorn').classList.remove('on');};{const hb=$('lHorn');hb.style.touchAction='none';hb.style.userSelect=hb.style.webkitUserSelect='none';hb.style.webkitTouchCallout='none';hb.addEventListener('pointerdown',e=>{e.preventDefault();try{hb.setPointerCapture(e.pointerId);}catch(_){}hornOn();});for(const ev of ['pointerup','pointercancel','lostpointercapture'])hb.addEventListener(ev,hornOff);hb.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('keyup',e=>{const kk=(e.key||'').toLowerCase();if(kk==='h')hornOff();if(kk==='i'||kk==='k')WALK.f=0;if(kk==='j'||kk==='l')WALK.r=0;});setInterval(()=>{{const wk=$('walk'),sh=walkOK();if(wk&&wk.hidden===sh)wk.hidden=!sh;if(!sh)WALK.f=WALK.r=0;}const d=depart,l=lamps;if(!d||!l)return;if(l.offsetParent&&d.offsetParent){const r=l.getBoundingClientRect(),pr=d.offsetParent?d.offsetParent.getBoundingClientRect():{bottom:innerHeight};d.style.setProperty('bottom',Math.max(8,pr.bottom-r.top+8)+'px','important');}else d.style.removeProperty('bottom');},400);   /* v76: keep the departure box above the button row (it overlapped on the iPad) */
+$('lCruise').addEventListener('click',toggleCruise);$('lAto').addEventListener('click',()=>atoPress());for(const id of ['lCruise','lWip','lConfirm'])$(id).addEventListener('click',()=>{if(AE&&AE.sw&&G.mode==='run'&&!G.paused)AE.sw(!(id==='lWip'&&WIP.mode===0));});$('lWip').addEventListener('click',()=>wipSet());const hornOn=()=>{if(G.mode!=='run'||G.paused)return;initAudio();if(AE&&AE.hornOn){AE.hornOn();$('lHorn').classList.add('on');}if(!window.SNDDATA)showToast('警笛の録音（sounds.js）が読み込まれていません');},hornOff=()=>{if(AE&&AE.hornOff)AE.hornOff();$('lHorn').classList.remove('on');};{const hb=$('lHorn');hb.style.touchAction='none';hb.style.userSelect=hb.style.webkitUserSelect='none';hb.style.webkitTouchCallout='none';hb.addEventListener('pointerdown',e=>{e.preventDefault();try{hb.setPointerCapture(e.pointerId);}catch(_){}hornOn();});for(const ev of ['pointerup','pointercancel','lostpointercapture'])hb.addEventListener(ev,hornOff);hb.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('keyup',e=>{const kk=(e.key||'').toLowerCase();if(kk==='h')hornOff();if(kk==='i'||kk==='k')WALK.f=0;if(kk==='j'||kk==='l')WALK.r=0;});setInterval(()=>{{const wk=$('walk'),sh=walkOK();if(wk&&wk.hidden===sh)wk.hidden=!sh;if(!sh)WALK.f=WALK.r=0;}const d=depart,l=lamps;if(!d||!l)return;if(l.offsetParent&&d.offsetParent){const r=l.getBoundingClientRect(),pr=d.offsetParent?d.offsetParent.getBoundingClientRect():{bottom:innerHeight};d.style.setProperty('bottom',Math.max(8,pr.bottom-r.top+8)+'px','important');}else d.style.removeProperty('bottom');},400);   /* v76: keep the departure box above the button row (it overlapped on the iPad) */
 {const J=$('walk'),K=J.querySelector('i');let id=null;const R=48,mv=e=>{const r=J.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m;}K.style.transform='translate('+dx+'px,'+dy+'px)';const dz=v=>Math.abs(v)<.15?0:v;WALK.r=dz(dx/R);WALK.f=dz(-dy/R);};   /* v79: analog stick for walking (the 4 buttons were clumsy) */
   J.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;try{J.setPointerCapture(id);}catch(_){}mv(e);});
   J.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;e.stopPropagation();mv(e);});
@@ -6977,7 +7050,7 @@ function showToast(m){const t=$('toast');t.textContent=m;t.classList.add('on');t
 let cardHide=0;
 function showCard(r){cardHide=performance.now()+20000;const c=$('card');
   const row=(a,b,p,m)=>'<tr><td>'+a+'</td><td>'+b+'</td><td>'+p+'<i> /'+m+'</i></td></tr>';
-  c.innerHTML='<header><span>'+r.name+' 到着</span><span>'+(r.over?'過走':'停車評価')+'</span></header><div id="cardScore">'+r.total+'<small>点 / 100</small></div><div class="stripe"></div><table>'
+  c.innerHTML='<header><span>'+r.name+' 到着</span><span>'+(r.over?'過走':r.ato?'ATO運転':'停車評価')+'</span></header><div id="cardScore">'+r.total+'<small>点 / 100</small></div><div class="stripe"></div><table>'
     +row('停止位置',(r.err>=0?'+':'−')+Math.abs(r.err).toFixed(2)+' m'+(r.redo?'（やり直し '+r.redo+'回）':''),r.pos,40)+row('到着時刻',fmtDiff(r.delay)+(r.evl>20?'（前の列車の遅れ分は減点なし）':''),r.tim,25)
     +row('乗り心地','G変化 '+(r.jerk*0.2778).toFixed(2)+' m/s³',r.smo,20)+row(TOHOKU?'ATC':'確認扱い',r.atcCount?'ATC非常が動作':r.noConfirm?'確認おくれ':'良好',r.atc,15)+'</table>';
   c.style.display='block';}
@@ -7015,7 +7088,7 @@ function updateHUD(now){
   const A=G.atc;$('cLim').textContent=A.dyn&&A.pre?'先行 '+A.pre.tr.name+(A.pre.gap>0?'　'+distText(A.pre.gap):''):A.nextLim?A.nextLim+'km/h　あと'+distText(A.nextDist):'なし';$('cLimBox').classList.toggle('hot',(!!A.nextLim&&A.yokoku)||A.dyn);
   // 灯
   $('lAtc').classList.toggle('on',G.atcBrake);$('lConfirm').classList.toggle('need',!G.confirmed&&G.door==='closed'&&!G.atStation&&(A.sig30||(!TOHOKU&&A.stopPat&&A.target===30&&A.sig<=45))&&(!TOHOKU||G.v*3.6<=30.5));if(TOHOKU){const b=$('lConfirm'),tx='レバーサ '+(G.rev==='N'?'切':'前');if(b.textContent!==tx)b.textContent=tx;b.classList.toggle('need',G.rev==='N'&&G.door==='closed'&&!!G.atStation);}if(!TOHOKU){const rb=$('lRev'),sh=!!(G.needBack||G.rev==='R');if(rb.hidden===sh)rb.hidden=!sh;const tx='レバーサ '+(G.rev==='R'?'後':'前');if(rb.textContent!==tx)rb.textContent=tx;rb.classList.toggle('need',!!G.needBack&&G.rev!=='R');const cb=$('lConfirm'),hc=curView()==='cab';if(cb.hidden!==hc)cb.hidden=hc;if(CFM)CFM.need=cb.classList.contains('need');}$('lEb').classList.toggle('on',G.atcEB);$('lYk').classList.toggle('on',TOHOKU&&A.yokoku);$('lYk').hidden=!TOHOKU;
-  $('lDoor').classList.toggle('on',G.door==='closed');$('lCruise').classList.toggle('on',G.cruise);
+  $('lDoor').classList.toggle('on',G.door==='closed');$('lCruise').classList.toggle('on',G.cruise);if(!TOHOKU){const b=$('lAto'),h=curView()==='cab'&&CAB4.st==='ok'&&!!CAB4.d.atoVis;if(b.hidden!==h)b.hidden=h;b.classList.toggle('on',G.ato===1);b.classList.toggle('need',atoReady());}
   const canGo=G.door==='closed'&&G.atStation,ld=$('lDoor');ld.classList.toggle('go',!!canGo&&(now%700<450));
   if(ld.dataset.t!==(canGo?'1':'0')){ld.dataset.t=canGo?'1':'0';ld.textContent=canGo?'発車':'戸じめ';}
   // 発車案内
@@ -7023,9 +7096,9 @@ function updateHUD(now){
   if(sgOn){}
   else if(G.atStation&&G.atStation.dep!=null){const rem=G.depTime-G.time;dp.style.display='block';
     const bn=G.boardN&&(G.door==='open'||G.door==='opening')?'　乗車 '+boardedNow()+'/'+G.boardN+'人':'';
-    if(rem>0){dp.className='';dp.innerHTML=(G.door==='closed'?(G.atc.dyn&&G.atc.pat<1?'出発信号 停止　定刻まで':'戸閉　発車できます　定刻まで'):G.door==='closing'?'ドアが閉まります　発車まで':'発車まで')+'<b>'+Math.floor(rem/60)+':'+('0'+Math.floor(rem%60)).slice(-2)+'</b>'+bn;}
+    if(rem>0){dp.className='';dp.innerHTML=(G.door==='closed'?(G.atc.dyn&&G.atc.pat<1?'出発信号 停止　定刻まで':G.ato===1?'ATO　定刻に発車します':G.ato===2?'戸閉　ATOボタンで出発できます　定刻まで':'戸閉　発車できます　定刻まで'):G.door==='closing'?'ドアが閉まります　発車まで':'発車まで')+'<b>'+Math.floor(rem/60)+':'+('0'+Math.floor(rem%60)).slice(-2)+'</b>'+bn;}
     else if(G.door==='closed'&&G.atc.dyn&&G.atc.pat<1){dp.className='';dp.textContent='出発信号 停止　'+(G.atc.pre?G.atc.pre.tr.name+' の通過待ち':'');}
-    else if(G.door==='closed'){dp.className='go';dp.textContent=G.rev==='N'?'発車　レバーサを「前」にしてください':'発車　力行に入れてください';}
+    else if(G.door==='closed'){dp.className='go';dp.textContent=G.rev==='N'?'発車　レバーサを「前」にしてください':G.ato===1?'ATO　発車します':G.ato===2?'発車　ATOボタンを押してください':'発車　力行に入れてください';}
     else{dp.className='';dp.textContent='ドアが閉まります';}}
   else dp.style.display='none';
   // 時刻表(前・次・その次)
@@ -7038,8 +7111,8 @@ function fillFullTT(){$('ttTitle').textContent='時刻表　'+SV.name+'　'+trai
   $('ttFull').innerHTML=h;}
 function showFinal(){
   const rs=G.results,avg=rs.length?Math.round(rs.reduce((a,r)=>a+r.total,0)/rs.length):0;
-  const b=SAVE.best[SV.id+':'+G.startKey],isBest=!G.warped&&(!b||avg>b.score);if(isBest){SAVE.best[SV.id+':'+G.startKey]={score:avg,stations:rs.map(r=>[r.name,r.total])};persist();}
-  if(!TOHOKU){showToast(ST[SV.last].name+' 終着　'+avg+'点'+(isBest?'（自己ベスト）':'')+'　おつかれさまでした。終わるときは 一時停止 →「タイトルへ」');return;}
+  const b=SAVE.best[SV.id+':'+G.startKey],isBest=!G.warped&&!G.atoUsed&&(!b||avg>b.score);if(isBest){SAVE.best[SV.id+':'+G.startKey]={score:avg,stations:rs.map(r=>[r.name,r.total])};persist();}
+  if(!TOHOKU){showToast(ST[SV.last].name+' 終着　'+avg+'点'+(isBest?'（自己ベスト）':G.atoUsed?'（ATOあり）':'')+'　おつかれさまでした。終わるときは 一時停止 →「タイトルへ」');return;}
   const from=ST.find(s=>s.key===G.startKey).name,bk=SV.id+':'+G.startKey;$('finalH').textContent=ST[SV.last].name+' 終着';
   $('finalScore').innerHTML=avg+'<small>点 / 100</small>';
   $('finalNote').textContent=SV.name+'　'+from+' → '+ST[SV.last].name+'　'+(avg>=90?'お見事。プロの運転です。':avg>=75?'安定した運転でした。':avg>=55?'次は停止位置と定時を詰めましょう。':'ATC の予告を見て、早めにブレーキを。')+(isBest?'　自己ベスト更新。':'　自己ベストは '+b.score+' 点。');
@@ -7096,7 +7169,7 @@ const WARP=TOHOKU?[]:ST.map(s=>[s.name,Math.max(400,s.km*1000-2500)]).concat([['
  
 function annWarp203(){if(TOHOKU)return;ANN.queue.length=0;annStop();ANW.tts=0;try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}const nx=G.stopSt,pv=nx?ST.slice(0,nx.i).reverse().find(t=>t.stop):null;ANN.played={'pre:tokyo':1};if(pv)ANN.played['dep:'+pv.key]=1;if(nx)ANN.played['arr:'+nx.key]=1;}
 function warpTo(s,name){if(G.mode!=='run')return;s=clamp(s,UPD?Math.max(1400,FST213().stopPos+600):400,ST[SV.last].stopPos-1500);G.s=s;G.time=planAt(s);G.atStation=null;G.door='closed';G.passIdx=ST.findIndex(q=>q.stopPos>s);if(G.passIdx<0)G.passIdx=ST.length;
-  let nx=null;for(const q of SV.stops)if(ST[q.i].stopPos>s+200){nx=ST[q.i];break;}G.stopSt=nx||ST[SV.last];G.v=Math.min(limitAt(s),285)*.85/3.6;G.pn=0;G.bn=0;G.cruise=false;G.atcBrake=false;G.atcEB=false;G.confirmed=false;G.warped=true;if(!TOHOKU){/* timers of the place left (the clock can go back) */G.drvT=G.drvP=G.buzzAt=-99;G.aPrev=G.sigWas=null;G.jkPk=G.jkD=0;G.rev="F";G.needBack=false;G.atc.stopBrk=false;G.atc.t30=0;}annWarp203();
+  let nx=null;for(const q of SV.stops)if(ST[q.i].stopPos>s+200){nx=ST[q.i];break;}G.stopSt=nx||ST[SV.last];G.v=Math.min(limitAt(s),285)*.85/3.6;G.pn=0;G.bn=0;G.cruise=false;G.atcBrake=false;G.atcEB=false;G.confirmed=false;G.warped=true;G.ato=0;if(!TOHOKU){/* timers of the place left (the clock can go back) */G.drvT=G.drvP=G.buzzAt=-99;G.aPrev=G.sigWas=null;G.jkPk=G.jkD=0;G.rev="F";G.needBack=false;G.atc.stopBrk=false;G.atc.t30=0;}annWarp203();
   trafficInit();trafficTick(0);G.sigLim=limitAt(G.s);G.sigShown=null;atcUpdate();if(!TOHOKU&&G.v*3.6>G.atc.pat-4){G.v=Math.max(20,G.atc.pat-4)/3.6;G.atc.stopBrk=false;G.atcBrake=G.atcEB=false;atcUpdate();}UP.on=false;   /* v203: 2.5 km before a stop the train was put on the line at 242 km/h, 70 over the pattern: it ran 540 m past Kyoto however hard one braked */UP.next=20;for(const ch of chunks){ch.ci=-999;ch.mesh.visible=false;}ensureChunks(G.s,true);pause(false);showToast((name||'')+' へ移動しました');}
 function pause(on){if(G.mode!=='run')return;G.paused=on;$('menu').classList.toggle('on',on);if(on){fillFullTT();buildOpts();}}
 function toTitle(){annWStop();if(ANN.el){try{ANN.el.pause();}catch(e){}ANN.cur=-1;ANN.queue.length=0;}G.mode='title';G.paused=false;G.v=0;$('menu').classList.remove('on');$('final').classList.remove('on');$('card').style.display='none';$('depart').style.display='none';buildOpts();$('title').classList.add('on');}
@@ -7283,17 +7356,18 @@ window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;i
   else if(k.indexOf('arrow')===0){if(G.mode==='run'){const d=e.shiftKey?70:26;lookBy(k==='arrowleft'?d:k==='arrowright'?-d:0,k==='arrowup'?d:k==='arrowdown'?-d:0);}}
   else if(k==='0'){if(G.mode==='run')seatApply(curView(),false);}
   else if(G.mode!=='run'||G.paused)used=false;
-  else if(k==='a')setPower(G.pn+1);
-  else if(k==='z')setPower(G.pn-1);
-  else if(k==='s')setBrake(Math.min(7,G.bn+1));
-  else if(k==='x')setBrake(G.bn===8?7:G.bn-1);
+  else if(k==='a')handP(ATOP()+1);
+  else if(k==='z')handP(ATOP()-1);
+  else if(k==='s')handB(Math.min(7,ATOB()+1));
+  else if(k==='x')handB(ATOB()===8?7:ATOB()-1);
   else if(k==='1'||k==='2'||k==='3'||k==='4'||k==='5'){    
     if(!SAVE.seats)SAVE.seats={};
     if(k==='1')setView('cab');
     else if(k==='2'){if(curView()==='pax'){SAVE.seats.pax=(SAVE.seats.pax|0)===0?1:0;persist();seatApply('pax',false);viewToast('pax');}else{if((SAVE.seats.pax|0)>1)SAVE.seats.pax=0;setView('pax');}}
     else{SAVE.seats.ext=k==='3'?5:k==='5'?7:6;persist();if(curView()==='ext'){seatApply('ext',false);viewToast('ext');}else setView('ext');}}
-  else if(k==='delete'||k==='backspace')setBrake(8);
+  else if(k==='delete'||k==='backspace')handB(8);
   else if(k==='c')toggleCruise();
+  else if(k==='o'&&!TOHOKU){if(!e.repeat)atoPress();}
   else if(k==='w')$('lWip').click();
   else if(k==='r')revKey();
   else if(k.length===1&&'ijkl'.indexOf(k)>=0&&walkOK()){if(k==='i')WALK.f=1;else if(k==='k')WALK.f=-1;else if(k==='l')WALK.r=1;else WALK.r=-1;}
@@ -7326,7 +7400,7 @@ function drainFX(){
   if(FX.pon){if(AE&&AE.pon)AE.pon(FX.pon);FX.pon=0;}   /* v215 */
   if(FX.gateCls){FX.gateCls=0;if(AE&&AE.gateClose)AE.gateClose(SAVE.view==='cab'?.6:1);}
   if(FX.doorChime){FX.doorChime=0;sfxDoor();}
-  if(G.bn!==FX.nb||G.pn!==FX.np||G.rev!==FX.nr){if(FX.nb!==undefined&&AE&&AE.notch&&SAVE.view==='cab'&&G.mode!=='title')AE.notch(G.bn!==FX.nb?0:G.pn!==FX.np?1:2,G.bn===8?1.5:1,G.bn!==FX.nb?(G.bn===8?'max':G.bn===0?'off':G.bn>FX.nb?'up':'down'):G.pn!==FX.np?(G.pn===0?'off':G.pn>=13?'max':G.pn>FX.np?'up':'down'):(G.rev==='N'?'off':'on'));FX.nb=G.bn;FX.np=G.pn;FX.nr=G.rev;}
+  if(G.bn!==FX.nb||G.pn!==FX.np||G.rev!==FX.nr){if(FX.nb!==undefined&&!G.ato&&AE&&AE.notch&&SAVE.view==='cab'&&G.mode!=='title')AE.notch(G.bn!==FX.nb?0:G.pn!==FX.np?1:2,G.bn===8?1.5:1,G.bn!==FX.nb?(G.bn===8?'max':G.bn===0?'off':G.bn>FX.nb?'up':'down'):G.pn!==FX.np?(G.pn===0?'off':G.pn>=13?'max':G.pn>FX.np?'up':'down'):(G.rev==='N'?'off':'on'));FX.nb=G.bn;FX.np=G.pn;FX.nr=G.rev;}
   if(FX.toast){showToast(FX.toast);FX.toast=null;}
   if(FX.card){if(FX.card==='hide')$('card').style.display='none';else showCard(FX.card);FX.card=null;}
   if(FX.final){FX.final=false;showFinal();}
@@ -7393,7 +7467,7 @@ requestAnimationFrame(loop);
 /* v211: points on the down tracks of a station (5 across each, every 1 m, world x / z): a building whose roof covers one of them stood in the way of a train (a hut between the tracks of Tokyo, 290 m) */
 let TRKPT=null;function trkPts(){if(TRKPT)return TRKPT;TRKPT=[];for(const st of ST){const R=STRK[st.name],us=R&&new Set(Object.values(R)),T=us?(TRKNO[st.name]||[]).filter(e=>us.has(e[1])):[[st.cfg.sx||0]];if(!T.length)continue;   /* only the tracks the trains of the list really use: the outer ones took whole office blocks away at Shin-Osaka */const k=st.km*1000,a=[];for(const [x] of T)for(let s=Math.max(0,k-560);s<=Math.min(k+560,ST[ST.length-1].km*1000+200);s+=1){pathAt(s);const l=latP(st,x,s),c=Math.cos(_p.th),n=Math.sin(_p.th);for(const o of [-1.75,-.9,0,.9,1.75])a.push(_p.x+c*(l+o),_p.z+n*(l+o));}let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<a.length;i+=2){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);z0=Math.min(z0,a[i+1]);z1=Math.max(z1,a[i+1]);}TRKPT.push({a,x0,x1,z0,z1,n:st.name});}return TRKPT;}
 if(window.LOOK183)LOOK183.init({trkPts,TOHOKU,LT:LT203,SAVE,HD,RM,skyU,SKY,WX,PP,TRM,WQ,cam,G,rmWarp,rmReflU,rmCityShader,get renderer(){return renderer;},get scene(){return scene;},get camera(){return camera;},get hemi(){return hemi;},get sun(){return sun;},get fog(){return fog;},rebuild(){for(const c of [...HD.cells.values()])hdDrop(c);for(const [k,c] of [...RM.cells])rmDropCell(k,c);}});
-window.__sim={san:()=>({n7Gates,N7MID,sanGates,sanLat,SAN,sanPlan,sanUpd,n7Read,N7TY}),ev212:{list:evList212,set:evSet212,at:trfAt212},oth:()=>({OTHS,OTHM}),n7:()=>({N7,n7Fill,n7Put,n7Doors,pathAt,plat,_p,cam,n7Gates,N7DR,OWN,PK,TV,UPS,UP,camera,renderer,scene}),gfxw:gfxWatch,carb:()=>({CARB,OWN,UPS}),paxCar:v=>{if(v!==undefined)PAXCAR=v;return PAXCAR;},PXD,paxOK,CABM,cabBlendUse,cabRef:()=>JSON.stringify({DK:2.40,FH:.386,X:EXX,EYE,BRX,BRZ,BRA,faces:CABREF.faces,ring:CABREF.ring}),RM,HD,rmSync,rmPbf,rmCutH,rmRaw,rmStrAt,rmBar,SL,HL,SKY,lights:()=>[sun,hemi],TLS,geoAt,tilesProbe,tilesSync,B727,RNG:{TUN,BRG,VIA,LAKE,SEA},ae:()=>AE,initAudio,PP,curveFx,secAt,ttsAnn,stk:()=>STK,dep:()=>depCtx&&depCtx.canvas,depPanels,ledDraw,led:()=>ledCtx&&ledCtx.canvas,STP,board:st=>{if(st)drawBoard(st);return boardCtx&&boardCtx.canvas;},DOORSND,doorPlay,mediaBless,ac:()=>AC,annPick,annKnown,annAuto,annSplit,annSeq,annOrder,waitList,trfLat,latP,Z,G,ST,REF,SAVE,UP,TRF,TV,SVCS,sv:()=>SV,pickService,plat,trafficTick,start(key,accel,svc){if(svc)pickService(svc);if(key)SAVE.start=key;if(accel)SAVE.accel=accel;go();},setPower,setBrake,drv,renderAudioTest,atcConfirm,buildAudio,ANN,annSet,annTrigger,annSegs,annUpdate,
+window.__sim={ato:()=>({ATO,atoPress,atoOff,atoReady,handB,handP,CAB4,cab4AtoTap}),san:()=>({n7Gates,N7MID,sanGates,sanLat,SAN,sanPlan,sanUpd,n7Read,N7TY}),ev212:{list:evList212,set:evSet212,at:trfAt212},oth:()=>({OTHS,OTHM}),n7:()=>({N7,n7Fill,n7Put,n7Doors,pathAt,plat,_p,cam,n7Gates,N7DR,OWN,PK,TV,UPS,UP,camera,renderer,scene}),gfxw:gfxWatch,carb:()=>({CARB,OWN,UPS}),paxCar:v=>{if(v!==undefined)PAXCAR=v;return PAXCAR;},PXD,paxOK,CABM,cabBlendUse,cabRef:()=>JSON.stringify({DK:2.40,FH:.386,X:EXX,EYE,BRX,BRZ,BRA,faces:CABREF.faces,ring:CABREF.ring}),RM,HD,rmSync,rmPbf,rmCutH,rmRaw,rmStrAt,rmBar,SL,HL,SKY,lights:()=>[sun,hemi],TLS,geoAt,tilesProbe,tilesSync,B727,RNG:{TUN,BRG,VIA,LAKE,SEA},ae:()=>AE,initAudio,PP,curveFx,secAt,ttsAnn,stk:()=>STK,dep:()=>depCtx&&depCtx.canvas,depPanels,ledDraw,led:()=>ledCtx&&ledCtx.canvas,STP,board:st=>{if(st)drawBoard(st);return boardCtx&&boardCtx.canvas;},DOORSND,doorPlay,mediaBless,ac:()=>AC,annPick,annKnown,annAuto,annSplit,annSeq,annOrder,waitList,trfLat,latP,Z,G,ST,REF,SAVE,UP,TRF,TV,SVCS,sv:()=>SV,pickService,plat,trafficTick,start(key,accel,svc){if(svc)pickService(svc);if(key)SAVE.start=key;if(accel)SAVE.accel=accel;go();},setPower,setBrake,drv,renderAudioTest,atcConfirm,buildAudio,ANN,annSet,annTrigger,annSegs,annUpdate,
   advance(sec,auto,until){const was=G.auto;G.auto=!!auto;const n=Math.round(sec*30);let i=0;for(;i<n;i++){tick(1/30);if(G.mode!=='run')break;if(until&&until(G))break;}G.auto=was;drainFX();return i/30;},
   jump(s,vk){G.s=s;G.v=(vk||0)/3.6;G.time=planAt(s);G.atStation=null;G.door='closed';G.passIdx=ST.findIndex(t=>t.stopPos>s);if(G.passIdx<0)G.passIdx=ST.length;
     G.stopSt=ST.find(t=>t.stop&&t.stopPos>s-5)||null;G.rev='F';G.atcBrake=G.atcEB=false;trafficInit();trafficTick(0);G.sigLim=limitAt(s);G.sigShown=null;G.buzzAt=-99;G.drvT=G.drvP=-99;G.aPrev=null;for(const ch of chunks)ch.ci=-999;ensureChunks(s,true);atcUpdate();},
