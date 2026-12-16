@@ -1168,7 +1168,7 @@ const FX={bell:0,bellUp:0,buzz:0,depart:0,doorChime:0,gateMel:0,toast:null,card:
 const PAXRATE=18,PAXON={'品川':170,'新横浜':150,'小田原':70,'熱海':65,'三島':95,'新富士':60,'静岡':140,'掛川':60,'浜松':95,'豊橋':50,'三河安城':40,'名古屋':200,'岐阜羽島':35,'米原':30,'京都':125},PAXBIG={'品川':1,'新横浜':1,'名古屋':1,'京都':1},paxType=()=>(typeof SV!=='undefined'&&SV&&SV.type)||'K',paxAt=n=>{const b=PAXON[n]==null?60:PAXON[n],k=paxType();return Math.round(PAXBIG[n]?b*(k==='N'?1.3:k==='H'?1:.5):b);},PAXSTART=()=>{const k=paxType();return k==='N'?300:k==='H'?220:150;};   /* Tokyo: about 580 board an average departure (110k / about 190 departures); the run starts 3 min 20 s before departure, so about half are still to board */
 const boardedNow=()=>G.boardN?Math.max(0,Math.min(G.boardN,Math.floor((G.time-G.boardT0)*PAXRATE))):0,boardDone=()=>G.boardN?G.boardT0+G.boardN/PAXRATE+3:0;
 function nextStopAfter(i){for(let k=i+1;k<ST.length;k++)if(ST[k].stop)return ST[k];return null;}
-function startRun(key){auxT=0;
+function startRun(key){auxT=0;N7R++;
   const st=ST.find(s=>s.key===key&&s.dep!=null)||FST213();
   annUse194();const lead=(st.key==='tokyo'&&(ANN.url||!TOHOKU))?annPreLen()+(TOHOKU?38:80):30;    
   Object.assign(G,{mode:'run',paused:false,s:st.stopPos,v:0,time:st.dep-lead,pn:0,bn:5,pcut:false,effT:0,effB:brakeOf(5,0),acc:0,
@@ -3208,20 +3208,32 @@ function n7Gates(sp){const L=[];for(let j=0;j<=NCAR;j++){const b=sp-N7KB-25*j,f=
 const N7GW=TOHOKU?2.2:Math.max(...n7Gates(0).map(g=>g.w));
 /* the saloon you sit in has its doors at +-11.3 m; the car outside has them where the model has them: the view shifts a little along the car so that the door you stand at is the real one */
 function n7Pax(z){if(TOHOKU)return 0;const D=N7DR[PAXCAR],a=D[0]==null?0:D[0]-11.3,b=D[1]==null?0:D[1]+11.3,t=clamp((z+11.3)/22.6,0,1);return (a+(b-a)*t)*clamp((12.45-Math.abs(z))/1.15,0,1);}   /* 0 in the gangway, where the car number changes */
+ 
+
+const N7TY={};let N7R=0,N7LT='';const N7PL=new Map();
+function n7Pick(){const f=()=>{const r=Math.random();return r<.36?'S':r<.7?'A':'a';};let t=f();if(t===N7LT)t=f();return N7LT=t;}
+function n7Ty(o){if(o.ty214==null||o.tyR!==N7R){o.ty214=n7Pick();o.tyR=N7R;}return o.ty214;}
+function n7TyAt(k){k=N7R+k;if(!N7PL.has(k)){if(N7PL.size>200)N7PL.clear();N7PL.set(k,n7Pick());}return N7PL.get(k);}
 function n7Load(){if(TOHOKU||N7.st)return;N7.st='load';
-  fetch('car/n700s.json').then(r=>r.ok?r.json():null).then(async h=>{if(!h||!h.b64){N7.st='none';return;}
+  n7Read('car/n700s.json','S').then(ok=>{if(!ok){N7.st='none';return;}N7.E=new THREE.BufferGeometry();N7.E.setAttribute('position',new THREE.Float32BufferAttribute([],3));
+    N7.shM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});N7.st='ok';N7.ok=true;return n7Read('car/n700a.json','A').catch(e=>console.warn('n700a',e));}).catch(e=>{console.warn('n700s',e);N7.st='none';});}
+function n7Read(url,k0){return fetch(url).then(r=>r.ok?r.json():null).then(async h=>{if(!h||!h.b64)return false;const N7P={};
     const s=atob(h.b64),z=new Uint8Array(s.length);for(let i=0;i<s.length;i++)z[i]=s.charCodeAt(i);
     const buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),S=h.scale;h.b64=null;
-    for(const p of h.parts){if(p.same){N7.P[p.n]=N7.P[p.same];continue;}const [bp,bn,bd,bm,bi]=p.b,q=new Int16Array(buf,bp[0],p.nv*3),f=new Float32Array(p.nv*3);for(let i=0;i<f.length;i++)f[i]=q[i]/32767*S[i%3];
+    for(const p of h.parts){if(p.same){N7P[p.n]=N7P[p.same];continue;}const [bp,bn,bd,bm,bi]=p.b,q=new Int16Array(buf,bp[0],p.nv*3),f=new Float32Array(p.nv*3);for(let i=0;i<f.length;i++)f[i]=q[i]/32767*S[i%3];
       const g={position:new THREE.BufferAttribute(f,3),normal:new THREE.BufferAttribute(new Int16Array(buf.slice(bn[0],bn[0]+p.nv*6)),3,true),
         aD:new THREE.BufferAttribute(bd[1]?new Int16Array(buf.slice(bd[0],bd[0]+p.nv*4)):new Int16Array(p.nv*2),2,true),aML:new THREE.BufferAttribute(new Uint8Array(buf.slice(bm[0],bm[0]+p.nv*2)),2),
-        ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(bi[0],bi[0]+p.ni*4)),1),nt:p.ni/3};N7.P[p.n]=g;}
-    const W=h.pal.length,T=new Float32Array(W*3*4);h.pal.forEach((m,i)=>m.forEach((r,j)=>T.set(r,(j*W+i)*4)));const tx=new THREE.DataTexture(T,W,3,THREE.RGBAFormat,THREE.FloatType);tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.needsUpdate=true;N7.u.uPal.value=tx;
-    N7.bd=h.boards;N7.lamp=h.lamp;N7.E=new THREE.BufferGeometry();N7.E.setAttribute('position',new THREE.Float32BufferAttribute([],3));
-    const m=N7.mat=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:1,metalness:0,clearcoat:1,clearcoatRoughness:.23,envMap:ENVT,envMapIntensity:.55,side:THREE.DoubleSide});m.onBeforeCompile=n7Patch;m.customProgramCacheKey=()=>'n7s195';TRM.push(m);
-    N7.shM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
-    N7.st='ok';N7.ok=true;}).catch(e=>{console.warn('n700s',e);N7.st='none';});}
-function n7Patch(sh){stPatch(sh);Object.assign(sh.uniforms,N7.u);
+        ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(bi[0],bi[0]+p.ni*4)),1),nt:p.ni/3};N7P[p.n]=g;}
+    const W=h.pal.length,T=new Float32Array(W*3*4);h.pal.forEach((m,i)=>m.forEach((r,j)=>T.set(r,(j*W+i)*4)));const tx=new THREE.DataTexture(T,W,3,THREE.RGBAFormat,THREE.FloatType);tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.needsUpdate=true;
+    const m=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:1,metalness:0,clearcoat:1,clearcoatRoughness:.23,envMap:ENVT,envMapIntensity:.55,side:THREE.DoubleSide});const U={uPal:{value:tx},uNt:N7.u.uNt};m.onBeforeCompile=sh=>n7Patch(sh,U);m.customProgramCacheKey=()=>'n7s195';TRM.push(m);
+    const TS=h.types||{[k0]:{xp:[]}},NW={};for(const k in TS){const t=TS[k],T7=NW[k]={P:N7P,X:{},mat:m,bd:h.boards,lamp:h.lamp};if(!t.tex)continue;
+      const im=new Image();im.src='data:image/png;base64,'+t.tex;t.tex=null;await im.decode();const pt=new THREE.Texture(im);pt.colorSpace=THREE.SRGBColorSpace;pt.flipY=false;pt.anisotropy=8;pt.needsUpdate=true;   /* car numbers, stickers, logos */
+      const q=T7.xmat=new THREE.MeshPhysicalMaterial({color:0xffffff,map:pt,transparent:true,depthWrite:false,roughness:.3,metalness:k==='S'?0:.08,clearcoat:k==='S'?.3:1,clearcoatRoughness:.23,envMap:ENVT,envMapIntensity:.55});if(k!=='S')q.color.setRGB(.9,.905,.905);
+      q.onBeforeCompile=sh=>{stPatch(sh);sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z-=6.3e-6*gl_Position.w;');};q.customProgramCacheKey=()=>'n7x214';TRM.push(q);
+      for(const p of t.xp){const [bp,bn,bu,bi]=p.b,w=new Int16Array(buf,bp[0],p.nv*3),f=new Float32Array(p.nv*3);for(let i=0;i<f.length;i++)f[i]=w[i]/32767*S[i%3];
+        T7.X[p.no]={position:new THREE.BufferAttribute(f,3),normal:new THREE.BufferAttribute(new Int16Array(buf.slice(bn[0],bn[0]+p.nv*6)),3,true),uv:new THREE.BufferAttribute(new Uint16Array(buf.slice(bu[0],bu[0]+p.nv*4)),2,true),ix:new THREE.BufferAttribute(new Uint32Array(buf.slice(bi[0],bi[0]+p.ni*4)),1)};}}
+    Object.assign(N7TY,NW);return true;});}
+function n7Patch(sh,U){stPatch(sh);Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
 attribute vec2 aML;attribute vec2 aD;attribute vec3 aSt;uniform sampler2D uPal;varying vec4 vC,vM;varying vec3 vE,vHp,vHd;varying vec2 vCl;`)
     .replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -3241,19 +3253,19 @@ return c*o*mix(.75,1.,smoothstep(-1.6,1.6,q.x));}`)
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=vCl.y>.5?n7Room(vHp,vHd)*(.34+.22*uNt):vE+vM.w*uNt*vec3(.62,.55,.42);')
     .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
 material.clearcoat=vCl.y>.5?0.:vC.a;{float k=vCl.y>.5?0.:vM.z;material.specularColor=mix(vec3(.04*k),vC.rgb,vM.x);material.specularF90=mix(k,1.,vM.x);}`);}
-function n7Init(S){const x=S.n7={k:{},M:[],st:[],dn:true,sp:[]};for(let i=0;i<=NCAR;i++)x.M.push(new THREE.Matrix4());
-  const mk=(n,c)=>{const p=N7.P[n];if(!p)return;const g=new THREE.BufferGeometry();for(const a of ['position','normal','aD','aML'])g.setAttribute(a,p[a]);g.setIndex(p.ix);const sh=n==='M3'||n==='E3',st=new THREE.InstancedBufferAttribute(new Float32Array(c*3),3);st.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aSt',st);
-    const m=new THREE.InstancedMesh(g,sh?N7.shM:N7.mat,c);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=!sh;m.visible=false;m.count=0;S.cars.add(m);x.k[n]=m;};
-  for(const l of [0,1,2,3]){mk('M'+l,14);mk('E'+l,2);}for(let no=1;no<=NCAR;no++)for(const l of [0,1,2])mk('U'+no+l,1);
+function n7Init(S,ty){const T7=N7TY[ty],x=(S.n7t=S.n7t||{})[ty]={T7,k:{},M:[],st:[],dn:true,sp:[]};for(let i=0;i<=NCAR;i++)x.M.push(new THREE.Matrix4());
+  const mk=(n,c)=>{const xn=n[0]==='X',p=xn?T7.X[n.slice(1)]:T7.P[n];if(!p)return;const g=new THREE.BufferGeometry();for(const a of xn?['position','normal','uv']:['position','normal','aD','aML'])g.setAttribute(a,p[a]);g.setIndex(p.ix);const sh=n==='M3'||n==='E3',st=new THREE.InstancedBufferAttribute(new Float32Array(c*3),3);st.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aSt',st);
+    const m=new THREE.InstancedMesh(g,sh?N7.shM:xn?T7.xmat:T7.mat,c);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=!sh;m.visible=false;m.count=0;S.cars.add(m);x.k[n]=m;};
+  for(const l of [0,1,2,3]){mk('M'+l,14);mk('E'+l,2);}for(let no=1;no<=NCAR;no++){for(const l of [0,1,2])mk('U'+no+l,1);mk('X'+no,1);}if(S.sp7){x.sp=S.sp7;return x;}
   let gt=null;for(const n of NOSES)if(!gt&&n.children[0]&&n.children[0].material)gt=n.children[0].material.map;
-  for(let i=0;i<4;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0xfff4d6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,transparent:true}));S.cars.add(sp);x.sp.push(sp);}
+  for(let i=0;i<4;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0xfff4d6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,transparent:true}));S.cars.add(sp);x.sp.push(sp);}S.sp7=x.sp;
   if(S.cb)for(const q in S.cb)if(S.cb[q]&&S.cb[q].isObject3D){S.cars.remove(S.cb[q]);S.cb[q].visible=false;}
   S.cb=S.cb||{};if(!S.cd)carbDestInit(S);if(S.cmk){S.cars.remove(S.cmk);S.cmk=null;}{const m=S.cd.m.material;m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-12;}
-  S.cars.geometry=N7.E;S.cars.castShadow=S.cars.receiveShadow=false;}
+  S.cars.geometry=N7.E;S.cars.castShadow=S.cars.receiveShadow=false;return x;}
 /* a point of the track (rail level) at x for a train on lateral f(x), from the moving origin */
 function n7At(x,f,v){const l=f(x);pathAt(x);return v.set(_p.x+Math.cos(_p.th)*l-cam.x,_p.y-cam.y+cantUp(cantAt(x)),_p.z+Math.sin(_p.th)*l-cam.z);}
 /* place a whole train: c = position of its middle (cars 8 | 9) on the line, f = lateral, dn = runs toward Osaka (car 1 leads) */
-function n7Put(S,c,f,dn){if(!N7.ok||TOHOKU)return false;if(!S.n7)n7Init(S);const X=S.n7,v=N7.v;X.dn=UPD?!dn:dn;X.o=0;X.sd=0;
+function n7Put(S,c,f,dn){if(!N7.ok||TOHOKU)return false;{const ty=N7TY[S.ty]?S.ty:'S',y=S.n7t&&S.n7t[ty]||n7Init(S,ty);if(S.n7!==y){if(S.n7)for(const k in S.n7.k)S.n7.k[k].visible=false;S.n7=y;}}const X=S.n7,v=N7.v;X.dn=UPD?!dn:dn;X.o=0;X.sd=0;
   for(const n of [S.nose,S.tail,S.head,S.cars.userData.tail])if(n&&n.geometry!==N7.E){n.geometry=N7.E;for(const q of n.children)q.visible=false;}
   for(let no=1;no<=NCAR;no++){const end=no===1||no===NCAR,e=(no===1?1:-1)*(UPD?-1:1),sc=c+(UPD?-1:1)*(no===1?188.675:no===NCAR?-188.675:162.5-25*(no-2)),a=end?-9.925:-8.75,b=end?7.575:8.75;   /* e: local +z = toward Osaka (car 1) or Tokyo */
     n7At(sc+e*a,f,v[0]);n7At(sc+e*b,f,v[1]);v[2].subVectors(v[1],v[0]).normalize();{const ca=cantAt(sc),n=Math.sin(ca);pathAt(sc);v[3].set(Math.cos(_p.th)*n,Math.cos(ca),Math.sin(_p.th)*n);}v[3].cross(v[2]).normalize();v[4].crossVectors(v[2],v[3]);
@@ -3266,16 +3278,16 @@ function n7Fill(S){const X=S.n7,cp=camera.getWorldPosition(N7.v[0]),q=N7.v[1],dn
     let in3=true;for(const p of N7.F.planes)if(p.distanceToPoint(q.set(e[12],e[13]+2,e[14]))<-15){in3=false;break;}
     let see=in3;if(!see&&!PIP.on){see=true;for(const p of N7.F.planes)if(p.distanceToPoint(q.set(e[12],e[13]+2,e[14]))<-24){see=false;break;}}else see=true;   /* v203: the planes are those of the frame before, so there is a margin of 9 m */
     const l=d<N7.D0&&in3?0:d<N7.D1?1:2,h=(no===1)===dn&&end?1:0,flip=no===1?-1:1;X.fl=flip;
-    const o=X.sd;X.sd=o*flip;if(see){put(B+l,M,h);put('U'+no+l,M,h);}X.sd=o;if(d<420)put(B+'3',M,h);}
+    const o=X.sd;X.sd=o*flip;if(see){put(B+l,M,h);put('U'+no+l,M,h);if(l<2)put('X'+no,M,h);}X.sd=o;if(d<420)put(B+'3',M,h);}
   for(const k in X.k){const m=X.k[k];m.visible=m.count>0;if(m.count){m.instanceMatrix.needsUpdate=true;m.geometry.attributes.aSt.needsUpdate=true;}}
-  const L=N7.lamp,d=N7.v[1],nn=N7.v[2];for(let i=0;i<4;i++){const no=i<2?1:NCAR,sp=X.sp[i],hd=(no===1)===dn,sx=i&1?1:-1;   /* glow: a little in front of the lamp, fading when the lamp faces away */
+  const L=X.T7.lamp,d=N7.v[1],nn=N7.v[2];for(let i=0;i<4;i++){const no=i<2?1:NCAR,sp=X.sp[i],hd=(no===1)===dn,sx=i&1?1:-1;   /* glow: a little in front of the lamp, fading when the lamp faces away */
     sp.position.set(sx*L[0],L[1],L[2]).applyMatrix4(X.M[no]);nn.set(sx*.5,.4,.77).transformDirection(X.M[no]);d.subVectors(cp,sp.position).normalize();const fa=clamp(d.dot(nn)*3.5-.15,0,1);sp.position.addScaledVector(d,.16);sp.visible=fa>.01;sp.material.color.setHex(hd?0xfff4d6:0xff1a10);sp.material.blending=hd?THREE.AdditiveBlending:THREE.NormalBlending;sp.material.opacity=fa*(hd?lerp(.6,1,N7.u.uNt.value):.8);sp.scale.setScalar(hd?.5:.42);}}
 /* doors: o = 0 shut .. 1 open; sx = side in the old car frame (+z = Osaka), as platSide gives it */
 function n7Doors(S,o,sx){if(S.dl)S.dl.visible=S.dh.visible=false;const X=S.n7;if(!X)return;const e=o<=.002||!sx?0:clamp(o,0,1);if(e===X.o&&!e)return;X.o=e*e*(3-2*e);X.sd=UPD?sx:-sx;n7Fill(S);}
 /* destination boards of the model with the page's LED pictures (train name, number, destination, seat class of the car) */
 function n7Dest(S){const D=S.cd;carbDestDraw(S);const X=S.n7,P=D.m.geometry.attributes.position,U=D.m.geometry.attributes.uv,v=N7.v[0],ph=Math.floor(performance.now()/3000)%2;
   for(let i=0;i<NCAR;i++){const no=i+1,r=no*2-1+ph,v0=1-(r+1)/CDR+.003,v1=1-r/CDR-.003;
-    for(let s=0;s<2;s++){const sx=s?1:-1,B=N7.bd[no][s],b=(i*2+s)*4,za=sx>0?B[1]-.012:B[0]+.012,zb=sx>0?B[0]+.012:B[1]-.012,y0=B[2]+.008,y1=B[3]-.008,x0=B[4]+.009,x1=B[5]+.009,Q=[[za,y0,0,x0],[zb,y0,1,x0],[zb,y1,1,x1],[za,y1,0,x1]];
+    for(let s=0;s<2;s++){const sx=s?1:-1,B=X.T7.bd[no][s],b=(i*2+s)*4,za=sx>0?B[1]-.012:B[0]+.012,zb=sx>0?B[0]+.012:B[1]-.012,y0=B[2]+.008,y1=B[3]-.008,x0=B[4]+.009,x1=B[5]+.009,Q=[[za,y0,0,x0],[zb,y0,1,x0],[zb,y1,1,x1],[za,y1,0,x1]];
       for(let k=0;k<4;k++){v.set(sx*Q[k][3],Q[k][1],Q[k][0]).applyMatrix4(X.M[no]);P.setXYZ(b+k,v.x,v.y,v.z);U.setXY(b+k,Q[k][2]?.99:.01,k<2?v0:v1);}}}
   P.needsUpdate=U.needsUpdate=true;}
 let NOSES=[],UPS=null;const CARB={st:null,P:{},NEAR:120,HI:30,E:null,v3:new THREE.Vector3(),cp:new THREE.Vector3()};
@@ -3532,7 +3544,7 @@ function upwPlan(st){if(st.upw)return st.upw;const U=opTT213(st.name),c=st.cfg,o
 function upwPlace(st,s){const c=st.km*1000,t=G.time,R=[null,null,null];OTD.st=st;OTD.L.length=0;UPW.on.length=0;for(const q of upwPlan(st))if(t>q.a-115&&t<q.dep+170)R[q.k]=q;
   for(let k=0;k<PK.length;k++){const q=R[k],set=PK[k];let on=!!q,d=0,v=0,o=0;
     if(q){if(t<q.a){[d,v]=upwRun(q.a-t,.62);if(d>2600||UPD&&st.i===ST.length-1)on=false;}else if(t>q.dep){[d,v]=upwRun(t-q.dep,.72);d=-d;if(d<-4800)on=false;}else o=clamp((t-q.a-3)/2.4,0,1)*clamp((q.dep-12-t)/2.4,0,1);}
-    const lo=c-200+d,lf=x=>{const sd=stDiv(x);return q&&sd&&sd[0]===st?4.2+(q.x-4.2)*sd[1]:4.2;};if(lo+410<s-700)on=false;
+    if(q)set.ty=n7Ty(q);const lo=c-200+d,lf=x=>{const sd=stDiv(x);return q&&sd&&sd[0]===st?4.2+(q.x-4.2)*sd[1]:4.2;};if(lo+410<s-700)on=false;
     placeTrain(set,lo,lf,on,false,false,q&&q.lab);
     const pm=i=>{pathAt(lo+12.5+i*25);const l=lf(lo+12.5+i*25);_m.makeRotationY(Math.PI-_p.th);_m.setPosition(_p.x+Math.cos(_p.th)*l-cam.x,_p.y-cam.y,_p.z+Math.sin(_p.th)*l-cam.z);return _m;};
     doorsSet(set,on?o:0,q?platSide(st,q.x):0,pm,i=>NCAR-i);if(on&&d===0)OTD.L.push([q.x,o]);
@@ -3543,10 +3555,10 @@ function upAllowed(s){if(!TOHOKU&&upwBusy(s))return false;for(const st of ST){if
 function upLatAt(sx){const sd=stDiv(sx);return sd?4.2+(sd[0].cfg.up-4.2)*sd[1]:4.2;}
 function waitList(st){if(!st)return [];const c=st.cfg;
   if(!TOHOKU&&st.i===0&&TRF.list){const k=st.km*1000,ownHere=G.s<k+600,got={};const L=[];   /* v158: at Tokyo the waiting trains are the next departures, each on its real track (TKTRK), and vanish when the timetable train leaves from there */
-    for(const tr of TRF.list){const s0=tr.S[0];if(s0.st!==st)continue;const dep=s0.dep+(tr.delay||0);if(dep<=G.time||dep>G.time+(UPD?900:1800))continue;const l=tkLat(tr);if(l==null||got[l]||(ownHere&&Math.abs(l-(c.ox||0))<.1))continue;got[l]=1;L.push([dep,l]);}
-    return L.sort((a,b)=>a[0]-b[0]).slice(0,PK.length).map(a=>a[1]);}return (st.i===0||st.i===ST.length-1)?c.wait:c.wait.filter(w=>w>=c.up-.01);}   // 下り側の待避列車は実際のダイヤの列車が担当
+    for(const tr of TRF.list){const s0=tr.S[0];if(s0.st!==st)continue;const dep=s0.dep+(tr.delay||0);if(dep<=G.time||dep>G.time+(UPD?900:1800))continue;const l=tkLat(tr);if(l==null||got[l]||(ownHere&&Math.abs(l-(c.ox||0))<.1))continue;got[l]=1;L.push([dep,l,tr]);}
+    L.sort((a,b)=>a[0]-b[0]);const R=L.slice(0,PK.length).map(a=>a[1]);R.tr=L.map(a=>a[2]);return R;}return (st.i===0||st.i===ST.length-1)?c.wait:c.wait.filter(w=>w>=c.up-.01);}   // 下り側の待避列車は実際のダイヤの列車が担当
 const OTD={st:null,L:[]};   /* v158: other trains standing with doors open at the nearest station: [lateral, 0..1] (platform doors in front of them open too) */
-function updateParked(s){const st=stationAhead(s);if(!TOHOKU&&st&&st.i>0&&opTT213(st.name)){upwPlace(st,s);updateTrf(s);return;}UPW.on.length=0;const w=waitList(st),c=st?st.km*1000:0;OTD.st=st;OTD.L.length=0;if(!TOHOKU&&st)for(let k=0;k<w.length&&k<PK.length;k++)OTD.L.push([w[k],1]);for(let k=0;k<PK.length;k++){placeTrain(PK[k],c-200,w[k]||0,k<w.length,st&&st.i===0,st&&POSST.includes(st.name));if(!TOHOKU){const lat=w[k]||0;const pm=i=>{pathAt(c-200+12.5+i*25);_m.makeRotationY(Math.PI-_p.th);_m.setPosition(_p.x+Math.cos(_p.th)*lat-cam.x,_p.y-cam.y,_p.z+Math.sin(_p.th)*lat-cam.z);return _m;};doorsSet(PK[k],k<w.length?1:0,platSide(st,lat),pm,i=>NCAR-i);covSet(PK[k],k<w.length,pm,i=>NCAR-i);}}   /* v158: waiting trains stand with their doors open */
+function updateParked(s){const st=stationAhead(s);if(!TOHOKU&&st&&st.i>0&&opTT213(st.name)){upwPlace(st,s);updateTrf(s);return;}UPW.on.length=0;const w=waitList(st),c=st?st.km*1000:0;OTD.st=st;OTD.L.length=0;if(!TOHOKU&&st)for(let k=0;k<w.length&&k<PK.length;k++)OTD.L.push([w[k],1]);for(let k=0;k<PK.length;k++){if(!TOHOKU&&st&&k<w.length)PK[k].ty=w.tr?n7Ty(w.tr[k]):n7TyAt(st.name+w[k]);placeTrain(PK[k],c-200,w[k]||0,k<w.length,st&&st.i===0,st&&POSST.includes(st.name));if(!TOHOKU){const lat=w[k]||0;const pm=i=>{pathAt(c-200+12.5+i*25);_m.makeRotationY(Math.PI-_p.th);_m.setPosition(_p.x+Math.cos(_p.th)*lat-cam.x,_p.y-cam.y,_p.z+Math.sin(_p.th)*lat-cam.z);return _m;};doorsSet(PK[k],k<w.length?1:0,platSide(st,lat),pm,i=>NCAR-i);covSet(PK[k],k<w.length,pm,i=>NCAR-i);}}   /* v158: waiting trains stand with their doors open */
   updateTrf(s);}
 function updateTrf(s){
   const near=[];for(const tr of TRF.list){if(tr.on&&G.mode==='run'&&tr.s>s-430&&tr.s-TLEN<s+2600)near.push(tr);}
@@ -3555,7 +3567,7 @@ function updateTrf(s){
     const cpl=set.x&&tr.cp&&tr.S[tr.k].st.i<tr.cp.i?tr.cp.liv:null,off=cpl?90:0,lo=tr.s-TLEN-off;
     if(cpl){const X=set.x[cpl].cars;X.visible=true;X.count=7;for(let i=0;i<7;i++){const x=tr.s-off+12.5+i*25,lat=trfLat(tr,x);pathAt(x);const c2=Math.cos(_p.th),sn=Math.sin(_p.th);_m.makeRotationY(Math.PI-_p.th);_m.setPosition(_p.x+c2*lat-cam.x,_p.y-cam.y,_p.z+sn*lat-cam.z);X.setMatrixAt(i,_m);}X.instanceMatrix.needsUpdate=true;}
     const tf=x=>trfLat(tr,x);if(!N7.ok)for(let i=0;i<NCAR;i++)set.cars.setMatrixAt(i,carM(lo+12.5+i*25,tf));
-    set.lab=tr.svc;set.cars.instanceMatrix.needsUpdate=true;if(N7.ok)n7Put(set,tr.s-N7MID,tf,true);else carbSet(set);noseM(set.nose,lo,tf,Math.PI);if(set.head)noseM(set.head,lo+NCAR*25,tf,0);
+    set.ty=n7Ty(tr);set.lab=tr.svc;set.cars.instanceMatrix.needsUpdate=true;if(N7.ok)n7Put(set,tr.s-N7MID,tf,true);else carbSet(set);noseM(set.nose,lo,tf,Math.PI);if(set.head)noseM(set.head,lo+NCAR*25,tf,0);
     if(set.dl){const b=tr.dw>=0?tr.S[tr.dw]:null,tt=G.time-(tr.delay||0),op=b&&b.st&&tt>b.arr+3&&(b.dep==null||tt<b.dep-8)?1:0,dtt=Math.max(0,Math.min(.2,G.time-(set.dTm||G.time)));set.dTm=G.time;set.dO=clamp((set.dO||0)+(op?1:-1)*dtt/2.4,0,1);if(b&&b.st&&b.st===OTD.st&&(op||set.dO>0))OTD.L.push([trfLat(tr,b.s),Math.max(op,set.dO)]);doorsSet(set,set.dO,b&&b.st?platSide(b.st,trfLat(tr,b.s)):0,i=>carM(lo+12.5+i*25,tf),i=>NCAR-i);}
     covSet(set,true,i=>carM(lo+12.5+i*25,tf),i=>NCAR-i);   /* v158: stopping trains open their doors while they stand */
     const vs=TOHOKU?s:(VS||s),ov=!TOHOKU&&tr.v>G.v,rl9=Math.abs(G.v-tr.v);    
@@ -6253,7 +6265,7 @@ function render(dt){
   updateBoards(cam.x,cam.y,cam.z,s);stKitUpdate(s,cam.x,cam.y,cam.z,dt);
   // 上り列車
   if(G.mode==='run'&&!G.paused){const gdt=dt*SAVE.accel;
-    if(!UP.on){UP.next-=gdt;if(UP.next<=0&&!upAllowed(s))UP.next=4;if(UP.next<=0){UP.on=true;UP.s=s+2300;UP.cons=pickCons(UP.s);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.v=Math.min(limitAt(UP.s),TOHOKU?(UP.cons.length>1||UP.cons[0][0]==='E5'?320:UP.cons[0][0]==='E6'?320:275):270)/3.6*.97;UP.next=35+Math.random()*80;UP.whoosh=false;}}
+    if(!UP.on){UP.next-=gdt;if(UP.next<=0&&!upAllowed(s))UP.next=4;if(UP.next<=0){UP.on=true;if(!TOHOKU)UPS.ty=n7Pick();UP.s=s+2300;UP.cons=pickCons(UP.s);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.v=Math.min(limitAt(UP.s),TOHOKU?(UP.cons.length>1||UP.cons[0][0]==='E5'?320:UP.cons[0][0]==='E6'?320:275):270)/3.6*.97;UP.next=35+Math.random()*80;UP.whoosh=false;}}
     else{UP.s-=UP.v*gdt;{const vs=TOHOKU?s:(VS||s);if(!UP.whoosh&&UP.s<vs+90){UP.whoosh=true;sfxWhoosh(G.v+UP.v,TOHOKU?0:(UP.s+404.7-vs)/(G.v+UP.v)/SAVE.accel);}}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}    
   updateParked(s);
   if(SKL&&skCars)skUpdate(s,G.mode==='run'&&!G.paused?dt*SAVE.accel:0);
@@ -6324,7 +6336,7 @@ function buildAudio(ctx){
       wind={g:ctx.createGain(),lp:ctx.createBiquadFilter(),b:[],h:[]};wind.g.gain.value=0;wind.lp.type='lowpass';wind.lp.frequency.value=6000;wind.lp.Q.value=.5;const mg=ctx.createChannelMerger(2),pk=makeNoise(ctx,'pink',5,71),gb=ctx.createBuffer(1,160000,8000),gd=gb.getChannelData(0);
       {let s=7;const rn=()=>(s=(s*16807)%2147483647)/2147483647;for(let n=2;n<34;n++){const a=.5/Math.sqrt(n),f=rn()*6.283;for(let i=0;i<160000;i++)gd[i]+=a*Math.sin(6.283185307*n*i/160000+f);}}
       const FL=(t,f,q)=>{const b=ctx.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;return b;};
-      for(let c=0;c<2;c++){const n=ctx.createBufferSource(),hp=FL('highpass',230,.5),bd=FL213('bandpass',700,.5),hs=FL('bandpass',2300,.6),hg=ctx.createGain(),gu=ctx.createGain(),gs=ctx.createBufferSource(),gg=ctx.createGain();n.buffer=pk;n.loop=true;n.loopEnd=pk._loopEnd;n.start(0,c*2.3);
+      for(let c=0;c<2;c++){const n=ctx.createBufferSource(),hp=FL('highpass',230,.5),bd=FL('bandpass',700,.5),hs=FL('bandpass',2300,.6),hg=ctx.createGain(),gu=ctx.createGain(),gs=ctx.createBufferSource(),gg=ctx.createGain();n.buffer=pk;n.loop=true;n.loopEnd=pk._loopEnd;n.start(0,c*2.3);
         gs.buffer=gb;gs.loop=true;gs.start(0,c*1.1);gg.gain.value=.34;gs.connect(gg);gg.connect(gu.gain);hg.gain.value=.34;n.connect(hp);hp.connect(bd);hp.connect(hs);bd.connect(gu);hs.connect(hg);hg.connect(gu);gu.connect(mg,0,c);wind.b.push(bd);wind.h.push(hs);}
       mg.connect(wind.lp);wind.lp.connect(wind.g);wind.g.connect(c2);}
    const brown=makeNoise(ctx,'brown',5,11),pink=makeNoise(ctx,'pink',5,23);
