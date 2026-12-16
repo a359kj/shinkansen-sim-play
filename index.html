@@ -504,7 +504,7 @@ function skyFrame(){const H=L.H,S=H.SKY,k=H.WX.rain>.5?'rain':S.day<.95&&S.day>.
     /* three's data textures start at the bottom row */
     const f=new Float32Array(px.length);for(let y=0;y<h;y++)f.set(px.subarray(y*W*4,(y+1)*W*4),(h-1-y)*W*4);
     try{const t=new THREE.DataTexture(f,W,h,THREE.RGBAFormat,THREE.FloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;if(!L.pm)L.pm=new THREE.PMREMGenerator(H.renderer);const rt=H.renderer.getRenderTarget(),o=L.envRT;L.envRT=L.pm.fromEquirectangular(t);H.renderer.setRenderTarget(rt);t.dispose();for(const m of H.TRM)if(m.envMap)m.envMap=L.envRT.texture;if(o)o.dispose();}catch(e){L.err.push('pmrem '+e.message);}
-    if(!L.probe){L.probe=new THREE.LightProbe();H.scene.add(L.probe);}for(let b=0;b<9;b++)L.probe.sh.coefficients[b].set(sh[b*3],sh[b*3+1],sh[b*3+2]);
+    if(!L.probe){L.probe=new THREE.LightProbe();H.scene.add(L.probe);}for(let b=0;b<9;b++){const r=sh[b*3],g=sh[b*3+1],u=sh[b*3+2],l=.3*r+.59*g+.11*u,k=.6*S.day;L.probe.sh.coefficients[b].set(r+(l-r)*k,g+(l-g)*k,u+(l-u)*k);}/* v230: shade less blue, same brightness (with AMB230 in the page) */
     const up=new THREE.Vector3();L.probe.sh.getIrradianceAt(new THREE.Vector3(0,1,0),up);L.probeUp=.3*up.x+.59*up.y+.11*up.z;}
   for(const m of H.TRM)if(m.envMap&&L.envRT&&m.envMap!==L.envRT.texture)m.envMap=L.envRT.texture;
   /* ambient: 55 % of the hemisphere light is handed to the probe at the same strength for an upward face, so only the direction and the colour of the light change */
@@ -1711,7 +1711,7 @@ function skyUpdate(dt,tun){
   U.sunDir.value.copy(SKY.dir);U.low.value.copy(U.hor.value).multiplyScalar(.82);U.t.value+=dt;U.dim.value=night?.25:lerp(.75,1,clamp(day*2,0,1));if(night)U.sunCol.value.multiplyScalar(.55);
   sun.color.copy(U.sunCol.value).convertSRGBToLinear();const LK=GFX.hi?[1.35,.72]:[1,1];   /* v35: stronger sun, weaker sky light = deeper shadows and more depth (high quality only) */
   sun.intensity=Math.PI*SKY.sunI*LK[0]*(1-tun*.94);hemi.intensity=Math.PI*SKY.hemiI*LK[1]*lerp(1,.5,tun);   /* v43 (r170): light units changed, x pi keeps the r128 brightness */
-  hemi.color.copy(U.top.value).lerp(U.hor.value,.55).convertSRGBToLinear();hemi.groundColor.setHex(0x8a8474).convertSRGBToLinear().multiplyScalar(lerp(.4,1,SKY.day));
+  hemi.color.copy(U.top.value).lerp(U.hor.value,.55).convertSRGBToLinear();if(!TOHOKU){const c=hemi.color,l=.3*c.r+.59*c.g+.11*c.b,k=AMB230*SKY.day;c.setRGB(lerp(c.r,l,k),lerp(c.g,l,k),lerp(c.b,l,k));}/* v230: concrete in the shade came out as RGB 59 106 150: the light of the whole sky is much less blue than the colour drawn at its top; same brightness, less colour */hemi.groundColor.setHex(0x8a8474).convertSRGBToLinear().multiplyScalar(lerp(.4,1,SKY.day));
   for(const m of TRM)if(m.envMap)m.envMapIntensity=.55*(1-tun*.85)*lerp(.2,1,SKY.day);
   if(!TOHOKU&&typeof N7TY!=='undefined'){const h=hemi.color,l=.3*h.r+.59*h.g+.11*h.b,k=c=>lerp(1,clamp(l/Math.max(c,.001),.35,1.5)*.72,tun);for(const t in N7TY)for(const m of [N7TY[t].mat,N7TY[t].xmat])if(m){const c=m.userData.c223||(m.userData.c223=m.color.clone());m.color.setRGB(c.r*k(h.r),c.g*k(h.g),c.b*k(h.b));}}   /* v223: the blue sky light reached the trains inside tunnels too (a passing train was bright blue in the dark): its colour is taken out again there */
   camera.getWorldDirection(_v3);camera.getWorldPosition(_c3);
@@ -1738,7 +1738,7 @@ function tri(a,b,c,col,sh,ua,va,ub,vb,uc,vc){const w=W;if(w.n+3>(w===WD?MAXD:MAX
   U[q]=ua;U[q+1]=va;U[q+2]=ub;U[q+3]=vb;U[q+4]=uc;U[q+5]=vc;w.n+=3;}
 function quad(a,b,c,d,col,sh,u0,v0,u1,v1){if(u0===undefined){u0=u1=.03;v0=v1=.03;}sh=sh===undefined?1:sh;
   tri(a,b,c,col,sh,u0,v0,u1,v0,u1,v1);tri(a,c,d,col,sh,u0,v0,u1,v1,u0,v1);}
-function mkFrame(s,ox,oy,oz){pathAt(s);const c=Math.cos(_p.th),sn=Math.sin(_p.th);return {s,x:_p.x-ox,y:_p.y-oy,z:_p.z-oz,nx:c,nz:sn,dx:sn,dz:-c,ca:cantAt(s)};}
+const AMB230=.6;function mkFrame(s,ox,oy,oz){pathAt(s);const c=Math.cos(_p.th),sn=Math.sin(_p.th);return {s,x:_p.x-ox,y:_p.y-oy,z:_p.z-oz,nx:c,nz:sn,dx:sn,dz:-c,ca:cantAt(s)};}
 /* v199: a point of a canted track: t = middle of that track, l and h as in P */
 const PC=(f,t,l,h)=>{const a=f.ca;if(!a)return P(f,l,h);const c=Math.cos(a),n=Math.sin(a),d=l-t;return P(f,t+d*c+h*n,h*c-d*n+cantUp(a));};
 const P=(f,l,h,a)=>{a=a||0;return [f.x+f.nx*l+f.dx*a,f.y+h,f.z+f.nz*l+f.dz*a];};
@@ -1970,7 +1970,9 @@ function buildChunk(ch,ci){
     if(cf)for(const t of cf.tr){if(t[1]==='d')tracks.push([t[0]*tda,t[0]*tdb]);else tracks.push([upA+(t[0]-cf.up)*tda,upB+(t[0]-cf.up)*tdb]);}
     if(xoS&&xoD(sm)>XO0&&xoD(sm)<XO1)tracks.push([latP(xoS,16.7,a.s),latP(xoS,16.7,b.s)]);   /* v211: crossover between the up and the down main (Tokyo, Shin-Osaka) */
     /* v219: Sanyo, ballasted stretches: the stones fill the whole bed between and beside the tracks (photos of all ballasted stations), drawn with the colour of the ballast of the track picture and the gravel photo */
-    if(SANYO&&!tun&&!slabD&&!tS){let la=1e9,ha=-1e9,lb=1e9,hb=-1e9;for(const t of tracks){la=Math.min(la,t[0]);ha=Math.max(ha,t[0]);lb=Math.min(lb,t[1]);hb=Math.max(hb,t[1]);}la=Math.max(la-2,bla+.3);lb=Math.max(lb-2,blb+.3);ha=Math.min(ha+2,bra-.3);hb=Math.min(hb+2,brb-.3);quad(P(a,la,-.06),P(a,ha,-.06),P(b,hb,-.06),P(b,lb,-.06),C(0x7d746a),1,-2001,0,-2000,1);strip(a,b,la,-.06,la-.25,-.25,lb,-.06,lb-.25,-.25,BALL,.85);strip(a,b,ha,-.06,ha+.25,-.25,hb,-.06,hb+.25,-.25,BALL,.85);}
+    if(!TOHOKU&&!tun&&!slabD&&!tS){/* v230: the Tokaido page, too (bare concrete lay between its ballasted tracks) */let la=1e9,ha=-1e9,lb=1e9,hb=-1e9;for(const t of tracks){la=Math.min(la,t[0]);ha=Math.max(ha,t[0]);lb=Math.min(lb,t[1]);hb=Math.max(hb,t[1]);}la=Math.max(la-2,bla+.3);lb=Math.max(lb-2,blb+.3);ha=Math.min(ha+2,bra-.3);hb=Math.min(hb+2,brb-.3);const ST230=(p,q,r,u)=>quad(p,q,r,u,C(0x7d746a),1,-2001,0,-2000,1);
+      if(tracks.length===2){/* v230: in curves each track is tilted by itself; the stones between and beside them follow the edges of both beds (a bare grey step showed between the tracks) */const E=(f,t,d)=>PC(f,t,t+d,-.003),[A,B]=tracks;ST230(P(a,la,-.06),E(a,A[0],-1.25),E(b,A[1],-1.25),P(b,lb,-.06));ST230(E(a,A[0],1.25),E(a,B[0],-1.25),E(b,B[1],-1.25),E(b,A[1],1.25));ST230(E(a,B[0],1.25),P(a,ha,-.06),P(b,hb,-.06),E(b,B[1],1.25));}
+      else ST230(P(a,la,-.06),P(a,ha,-.06),P(b,hb,-.06),P(b,lb,-.06));strip(a,b,la,-.06,la-.25,-.25,lb,-.06,lb-.25,-.25,BALL,.85);strip(a,b,ha,-.06,ha+.25,-.25,hb,-.06,hb+.25,-.25,BALL,.85);}
     const v0=(a.s-s0)/5,v1=(b.s-s0)/5,tsh=tun?.5:1,slab=slabD||!!tS,tu0=slab?.502:.002,tu1=slab?.998:.498,TB=slab?[1,1,.99]:[.86,.83,.79];
      
     for(let ti=0;ti<tracks.length;ti++){const t=tracks[ti],dy=-.003*ti;
@@ -5527,7 +5529,7 @@ function rmRel(sp,l){const sv=Object.assign({},_p);let r=null;try{const cs=rmCs(
 /* v70: piers of bridges and viaducts reach the real ground (the river bed), not the simulator's ground 10 m below the rails */
 function rmPierG(s){const g=groundOff(s),r=rmRel(s,2.1);return r===null?g:clamp(Math.min(g,r),-70,g);}
 function rmFloor(h,tv,d,w){const k=clamp((d-w)/25,0,1);return Math.max(h,tv-40*k*k*(3-2*k));}   /* v75: keeps the ground at least at tv near the track (over tunnel mouths) */
-function rmCarve(h,tv,d,w0){if(typeof tv!=='number'||tv!==tv)return h;let wd=25+1.3*Math.abs(h-tv),f=0;if(w0>=3000){/* v184: under decks the real ground stays; it is only cut where it would stand higher than tv */if(h<=tv)return h;const q=clamp((d-w0+3004)/(5+1.5*(h-tv)),0,1);return tv+(h-tv)*q*q*(3-2*q);}if(w0>=2000){f=(w0-2000)/100;tv+=.1*f;w0=12-5.6*f;wd=lerp(25+1.3*Math.abs(h-tv),.5+1.5*Math.abs(h-tv),Math.min(1,f));}else if(w0>=1000){f=(w0-1000)/100;w0=12-4.4*f;if(h>tv)wd=lerp(wd,.5+1.5*(h-tv),f);else f=0;}const k=clamp((d-w0)/wd,0,1);return tv+(h-tv)*lerp(k*k*(3-2*k),k,f);}   /* v176: in cuttings (w0 >= 1000) the ground rises 1:1.5 from 7.6 m, just under the drawn face of rmSide */
+function rmCarve(h,tv,d,w0){if(typeof tv!=='number'||tv!==tv)return h;let wd=25+1.3*Math.abs(h-tv),f=0;if(w0>=3000){/* v184: under decks the real ground stays; it is only cut where it would stand higher than tv */if(h<=tv)return h;const q=clamp((d-w0+3004)/(5+1.5*(h-tv)),0,1);return tv+(h-tv)*q*q*(3-2*q);}if(w0>=2000){f=(w0-2000)/100;tv+=.1*f;w0=12-(h>tv?1.6:5.6)*f;/* v230: land higher than the track starts to rise 10.4 m out: the ground mesh has a point only every 4-8 m, so a slope from 6.4 m came up between the ballast and the wall */wd=lerp(25+1.3*Math.abs(h-tv),.5+1.5*Math.abs(h-tv),Math.min(1,f));}else if(w0>=1000){f=(w0-1000)/100;w0=12-4.4*f;if(h>tv)wd=lerp(wd,.5+1.5*(h-tv),f);else f=0;}const k=clamp((d-w0)/wd,0,1);return tv+(h-tv)*lerp(k*k*(3-2*k),k,f);}   /* v176: in cuttings (w0 >= 1000) the ground rises 1:1.5 from 7.6 m, just under the drawn face of rmSide */
  
 
 
