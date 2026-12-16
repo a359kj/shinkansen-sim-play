@@ -620,6 +620,11 @@ function b2Walls(D,I,i0,ni,P,N,F,tx,tz,y,H,st,fh,r1,dm,col,v0,vn){const G=new Ma
     else if(st===2){for(let j=0;j<=nb;j++)bx(g.s0+j*bw-(j?.2:0),g.s0+j*bw+(j<nb?.2:0),Math.max(g.y0,y),g.y1-.3,0,.24,.97);}
     else if(st===3){for(let k=Math.max(1,k0);k<n;k++){const yb=B+k*fh;bx(g.s0,g.s1,yb-.25*fh,yb+.29*fh,0,.2,1);}}
     else if(st===4&&near){for(let j=0;j<=nb;j++)bx(g.s0+j*bw-.035,g.s0+j*bw+.035,Math.max(g.y0,y+.3),g.y1-.3,0,.13,.8);}}}
+/* v211: true when a roof of this building covers one of the station tracks */
+function b2OnTrk(H,P,N,I,i0,ni,v0,vn,c){if(!H.trkPts||H.TOHOKU)return false;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=v0;i<v0+vn;i++){const x=P[i*3]+c.ox,z=P[i*3+2]+c.oz;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}
+  for(const t of H.trkPts()){if(x1<t.x0||x0>t.x1||z1<t.z0||z0>t.z1)continue;const A=t.a;for(let j=0;j<A.length;j+=2){const X=A[j],Z=A[j+1];if(X<x0||X>x1||Z<z0||Z>z1)continue;const px=X-c.ox,pz=Z-c.oz;
+    for(let i=i0;i<i0+ni;i+=3){const a=I[i]*3,b=I[i+1]*3,e=I[i+2]*3;if(N[I[i]*4+1]<20)continue;const s1=(P[b]-P[a])*(pz-P[a+2])-(P[b+2]-P[a+2])*(px-P[a]),s2=(P[e]-P[b])*(pz-P[b+2])-(P[e+2]-P[b+2])*(px-P[b]),s3=(P[a]-P[e])*(pz-P[e+2])-(P[a+2]-P[e+2])*(px-P[e]);if(s1>=0&&s2>=0&&s3>=0||s1<=0&&s2<=0&&s3<=0)return true;}}}
+  return false;}
 function* b2Build(c,q,pt,sR){const H=L.H,wl=wallOf(q),AW=new Uint8Array(q.nv*4),AF=new Float32Array(q.nv*4),D={p:[],n:[],c:[],i:[]},BI=[],d=q.d,W=H.WQ,nv=q.nv,P=new Float32Array(nv*3),N=new Int8Array(nv*4),C=new Uint8Array(nv*3),UV=new Uint16Array(nv*2),E=new Float32Array(nv*3);
   for(let b=0;b<q.nb;b++){if(performance.now()>H.RM.due)yield;const o=32+b*36,cx=d.getFloat32(o,true),cz=d.getFloat32(o+4,true),v0=d.getUint32(o+20,true),vn=d.getUint32(o+24,true);let x0=0,x1=0,z0=0,z1=0;
     for(let i=v0;i<v0+vn;i++){const a=q.o1+i*20,x=d.getInt16(a,true)/50,z=d.getInt16(a+2,true)/50;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}
@@ -630,6 +635,7 @@ function* b2Build(c,q,pt,sR){const H=L.H,wl=wallOf(q),AW=new Uint8Array(q.nv*4),
     {const h=d.getFloat32(o+12,true),dm=d.getFloat32(o+16,true),r1=hs2(cx,cz),gl=wl?wl[b*4+3]/255:0;let st=-1,fh=3,col=null;if(wl&&wl[b*4]+wl[b*4+1]+wl[b*4+2]>0){st=h<9.5?0:gl>.55||(h>60&&gl>.35)?4:r1<.38&&h<75?1:r1<.62?3:2;col=wallCol(wl,b*4);fh=st?(h-1.1)/Math.max(1,Math.round((h-1.1)/ST_FH[st])):2.85;}
       for(let i=v0;i<v0+vn;i++){AF[i*4]=fh;AF[i*4+1]=st;if(col)for(let k=0;k<3;k++)AW[i*4+k]=Math.round(Math.sqrt(col[k])*255);}if(col)BI.push([b,tx,tz,y,h,st,fh,r1,dm,col]);}}
   const I=nv>65535?new Uint32Array(q.ni):new Uint16Array(q.ni);for(let b=0;b<q.nb;b++){const o=32+b*36,v0=d.getUint32(o+20,true),i0=d.getUint32(o+28,true),ni=d.getUint32(o+32,true);for(let i=0;i<ni;i++)I[i0+i]=v0+d.getUint16(q.o2+(i0+i)*2,true);}
+  for(let b=0;b<q.nb;b++){const o=32+b*36;if(b2OnTrk(H,P,N,I,d.getUint32(o+28,true),d.getUint32(o+32,true),d.getUint32(o+20,true),d.getUint32(o+24,true),c)){const i0=d.getUint32(o+28,true),ni=d.getUint32(o+32,true);for(let i=0;i<ni;i++)I[i0+i]=0;const k=BI.findIndex(v=>v[0]===b);if(k>=0)BI.splice(k,1);(B2.off=B2.off||[]).push([q.fn,b,+d.getFloat32(o+12,true).toFixed(1)]);}}
   for(const [b,tx,tz,y,h,st,fh,r1,dm,col] of BI){if(performance.now()>H.RM.due)yield;const o=32+b*36;b2Walls(D,I,d.getUint32(o+28,true),d.getUint32(o+32,true),P,N,AF,tx,tz,y,h,st,fh,r1,dm,col);}
   if(performance.now()>H.RM.due)yield;if(D.i.length){const g=new THREE.BufferGeometry(),n=D.p.length/3;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(D.p),3));g.setAttribute('normal',new THREE.BufferAttribute(Int8Array.from(D.n,v=>Math.round(v*127)),3,true));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(D.c),3));g.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(D.i):new Uint16Array(D.i),1));const me=new THREE.Mesh(g,decoMat());me.castShadow=me.receiveShadow=true;me.userData.deco=1;me.geometry.computeBoundingSphere();(B2.deco=B2.deco||new Set()).add(me);g.addEventListener('dispose',()=>B2.deco.delete(me));me.position.set(c.ox-H.cam.x,0,c.oz-H.cam.z);H.RM.grp.add(me);c.meshes.push(me);}
   const g=new THREE.BufferGeometry();g.setAttribute('aW',new THREE.BufferAttribute(AW,4,true));g.setAttribute('aF',new THREE.BufferAttribute(AF,4));g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('color',new THREE.BufferAttribute(C,3,true));g.setAttribute('uv',new THREE.BufferAttribute(UV,2,true));g.setAttribute('aE',new THREE.BufferAttribute(E,3));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingSphere();
@@ -1021,13 +1027,25 @@ const Z0=Z.map(z=>Object.assign({},z));
 const T0=buildCurve(()=>false,1,1,0.95).T;                       // 無停車で走ったときの時間曲線(他列車の位置計算用)
 function t0(s){const f=clamp((s-REF.a0)/REF.st,0,T0.length-1.001),i=f|0;return T0[i]+(T0[i+1]-T0[i])*(f-i);}
 function t0inv(u){let lo=0,hi=T0.length-1;if(u<=0)return REF.a0;while(hi-lo>1){const m=(lo+hi)>>1;if(T0[m]<=u)lo=m;else hi=m;}return REF.a0+(lo+(u-T0[lo])/Math.max(T0[hi]-T0[lo],1e-6))*REF.st;}
+const TKTRK={'のぞみ1':14,'のぞみ3':15,'ひかり631':16,'こだま801':19,'のぞみ5':18,'のぞみ7':16,'こだま803':17,'のぞみ233':16,'ひかり701':15,'のぞみ9':18,'こだま805':14,'のぞみ11':18,'ひかり633':17,'のぞみ237':15,'のぞみ13':17,'こだま807':17,'のぞみ61':19,'ひかり703':14,'のぞみ15':18,'のぞみ239':19,'こだま809':14,'のぞみ17':18,'ひかり635':15,'のぞみ241':17,'のぞみ63':18,'こだま811':17,'のぞみ243':15,'のぞみ19':16,'のぞみ247':17,'のぞみ21':16,'のぞみ249':17};   /* v158: Tokyo departure tracks of the 31 timetable trains (JR East digital timetable 2026-12, research/fix_all.md): departure boards at Tokyo show each train on its real track */
+const SOTRK={'のぞみ1':21,'のぞみ9':21,'のぞみ13':21,'のぞみ15':21,'のぞみ63':21,'のぞみ3':22,'のぞみ5':22,'のぞみ7':22,'のぞみ11':22,'のぞみ17':22,'のぞみ19':22,'のぞみ21':22,'のぞみ61':22,'ひかり701':21,'ひかり703':21,'のぞみ233':21,'のぞみ237':21,'のぞみ241':21,'のぞみ243':21,'のぞみ239':22,'のぞみ249':25,'ひかり631':22,'ひかり633':24,'ひかり635':24,'こだま803':25,'こだま807':25,'こだま811':25};   /* v158 research/fix2.md (JR East timetable 2026-12): Shin-Osaka track of each timetable train (through trains depart from it, the rest arrive there) */
+const STRK={'東京':TKTRK,'新大阪':SOTRK,'品川':{'のぞみ1':24,'のぞみ3':24,'ひかり631':24,'こだま801':23,'のぞみ5':24,'のぞみ7':23,'こだま803':24,'のぞみ233':23,'ひかり701':24,'のぞみ9':24,'こだま805':24,'のぞみ11':23,'ひかり633':23,'のぞみ237':24,'のぞみ13':23,'こだま807':24,'のぞみ61':23,'ひかり703':24,'のぞみ15':24,'のぞみ239':24,'こだま809':24,'のぞみ17':23,'ひかり635':24,'のぞみ241':24,'のぞみ63':23,'こだま811':24,'のぞみ243':23,'のぞみ19':24,'のぞみ247':24,'のぞみ21':23,'のぞみ249':24},'新横浜':{'のぞみ1':3,'のぞみ3':3,'ひかり631':3,'こだま801':4,'のぞみ5':3,'のぞみ7':4,'こだま803':3,'のぞみ233':4,'ひかり701':3,'のぞみ9':3,'こだま805':3,'のぞみ11':4,'ひかり633':4,'のぞみ237':3,'のぞみ13':4,'こだま807':3,'のぞみ61':4,'ひかり703':3,'のぞみ15':3,'のぞみ239':3,'こだま809':3,'のぞみ17':4,'ひかり635':3,'のぞみ241':3,'のぞみ63':4,'こだま811':3,'のぞみ243':4,'のぞみ19':3,'のぞみ247':3,'のぞみ21':4,'のぞみ249':3},'名古屋':{'のぞみ1':17,'のぞみ3':17,'ひかり631':16,'こだま801':16,'のぞみ5':17,'のぞみ7':17,'こだま803':17,'のぞみ233':17,'ひかり701':16,'のぞみ9':17,'こだま805':16,'のぞみ11':17,'ひかり633':17,'のぞみ237':16,'のぞみ13':17,'こだま807':17,'のぞみ61':16,'ひかり703':16,'のぞみ15':16,'のぞみ239':17,'こだま809':16,'のぞみ17':17,'ひかり635':17,'のぞみ241':17,'のぞみ63':17,'こだま811':17,'のぞみ243':16,'のぞみ19':16,'のぞみ247':17,'のぞみ21':17,'のぞみ249':16},'京都':{'のぞみ1':13,'のぞみ3':13,'ひかり631':13,'のぞみ5':13,'のぞみ7':13,'こだま803':13,'のぞみ233':13,'ひかり701':14,'のぞみ9':14,'のぞみ11':13,'ひかり633':13,'のぞみ237':13,'のぞみ13':14,'こだま807':13,'のぞみ61':14,'ひかり703':14,'のぞみ15':14,'のぞみ239':14,'のぞみ17':13,'ひかり635':13,'のぞみ241':13,'のぞみ63':14,'こだま811':13,'のぞみ243':14,'のぞみ19':14,'のぞみ247':14,'のぞみ21':13,'のぞみ249':13},'岐阜羽島':{'ひかり631':2,'こだま803':2,'ひかり633':2,'こだま807':2,'ひかり635':2,'こだま811':2}};   /* v211: Shinagawa .. Gifu-Hashima from the train pages of the JR East digital timetable 2026-12 (research/down_tracks.md) */
+const TRKNO={'東京':[[-12.5,19],[0,18],[4.2,17],[16.7,16],[20.9,15],[33.4,14]],'品川':[[0,24],[12.5,23],[16.7,22],[29.2,21]],'新横浜':[[-12.5,4],[0,3],[4.2,2],[16.7,1]],'小田原':[[-4.4,13],[8.6,14]],'熱海':[[0,6],[4.2,7]],'三島':[[4.4,5],[16.9,6]],'新富士':[[-4.4,2],[8.6,1]],'静岡':[[-4.4,6],[8.6,5]],'掛川':[[-4.4,5],[8.6,4]],'浜松':[[-4.4,6],[8.6,5]],'豊橋':[[-4.4,13],[8.6,12],[21.1,11]],'三河安城':[[-4.4,1],[8.6,2]],'名古屋':[[0,17],[12.5,16],[16.7,15],[29.2,14]],'岐阜羽島':[[-16.9,3],[-4.4,2],[8.6,1],[21.1,0]],'米原':[[-4.4,11],[8.6,12],[21.1,13]],'京都':[[-12.5,14],[0,13],[4.2,12],[16.7,11]],'新大阪':[[-16.7,20],[-12.5,21],[0,22],[4.2,23],[16.7,24],[20.9,25],[33.4,26],[37.6,27]]};
+ 
+
+
+const XO0=430,XO1=550;
+function latP(st,X,s){if(!X)return 0;const d=Math.abs(s-st.km*1000);if(d>XO1)return 0;let t=d<215?1:clamp(1-(d-215)/200,0,1);t=t*t*(3-2*t);if(TOHOKU||X<4||st.cfg.up!==4.2)return X*t;return d<XO0?4.2+(X-4.2)*t:4.2*(1-smooth((d-XO0)/(XO1-XO0)));}
+function ownTrk(sv,st){const c=st.cfg;let x=c.sx||0;const k=tkLat(sv,st.name);if(k!=null)x=k;c.ox=x;c.pedge=c.edge;let b=.3;for(const q of c.pl)for(const e of q){const w=Math.abs(Math.abs(e-x)-1.75);if(w<b){b=w;c.pedge=e;}}}
+const defLat=st=>{const c=st.cfg;return c.sx||(c.alt?(st.stop&&c.ox===c.alt?0:c.alt):0);};   /* a train whose track is not known: the siding, or the down track the own train does not use */
+const latAt=(tr,st)=>{const x=tkLat(tr,st.name);return x!=null?x:defLat(st);},myLat=st=>st.stop?st.cfg.ox||0:0;
 /* 運転する列車を決める: 停車駅・着発時刻・副本線の70km/h制限・基準運転曲線を作り直す */
 function applyService(id){
   const sv=SVCS.find(v=>v.id===id)||SVCS.find(v=>v.id===DEFSVC);SV=sv;
   ST.forEach(s=>{s.stop=false;s.arr=s.dep=null;s.out=s.i>sv.last;});
-  for(const q of sv.stops)ST[q.i].stop=true;
+  for(const q of sv.stops)ST[q.i].stop=true;ST.forEach(st=>{ownTrk(sv,st);st.upw=null;});
   Z.length=0;for(const z of Z0)Z.push(z);
-  for(const q of sv.stops){const st=ST[q.i];if(st.cfg.sx&&q.dep!=null)Z.push({start:st.stopPos-5,end:st.stopPos+215,limit:ENTRY,releaseAt:st.stopPos+215+TLEN+5});}   // 副本線から本線へ出る分岐
+  for(const q of sv.stops){const st=ST[q.i];if(st.cfg.ox&&q.dep!=null){const e=!TOHOKU&&st.cfg.ox>=4&&st.cfg.up===4.2?st.km*1000+XO1:st.stopPos+215;Z.push({start:st.stopPos-5,end:e,limit:ENTRY,releaseAt:e+TLEN+5});}}   // 副本線から本線へ出る分岐
   Z.sort((a,b)=>a.start-b.start);
    
   HOLD.length=0;/* and near a station stop: stay at the lower limit until the approach pattern takes over */
@@ -1098,7 +1116,7 @@ const TURNOUT={nagoya:1,kyoto:1,shinosaka:1},SIGSTEP=[30,70,120,170,230,255,270]
    時刻表どおりに走る。駅に停車中の列車は副本線(またはもう1本のホーム線)にいるので本線をふさがない。
    本線上の先行列車の後ろの閉そく境界までが、自列車のATCの停止パターンになる。 */
 const TRF={list:[],block:null,vis:[]};
-const plat=s=>{const sd=stDiv(s);return sd&&sd[0].stop&&sd[0].cfg.sx?sd[0].cfg.sx*sd[1]:0;};      // 自列車の横位置(副本線に入る駅)
+const plat=s=>{const st=stationNear(s,XO1);return st&&st.stop&&st.cfg.ox?latP(st,st.cfg.ox,s):0;};      // 自列車の横位置(副本線に入る駅)
 const offLat=st=>st.cfg.sx||st.cfg.alt||0;
 function trafficInit(){
   TRF.list=[];TRF.block=null;
@@ -1144,19 +1162,19 @@ function trafficPlan(){
       c.tr.wp={k:c.k,xn:c.xn,xw};behind.splice(behind.indexOf(c.tr),1);}}
 }
 function trfOnMain(tr){ // 本線(自列車の進路)をふさいでいるか
-  const S=tr.S,me=G.stopSt;
-  if(tr.dw>=0){const st=S[tr.dw].st;return !offLat(st)||(!!st.cfg.sx&&me===st);}
+  const S=tr.S;
+  if(tr.dw>=0){const st=S[tr.dw].st;return latAt(tr,st)===myLat(st);}
   const a=S[tr.k],b=S[tr.k+1];
-  if(offLat(b.st)&&tr.s>b.s-215)return !!b.st.cfg.sx&&me===b.st;
-  if(offLat(a.st)&&tr.s<a.s+15)return !!a.st.cfg.sx&&me===a.st;
+  if(tr.s>b.s-215&&latAt(tr,b.st)!==myLat(b.st))return false;
+  if(tr.s<a.s+15&&latAt(tr,a.st)!==myLat(a.st))return false;
   return true;}
 function tkLat(tr,nm){if(TOHOKU)return null;nm=nm||'東京';const T=STRK[nm];if(!T)return null;const tk=T[(tr.name||'').replace(/号$/,'')];if(tk==null)return null;const p=(TRKNO[nm]||[]).find(p=>p[1]===tk);return p?p[0]:null;}   /* v158: Tokyo departure track lateral of a timetable train */
 function trfLat(tr,x){const S=tr.S;let q;if(tr.dw>=0)q=S[tr.dw];else{const a=S[tr.k],b=S[tr.k+1];q=(x-a.s<b.s-x)?a:b;}
-  const tl=STRK[q.st.name]?tkLat(tr,q.st.name):null,X=tl!=null?tl:offLat(q.st);if(!X)return 0;const sd=stDiv(x);return sd&&sd[0]===q.st?X*sd[1]:0;}
+  return latP(q.st,latAt(tr,q.st),x);}
 function trafficTick(dt){
   const t=G.time,L=TRF.list,pst=G.atStation,SEC=R.atcSections;
   const act=[];let gate=null;
-  for(const tr of L){tr.ps=tr.s;tr.s=trfPos(tr,t);tr.on=tr.s!=null;if(tr.on)act.push(tr);}
+  for(const tr of L){tr.ps=tr.s;const dw0=tr.dw;tr.s=trfPos(tr,t);if(!TOHOKU&&dw0<0&&tr.dw>0&&tr.delay>0){const q=tr.S[tr.dw];if(q.dep!=null)tr.delay=Math.min(tr.delay,Math.max(0,q.arr+tr.delay+50-q.dep));}   /* v211: a late train stops only 50 s (it kept its full stop and made the next train on the same track wait outside Nagoya) */tr.on=tr.s!=null;if(tr.on)act.push(tr);}
   // 副本線に停車中: 後ろから通過列車が近づいていれば先に通す。いなければ戸閉めの時点で自列車の進路が開く(以後、後続は手前で待つ)
   const sxSt=pst&&pst.cfg.sx?pst:null;
   // 追い抜きの順序: 次の停車駅に自列車より後に着く列車と、この駅の発車時刻の75秒前までに通過できない列車は、後ろで待つ(次の駅で追い抜く)
@@ -1183,8 +1201,8 @@ function trafficTick(dt){
   for(const tr of act){if(tr.s>=G.s-1)continue;
     const nx=tr.S[tr.k+1];
     tr.held=false;
-    if(tr.s>lim&&tr.dw<0&&!(pOff&&!stays(tr))&&!(nx.s<=G.s+1&&offLat(nx.st)&&!(nx.st.cfg.sx&&pst===nx.st))){tr.held=true;tr.delay+=dt;const s2=trfPos(tr,t);tr.s=s2!=null?s2:tr.s;lim=Math.min(lim,tr.s-TLEN-1300);}}
-  for(const tr of act)if(!tr.held&&tr.delay>0&&tr.dw<0&&(tr.s>G.s+2500||tr.s<G.s-TLEN-4000))tr.delay=Math.max(0,tr.delay-0.2*dt);   // 遅れた列車は余裕時分で少しずつ回復する
+    if(tr.s>lim&&tr.dw<0&&!(pOff&&!stays(tr)&&!(nx.st===pst&&latAt(tr,pst)===myLat(pst)))&&!(nx.s<=G.s+1&&latAt(tr,nx.st)!==myLat(nx.st))){tr.held=true;tr.delay+=dt;const s2=trfPos(tr,t);tr.s=s2!=null?s2:tr.s;lim=Math.min(lim,tr.s-TLEN-1300);}}
+  for(const tr of act)if(!tr.held&&tr.delay>0&&tr.dw<0&&(tr.s>G.s+2500||tr.s<G.s-TLEN-4000))tr.delay=Math.max(0,tr.delay-(!TOHOKU&&tr.s>G.s&&tr.S[tr.k+1]&&tr.S[tr.k+1].st===G.stopSt&&latAt(tr,G.stopSt)===myLat(G.stopSt)?.4:.2)*dt);   // 遅れた列車は余裕時分で少しずつ回復する
   let best=null,bt=1e12;
   for(const tr of act){tr.v=tr.ps!=null&&dt>0?(tr.s-tr.ps)/dt:0;
     if(tr.s<G.s-1){   // 副本線で停車中に、本線を後ろから通過列車が来る → 出発できない
@@ -1193,8 +1211,8 @@ function trafficTick(dt){
     if(!trfOnMain(tr))continue;
     const tail=tr.s-TLEN;if(tail<bt){bt=tail;best=tr;}}
   if(best){let lo=0,hi=SEC.length;while(lo<hi){const m=(lo+hi)>>1;if(SEC[m]<=bt)lo=m+1;else hi=m;}
-    let bnd=lo>0?SEC[lo-1]:bt;const qs=stationNear(bt-400,1100);if(qs){for(const c of [qs.stopPos+80,qs.stopPos+650])if(c<=bt&&c>bnd)bnd=c;}   // 駅の出口は閉そくが短い
-    const a0=best.S[best.k],ex=best.dw<0&&best.s>=G.s-1&&offLat(a0.st)&&best.s<a0.s+1500;   // 隣のホーム線から発車した列車: 合流するのはホームの先なので、駅の出口までは進める
+    let bnd=lo>0?SEC[lo-1]:bt;const qs=stationNear(bt-400,TOHOKU?1100:3000);   /* v211: was 1100 for both: the short sections of a station vanished once the train ahead was 1.5 km off, and the ATC braked a train leaving right behind it */if(qs){for(const c of [qs.stopPos+80,qs.stopPos+650])if(c<=bt&&c>bnd)bnd=c;}   // 駅の出口は閉そくが短い
+    const a0=best.S[best.k],ex=best.dw<0&&best.s>=G.s-1&&latAt(best,a0.st)!==myLat(a0.st)&&best.s<a0.s+1500;   // 隣のホーム線から発車した列車: 合流するのはホームの先なので、駅の出口までは進める
     TRF.block={tr:best,d:(ex?Math.max(bnd,a0.s+60):Math.min(bnd,bt))-50-G.s,gap:bt-G.s};
     if(sxSt&&bt<G.s+3000)TRF.block.d=-1;}   // 通過列車が3km先へ進むまで、副本線の出発信号は開かない
   else TRF.block=null;
@@ -1573,7 +1591,7 @@ const gAt=(sp,l)=>{if(RM.on&&!TOHOKU){const v=rmRel(sp,l);if(v!==null)return v;R
 function buildChunk(ch,ci){
   const s0=S0+ci*CH;pathAt(s0);const ox=_p.x,oy=_p.y,oz=_p.z;ch.ci=ci;ch.ox=ox;ch.oy=oy;ch.oz=oz;
   W=ch;ch.n=0;WD=ch.d;WD.n=0;
-  const i0=Math.round((s0-S0)/DS),curved=Math.abs(TH[Math.min(NP-1,i0+16)]-TH[i0])>0.003;
+  const i0=Math.round((s0-S0)/DS),xoS=TOHOKU?null:ST.find(q=>(q.i===0||q.i===ST.length-1)&&s0+CH>q.km*1000-XO1-5&&s0<q.km*1000+XO1+5),xoD=s=>(s-xoS.km*1000)*(xoS.i===0?1:-1),curved=Math.abs(TH[Math.min(NP-1,i0+16)]-TH[i0])>0.003||!!(xoS&&Math.max(xoD(s0),xoD(s0+CH))>215)||(!TOHOKU&&ST.some(q=>{const d=Math.abs(s0+CH/2-q.km*1000);return q.stop&&Math.abs(q.cfg.ox||0)>10&&d>215-CH/2&&d<415+CH/2;}));   /* v211: finer pieces at the points the own train runs over */
   const step=curved?12.5:25,n=CH/step,fr=[],GO=[],BL=[],BR=[],DV=[],RLf=[],RRf=[],CUT=[];
   for(let k=0;k<=n;k++){const s=s0+k*step;fr.push(mkFrame(s,ox,oy,oz));GO.push(RM.on&&!TOHOKU&&(inR(BRG,s)||inR(VIA,s))?rmPierG(s):groundOff(s));RLf.push(relAt(s,-1));RRf.push(relAt(s,1));CUT.push(RM.on&&!TOHOKU?rmCutH(s):null);
     const sd=stDiv(s);DV.push(sd);BL.push(-3.6-(sd?sd[0].cfg.extL*sd[1]:0));BR.push(7.8+(sd?sd[0].cfg.extR*sd[1]:0));}
@@ -1597,6 +1615,7 @@ function buildChunk(ch,ci){
     const tda=DV[k]?DV[k][1]:0,tdb=DV[k+1]?DV[k+1][1]:0,cf=sd?sd[0].cfg:null,upA=cf?4.2+(cf.up-4.2)*tda:4.2,upB=cf?4.2+(cf.up-4.2)*tdb:4.2;
     const tracks=[[0,0],[upA,upB]];
     if(cf)for(const t of cf.tr){if(t[1]==='d')tracks.push([t[0]*tda,t[0]*tdb]);else tracks.push([upA+(t[0]-cf.up)*tda,upB+(t[0]-cf.up)*tdb]);}
+    if(xoS&&xoD(sm)>XO0&&xoD(sm)<XO1)tracks.push([latP(xoS,16.7,a.s),latP(xoS,16.7,b.s)]);   /* v211: crossover between the up and the down main (Tokyo, Shin-Osaka) */
     const v0=(a.s-s0)/5,v1=(b.s-s0)/5,tsh=tun?.5:1,slab=slabD||tun,tu0=slab?.502:.002,tu1=slab?.998:.498,TB=slab?[1,1,.99]:[.86,.83,.79];
      
     for(let ti=0;ti<tracks.length;ti++){const t=tracks[ti],dy=-.003*ti;
@@ -1752,7 +1771,7 @@ function buildChunk(ch,ci){
       if(!c.pl.some(q=>Math.abs(q[0]-c.left)<.01))quad(P(a,c.left,-.25),P(b,c.left,-.25),P(b,c.left,6.3),P(a,c.left,6.3),WL,.9,u0,0,u1,1.8);
       if(!c.pl.some(q=>Math.abs(q[1]-c.right)<.01))quad(P(a,c.right,-.25),P(b,c.right,-.25),P(b,c.right,6.3),P(a,c.right,6.3),WL,.82,u0,0,u1,1.8);
       if(st.stop&&a.s<=st.stopPos+STOPM&&st.stopPos+STOPM<b.s){ // 停止位置目標(停目): 停止位置の少し先のホーム上。運転台の窓枠の線に重なったところが停止位置
-        const f=mkFrame(st.stopPos+STOPM,ox,oy,oz),OR=C(0xff8a00),WH=C(0xffffff),px=c.sx,E=c.sx?c.pedge:c.edge,sg=E<px?-1:1,cx=E+sg*STOPL;   // ホームの柵の位置(車体のすぐ横)
+        const f=mkFrame(st.stopPos+STOPM,ox,oy,oz),OR=C(0xff8a00),WH=C(0xffffff),px=c.ox,E=c.pedge,sg=E<px?-1:1,cx=E+sg*STOPL;   // ホームの柵の位置(車体のすぐ横)
         const dia=(r,col,z)=>quad(P(f,cx-r,STOPH,z),P(f,cx,STOPH-r,z),P(f,cx+r,STOPH,z),P(f,cx,STOPH+r,z),col,1.2);
         if(TOHOKU)quad(P(f,cx-.05,1.25),P(f,cx+.05,1.25),P(f,cx+.05,STOPH-.44,0),P(f,cx-.05,STOPH-.44,0),C(0x555a60),1);
         if(TOHOKU){dia(.46,WH,.02);dia(.37,OR,0);dia(.12,WH,-.02);}else{const O2=C(0xee6a1a),BK=C(0x16171a),r=.27,Q=(z,a,b,c,d,col)=>quad(P(f,cx+a[0],a[1],z),P(f,cx+b[0],b[1],z),P(f,cx+c[0],c[1],z),P(f,cx+d[0],d[1],z),col,1.2),xs=[-.03,.03];        
@@ -2724,9 +2743,9 @@ function cab4StfDraw(g,L){const c=g.canvas,U=2048,V=1448,n=L.length,INK='#232428
   let lh=-1;L.forEach((s,i)=>{const x=X(i),first=!i,last=i===n-1,up=yL-22,dn=yL+22+H;
     if(first){if(s.dep!=null)tm(s.dep,x-26,yL+H/2,'right',1);return;}
     if(last){if(s.arr!=null)tm(s.arr,x+30,yL+H/2,'left',1);return;}
-    if(s.stop){if(s.arr!=null)tm(s.arr,x,up);if(s.dep!=null)tm(s.dep,x,dn);}
+    if(s.stop){if(s.arr!=null)tm(s.arr,x,up);if(s.dep!=null)tm(s.dep,x,dn);if(s.cfg&&s.cfg.ox)tx('下1',x,dn+44,33,GO,500,1.1);}    
     else{ln(x-15,up-9,x+15,up-9,2.6);ln(x+15,up-9,x+4,up-18,2.6);if(s.dep!=null)tm(s.dep,x,dn);}});
-  const ky=String(SV.name||'').replace(/号$/,''),t0=typeof TKTRK!=='undefined'&&L[0].name==='東京'?TKTRK[ky]:null,t1=typeof SOTRK!=='undefined'&&L[n-1].name==='新大阪'?SOTRK[ky]:null;
+  const ky=String(SV.name||'').replace(/号$/,''),t0=typeof TKTRK!=='undefined'&&L[0].name==='東京'?TKTRK[ky]:null,t1=typeof STRK!=='undefined'&&STRK[L[n-1].name]?STRK[L[n-1].name][ky]:null;
   if(t0)tx('（'+t0+'）',a-74,yL+76,31,GO,400,1.05);if(t1)tx('（'+t1+'）',b+84,yL-40,31,GO,400,1.05);
   g.strokeStyle=INK;g.lineWidth=2.6;g.beginPath();g.arc(a,yL+34,10,0,7);g.stroke();
   g.fillStyle=INK;g.beginPath();g.ellipse(b,yL+36,27,13,0,0,7);g.fill();g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.ellipse(b,yL+36,32,17,0,0,7);g.stroke();
@@ -3388,7 +3407,7 @@ function upwPlan(st){if(st.upw)return st.upw;const U=UPTT[st.name],c=st.cfg,out=
   const TN=TRKNO[st.name]||[],used=STRK[st.name]?Object.values(STRK[st.name]):[],T=[],S=[-1e9,-1e9,-1e9];   /* Shin-Osaka: only tracks where no down train of the timetable ends */
   for(const x of [c.up,...(c.tr||[]).filter(t=>t[1]==='u').map(t=>t[0])]){const n=(TN.find(p=>p[0]===x)||[])[1];if((c.pl||[]).some(q=>q.some(e=>Math.abs(Math.abs(e-x)-1.75)<.4))&&!used.includes(n))T.push({x,n,f:-1e9});}
   const K=T.some(t=>(c.wait||[]).includes(t.x));
-  for(const r of U){const dep=r[0]*60+10,mx=K?1800:r[1]==='K'?300:110;let b=null;if(r[4]!=null&&used.length&&!T.some(t=>t.n===r[4]))continue;
+  for(const r of U){const dep=r[0]*60+10,mx=K?1800:r[1]==='K'?300:110;let b=null;if(st.i===ST.length-1&&st.stop&&c.ox>=4&&dep>st.arr-130&&dep<st.arr+20)continue;   /* v211: not over the crossover while the own train is on it */if(r[4]!=null&&used.length&&!T.some(t=>t.n===r[4]))continue;
     for(const t of T){if(r[4]!=null&&t.n!==r[4]&&T.some(z=>z.n===r[4]))continue;for(let k=0;k<3;k++){const a=Math.max(dep-mx,t.f+80,S[k]+285);if(dep-a>=45&&(!b||a<b.a-1))b={a,dep,x:t.x,t,k};}}
     if(!b)continue;b.t.f=S[b.k]=dep;delete b.t;b.lab={type:r[1],name:({N:'のぞみ',H:'ひかり',K:'こだま'})[r[1]]+r[2]+'号',dest:r[3]};out.push(b);}
   return out;}
@@ -3406,7 +3425,7 @@ function upAllowed(s){if(!TOHOKU&&upwBusy(s))return false;for(const st of ST){if
 function upLatAt(sx){const sd=stDiv(sx);return sd?4.2+(sd[0].cfg.up-4.2)*sd[1]:4.2;}
 function waitList(st){if(!st)return [];const c=st.cfg;
   if(!TOHOKU&&st.i===0&&TRF.list){const k=st.km*1000,ownHere=G.s<k+600,got={};const L=[];   /* v158: at Tokyo the waiting trains are the next departures, each on its real track (TKTRK), and vanish when the timetable train leaves from there */
-    for(const tr of TRF.list){const s0=tr.S[0];if(s0.st!==st)continue;const dep=s0.dep+(tr.delay||0);if(dep<=G.time||dep>G.time+1800)continue;const l=tkLat(tr);if(l==null||got[l]||(ownHere&&Math.abs(l-(c.sx||0))<.1))continue;got[l]=1;L.push([dep,l]);}
+    for(const tr of TRF.list){const s0=tr.S[0];if(s0.st!==st)continue;const dep=s0.dep+(tr.delay||0);if(dep<=G.time||dep>G.time+1800)continue;const l=tkLat(tr);if(l==null||got[l]||(ownHere&&Math.abs(l-(c.ox||0))<.1))continue;got[l]=1;L.push([dep,l]);}
     return L.sort((a,b)=>a[0]-b[0]).slice(0,PK.length).map(a=>a[1]);}return (st.i===0||st.i===ST.length-1)?c.wait:c.wait.filter(w=>w>=c.up-.01);}   // 下り側の待避列車は実際のダイヤの列車が担当
 const OTD={st:null,L:[]};   /* v158: other trains standing with doors open at the nearest station: [lateral, 0..1] (platform doors in front of them open too) */
 function updateParked(s){const st=stationAhead(s);if(!TOHOKU&&st&&st.i>0&&UPTT[st.name]){upwPlace(st,s);updateTrf(s);return;}UPW.on.length=0;const w=waitList(st),c=st?st.km*1000:0;OTD.st=st;OTD.L.length=0;if(!TOHOKU&&st)for(let k=0;k<w.length&&k<PK.length;k++)OTD.L.push([w[k],1]);for(let k=0;k<PK.length;k++){placeTrain(PK[k],c-200,w[k]||0,k<w.length,st&&st.i===0,st&&POSST.includes(st.name));if(!TOHOKU){const lat=w[k]||0;const pm=i=>{pathAt(c-200+12.5+i*25);_m.makeRotationY(Math.PI-_p.th);_m.setPosition(_p.x+Math.cos(_p.th)*lat-cam.x,_p.y-cam.y,_p.z+Math.sin(_p.th)*lat-cam.z);return _m;};doorsSet(PK[k],k<w.length?1:0,platSide(st,lat),pm,i=>NCAR-i);covSet(PK[k],k<w.length,pm,i=>NCAR-i);}}   /* v158: waiting trains stand with their doors open */
@@ -3637,7 +3656,7 @@ function stKitBuild(st){const k=st.km*1000,c=st.cfg,ud=STK.userData;pathAt(k);ud
       Q(T,P(f,lb,Y,z0),P(f,lb,Y,z1),P(f,lb,Y+h,z1),P(f,lb,Y+h,z0),su[0],su[1],su[0]+.02,su[1]+.02);
       for(const z of [z0,z1])Q(T,P(f,l0,Y,z),P(f,l1,Y,z),P(f,l1,Y+h,z),P(f,l0,Y+h,z),su[0],su[1],su[0]+.02,su[1]+.02);Q(T,P(f,l0,Y+h,z0),P(f,l1,Y+h,z0),P(f,l1,Y+h,z1),P(f,l0,Y+h,z1),su[0],su[1],su[0]+.02,su[1]+.02);};
   const a0=k-205,a1=k+205,sp=st.stopPos,gates=[],DO=0,GD=new Map(),gw=gs=>GD.has(gs)?GD.get(gs).w:2.2;if(!TOHOKU){for(const g of n7Gates(sp))if(g.s>a0+6&&g.s<a1-6){gates.push(g.s);GD.set(g.s,g);}}else for(let i=NCAR-1;i>=1;i--){const s=sp-DO-25*i;    if(s>a0+6&&s<a1-6)gates.push(s);}
-  const px=c.sx,OE=c.sx?c.pedge:c.edge,osg=OE<px?-1:1,pf=PFD[st.name]||0,EG={},EA=l=>(EG[l]||(EG[l]={A:mkT(),B:mkT()})).A,EB=l=>(EG[l]||(EG[l]={A:mkT(),B:mkT()})).B;   /* v158: door leaves of the other edges in their own meshes (open for other trains) */                                          // 自列車が止まる線のホームの端と、その向き
+  const px=c.ox,OE=c.pedge,osg=OE<px?-1:1,pf=PFD[st.name]||0,EG={},EA=l=>(EG[l]||(EG[l]={A:mkT(),B:mkT()})).A,EB=l=>(EG[l]||(EG[l]={A:mkT(),B:mkT()})).B;   /* v158: door leaves of the other edges in their own meshes (open for other trains) */                                          // 自列車が止まる線のホームの端と、その向き
   for(const q of c.pl){const A=q[0],B=q[1],tA=c.hasTrack(A),tB=c.hasTrack(B);
     for(const e of [[A,1,tA],[B,-1,tB]]){if(!e[2])continue;const AT=!TOHOKU&&st.name==='熱海',lf=e[0]+e[1]*(AT?1.5:.35),own=Math.abs(e[0]-OE)<.05;let s=a0;    
       const fence=(s0,s1)=>{const n=Math.max(1,Math.round((s1-s0)/2.6));for(let i=0;i<n;i++)slab(TF,s0+(s1-s0)*i/n,s0+(s1-s0)*(i+1)/n,lf,.07,1.3,0,.25);};
@@ -3677,7 +3696,7 @@ function stKitBuild(st){const k=st.km*1000,c=st.cfg,ud=STK.userData;pathAt(k);ud
   set(ud.fix,TF);set(ud.ga,TA);set(ud.gb,TB);const f=fr(k);ud.ax=f.dx;ud.az=f.dz;
   let ei=0;for(const l in EG){if(!ud.eg[ei])ud.eg[ei]={ga:ud.mk(),gb:ud.mk()};const g=ud.eg[ei++];g.lat=+l;g.go=0;set(g.ga,EG[l].A);set(g.gb,EG[l].B);}for(;ei<ud.eg.length;ei++){ud.eg[ei].ga.visible=ud.eg[ei].gb.visible=false;ud.eg[ei].lat=null;}}
 function stKitUpdate(s,cx,cy,cz,dt){let st=null;for(const t of ST){const k=t.km*1000;if(k+720>s&&k-2600<s){st=t;break;}}
-  if(!st||!st.cfg||!st.cfg.pl){if(STK)STK.visible=false;HO.stHn.value=0;return;}if(!STK)stKitInit();if(!STP.st)stpLoad();const ud=STK.userData;if(ud.st!==st)stKitBuild(st);
+  if(!st||!st.cfg||!st.cfg.pl){if(STK)STK.visible=false;HO.stHn.value=0;return;}if(!STK)stKitInit();if(!STP.st)stpLoad();const ud=STK.userData;if(ud.st!==st||ud.ox!==st.cfg.ox){stKitBuild(st);ud.ox=st.cfg.ox;}
   STK.visible=true;STK.position.set(ud.x-cx,ud.y-cy,ud.z-cz);{const H=ud.holes||[];HO.stHo.value.copy(STK.position);if(HO.stN!==H){HO.stN=H;H.forEach((h,i)=>{HO.stHa.value[i].set(h[0],h[1],h[2],h[3]);HO.stHb.value[i].set(h[4],h[5],h[6],0);});}HO.stHn.value=H.length;}
   if(ESC.tex)ESC.tex.offset.y=(performance.now()/1000*.5/.4)%1;   /* escalator steps run at 0.5 m/s */
   const open=G.mode==='run'&&G.atStation===st&&(G.door==='open'||G.door==='opening')?1:0;ud.go+=(open-ud.go)*Math.min(1,dt*1.6);const d=ud.go*(N7GW-.08);ud.ga.position.set(-ud.ax*d,0,-ud.az*d);ud.gb.position.set(ud.ax*d,0,ud.az*d);
@@ -3774,10 +3793,10 @@ function depBuild(st,ud){const k=st.km*1000,pos=[],uv=[],pan=depPanels(st);
   const g=depM.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));depM.userData.st=st;depM.userData.pan=pan;depKey='';}
 function depDraw(st,pan){const c=st.cfg,k=st.km*1000,now=G.time,bl=Math.floor(performance.now()/600)%2,FJ='"SimDot","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';
   const app=[];   // 近づいている列車: [入る線, 通過か]
-  if(G.mode==='run'&&G.v>1&&!G.atStation&&G.s<k+210&&G.s>k-1600)app.push([st.stop?(c.sx||0):0,!st.stop]);
-  for(const tr of TRF.list){if(tr.s==null||tr.dw>=0||tr.s>k+210||tr.s<k-1600)continue;const stp=tr.S.some(z=>z.st===st);app.push([stp?offLat(st):0,!stp]);}
+  if(G.mode==='run'&&G.v>1&&!G.atStation&&G.s<k+210&&G.s>k-1600)app.push([st.stop?(c.ox||0):0,!st.stop]);
+  for(const tr of TRF.list){if(tr.s==null||tr.dw>=0||tr.s>k+210||tr.s<k-1600)continue;const stp=tr.S.some(z=>z.st===st);app.push([stp?latAt(tr,st):0,!stp]);}
   const info=pan.map(pn=>{if(pn.p>5)return null;const rows=[];
-    for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,tk=!TOHOKU&&STRK[st.name]?STRK[st.name][(v.name||'').replace(/号$/,'')]:null,tp=tk!=null?(TRKNO[st.name]||[]).find(p=>p[1]===tk):null,x=own?(c.sx||0):tp?tp[0]:offLat(st);if(tp&&!own?!(pn.TA||pn.T).some(y=>Math.abs(y-x)<1.6):!pn.T.includes(x))continue;if(own?(G.s>st.stopPos+30||!st.stop):qd<now-15)continue;rows.push([qd,v]);}
+    for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,tk=!TOHOKU&&STRK[st.name]?STRK[st.name][(v.name||'').replace(/号$/,'')]:null,tp=tk!=null?(TRKNO[st.name]||[]).find(p=>p[1]===tk):null,x=own?(c.ox||0):tp?tp[0]:defLat(st);if(tp||own?!(pn.TA&&pn.TA.length?pn.TA:pn.T).some(y=>Math.abs(y-x)<1.6):!pn.T.includes(x))continue;if(own?(G.s>st.stopPos+30||!st.stop):qd<now-15)continue;rows.push([qd,v]);}
     let upC=null;const UT=UPTT[st.name];if(UT&&pn.TA&&pn.TA.length){const TN=TRKNO[st.name]||[];for(const r of UT){const t=r[0]*60;if(t<now-15)continue;let x=null;if(r[4]!=null){const p=TN.find(p=>p[1]===r[4]);if(p)x=p[0];}if(x!=null?!pn.TA.some(y=>Math.abs(y-x)<1.6):!pn.TU.length)continue;
       if(!upC&&now>t-150&&now<t-55)upC=[x!=null?x:pn.TU[0],false];   /* v158: up trains come in about 1 to 2.5 min before they leave (timetable only): approach notice */
       rows.push([t,{id:'u'+r[2]+'_'+r[0],name:({N:'のぞみ',H:'ひかり',K:'こだま'})[r[1]]+r[2]+'号',type:r[1],dest:r[3]}]);}}   /* v152: up departures; track known -> only that platform, else every platform with an up track */
@@ -3825,7 +3844,7 @@ function posBuild(st,ud){const pos=[],uv=[],pan=depPanels(st),c=st.cfg,sp=st.sto
   const g=posM.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));posM.userData.st=st;posM.userData.pan=pan;posKey='';}
 function posDraw(st,pan){const now=G.time,c=st.cfg,FJ='"SimDot","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif',FS='"SimSumi","Hiragino Sans","Noto Sans JP",sans-serif';
   const info=pan.map(pn=>{if(pn.p>5)return null;const rows=[];
-    for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,tk=!TOHOKU&&STRK[st.name]?STRK[st.name][(v.name||'').replace(/号$/,'')]:null,tp=tk!=null?(TRKNO[st.name]||[]).find(p=>p[1]===tk):null,x=own?(c.sx||0):tp?tp[0]:offLat(st);if(tp&&!own?!(pn.TA||pn.T).some(y=>Math.abs(y-x)<1.6):!pn.T.includes(x))continue;if(own?(G.s>st.stopPos+30||!st.stop):qd<now-15)continue;rows.push([qd,v]);}
+    for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,tk=!TOHOKU&&STRK[st.name]?STRK[st.name][(v.name||'').replace(/号$/,'')]:null,tp=tk!=null?(TRKNO[st.name]||[]).find(p=>p[1]===tk):null,x=own?(c.ox||0):tp?tp[0]:defLat(st);if(tp||own?!(pn.TA&&pn.TA.length?pn.TA:pn.T).some(y=>Math.abs(y-x)<1.6):!pn.T.includes(x))continue;if(own?(G.s>st.stopPos+30||!st.stop):qd<now-15)continue;rows.push([qd,v]);}
     const UT=UPTT[st.name];if(UT&&pn.TA&&pn.TA.length){const TN=TRKNO[st.name]||[];for(const r of UT){const t=r[0]*60;if(t<now-15)continue;let x=null;if(r[4]!=null){const p=TN.find(p=>p[1]===r[4]);if(p)x=p[0];}if(x!=null?!pn.TA.some(y=>Math.abs(y-x)<1.6):!pn.TU.length)continue;
       rows.push([t,{id:'u'+r[2]+'_'+r[0],name:({N:'のぞみ',H:'ひかり',K:'こだま'})[r[1]]+r[2]+'号',type:r[1],dest:r[3]}]);}}   /* v152/v153: up departures on the boarding guides too */
     rows.sort((a,b)=>a[0]-b[0]);return rows.slice(0,2);});
@@ -3869,7 +3888,7 @@ function lnSeg(g,ch,x,y,w,h,on,off){const SG={'0':'abcdef','1':'bc','2':'abdeg',
   const t=w*.16,sk=w*.12,R={a:[t,0,w-2*t,t],b:[w-t,t,t,h/2-1.5*t],c:[w-t,h/2+.5*t,t,h/2-1.5*t],d:[t,h-t,w-2*t,t],e:[0,h/2+.5*t,t,h/2-1.5*t],f:[0,t,t,h/2-1.5*t],g:[t,h/2-t/2,w-2*t,t]};
   for(const k in R){const r=R[k],lit=SG.includes(k);g.fillStyle=lit?on:off;const yy=y+r[1],dx=sk*(1-(r[1]+r[3]/2)/h);g.beginPath();g.moveTo(x+r[0]+dx+t*.15,yy);g.lineTo(x+r[0]+r[2]+dx,yy);g.lineTo(x+r[0]+r[2]+dx-sk*r[3]/h,yy+r[3]);g.lineTo(x+r[0]+dx-sk*r[3]/h+t*.15,yy+r[3]);g.fill();}}
 function lnDraw(st){const c=st.cfg,now=G.time,sl=lnM.userData.sl;
-  const txt=sl.map(o=>{let best=null;for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i);if(!q||q.dep==null)continue;const own=v===SV,x=own?(c.sx||0):offLat(st);if(Math.abs(x-o.x)>2.2)continue;if(own?(G.s>st.stopPos+30||!st.stop):q.dep<now-15)continue;if(!best||q.dep<best[0])best=[q.dep,v];}
+  const txt=sl.map(o=>{let best=null;for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i);if(!q||q.dep==null)continue;const own=v===SV,x=own?(c.ox||0):latAt(v,st);if(Math.abs(x-o.x)>2.2)continue;if(own?(G.s>st.stopPos+30||!st.stop):q.dep<now-15)continue;if(!best||q.dep<best[0])best=[q.dep,v];}
     return best?trainNoOf(best[1]):'';});
   const key=txt.join('|');if(key===lnKey)return;lnKey=key;const g=lnCtx;g.fillStyle='#070707';g.fillRect(0,0,LNW,LNH*8);
   sl.forEach((o,r)=>{const y=r*LNH;g.fillStyle='#f2f2ee';g.fillRect(2,y+2,60,LNH-4);g.fillStyle='#111';g.font='700 40px "SimLcd","BIZ UDPGothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(o.tn),32,y+LNH/2+2);
@@ -3879,12 +3898,8 @@ function lnUpdate(st,ud,cx,cy,cz){if(TOHOKU||!st||!st.cfg||!st.cfg.pl||!LNST.inc
   if(!lnM||lnM.userData.st!==st)lnBuild(st,ud);lnM.visible=true;lnM.position.set(ud.x-cx,ud.y-cy,ud.z-cz);lnDraw(st);}
  
 
-const TKTRK={'のぞみ1':14,'のぞみ3':15,'ひかり631':16,'こだま801':19,'のぞみ5':18,'のぞみ7':16,'こだま803':17,'のぞみ233':16,'ひかり701':15,'のぞみ9':18,'こだま805':14,'のぞみ11':18,'ひかり633':17,'のぞみ237':15,'のぞみ13':17,'こだま807':17,'のぞみ61':19,'ひかり703':14,'のぞみ15':18,'のぞみ239':19,'こだま809':14,'のぞみ17':18,'ひかり635':15,'のぞみ241':17,'のぞみ63':18,'こだま811':17,'のぞみ243':15,'のぞみ19':16,'のぞみ247':17,'のぞみ21':16,'のぞみ249':17};   /* v158: Tokyo departure tracks of the 31 timetable trains (JR East digital timetable 2026-12, research/fix_all.md): departure boards at Tokyo show each train on its real track */
 const SODEP={'ひかり703':39540,'のぞみ9':34860,'のぞみ17':39720,'のぞみ11':36120,'のぞみ7':33420,'ひかり701':35940,'のぞみ5':32520,'のぞみ19':42060,'のぞみ13':37020,'のぞみ21':43320,'のぞみ63':40620,'のぞみ1':30240,'のぞみ15':38460,'のぞみ61':37920,'のぞみ3':31260};   /* v160: Shin-Osaka departure (s) of through trains, JR West station timetable 2026-12-14 (research/so_dep.json); the sim ends at Shin-Osaka so they have no dep there */
 const sDep=(v,q,st)=>q.dep!=null?q.dep:(!TOHOKU&&st.name==='新大阪'&&SODEP[(v.name||'').replace(/号$/,'')]!=null?SODEP[(v.name||'').replace(/号$/,'')]:null);
-const SOTRK={'のぞみ1':21,'のぞみ9':21,'のぞみ13':21,'のぞみ15':21,'のぞみ63':21,'のぞみ3':22,'のぞみ5':22,'のぞみ7':22,'のぞみ11':22,'のぞみ17':22,'のぞみ19':22,'のぞみ21':22,'のぞみ61':22,'ひかり701':21,'ひかり703':21,'のぞみ233':21,'のぞみ237':21,'のぞみ241':21,'のぞみ243':21,'のぞみ239':22,'のぞみ249':25,'ひかり631':22,'ひかり633':24,'ひかり635':24,'こだま803':25,'こだま807':25,'こだま811':25};   /* v158 research/fix2.md (JR East timetable 2026-12): Shin-Osaka track of each timetable train (through trains depart from it, the rest arrive there) */
-const STRK={'東京':TKTRK,'新大阪':SOTRK};
-const TRKNO={'東京':[[-12.5,19],[0,18],[4.2,17],[16.7,16],[20.9,15],[33.4,14]],'品川':[[0,24],[12.5,23],[16.7,22],[29.2,21]],'新横浜':[[-12.5,4],[0,3],[4.2,2],[16.7,1]],'小田原':[[-4.4,13],[8.6,14]],'熱海':[[0,6],[4.2,7]],'三島':[[4.4,5],[16.9,6]],'新富士':[[-4.4,2],[8.6,1]],'静岡':[[-4.4,6],[8.6,5]],'掛川':[[-4.4,5],[8.6,4]],'浜松':[[-4.4,6],[8.6,5]],'豊橋':[[-4.4,13],[8.6,12],[21.1,11]],'三河安城':[[-4.4,1],[8.6,2]],'名古屋':[[0,17],[12.5,16],[16.7,15],[29.2,14]],'岐阜羽島':[[-16.9,3],[-4.4,2],[8.6,1],[21.1,0]],'米原':[[-4.4,11],[8.6,12],[21.1,13]],'京都':[[-12.5,14],[0,13],[4.2,12],[16.7,11]],'新大阪':[[-16.7,20],[-12.5,21],[0,22],[4.2,23],[16.7,24],[20.9,25],[33.4,26],[37.6,27]]};
 function trkNo(st,x){const T=TRKNO[st.name];if(!T)return null;let b=null;for(const p of T)if(Math.abs(p[0]-x)<1.6&&(!b||Math.abs(p[0]-x)<Math.abs(b[0]-x)))b=p;return b?b[1]:null;}
 function trkDir(st,x){if(st.name==='東京')return 'd';if(st.name==='新大阪')return 'u';const c=st.cfg;if(Math.abs(x)<.5)return 'd';if(Math.abs(x-c.up)<.5)return 'u';const t=(c.tr||[]).find(q=>Math.abs(q[0]-x)<.5);return t?t[1]:(x<c.up/2?'d':'u');}
 function trkTxt(st,d){const k=st.km;if(d==='d')return k<300?['名古屋・新大阪','for Nagoya, Shin-Osaka']:k<350?['京都・新大阪','for Kyoto, Shin-Osaka']:['新大阪・博多','for Shin-Osaka, Hakata'];
@@ -6140,7 +6155,7 @@ function render(dt){
   if(window.LOOK183)LOOK183.frame(dt);ppRender(dt);
   // 窓枠視点(右下の小窓): 運転台の横の窓から見たホーム。停目が中央の線に重なる位置が停止位置
   {const st=G.mode==='run'?(G.atStation||G.stopSt):null,pip=$('pip'),d=st?st.stopPos-s:1e9;
-    if(st&&st.stop&&d<350&&d>-40&&curView()!=='cab'){   /* v119: curView() (an old or unknown SAVE.view shows the cab but had still opened the small window) */const c=st.cfg,px=c.sx,   /* 運転台視点では小窓を出さない(横を向いて、窓枠の白線と停目を合わせる) */E=c.sx?c.pedge:c.edge,sg=E<px?-1:1,w=Math.round(Math.min(260,vw*.36)),h=Math.round(w*.62),x=vw-w-10-Math.round(pipR),yb=Math.round(obscured)+10+pipB;
+    if(st&&st.stop&&d<350&&d>-40&&curView()!=='cab'){   /* v119: curView() (an old or unknown SAVE.view shows the cab but had still opened the small window) */const c=st.cfg,px=c.ox,   /* 運転台視点では小窓を出さない(横を向いて、窓枠の白線と停目を合わせる) */E=c.pedge,sg=E<px?-1:1,w=Math.round(Math.min(260,vw*.36)),h=Math.round(w*.62),x=vw-w-10-Math.round(pipR),yb=Math.round(obscured)+10+pipB;
       if(pip.dataset.k!==w+'|'+yb){pip.dataset.k=w+'|'+yb;pip.style.width=w+'px';pip.style.height=h+'px';pip.style.bottom=yb+'px';}
       if(pip.style.display!=='block')pip.style.display='block';
       sideCam.aspect=w/h;sideCam.updateProjectionMatrix();sideCam.rotation.set(0,-th0+(sg<0?1:-1)*(Math.PI/2-SIDEA),0);
@@ -7171,13 +7186,15 @@ G.s=ST[0].stopPos;G.time=ST[0].dep-30;
 requestAnimationFrame(loop);
 
 /* テスト・デバッグ用 */
-if(window.LOOK183)LOOK183.init({TOHOKU,LT:LT203,SAVE,HD,RM,skyU,SKY,WX,PP,TRM,WQ,cam,G,rmWarp,rmReflU,rmCityShader,get renderer(){return renderer;},get scene(){return scene;},get camera(){return camera;},get hemi(){return hemi;},get sun(){return sun;},get fog(){return fog;},rebuild(){for(const c of [...HD.cells.values()])hdDrop(c);for(const [k,c] of [...RM.cells])rmDropCell(k,c);}});
-window.__sim={n7:()=>({N7,n7Fill,n7Put,n7Doors,pathAt,plat,_p,cam,n7Gates,N7DR,OWN,PK,TV,UPS,UP,camera,renderer,scene}),gfxw:gfxWatch,carb:()=>({CARB,OWN,UPS}),paxCar:v=>{if(v!==undefined)PAXCAR=v;return PAXCAR;},PXD,paxOK,CABM,cabBlendUse,cabRef:()=>JSON.stringify({DK:2.40,FH:.386,X:EXX,EYE,BRX,BRZ,BRA,faces:CABREF.faces,ring:CABREF.ring}),RM,HD,rmSync,rmPbf,rmCutH,rmRaw,rmStrAt,rmBar,SL,HL,SKY,lights:()=>[sun,hemi],TLS,geoAt,tilesProbe,tilesSync,B727,RNG:{TUN,BRG,VIA,LAKE,SEA},ae:()=>AE,initAudio,PP,curveFx,secAt,ttsAnn,stk:()=>STK,dep:()=>depCtx&&depCtx.canvas,depPanels,ledDraw,led:()=>ledCtx&&ledCtx.canvas,STP,board:st=>{if(st)drawBoard(st);return boardCtx&&boardCtx.canvas;},DOORSND,doorPlay,mediaBless,ac:()=>AC,annPick,annKnown,annAuto,annSplit,annSeq,annOrder,waitList,Z,G,ST,REF,SAVE,UP,TRF,TV,SVCS,sv:()=>SV,pickService,plat,trafficTick,start(key,accel,svc){if(svc)pickService(svc);if(key)SAVE.start=key;if(accel)SAVE.accel=accel;go();},setPower,setBrake,drv,renderAudioTest,atcConfirm,buildAudio,ANN,annSet,annTrigger,annSegs,annUpdate,
+/* v211: points on the down tracks of a station (5 across each, every 1 m, world x / z): a building whose roof covers one of them stood in the way of a train (a hut between the tracks of Tokyo, 290 m) */
+let TRKPT=null;function trkPts(){if(TRKPT)return TRKPT;TRKPT=[];for(const st of ST){const R=STRK[st.name],us=R&&new Set(Object.values(R)),T=us?(TRKNO[st.name]||[]).filter(e=>us.has(e[1])):[[st.cfg.sx||0]];if(!T.length)continue;   /* only the tracks the trains of the list really use: the outer ones took whole office blocks away at Shin-Osaka */const k=st.km*1000,a=[];for(const [x] of T)for(let s=Math.max(0,k-560);s<=Math.min(k+560,ST[ST.length-1].km*1000+200);s+=1){pathAt(s);const l=latP(st,x,s),c=Math.cos(_p.th),n=Math.sin(_p.th);for(const o of [-1.75,-.9,0,.9,1.75])a.push(_p.x+c*(l+o),_p.z+n*(l+o));}let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<a.length;i+=2){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);z0=Math.min(z0,a[i+1]);z1=Math.max(z1,a[i+1]);}TRKPT.push({a,x0,x1,z0,z1,n:st.name});}return TRKPT;}
+if(window.LOOK183)LOOK183.init({trkPts,TOHOKU,LT:LT203,SAVE,HD,RM,skyU,SKY,WX,PP,TRM,WQ,cam,G,rmWarp,rmReflU,rmCityShader,get renderer(){return renderer;},get scene(){return scene;},get camera(){return camera;},get hemi(){return hemi;},get sun(){return sun;},get fog(){return fog;},rebuild(){for(const c of [...HD.cells.values()])hdDrop(c);for(const [k,c] of [...RM.cells])rmDropCell(k,c);}});
+window.__sim={n7:()=>({N7,n7Fill,n7Put,n7Doors,pathAt,plat,_p,cam,n7Gates,N7DR,OWN,PK,TV,UPS,UP,camera,renderer,scene}),gfxw:gfxWatch,carb:()=>({CARB,OWN,UPS}),paxCar:v=>{if(v!==undefined)PAXCAR=v;return PAXCAR;},PXD,paxOK,CABM,cabBlendUse,cabRef:()=>JSON.stringify({DK:2.40,FH:.386,X:EXX,EYE,BRX,BRZ,BRA,faces:CABREF.faces,ring:CABREF.ring}),RM,HD,rmSync,rmPbf,rmCutH,rmRaw,rmStrAt,rmBar,SL,HL,SKY,lights:()=>[sun,hemi],TLS,geoAt,tilesProbe,tilesSync,B727,RNG:{TUN,BRG,VIA,LAKE,SEA},ae:()=>AE,initAudio,PP,curveFx,secAt,ttsAnn,stk:()=>STK,dep:()=>depCtx&&depCtx.canvas,depPanels,ledDraw,led:()=>ledCtx&&ledCtx.canvas,STP,board:st=>{if(st)drawBoard(st);return boardCtx&&boardCtx.canvas;},DOORSND,doorPlay,mediaBless,ac:()=>AC,annPick,annKnown,annAuto,annSplit,annSeq,annOrder,waitList,trfLat,latP,Z,G,ST,REF,SAVE,UP,TRF,TV,SVCS,sv:()=>SV,pickService,plat,trafficTick,start(key,accel,svc){if(svc)pickService(svc);if(key)SAVE.start=key;if(accel)SAVE.accel=accel;go();},setPower,setBrake,drv,renderAudioTest,atcConfirm,buildAudio,ANN,annSet,annTrigger,annSegs,annUpdate,
   advance(sec,auto,until){const was=G.auto;G.auto=!!auto;const n=Math.round(sec*30);let i=0;for(;i<n;i++){tick(1/30);if(G.mode!=='run')break;if(until&&until(G))break;}G.auto=was;drainFX();return i/30;},
   jump(s,vk){G.s=s;G.v=(vk||0)/3.6;G.time=planAt(s);G.atStation=null;G.door='closed';G.passIdx=ST.findIndex(t=>t.stopPos>s);if(G.passIdx<0)G.passIdx=ST.length;
     G.stopSt=ST.find(t=>t.stop&&t.stopPos>s-5)||null;G.rev='F';G.atcBrake=G.atcEB=false;trafficInit();trafficTick(0);G.sigLim=limitAt(s);G.sigShown=null;G.buzzAt=-99;G.drvT=G.drvP=-99;G.aPrev=null;for(const ch of chunks)ch.ci=-999;ensureChunks(s,true);atcUpdate();},
   limitAt,planAt,patV,atcUpdate,pause,chunks,upAllowed,stationAhead,PK,render,setView,nextSeat,lookBy,zoomBy,LOOK,STW,WALK,stwFloor,SEATS,VIEWS,GFX,SKY,own:()=>OWN,gl:()=>renderer,cam3:()=>camera,atcPatAt,drawPat,tick,
-  wfTest(){const st=G.atStation||G.stopSt,c=st.cfg,px=c.sx,E=c.sx?c.pedge:c.edge,sg=E<px?-1:1,f=mkFrame(st.stopPos+STOPM,cam.x,cam.y,cam.z),q=P(f,E+sg*STOPL,STOPH);
+  wfTest(){const st=G.atStation||G.stopSt,c=st.cfg,px=c.ox,E=c.pedge,sg=E<px?-1:1,f=mkFrame(st.stopPos+STOPM,cam.x,cam.y,cam.z),q=P(f,E+sg*STOPL,STOPH);
     sideCam.updateMatrixWorld();const v=new THREE.Vector3(q[0],q[1],q[2]).project(sideCam);return {ndc:[+v.x.toFixed(3),+v.y.toFixed(3)],pip:Object.assign({},PIP),shown:$('pip').style.display,vw,vh,obscured}}};
 })();
 </script>
