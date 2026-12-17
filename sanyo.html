@@ -3297,7 +3297,8 @@ function cab4AtoStep(dt){cab4CrzStep(dt);const D=CAB4.d,n=performance.now(),p=n-
 
  
  
-const CABV={eye:[-.18,1.245,.495],dy:-.515},PX222=0,WS222=[1.1,1.1],WA225=[1.30,1.30];       /* eye .13 m lower over the same floor: a seated driver (the delivered 1.495 looked down on the desk) */
+ 
+const CABV={eye:[-.40,1.245,.495],dy:-.515},PX222=0,WS222=[1.1,1.1],WA225=[1.30,1.30];       /* eye .13 m lower over the same floor: a seated driver (the delivered 1.495 looked down on the desk) */
 async function cabVLoad(j,k0){const z=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)),buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),im={};
   await Promise.all(Object.keys(j.mats).filter(n=>j.mats[n].t).map(n=>new Promise((ok,ng)=>{const e=new Image();e.onload=()=>{im[n]=e;ok();};e.onerror=()=>ng('picture');e.src='data:image/png;base64,'+j.mats[n].t;})));
   if(cab4Kind()!==k0&&CAB4.k){CAB4.want='';return;}cab4Stash();CAB4S.hit=null;CAB4V.g=null;cabVBuild(j,buf,im);CAB4.k=k0;CAB4.want='';STF204.k='';auxT=0;cab4Stash();}
@@ -3308,21 +3309,25 @@ function cabVBuild(j,buf,im){const T=THREE,an=Math.min(8,renderer.capabilities.g
     if(im[n]){const t=m.map=new T.Texture(im[n]);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;t.needsUpdate=true;}else if(n==='lit'){m.color.setRGB(.84,.86,.74);}else if(n==='lamp')m.emissive.setRGB(q.e[0]*.6,q.e[1]*.6,q.e[2]*.6);else if(n==='scarlet')m.color.setRGB(.28,.01,.015);
     selfLit(m,.3);cab4Neut(m);TRM.push(m);D.mats.push(m);mat[n]=m;}
   for(const k in j.grp){const g=D.g[k]=new T.Group();new T.Matrix4().fromArray(j.grp[k]).decompose(g.position,g.quaternion,g.scale);g.userData.q=g.quaternion.clone();g.userData.p=g.position.clone();root.add(g);}
-  for(const p of j.parts){const P=new Int16Array(buf,p.p,p.nv*3),A=new Float32Array(p.nv*3);for(let i=0;i<A.length;i++)A[i]=P[i]/32767*S[i%3];const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(A,3));
+  for(const p of j.parts){const P=new Int16Array(buf,p.p,p.nv*3),A=new Float32Array(p.nv*3);for(let i=0;i<A.length;i++)A[i]=P[i]/32767*S[i%3];
+    /* v234: the shelf along the left wall ends beside the driver (it ran on to z -.57 and would hide the left screen) */
+    if(!p.g&&(p.m==='roof'||p.m==='gray'))for(let i=0;i<A.length;i+=3)if(A[i+2]<-.545&&A[i+2]>-.58&&A[i]>(p.m==='roof'?-1.06:-1.025)&&A[i]<-.8&&A[i+1]>1.02&&A[i+1]<(p.m==='roof'?1.17:1.107))A[i+2]+=.58;
+    const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(A,3));
     const N=new Int8Array(buf,p.n,p.nv*3),B=new Float32Array(p.nv*3);for(let i=0;i<B.length;i++)B[i]=N[i]/127;q.setAttribute('normal',new T.BufferAttribute(B,3));if(p.u!=null)q.setAttribute('uv',new T.BufferAttribute(new Float32Array(buf,p.u,p.nv*2),2));{let I=new Uint32Array(buf,p.i,p.ni);if(p.m==='gray'&&!p.g){const J=[];for(let i=0;i<I.length;i+=3){let n=0,z=9;for(let k=0;k<3;k++){const v=I[i+k]*3;if(Math.abs(A[v])<.045&&A[v+1]>1.1)n++;z=Math.min(z,A[v+2]);}if(!(n===3&&z<-.4115))J.push(I[i],I[i+1],I[i+2]);}I=new Uint32Array(J);}q.setIndex(new T.BufferAttribute(I,1));}
     const e=new T.Mesh(q,mat[p.m]);e.frustumCulled=false;e.receiveShadow=true;e.castShadow=!live[p.m]&&!/png$/.test(p.m);(p.g?D.g[p.g]:root).add(e);if(p.m==='mon.png')D.monM=e;}
   const std=(c,r,k,o)=>{const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.4,side:T.DoubleSide},o));selfLit(m,k);cab4Neut(m);TRM.push(m);return m;};
   /* the model is open between the dashboard and the foot of the windscreen: a dark sill closes the slit */
   {const a=[];for(let i=0;i<=40;i++)a.push(-1.35+2.7*i/40);const v=[],ix=[];a.forEach((t,i)=>{const x=1.09*Math.sin(t);v.push(x,1.0,-1.31,x,1.07+.055*Math.cos(t),-1.31);if(i<40){const b=i*2;ix.push(b,b+1,b+2,b+1,b+3,b+2);}});const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));q.setIndex(ix);q.computeVertexNormals();const e=new T.Mesh(q,mat.trim);e.frustumCulled=false;e.receiveShadow=true;root.add(e);}
+  {const e=new T.Mesh(new T.BoxGeometry(.075,.016,.62),mat.gray);e.position.set(-1.002,1.050,-.290);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;root.add(e);}   /* v234: cap on the wall where the shelf was */
   if(mat.table)mat.table.color.copy(cvCol('#586a80'));cabVPanel(fg,D,mat);cabVBody(fg,D,mat);
 
 
 
-  cabVPillar(root,D,mat);cabVMark(root,D);cabVAto(fg,D,mat);cab4Crz(fg,[-.452,.80,-.030],-.95,mat.trim||mat.gray);
+  cabVPillar(root,D,mat);cabVMark(root,D);cabVAto(fg,D,mat);cab4Crz(fg,[-.340,.80,.004],-.95,mat.trim||mat.gray);
   cabVGlass(root,D);cab4Staff(fg,(par,q,m,ro)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;if(m.transparent)e.renderOrder=ro||5;else e.castShadow=e.receiveShadow=true;par.add(e);return e;});
   {const c=D.stf,d=new T.Vector3(0,.7835,-.080).sub(c.position);for(const o of fg.children)if(o===c||o.isMesh&&o.material.isMeshBasicMaterial&&o.renderOrder===1)o.position.add(d);}   /* between the two levers */
   for(const c of cabG.children)c.visible=false;cabG.add(root);
-  const Q=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};const ey=EYE+CABV.dy,ex=E[0];Q(0,[ex,ey,.04],.095,-.255,.75);Q(1,[ex,ey+.06,-.06],0,-.04,1.12);Q(2,[ex,ey+.03,-.28],0,-.56,1.12);Q(3,[ex,ey+.12,-.06],0,-.92,.86);Q(4,[ex,ey+.24,.3],0,-.3,.72);Q(5,[ex+.52,ey+.18,.2],.4,-.34,.74);
+  const Q=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};const ey=EYE+CABV.dy,ex=E[0];Q(0,[ex,ey,.04],0,-.235,.70);Q(1,[ex,ey+.06,-.06],0,-.04,1.12);Q(2,[ex,ey+.03,-.28],0,-.56,1.12);Q(3,[ex,ey+.12,-.06],0,-.92,.86);Q(4,[ex,ey+.24,.3],0,-.3,.72);Q(5,[ex+.52,ey+.18,.2],.4,-.34,.74);
   CAB4.st='ok';LOOK.vm='';cabVDraw();}
 /* v222: the pillar follows the inside of the glass from its foot (with a small block) to the arch; rounded section 7 x 6 cm by eye from the photos */
 function cabVPillar(root,D,mat){const T=THREE,f=y=>{const t=Math.min(1,Math.max(0,(y-.09)/1.22)),a=Math.asin(PX222/1.09);return new T.Vector3(PX222,1.07+(.875-.82*Math.pow(t,1.36))*Math.cos(a),-y);},N=28,M=16,v=[],ix=[],p=new T.Vector3(),u=new T.Vector3(),n=new T.Vector3(),c=Math.asin(PX222/1.09);
@@ -3331,7 +3336,7 @@ function cabVPillar(root,D,mat){const T=THREE,f=y=>{const t=Math.min(1,Math.max(
   for(let i=0;i<N;i++)for(let k=0;k<M;k++){const a=i*M+k,b=i*M+(k+1)%M;ix.push(a,b,a+M,b,b+M,a+M);}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));q.setIndex(ix);q.computeVertexNormals();const m=mat.gray;for(const g of [q,new T.BoxGeometry(.13,.13,.1).translate(PX222,1.065,-1.235)]){const e=new T.Mesh(g,m);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;root.add(e);}}
 /* v222: the upright white line on the sill of both side windows, on the line from the driver's eye to the hanging target at the stop position (as cab4Mark of the N700 cabs) */
-function cabVMark(root,D){const T=THREE,E=CABV.eye,tz=E[2]-STOPM-.04,mk=(c,r,k)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.35});selfLit(q,k);cab4Neut(q);TRM.push(q);return q;},dk=mk(0x0c0d0f,.7,.15),wh=mk(0xffffff,.5,.42);
+function cabVMark(root,D){const T=THREE,E=CABV.eye,tz=E[2]-.015/* v234: the V and W targets hang straight abeam of the eye (brd228, stg218), measured on the page; -STOPM-.04 is the place of the N700 one */,mk=(c,r,k)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.35});selfLit(q,k);cab4Neut(q);TRM.push(q);return q;},dk=mk(0x0c0d0f,.7,.15),wh=mk(0xffffff,.5,.42);
   for(const sg of [1,-1]){const x=sg*1.0,z=E[2]+(tz-E[2])*(x-E[0])/(sg*(1.75+STOPL)-E[0]);for(const [w,h,d,m,y] of [[.02,.075,.084,dk,0],[.026,.079,.013,wh,0]]){const e=new T.Mesh(new T.BoxGeometry(w,h,d),m);e.position.set(x,1.195+y,z);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;root.add(e);}}}
 /* v222: ATO button on the desk between the master controller and the reverser (the real cab has none; place chosen by us). Same working as the green one of the N700 cabs: cab4AtoTap / cab4AtoStep */
 function cabVAto(root,D,mat){const T=THREE,o=new T.Group(),g=D.ato=new T.Group(),r=.021;o.position.set(.392,.80,-.030);o.rotation.x=-.95;root.add(o);
@@ -3353,6 +3358,7 @@ function cabVGlass(root,D){if(!WIP.pm0)WIP.pm0=WIP.pm;if(!WIP.pm0)return;const T
   m.fragmentShader=f.slice(0,a)+'if(max(rain,rn)<.02)discard;\n float px=p.x-'+PX222+',ws=px<0.?'+WS222[0]+':'+WS222[1]+',wa=px<0.?'+(WA225[0]-WP5.a0).toFixed(4)+':'+(WA225[1]-WP5.a0).toFixed(4)+';vec2 d=vec2(abs(px)-'+WP5.x+',p.y-'+WP5.l+');float rd=length(d)/ws,q=(atan(d.x,max(d.y,1e-4))-'+WP5.a0+')/wa,ins=step('+WP5.r0+',rd)*step(rd,'+WP5.r1+')*step(.004,q)*step(q,.996);q=.5-sin(asin(clamp(1.-2.*q,-1.,1.))/3.);\n '+f.slice(e);
   const g=new T.Mesh(q,m);g.frustumCulled=false;g.renderOrder=7;g.visible=false;root.add(g);WIP.pm=g;}
 function cabVFrame(dt){cab4AtoStep(dt);cabVKnob(dt);const D=CAB4.d,T=THREE,R=Math.PI/180,k=Math.min(1,dt*14),b=lerp(-26,20,clamp(ATOB(),0,7)/7)+(ATOB()===8?7:0),p=lerp(20,-26,clamp(ATOP(),0,13)/13);D.b=D.b==null?b:D.b+(b-D.b)*k;D.p=D.p==null?p:D.p+(p-D.p)*k;
+  if(D.vsr)D.vsr.color.setHex(0x4f9cc4).multiplyScalar(.04+.96*SKY.day*(1-.9*clamp(tunF,0,1)));   /* v234: the see-through visor does not glow at night or in tunnels */
   D.g.b.quaternion.setFromAxisAngle(_c4x,-D.b*R);D.g.m.quaternion.setFromAxisAngle(_c4x,-D.p*R);   /* + = away from the driver: brake on = pushed, power = pulled */
   {const s=lerp(.10,.3,SKY.day*(1-.85*tunF));for(const m of D.mats)if(m.userData.self)m.userData.self.value=s;if(D.dial)D.dial.userData.self.value=s;}
 
@@ -3426,10 +3432,11 @@ function cabVPanel(root,D,mat){const T=THREE,an=Math.min(16,renderer.capabilitie
   const rim=std(cvCol('#44667f'),.5,0,{envMapIntensity:.35}),mfr=std(cvCol('#56718c'),.55),blk=std(0x08090a,.5,0,{envMapIntensity:.22}),sat=std(0x0f1114,.42,0,{envMapIntensity:.25}),chr=std(0xd9dcdf,.14,1,{envMapIntensity:.9}),wht=std(0xf0eee6,.3),red=std(0xc01414,.28),drk=std(0x24282d,.55),gls=new T.MeshStandardMaterial({color:0xffffff,roughness:.05,metalness:0,transparent:true,opacity:.07,depthWrite:false,envMap:ENVT,envMapIntensity:.6});TRM.push(gls);
   const slt=new T.MeshBasicMaterial({color:0x050607,side:T.DoubleSide});
   /* blue see-through sun blind along the top of the windscreen (the model had a black board hanging there) */
-  {const R0=[];for(let j=0;j<=6;j++){const u=j/6,r=[];for(let i=0;i<=48;i++){const s=-1+2*i/48,x=s*.43,y=1.712-.087*u-.10*s*s*(1-.45*u),z=-.42-.15*u+.05*s*s;r.push([x,y,z]);}R0.push(r);}
-    const q=K.grid(R0),bm=new T.MeshBasicMaterial({color:0x2a5f9c,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide});K.mesh(bm,q,5);const e=R0[6].map(p=>new T.Vector3(...p));const bar=std(0x3a4048,.5);K.mesh(bar,new T.TubeGeometry(new T.CatmullRomCurve3(e),64,.0035,8));
-     
-    K.mesh(bar,new T.TubeGeometry(new T.CatmullRomCurve3(R0[0].map(p=>new T.Vector3(p[0],p[1]+.003,p[2]))),64,.0065,12));const dk=std(0x1d2024,.5);for(const [r,l,x] of [[.021,.090,0],[.026,.020,-.030],[.026,.020,.030]])K.mesh(dk,new T.CylinderGeometry(r,r,l,36).rotateZ(Math.PI/2).translate(x,1.737,-.418));K.mesh(dk,new T.CylinderGeometry(.050,.050,.060,40).translate(0,1.790,-.418));}
+   
+  {const w=.325,y0=1.530,z0=-.400,y1=1.452,z1=-.550,L=Math.hypot(y1-y0,z1-z0),bm=new T.MeshBasicMaterial({color:0x4f9cc4,transparent:true,opacity:.40,depthWrite:false,side:T.DoubleSide}),m=new T.Matrix4().makeBasis(new T.Vector3(1,0,0),new T.Vector3(0,(y0-y1)/L,(z0-z1)/L),new T.Vector3(0,-(z0-z1)/L,(y0-y1)/L)).setPosition(0,(y0+y1)/2,(z0+z1)/2);
+    K.mesh(bm,K.cap(K.con(w*2,L,.008,0,0),w*2,L).applyMatrix4(m),5);D.vsr=bm;const bar=std(0x6b5f4a,.45),dk=std(0x24272b,.5),cy=(r,l,x,y,z,ax)=>{const q=new T.CylinderGeometry(r,r,l,40);if(ax)q.rotateZ(Math.PI/2);return q.translate(x,y,z);};
+    K.put(bar,K.slab(w*2+.008,.011,.0035,-.0045,.0045,.0015),m.clone().multiply(mx(0,L/2,0)));
+    const c=[y0+.034,z0+.004];K.mesh(dk,cy(.0165,.088,0,c[0],c[1],1));for(const s of [-1,1])K.mesh(dk,cy(.0215,.020,s*.032,c[0],c[1],1));K.mesh(dk,new T.BoxGeometry(.030,.034,.014).translate(0,y0+.014,z0+.002));K.mesh(dk,cy(.0125,.230,0,c[0]+.115,c[1]));K.mesh(dk,cy(.044,.030,0,1.748,c[1]));}
   const live=(k,w,h)=>{const q=D[k]=cv(w,h,g=>{g.fillStyle='#05070a';g.fillRect(0,0,w,h);},1);return new T.MeshBasicMaterial({map:q[1],toneMapped:false});};
   const at=(x,y,z)=>{const e=1e-3,n=new T.Vector3(-(PV.f(x+e,y)-PV.f(x-e,y))/(2*e),.2,1).normalize(),X=new T.Vector3(0,1,0).cross(n).normalize(),m=new T.Matrix4().makeBasis(X,n.clone().cross(X),n);m.setPosition(new T.Vector3(x,y,PV.f(x,y)).addScaledVector(n,z||0));return m;};
   const grp=m=>{const g=new T.Group();m.decompose(g.position,g.quaternion,g.scale);root.add(g);return g;};
@@ -3544,7 +3551,7 @@ function cabVBody(root,D,mat){const T=THREE,K=cabVKit(root),an=Math.min(16,rende
     K.put(body,sweep(E,rp([[.006,.744],[.020,.722],[.075,.664],[.200,.655]],.03,8),1));
     for(const x of [-.232,.232]){const p=E.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)&&b[1]<.2?b:a);K.put(blk,new T.CylinderGeometry(1,1,.0050,48).rotateZ(Math.PI/2).scale(1,.0306,.0241).translate(x,.7655,p[1]));}}
   /* ---- cabinets and foot well ---- */
-  {const U=rp([[-.700,1.04],[-.700,.27],[-.450,-.05],[-.395,-.60],[.365,-.60],[.365,-.045],[.560,.070],[.630,-.060],[1.04,.060],[1.28,.130]],[0,.05,.05,.03,.03,.02,.06,.04,.01,0],8);K.put(body,sweep(U,[[0,.70],[0,.012]],1));K.put(drk,sweep(U,[[-.004,.030],[-.004,-.004]],1));
+  {const U=rp([[-.600,1.04],[-.600,.22],[-.450,-.05],[-.395,-.60],[.365,-.60],[.365,-.045],[.560,.070],[.630,-.060],[1.04,.060],[1.28,.130]],[0,.05,.05,.03,.03,.02,.06,.04,.01,0],8);K.put(body,sweep(U,[[0,.70],[0,.012]],1));K.put(drk,sweep(U,[[-.004,.030],[-.004,-.004]],1));
     const fl=new T.PlaneGeometry(2.9,2.2).rotateX(-Math.PI/2).translate(0,.003,.10);K.put(flr,fl);}
   const face=(p,o,tl)=>{const f=new T.Vector3(o[0],0,o[1]).normalize(),X=new T.Vector3(-f.z,0,f.x),n=f.clone().multiplyScalar(-Math.cos(tl||0));n.y=Math.sin(tl||0);const m=new T.Matrix4().makeBasis(X,n.clone().cross(X),n);m.setPosition(p[0],p[1],p[2]);return m;},on=(m,x,y,z)=>m.clone().multiply(new T.Matrix4().makeTranslation(x,y,z||0));
   const pic=(m,w,h,r,z,t,ro)=>{const e=K.mesh(std(new T.Color(1,1,1),ro||.55,0,{map:t}),K.cap(K.con(w,h,r,0,z),w,h).applyMatrix4(m));e.receiveShadow=true;return e;};
@@ -3554,24 +3561,20 @@ function cabVBody(root,D,mat){const T=THREE,K=cabVKit(root),an=Math.min(16,rende
   {const t=cv(1024,700,(g,W,H)=>{g.fillStyle='#5f6973';g.fillRect(0,0,W,H);g.fillStyle='#15181b';for(let j=0;j<30;j++)for(let i=0;i<46;i++){g.beginPath();g.arc(28+i*21.5+(j%2)*10.7,22+j*22.6,6.4,0,7);g.fill();}}),m=face([.06,.36,-.5985],[0,-1]);K.put(body,K.slab(.40,.28,.008,0,.008,.003),m);pic(on(m,0,0,.0082),.37,.25,.004,.0004,t,.8);const n=face([-.275,.40,-.5985],[0,-1]);K.put(std('#8fa3b4',.6),K.slab(.17,.30,.006,0,.006,.002),n);K.put(chr,K.turn([[[.006,0],[.006,.002],[0,.0026]]],20),on(n,.07,.13,.006));}
   /* recessed handles of the cabinet doors, door joints */
   const hnd=m=>{K.put(drk,K.frame(.046,.112,.008,.034,.100,.006,0,.0030,-.002,.0014),m);K.put(blk,K.cap(K.con(.034,.100,.006,0,.0006),1,1),m);K.put(blk,K.slab(.022,.052,.004,0,.0040,.0014),on(m,0,-.018,0));};
-  {const o=[-.32,-.25],n=Math.hypot(...o),f=[o[0]/n,o[1]/n],P=(t,y)=>face([-.700+.25*t-f[0]*.001,y,.27-.32*t-f[1]*.001],f);hnd(P(.42,.40));K.put(drk,K.slab(.0022,.60,.001,0,.0006,.0003),P(.86,.34));
+  {const o=[-.27,-.15],n=Math.hypot(...o),f=[o[0]/n,o[1]/n],P=(t,y)=>face([-.600+.15*t-f[0]*.001,y,.22-.27*t-f[1]*.001],f);hnd(P(.46,.40));K.put(drk,K.slab(.0022,.60,.001,0,.0006,.0003),P(.86,.34));
     const g=[-.12,-.41],k=Math.hypot(...g),h=[.12/k*1,-.41/k],Q=(t,y)=>face([.63+.41*t-h[0]*.0012,y,-.06+.12*t-h[1]*.0012],h);hnd(Q(.36,.42));K.put(drk,K.slab(.0022,.60,.001,0,.0006,.0003),Q(.14,.34));}
-  /* ---- left console: screen facet, switch facet ---- */
-  {const A=[-.527,-.335],B=[-.672,-.045],dy=.222,dd=.150,tl=Math.atan2(dd,dy),C=rp([A,B,[-.677,1.04]],.045,10).reverse(),sec=rp([[0,.776],[.004,.792],[.004+dd,.792+dy],[.50,1.036]],[0,.004,.028,0],10);K.put(con,sweep(C,sec,1));
-    const L=Math.hypot(dd,dy),fa=(a,o,s,v,z)=>{const q=(.004+dd*v/L);return face([a[0]+o[0]*q,.792+dy*v/L,a[1]+o[1]*q],o,tl).multiply(new T.Matrix4().makeTranslation(s,0,z||0));};
-    const lx=B[0]-A[0],lz=B[1]-A[1],l=Math.hypot(lx,lz),o1=[-lz/l,lx/l],mid=[(A[0]+B[0])/2,(A[1]+B[1])/2],m=fa(mid,o1,-.006,.104);
-    K.put(drk,K.frame(.236,.180,.010,.204,.150,.004,-.004,.0130,.0030,.0030),m); 
-    {const c=document.createElement('canvas');c.width=1280;c.height=966;const g=c.getContext('2d');g.fillStyle='#05070a';g.fillRect(0,0,1280,966);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;D.monL=[g,t,c];K.mesh(new T.MeshBasicMaterial({map:t,toneMapped:false}),K.cap(K.con(.206,.152,.004,0,.0034),.206,.152).applyMatrix4(m));
-      const gl=new T.MeshStandardMaterial({color:0xffffff,roughness:.05,metalness:0,transparent:true,opacity:.07,depthWrite:false,envMap:ENVT,envMapIntensity:.6});TRM.push(gl);K.mesh(gl,new T.PlaneGeometry(.204,.150).translate(0,0,.0060).applyMatrix4(m),5);}
-    const st=fa(mid,o1,-.006,.218);K.put(drk,K.slab(.200,.027,.004,-.003,.0040,.0014),st);for(let i=0;i<8;i++)K.put(wht,K.slab(.0165,.0150,.002,.003,.0078,.0016),on(st,(i-3.5)*.0232,0));
-    /* small plate: two knobs, key switch */
-    const p=fa([B[0],.300],[-1,0],0,.138);K.put(std('#6f8296',.55),K.slab(.300,.205,.010,-.004,.0040,.0018),p);for(const sx of [-1,1])for(const sy of [-1,1])K.put(chr,K.turn([[[.0036,.0040],[.0034,.0052],[0,.0060]]],20),on(p,sx*.138,sy*.090));
-    const knob=(m,par)=>{const k=par||K;k.put(blk,k.turn([[[.0195,0],[.0195,.0040],[.0180,.0056],[.0160,.0060]],[[.0150,.0060],[.0142,.0200],[.0130,.0222],[0,.0226]]],48),m);k.put(blk,k.slab(.0070,.0330,.0030,.0060,.0280,.0016),m);k.put(wht,k.slab(.0018,.0130,.0006,.0278,.0284,.0003),on(m,0,.0090));};
-    knob(on(p,.085,.042,.004));lab(on(p,.085,.083,.0042),.046,.0135,'計器灯');
-    {const m2=on(p,-.010,.016,.004),g=D.wkn=new T.Group();m2.decompose(g.position,g.quaternion,g.scale);root.add(g);const k=cabVKit(g),I=new T.Matrix4();k.put(blk,k.turn([[[.0195,0],[.0195,.0040],[.0180,.0056],[.0160,.0060]],[[.0150,.0060],[.0142,.0200],[.0130,.0222],[0,.0226]]],48),I.clone());k.put(blk,k.slab(.0070,.0330,.0030,.0060,.0280,.0016),I.clone());k.put(wht,k.slab(.0018,.0130,.0006,.0278,.0284,.0003),new T.Matrix4().makeTranslation(0,.0090,0));k.flush();g.userData.q=g.quaternion.clone();
-      const h=D.wkH=new T.Mesh(new T.SphereGeometry(.048,10,8),new T.MeshBasicMaterial({visible:false}));g.add(h);lab(on(p,-.010,.057,.0042),.046,.0135,'ワイパ');
-      pic(on(p,-.006,-.034,.0041),.088,.0170,.001,.0004,cv(1056,204,(g,W,H)=>{g.fillStyle='#e8e6dc';g.fillRect(0,0,W,H);g.fillStyle='#15171a';g.font='700 130px '+F;['切','間','低','高'].forEach((s,i)=>g.fillText(s,W*(i+.5)/4,H/2+6));}));}
-    {const q=on(p,-.095,-.040,.004);K.put(chr,K.turn([[[.0165,0],[.0165,.0050],[.0150,.0066],[.0100,.0070],[0,.0070]]],48),q);K.put(drk,K.slab(.0030,.0130,.0010,.0068,.0074,.0003),q);lab(on(p,-.095,-.006,.0042),.046,.0135,'鎖錠');}}
+  /* ---- left screen on a narrow stand ---- v234: with the driver's place further left the old console disappeared in the wall; the screen now stands between the panel and the wall, turned to the driver, so that nearly all of it is in the default view. Under it the strip of eight small buttons; on the foot the two knobs and the key switch. Arrangement chosen by us */
+  {const m=face([-.500,1.125,-.165],[-.643,-.766],.314);
+    K.put(con,K.slab(.146,.300,.010,-.050,-.006,.003),on(m,-.012,-.228));K.put(con,K.slab(.186,.172,.012,-.045,0,.005),on(m,0,-.015));K.put(drk,K.frame(.178,.137,.008,.160,.1208,.003,-.004,.0075,.0020,.0022),m);
+     
+    {const c=document.createElement('canvas');c.width=1280;c.height=966;const g=c.getContext('2d');g.fillStyle='#05070a';g.fillRect(0,0,1280,966);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;D.monL=[g,t,c];K.mesh(new T.MeshBasicMaterial({map:t,toneMapped:false}),K.cap(K.con(.1612,.1220,.003,0,.0026),.1612,.1220).applyMatrix4(m));
+      const gl=new T.MeshStandardMaterial({color:0xffffff,roughness:.05,metalness:0,transparent:true,opacity:.07,depthWrite:false,envMap:ENVT,envMapIntensity:.6});TRM.push(gl);K.mesh(gl,new T.PlaneGeometry(.160,.1208).translate(0,0,.0045).applyMatrix4(m),5);}
+    const st=on(m,0,-.0835);K.put(drk,K.slab(.164,.0185,.003,-.003,.0026,.0010),st);for(let i=0;i<8;i++)K.put(wht,K.slab(.0135,.0115,.0016,.002,.0056,.0012),on(st,(i-3.5)*.0192,0));
+    const p=on(m,-.012,-.190,-.006),knob=(m,par)=>{const k=par||K;k.put(blk,k.turn([[[.0195,0],[.0195,.0040],[.0180,.0056],[.0160,.0060]],[[.0150,.0060],[.0142,.0200],[.0130,.0222],[0,.0226]]],48),m);k.put(blk,k.slab(.0070,.0330,.0030,.0060,.0280,.0016),m);k.put(wht,k.slab(.0018,.0130,.0006,.0278,.0284,.0003),on(m,0,.0090));};
+    {const m2=on(p,-.034,0),g=D.wkn=new T.Group();m2.decompose(g.position,g.quaternion,g.scale);root.add(g);const k=cabVKit(g);knob(new T.Matrix4(),k);k.flush();g.userData.q=g.quaternion.clone();const h=D.wkH=new T.Mesh(new T.SphereGeometry(.036,10,8),new T.MeshBasicMaterial({visible:false}));g.add(h);lab(on(p,-.034,.034,.0002),.044,.0125,'ワイパ');
+      pic(on(p,-.034,-.033,.0002),.062,.0125,.001,.0004,cv(1056,212,(g,W,H)=>{g.fillStyle='#e8e6dc';g.fillRect(0,0,W,H);g.fillStyle='#15171a';g.font='700 150px '+F;['切','間','低','高'].forEach((s,i)=>g.fillText(s,W*(i+.5)/4,H/2+6));}));}
+    knob(on(p,.036,0));lab(on(p,.036,.034,.0002),.044,.0125,'計器灯');
+    {const q=on(p,.036,-.080);K.put(chr,K.turn([[[.0165,0],[.0165,.0050],[.0150,.0066],[.0100,.0070],[0,.0070]]],48),q);K.put(drk,K.slab(.0030,.0130,.0010,.0068,.0074,.0003),q);lab(on(p,.036,-.054,.0002),.044,.0125,'鎖錠');}}
   /* ---- right box ---- */
   {const A=[.570,-.470],B=[.592,-.262],C0=[1.04,-.205],P=rp([A,B,[1.28,-.1745]],.02,8),ty=1.012;K.put(con,sweep(P,rp([[0,.776],[.016,ty],[.034,ty+.001]],[0,.012,0],8),1));{const s=new T.Shape([[.556,.470],[.600,.228],[.618,.224],[1.06,.166],[1.28,.137],[1.28,.60],[.556,.60]].map(p=>new T.Vector2(...p))),q=new T.ShapeGeometry(s);q.rotateX(-Math.PI/2).translate(0,ty,0);K.put(con,q);}const o=[.057/.4516*1,-.448/.4516],l=Math.hypot(...o),f=[o[0]/l,o[1]/l],tl=.0677,at=(s,y,z)=>{const d=.016*(y-.776)/(ty-.776);return face([(B[0]+C0[0])/2-.020+f[0]*d,y,(B[1]+C0[1])/2-.0025+f[1]*d],f,tl).multiply(new T.Matrix4().makeTranslation(s,0,z||0));};
     K.put(std('#8c97a1',.5),K.slab(.352,.098,.006,-.004,.0040,.0016),at(0,.952));const nm=['乗務員','車掌','連絡','放送','確認'];for(let i=0;i<5;i++){const x=(i-2)*.0640;btn(at(x,.974,.004),.0135);K.put(drk,K.slab(.0430,.0185,.002,.003,.0052,.0008),at(x,.934));lab(at(x,.934,.0046),.0370,.0135,nm[i],'#15181c','#e9e7dc');}
@@ -3587,7 +3590,7 @@ function cabVBody(root,D,mat){const T=THREE,K=cabVKit(root),an=Math.min(16,rende
     const h1=hs(-.052,.500,'#2f9be0','#24272b'),h2=hs(.054,.455,'#23262a','#e8772a');for(let i=0;i<2;i++)for(let j=0;j<3;j++)K.put(std(j<2?'#4aa3dc':'#e9e7dc',.35),K.slab(.0130,.0120,.0015,.003,.0080,.0014),P(-.004+i*.0170,.600-j*.0165));for(let i=0;i<4;i++)K.put(grn,K.slab(.0072,.0072,.0010,.003,.0056,.0008),P(-.0085+i*.0105,.545));K.put(drk,K.slab(.0380,.0150,.0020,.003,.0056,.0010),P(.068,.606));
     const p=(m,x,y,z)=>{const v=new T.Vector3(x,y,z).applyMatrix4(m);return [v.x,v.y,v.z];};cord(p(h1,0,-.084,.026),p(P(-.030,.315,.02),0,0,0),.10,20,.0052,blk);cord(p(h2,0,-.084,.026),p(P(.020,.315,.02),0,0,0),.11,20,.0052,blk);}
   /* ---- telephone and small green panel on the left cabinet ---- */
-  {const P=(z,y,o)=>face([-.700,y,z],[-1,0]).multiply(new T.Matrix4().makeTranslation(0,0,o||0)),m=P(.420,.505);K.put(wht,K.slab(.078,.230,.012,-.002,.0220,.0050),m);const q=on(m,0,.004,.020);K.put(blk,K.slab(.0420,.2050,.0160,.0060,.0280,.0080),q);for(const s of [1,-1])K.put(blk,K.slab(.0500,.0540,.0200,-.0020,.0330,.0080),on(q,0,s*.0760));
+  {const P=(z,y,o)=>face([-.600,y,z],[-1,0]).multiply(new T.Matrix4().makeTranslation(0,0,o||0)),m=P(.420,.505);K.put(wht,K.slab(.078,.230,.012,-.002,.0220,.0050),m);const q=on(m,0,.004,.020);K.put(blk,K.slab(.0420,.2050,.0160,.0060,.0280,.0080),q);for(const s of [1,-1])K.put(blk,K.slab(.0500,.0540,.0200,-.0020,.0330,.0080),on(q,0,s*.0760));
     const v=new T.Vector3(0,-.100,.020).applyMatrix4(q),w=new T.Vector3(0,0,.004).applyMatrix4(P(.520,.270));cord([v.x,v.y,v.z],[w.x,w.y,w.z],.14,26,.0065,blk);
     K.put(std('#8fa3b4',.6),K.slab(.170,.150,.006,-.002,.0050,.0016),P(.640,.560));K.put(grn,K.slab(.090,.070,.003,.004,.0070,.0010),P(.655,.550));for(let i=0;i<5;i++)K.put(i%2?red:wht,K.slab(.0110,.0110,.0015,.004,.0100,.0014),P(.655-.032+i*.016,.612));}
   /* ---- seat ---- */
@@ -3608,6 +3611,7 @@ function cabVBody(root,D,mat){const T=THREE,K=cabVKit(root),an=Math.min(16,rende
 /* wiper knob of the left console: 0 off, 1 intermittent, 2 low, 3 high */
 function cabVKnob(dt){const D=CAB4.d;if(!D.wkn)return;const a=[50,17,-17,-50][WIP.mode]*Math.PI/180;D.wka=D.wka==null?a:D.wka+(a-D.wka)*Math.min(1,dt*16);D.wkn.quaternion.copy(D.wkn.userData.q).multiply(_v224q.setFromAxisAngle(_c4z,D.wka));}
 const _v224q=new THREE.Quaternion();
+
  
 
 
