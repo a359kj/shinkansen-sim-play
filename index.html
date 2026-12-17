@@ -4055,7 +4055,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=249;
+const VER236=250;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -8972,7 +8972,7 @@ function seq247(v,miss){if(!TK247||!v)return[];
   const guide=()=>{say(G,['tz']);if(v.cars===8)say(G,['g8']);seats();say(G,['mb']);say(G,['on']);say(G,['kk']);say(G,['fs']);say(G,['em']);};
   const start=st[0],org=!(SANYO&&!UPD&&(v.cars||16)===16&&(v.type==='N'&&!/^のぞみ1\d\d号/.test(v.name)||/^ひかり70/.test(v.name)))&&!(SANYO&&UPD&&(v.type==='M'||v.type==='S'||v.type==='T'))&&!(!SANYO&&UPD&&(/^のぞみ\d\d?号/.test(v.name)||/^ひかり70/.test(v.name)));
   const big=new Set('nagoya shinosaka okayama hiroshima'.split(' '));if(v.type==='K')big.add('shizuoka');
-  const live={'ひかり593号':{shinosaka:'v1',okayama:'v2',shinyamaguchi:'v5'},'ひかり592号':{shinyamaguchi:'v6',hiroshima:'v3',himeji:'v4'}}[v.name]||{};
+  const live={'ひかり593号':{shinosaka:'v1',okayama:'v2',tokuyama:'v7',shinyamaguchi:'v5',shinshimonoseki:'v9'},'ひかり592号':{shinyamaguchi:'v6',tokuyama:'v8',hiroshima:'v3',himeji:'v4'}}[v.name]||{};
   if(org&&(start==='tokyo'||SANYO&&idx(start)===0)){train();stops(start);seats();say(G,['ns']);en(start);end('pre:'+start);}
   st.forEach((k,i)=>{const term=ends&&i===st.length-1,nx=all[i+1];
     if(i>0){ /* arrival */
