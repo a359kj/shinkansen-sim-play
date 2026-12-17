@@ -4136,7 +4136,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=248;
+const VER236=249;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -8280,7 +8280,7 @@ function buildAudio(ctx){
   const playPk=(k,pk)=>{const b=SB(k);return b?start(b,pk/b.pk):null;};
   E.setVol=v=>P(out.gain,clamp(v,0,1)*0.9,.06);
   /* v201: the way in for the in-car announcements (same volume knob as everything else) */
-  if(!TOHOKU){const an=gain(1),al=ctx.createDynamicsCompressor();al.threshold.value=-8;al.knee.value=6;al.ratio.value=12;al.attack.value=.003;al.release.value=.2;const av=gain(.5); an.connect(al);al.connect(av);av.connect(out);E.ann=an;}
+  if(!TOHOKU){const an=gain(1),al=ctx.createDynamicsCompressor();al.threshold.value=-8;al.knee.value=6;al.ratio.value=12;al.attack.value=.003;al.release.value=.2;const av=gain(.32); an.connect(al);al.connect(av);av.connect(out);E.ann=an;}
   E.update=function(st){
     const run=st.run?1:0,vk=st.vk,sp=clamp(vk/285,0,1.1),tun=st.tun,gOn=.14,isR=!TOHOKU&&st.tractionProfile==='n700-8000-r';
     if(isR&&!n700R)n700R=createN700RTraction(ctx,bus,window.N700R_AUTHORIZED_LOOPS);if(n700R)n700R.update(st,isR);{const n=V5[st.v5]||null;if(v5&&v5!==n)v5.update(st,false);v5=E.v5=n;}const isV=!!v5,nV=isV?0:1;if(v5)v5.update(st,isV);
@@ -8397,7 +8397,12 @@ function buildAudio(ctx){
     let cabIR=null;const room=(src,wet)=>{if(!cabIR){const sr=ctx.sampleRate,n=sr*.16|0;cabIR=ctx.createBuffer(1,n,sr);const d=cabIR.getChannelData(0);let s=205;for(let i=sr*.003|0;i<n;i++){s=s*16807%2147483647;d[i]=(s/1073741824-1)*Math.exp(-i/sr/.028);}}
       const c=ctx.createConvolver(),g=gain(wet);c.buffer=cabIR;src.connect(c);c.connect(g);g.connect(sfx);src.connect(sfx);return src;};   // the small cab: short reflections
     const strike=(w,f,t,lev,len,rel,sag,to)=>{const o=ctx.createOscillator(),g=gain(0);o.setPeriodicWave(w);o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lev,t+.006);g.gain.setTargetAtTime(lev*sag,t+.006,.15);g.gain.setTargetAtTime(0,t+len,rel);o.connect(g);g.connect(to);o.start(t);o.stop(t+len+rel*8);};
-    E.depart=function(){const t=ctx.currentTime+.05,b=gain(1);depBus=b;room(b,.3);
+     
+    let dep249=null;const depBuf=()=>{if(dep249)return dep249;const sr=ctx.sampleRate,B=ctx.createBuffer(1,Math.ceil(sr*3.3),sr),d=B.getChannelData(0),hit=(H,f,t,len,rel)=>{const i0=Math.round(t*sr),n=Math.min(d.length-i0,Math.ceil((len+rel*8)*sr)),il=Math.round(len*sr),at=.006;let e=0;
+        for(let i=0;i<n;i++){const u=i/sr;e=u<at?u/at:i<il?.72+.28*Math.exp(-(u-at)/.15):(.72+.28*Math.exp(-(len-at)/.15))*Math.exp(-(u-len)/rel);const p=6.283185307*f*u;let s=0;for(let k=0;k<H.length;k++)s+=H[k]*Math.sin((k+1)*p);d[i0+i]+=.115*e*s;}};
+      for(let k=0;k<7;k++){const a=k*.461;hit([.1,1,.045,.09,.034],761.5,a,k<6?.215:.074,k<6?.06:.008);if(k<6)hit([.4,.35,.25,.09,.44,.063],597.3,a+.215,.246,.045);}return dep249=B;};depBuf();
+    E.depart=function(){const s=ctx.createBufferSource(),b=gain(1);s.buffer=depBuf();depBus=b;s.connect(b);room(b,.3);s.start(ctx.currentTime+.05);};
+    E.depart0=function(){const t=ctx.currentTime+.05,b=gain(1);depBus=b;room(b,.3);
       for(let k=0;k<7;k++){const a=t+k*.461;strike(wHi,761.5,a,.115,k<6?.215:.074,k<6?.06:.008,.72,b);if(k<6)strike(wLo,597.3,a+.215,.115,.246,.045,.72,b);}};
     const pon=(t,P,lev,att,tau,end,rel,to)=>{for(const [f,a0,a1] of P){const o=ctx.createOscillator(),g=gain(0);o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lev*a0,t+att);if(tau)g.gain.setTargetAtTime(0,t+att,tau);else{g.gain.setValueAtTime(lev*a0,t+.12);g.gain.linearRampToValueAtTime(lev*a1,t+.36);}g.gain.setTargetAtTime(0,t+end,rel);o.connect(g);g.connect(to);o.start(t);o.stop(t+end+rel*8);}};
     const PON=[[1072.2,.25,.26],[2142,.23,.17],[3215.4,.05,.27],[4288,.025,.02],[5359,.022,.02],[1353.2,.15,.23],[2425.5,.04,.08],[3496,.006,.04],[4569,.045,.067],[4850,.016,.035],[6766,.02,.067]];
