@@ -1203,7 +1203,7 @@ const patV=(vt,d)=>d<=0?vt:Finv(Fd(vt)+d);
 const T5={st:'none',P:null,B:null,ent:null,dec:0,msg:''};
 async function t5Open(buf){const d=new DataView(buf),n=buf.byteLength,td=new TextDecoder();let e=n-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('ZIPとして読めません');
   let p=d.getUint32(e+16,true);const c=d.getUint16(e+10,true),o={};for(let i=0;i<c;i++){if(d.getUint32(p,true)!==0x02014b50)break;const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),us=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),lo=d.getUint32(p+42,true);
-    const k=td.decode(new Uint8Array(buf,p+46,nl)).replace(/\\/g,'/').toLowerCase();const q=k.match(/(notch|sound|motornoise)\/.+$/)||k.match(/parameters\.txt$/);if(q&&us<4e7)o[q[0]]={m,cs,lo};p+=46+nl+xl+cl;}
+    const k=td.decode(new Uint8Array(buf,p+46,nl)).replace(/\\/g,'/').toLowerCase();const q=k.match(/(notch|sound|motornoise)\/.+$/)||k.match(/(parameters\.txt|train\.dat)$/);if(q&&us<4e7)o[q[0]]={m,cs,lo};p+=46+nl+xl+cl;}
   return async k=>{const z=o[k.toLowerCase()];if(!z)return null;const a=z.lo+30+d.getUint16(z.lo+26,true)+d.getUint16(z.lo+28,true),s=new Uint8Array(buf,a,z.cs);if(z.m===0)return s.slice().buffer;if(z.m!==8)throw new Error('圧縮形式');return new Response(new Blob([s]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();};}
 const t5Csv=b=>new TextDecoder().decode(b).split(/\r?\n/).map(l=>l.split(',')).filter(c=>/^\s*-?[\d.]+\s*$/.test(c[0]));
 const t5At=(L,v)=>{let a=0,b=L.length-1;if(b<0||v<L[0][0]||v>L[b][0])return null;while(b-a>1){const m=(a+b)>>1;if(L[m][0]<=v)a=m;else b=m;}const A=L[a],B=L[b],w=B[0]>A[0]?(v-A[0])/(B[0]-A[0]):0;return A[1]+(B[1]-A[1])*w;};
@@ -1219,25 +1219,48 @@ const t5R=vk=>{const m=vk/3.6;const r=T5.R;return (r[0]+r[1]*m+r[2]*m*m*1e-4)*.0
 /* ---- sound: made once, when a 500 series is first driven with the sound on */
 const T5S={run0:'run0',run1:'run1',run2:'run2',motor0:'motor0',motor1:'motor1',motor2:'motor2',motor3:'motor3',motor4:'motor4',motor5:'motor5',motor6:'motor6',motor7:'motor7',flange0:'flange0',rub:'rub',loop:'loop',cpend:'cpend',airzero:'airzero',doorcls:'doorcls',dooropn:'dooropn',klaxon1:'klaxon1',klaxon2:'klaxon_end'};    
 async function t5Audio(E,ctx){if(T5.dec||T5.st!=='ok'||!E.v5make)return;T5.dec=1;try{const F={},B={};for(const f of new Set(Object.values(T5S))){const a=await T5.get('Sound/'+f+'.wav');if(!a)continue;const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(a,res,rej);if(q&&q.then)q.then(res,rej);});let q=0,pk=1e-6;const c=b.getChannelData(0);for(let i=0;i<c.length;i++){const v=c[i];q+=v*v;const z=v<0?-v:v;if(z>pk)pk=z;}b.rms=Math.sqrt(q/c.length)||1e-6;b.pk=pk;F[f]=b;}
-    for(const k in T5S)if(F[T5S[k]])B[k]=F[T5S[k]];E.v5make(B);T5.dec=2;}catch(x){console.warn('tec500',x);T5.dec=3;}}
+    for(const k in T5S)if(F[T5S[k]])B[k]=F[T5S[k]];E.v5make(B,T5.ch,'5');T5.dec=2;}catch(x){console.warn('tec500',x);T5.dec=3;}}
 /* called once a frame by E.update; on = a 500 series with its data is the own train */
-function t5Engine(ctx,B,runIn,bus,one){const P=(p,v,tc)=>p.setTargetAtTime(v,ctx.currentTime,tc),N={},t0=ctx.currentTime+.05;
+function t5Engine(ctx,B,runIn,bus,one,ch){const P=(p,v,tc)=>p.setTargetAtTime(v,ctx.currentTime,tc),N={},t0=ctx.currentTime+.05;
   for(const k of ['run0','run1','run2','flange0','rub','loop','motor0','motor1','motor2','motor3','motor4','motor5','motor6','motor7']){const b=B[k];if(!b)continue;const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=0;s.buffer=b;s.loop=true;s.connect(g);g.connect(k[0]==='r'&&k[1]==='u'&&k[2]==='n'?runIn:bus);s.start(t0);N[k]={s,g,b};}   /* all motor loops start together */
   let was=false,bc=0,fall=false,cp=false;const L=(k,rms,tc)=>{const n=N[k];if(n)P(n.g.gain,rms/n.b.rms,tc||.12);},R=(k,r)=>{const n=N[k];if(n)P(n.s.playbackRate,r,.12);};
   return {N,B,on:false,update(st,on){this.on=on;if(!on&&!was)return;was=on;const run=on&&st.run?1:0,vk=st.vk,V=st.view||'cab',du=st.duck?.6:1,tun=st.tun,sb=tun?0:st.slab||0;
     const lv=run*du*.145*Math.pow(clamp(vk/230,0,1.2),1.15)*VSND[V].run,rt=clamp(.5+vk/380,.5,1.3);L('run0',lv*sb);L('run1',lv*1.4*tun);L('run2',lv*(1-tun)*(1-sb));for(const k of ['run0','run1','run2'])R(k,rt);
     const md=st.power>.02?'Power':vk>=15&&st.regen>.02?'Brake':'';this.md=md;
-    for(let i=0;i<8;i++){const n=N['motor'+i];if(!n)continue;let g=0;if(run&&md){const f=t5At(T5.ch[md+'Freq'][i],vk),a=t5At(T5.ch[md+'Vol'][i],vk);if(f!=null&&a!=null&&f>.02&&a>0){g=a;P(n.s.playbackRate,f,.04);}}P(n.g.gain,g*.38*du*VSND[V].mot,.06);}
+    for(let i=0;i<8;i++){const n=N['motor'+i];if(!n)continue;let g=0;if(run&&md){const f=t5At(ch[md+'Freq'][i],vk),a=t5At(ch[md+'Vol'][i],vk);if(f!=null&&a!=null&&f>.02&&a>0){g=a;P(n.s.playbackRate,f,.04);}}P(n.g.gain,g*.38*du*VSND[V].mot,.06);}
     const cv=clamp((st.curve||0)*2,0,1)*.3*clamp(vk/60,0,1);L('flange0',run*cv*.03,1.1);L('rub',run*.03*(st.regen>.02&&vk>1&&vk<15?1:0));L('loop',run*(V==='cab'?.006:V==='pax'?.006:.009)*(1-.75*clamp(vk/200,0,1))*(tun?.6:1),.3);    
     if(run){if(st.bc<bc-.5&&!fall&&bc>90){fall=true;if(st.bn===0)one('airzero',V==='ext'?.02:.009);}        else if(st.bc>bc+.2)fall=false;bc=st.bc;if(cp&&!st.comp)one('cpend',.012*(1-.75*clamp(vk/200,0,1)));cp=st.comp;}}};}
 /* ---- settings row */
 /* v232: read the zip that comes with the page, once, when a 500 series is chosen; never swapped in during a run */
 async function t5Auto(){if(T5.au||!T5.chk||T5.st==='ok'||!OWN5())return;T5.au=1;T5.msg='500系の音と性能を読み込み中…（初回だけ）';try{const r=await fetch('car/tec500.zip');if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();try{await annDB('readwrite',s=>s.put(b,'t5zip'));}catch(x){}while(G.mode!=='title')await new Promise(q=>setTimeout(q,1000));if(T5.st!=='ok')await t5Set(b);}catch(x){console.warn('tec500.zip',x);}T5.msg='';t5Apply();}
-function t5Row(){const r=$('t5Row');if(!r)return;t5Auto();r.style.display=OWN5()?'':'none';$('t5St').textContent=T5.msg||(T5.st==='ok'?'読み込み済み（性能・音: © F81 tec200さんの「500系新幹線電車」・作者の許可を得て使用）':!T5.au?'500系の音を読み込み中…':'500系の音が読めませんでした。通信できる所で開き直すと読み込みます。それまでは共通の音で走ります。');}    
+function t5Row(){const r=$('t5Row');if(!r)return;t5Auto();t7Auto();r.style.display=OWN5()||OWNE()?'':'none';if(OWNE()){$('t5St').textContent=t7Txt();return;}$('t5St').textContent=T5.msg||(T5.st==='ok'?'読み込み済み（性能・音: © F81 tec200さんの「500系新幹線電車」・作者の許可を得て使用）':!T5.au?'500系の音を読み込み中…':'500系の音が読めませんでした。通信できる所で開き直すと読み込みます。それまでは共通の音で走ります。');}    
 function t5Apply(){if(OWN5()&&G.mode==='title')applyService(SV.id);t5Row();}
 if(!TOHOKU)setTimeout(()=>{
   annDB('readonly',s=>s.get('t5zip')).then(async b=>{if(!b)return;try{await t5Set(b);}catch(x){console.warn('t5zip',x);}t5Apply();}).catch(()=>{}).then(()=>{T5.chk=1;t5Row();});},0);
 
+ 
+
+
+
+const T7={st:'none',A:null,br:0,eb:1,ch:null,get:null,dec:0,msg:''};
+const T7S=['run0','run1','run2','motor0','motor1','motor2','flange0','rub','loop','cpend','airzero','doorcls','dooropn','klaxon0'];
+async function t7Set(buf){const g=await t5Open(buf),b=await g('train.dat');if(!b)throw new Error('train.dat');const L=new TextDecoder().decode(b).split(/\r?\n/),sec=k=>{const i=L.findIndex(s=>s.trim().toUpperCase()==='#'+k),o=[];for(let j=i+1;i>=0&&j<L.length&&L[j][0]!=='#';j++)if(L[j].trim())o.push(L[j].split(',').map(Number));return o;};
+  const A=sec('ACCELERATION').filter(r=>r.length>=5&&r[1]>0),P=sec('PERFORMANCE'),R=sec('PRESSURE');if(A.length<4||!(P[0][0]>1)||!(R[1][0]>R[0][0]))throw new Error('train.dat');
+  const ch={};for(const k of ['PowerVol','PowerFreq','BrakeVol','BrakeFreq']){const q=await g('MotorNoise/'+k+'.csv');if(!q)throw new Error(k);const C=t5Csv(q);ch[k]=[...Array(8)].map((_,i)=>C.filter(r=>r[i+1]!==undefined&&r[i+1].trim()!==''&&+r[0]>=0).map(r=>[+r[0],+r[i+1]]));}
+  T7.A=A;T7.br=P[0][0];T7.eb=R[1][0]/R[0][0];T7.ch=ch;T7.get=g;T7.st='ok';T7.dec=0;}
+const t7On=()=>T7.st==='ok'&&OWNE();
+const t7A=(r,v)=>v<r[2]?r[0]+(r[1]-r[0])*v/r[2]:v<r[3]?r[1]*r[2]/v:r[1]*r[2]/r[3]*Math.pow(r[3]/v,r[4]);
+function t7T(n,vk){if(n<=0)return 0;const A=T7.A,x=(Math.min(13,n)-1)/12*(A.length-1),i=Math.min(A.length-2,Math.floor(x)),a=t7A(A[i],vk);return a+(t7A(A[i+1],vk)-a)*(x-i);}
+const t7B=n=>n<=0?0:n>=8?T7.br*T7.eb:T7.br*n/7;
+async function t7Audio(E,ctx){if(T7.dec||T7.st!=='ok'||!E.v5make)return;T7.dec=1;try{const B={};for(const f of T7S){const a=await T7.get('Sound/'+f+'.wav');if(!a)continue;const b=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(a,res,rej);if(q&&q.then)q.then(res,rej);});let q=0,pk=1e-6;const c=b.getChannelData(0);for(let i=0;i<c.length;i++){const v=c[i];q+=v*v;const z=v<0?-v:v;if(z>pk)pk=z;}b.rms=Math.sqrt(q/c.length)||1e-6;b.pk=pk;B[f]=b;}
+    /* the horn is one blast of 3.6 s: its steady part is looped while the button is held, the rest is the tail on release */
+    const h=B.klaxon0;if(h){const sr=h.sampleRate,ls=Math.round(.35*sr),le=Math.round(1.05*sr),F=Math.round(.09*sr),nc=h.numberOfChannels,a=ctx.createBuffer(nc,le,sr),z=ctx.createBuffer(nc,h.length-le,sr);for(let c=0;c<nc;c++){const s=h.getChannelData(c),o=a.getChannelData(c);o.set(s.subarray(0,le));for(let i=0;i<F;i++){const w=i/F*Math.PI/2;o[le-F+i]=s[le-F+i]*Math.cos(w)+s[ls-F+i]*Math.sin(w);}z.getChannelData(c).set(s.subarray(le));}
+      a.pk=z.pk=h.pk;a.rms=z.rms=h.rms;a.ls=ls/sr;a.le=le/sr;B.klaxon1=a;B.klaxon2=z;}
+    E.v5make(B,T7.ch,'7');T7.dec=2;}catch(x){console.warn('tec700',x);T7.dec=3;}}
+async function t7Auto(){if(T7.au||!T7.chk||T7.st==='ok'||!OWNE())return;T7.au=1;T7.msg='700系の音と性能を読み込み中…（初回だけ）';try{const r=await fetch('car/tec700e.zip');if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();try{await annDB('readwrite',s=>s.put(b,'t7zip'));}catch(x){}while(G.mode!=='title')await new Promise(q=>setTimeout(q,1000));if(T7.st!=='ok')await t7Set(b);}catch(x){console.warn('tec700e.zip',x);}T7.msg='';t7Apply();}
+function t7Apply(){if(OWNE()&&G.mode==='title')applyService(SV.id);t5Row();}
+const t7Txt=()=>T7.msg||(T7.st==='ok'?'読み込み済み（700系7000番台の性能・音）':!T7.au?'700系の音を読み込み中…':'700系の音が読めませんでした。通信できる所で開き直すと読み込みます。それまでは共通の音で走ります。');
+if(!TOHOKU)setTimeout(()=>{annDB('readonly',s=>s.get('t7zip')).then(async b=>{if(!b)return;try{await t7Set(b);}catch(x){console.warn('t7zip',x);}t7Apply();}).catch(()=>{}).then(()=>{T7.chk=1;t5Row();});},0);
 /* ================= 車両性能 ================= */
  
 const TRV=[0,50,100,150,200,250,280,300],BRV=[0,70,100,150,200,250,300];
@@ -1251,12 +1274,12 @@ const TRK=[1,3,5,8,10,13];
 const trCol=n=>{if(n<=0)return null;if(TRCOL[n])return TRCOL[n];let lo=1,hi=13;for(const k of TRK)if(k<n)lo=k;for(const k of TRK)if(k>n){hi=k;break;}const w=(n-lo)/(hi-lo);return TRCOL[lo].map((x,i)=>x+(TRCOL[hi][i]-x)*w);};
 const tracTok=(n,vk)=>{const c=trCol(n);return c?tabAt(c,TRV,vk):0;};
 const brTok=(n,vk)=>n<=0?0:n>=8?Math.min(3.55,1.35*tabAt(BRCOL[7],BRV,vk))*(ebS222()?1.05:1):tabAt(BRCOL[n],BRV,vk);
-const tracMax=TOHOKU?(vk=>vk<=130?1.71:1.71*130/vk):(vk=>t5On()?t5T(13,vk):OWN5()?V8T(13,vk):OWNE()?E8T(13,vk):tracTok(13,vk));   // E5: 起動加速度1.71km/h/s・9,600kW / N700:            // km/h/s (P13)。起動加速度2.6、120km/hから定出力
+const tracMax=TOHOKU?(vk=>vk<=130?1.71:1.71*130/vk):(vk=>t5On()?t5T(13,vk):t7On()?t7T(13,vk):OWN5()?V8T(13,vk):OWNE()?E8T(13,vk):tracTok(13,vk));   // E5: 起動加速度1.71km/h/s・9,600kW / N700:            // km/h/s (P13)。起動加速度2.6、120km/hから定出力
 // マスコンの段数と、段ごとの引張力。東北(E5): 8段。段は出力の割合(P6=75%)で、起動時の引張力はP4以上なら最大まで出る → P6で発車しても低速の加速はP8と同じで、伸びが止まる速度だけが低い(P6は約98km/hから、P8は130km/hから定出力)
-const PMAX=TOHOKU?8:13,tracN=TOHOKU?((n,vk)=>1.71*Math.min(1,2*n/PMAX,130/Math.max(vk,1)*n/PMAX)):((n,vk)=>t5On()?t5T(n,vk):OWN5()?V8T(n,vk):OWNE()?E8T(n,vk):tracTok(n,vk));
+const PMAX=TOHOKU?8:13,tracN=TOHOKU?((n,vk)=>1.71*Math.min(1,2*n/PMAX,130/Math.max(vk,1)*n/PMAX)):((n,vk)=>t5On()?t5T(n,vk):t7On()?t7T(n,vk):OWN5()?V8T(n,vk):OWNE()?E8T(n,vk):tracTok(n,vk));
 const resist=TOHOKU?(vk=>0.03+0.0000037*vk*vk):(vk=>{if(t5On())return t5R(vk);const m=vk/3.6;return (0.074+0.0098*m+12.4575*m*m*1e-4)*0.0353;});   // E5は上り3‰で360km/hが均衡速度                // km/h/s
 const GRADK=0.0353;                                   // km/h/s per ‰
-const brakeOf=TOHOKU?((n,vk)=>(n>=8?3.6:2.7*n/7)*(1-0.12*clamp(((vk||0)-200)/85,0,1))):((n,vk)=>t5On()?t5B(n,vk||0):OWN5()?V8B(n,vk||0):OWNE()?E8B(n,vk||0):brTok(n,vk||0));   // 速度が高いほど粘着限界で弱くなる
+const brakeOf=TOHOKU?((n,vk)=>(n>=8?3.6:2.7*n/7)*(1-0.12*clamp(((vk||0)-200)/85,0,1))):((n,vk)=>t5On()?t5B(n,vk||0):t7On()?t7B(n):OWN5()?V8B(n,vk||0):OWNE()?E8B(n,vk||0):brTok(n,vk||0));   // 速度が高いほど粘着限界で弱くなる
 window.__phys={tracTok,brTok,resist,brakeOf,tracMax};   // test hook (read-only numbers)
 
 /* ================= 基準運転曲線(ダイヤ差の計算用) ================= */
@@ -2853,7 +2876,7 @@ const CAB4={st:'',eye:[-.296,1.34,-.536],d:null};
 /* v236: cvFree and the check of the pictures are in tex236.js */
  
 
-const CAB4F={S:'cab/n700s_v4.json',A:'cab/n700a_cab.json',V:'cab/v500.json',W:'cab/v500.json'},CAB4K={},ownTy220=()=>TOHOKU?'S':SV.ser==='W'?'W':SV.cars===8?SV.ser||'V':SAVE.car220==='A'||SAVE.car220==='a'?SAVE.car220:'S',cab4Kind=()=>{const t=ownTy220();return t==='a'||t==='R'||t==='E'?'A':CAB4F[t]?t:'S';};   /* v221: R (N700-8000) uses the N700A cab: no picture of its own */
+const CAB4F={S:'cab/n700s_v4.json',A:'cab/n700a_cab.json',V:'cab/v500.json',W:'cab/v500.json',E:'cab/n700e_cab.glb'},CAB4K={},ownTy220=()=>TOHOKU?'S':SV.ser==='W'?'W':SV.cars===8?SV.ser||'V':SAVE.car220==='A'||SAVE.car220==='a'?SAVE.car220:'S',cab4Kind=()=>{const t=ownTy220();return t==='a'||t==='R'?'A':CAB4F[t]?t:'S';};   /* v221: R (N700-8000) uses the N700A cab: no picture of its own. v240: E (700-7000 Rail Star) has its own, cabe240.js */
 function cab4Stash(){if(!CAB4.k||!CAB4.d)return;CAB4K[CAB4.k]={d:CAB4.d,CFM,sc:stfCtx,st:stfTex,v:Object.assign({},CAB4V),h:CAB4S.hit,pm:WIP.pm,seats:SEATS.cab.map(q=>Object.assign({},q,{p:q.p.slice()}))};}
 function cab4Use(){const k=cab4Kind();if(TOHOKU||SAVE.cab4===false||CAB4.k===k||CAB4.want===k||CAB4.st==='load'&&!CAB4.k)return;
   if(!CAB4K[k]){cab4Load(k);return;}cab4Stash();const q=CAB4K[k];CAB4.want='';for(const c of cabG.children)c.visible=false;CAB4.d=q.d;CFM=q.CFM;stfCtx=q.sc;stfTex=q.st;STF204.k='';Object.assign(CAB4V,q.v);CAB4S.hit=q.h;WIP.pm=q.pm;SEATS.cab.forEach((s,i)=>Object.assign(s,q.seats[i],{p:q.seats[i].p.slice()}));q.d.root.visible=true;CAB4.k=k;CAB4.st='ok';q.d.spdK='';auxT=0;LOOK.vm='';cab4Draw();}
@@ -2864,7 +2887,7 @@ function cab4Back(k0){const k=CAB4.k,q=CAB4K[k];if(!q)return;CAB4.d=q.d;CFM=q.CF
 function cvLost(){if(TOHOKU||!renderer)return;renderer.domElement.addEventListener('webglcontextrestored',()=>{setTimeout(()=>{TX236.fb=null;cvRebuild();if(RM.on)for(const [k,m] of [...RM.near])rmDrop(RM.near,k,m);},200);});}
 function cab4Load(kd){if(!kd&&CAB4.st)return;const k0=kd||cab4Kind();if(!CAB4.k)CAB4.st='load';CAB4.want=k0;const no=e=>{if(e)CAB4.err=String(e&&e.message||e);if(CAB4.k){cab4Back(k0);return;}if(k0!=='S'&&SAVE.cab4!==false){console.warn('cab',k0,e);cab4Load('S');return;}CAB4.st='none';cabBlend();};
   if(SAVE.cab4===false){no();return;}
-  fetch(CAB4F[k0]).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)throw 'no file';if(j.parts)return cabVLoad(j,k0);const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  fetch(CAB4F[k0]).then(r=>r.ok?/\.glb$/.test(CAB4F[k0])?r.arrayBuffer():r.json():null).then(j=>{const ab=j instanceof ArrayBuffer;if(!j||!ab&&!j.b64)throw 'no file';if(j.parts)return cabVLoad(j,k0);const s=ab?'':atob(j.b64),u=new Uint8Array(ab?j:s.length);if(!ab)for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
     const dv=new DataView(u.buffer);if(dv.getUint32(0,true)!==0x46546C67)throw 'not glb';const n=dv.getUint32(12,true),g=JSON.parse(new TextDecoder().decode(u.subarray(20,20+n))),b0=28+n;
     return Promise.all((g.images||[]).map(im=>new Promise((ok,ng)=>{const v=g.bufferViews[im.bufferView],o=b0+(v.byteOffset||0),url=URL.createObjectURL(new Blob([u.subarray(o,o+v.byteLength)],{type:im.mimeType})),e=new Image();e.onload=()=>{URL.revokeObjectURL(url);ok(e);};e.onerror=()=>ng('picture');e.src=url;}))).then(ims=>{if(cab4Kind()!==k0&&CAB4.k){CAB4.want='';return;}cab4Stash();CAB4S.hit=null;CAB4G.c.copy(k0==='A'?CAB4G.cA:CAB4G.cS);cab4Build(g,u.buffer,b0,ims,k0);CAB4.k=k0;CAB4.want='';STF204.k='';auxT=0;cab4Stash();});}).catch(no);}
 /* light inside a closed cab is mostly light that has bounced off its grey walls: take the blue of the open sky out of the ambient and mirror light, so the model keeps the neutral greys of its own pictures */
@@ -2885,25 +2908,25 @@ function cab4Build(g,buf,b0,ims,kd){
   const root=new T.Group(),D=CAB4.d={root,mats};root.position.set(0,EYE-CAB4.eye[1],.04-CAB4.eye[2]);
   const geo=p=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(acc(p.attributes.POSITION),3));q.setAttribute('normal',new T.BufferAttribute(acc(p.attributes.NORMAL),3));if(p.attributes.TEXCOORD_0!=null)q.setAttribute('uv',new T.BufferAttribute(acc(p.attributes.TEXCOORD_0),2));q.setIndex(new T.BufferAttribute(acc(p.indices),1));return q;};
   const add=(par,q,m,ro)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;if(m.transparent)e.renderOrder=ro||5;else e.castShadow=e.receiveShadow=true;par.add(e);return e;};
-  const mf=s=>mats.find(q=>q.name.includes(s)),wn=!!(mf('Silky light')&&mf('Rubber gasket')&&mf('Dove grey')&&mf('Groove')&&mf('Clear blue')),ST4={};   /* parts that never move: one mesh per material */
+  const mf=s=>mats.find(q=>q.name.includes(s)),wn=!!(mf('Silky light')&&mf('Rubber gasket')&&mf('Dove grey')&&mf('Groove')&&mf('Clear blue'))&&kd!=='E',ST4={};   /* parts that never move: one mesh per material */
   for(const nd of g.nodes){if(nd.mesh==null)continue;const ps=g.meshes[nd.mesh].primitives,nm=nd.name;
-    if(/_Pivot$/.test(nm)||nm==='WIPER'){const h=D[nm]=new T.Group();if(nd.translation)h.position.fromArray(nd.translation);if(nd.rotation)h.quaternion.fromArray(nd.rotation);h.userData.q=h.quaternion.clone();root.add(h);for(const p of ps)add(h,geo(p),mats[p.material]);continue;}
+    if(/_Pivot$|^Watch_(hour|minute|second)$/.test(nm)||nm==='WIPER'){const h=D[nm]=new T.Group();if(nd.translation)h.position.fromArray(nd.translation);if(nd.rotation)h.quaternion.fromArray(nd.rotation);h.userData.q=h.quaternion.clone();root.add(h);for(const p of ps)add(h,geo(p),mats[p.material]);continue;}
     if(/^(LCD_|AUX_READOUT_(UPPER|LOWER))/.test(nm)){D[nm]=add(root,geo(ps[0]),new T.MeshBasicMaterial({color:0,toneMapped:false,side:T.DoubleSide}));D[nm].castShadow=false;continue;}
     if(wn&&/^SIDE_GLASS_/.test(nm))continue;
     if(nm==='SUN_VISOR'){cab4Vis(root,add,ps.map(p=>[geo(p),mats[p.material]]));continue;}
-    for(const p of ps){const m=mats[p.material];if(nm==='02_Cowl'&&/Jade/.test(m.name)){cab4Ato(root,geo(p),m,mats);continue;}if(/Needle red lacquer/.test(m.name)){cab4Kv220(root,add,geo(p),m);continue;}if(nm==='04_Instrument_gauges'&&/Warm ABS|Needle/.test(m.name)){cab4Needle(root,add,geo(p),m,/Needle/.test(m.name)?'mr':'bc');continue;}if(m.transparent){const e=add(root,geo(p),m,nm==='SUN_VISOR'?6:5);if(nm==='WINDSCREEN')D.ws=e;continue;}p.win=nm==='07_Windshield_frame';p.lamp=nm==='03_Instrument_pilot'&&/Warm ABS/.test(m.name);(ST4[p.material]=ST4[p.material]||[]).push(p);}}
-  for(const k in ST4){let nv=0,ni=0;const L=ST4[k].map(p=>{const a=[acc(p.attributes.POSITION),acc(p.attributes.NORMAL),p.attributes.TEXCOORD_0!=null?acc(p.attributes.TEXCOORD_0):null,acc(p.indices)];if(wn&&p.win){const q=geo(p);D.nCut=(D.nCut||0)+cab4Cut(q);a[3]=q.index.array;}if(p.lamp)a[3]=cab4LampCut(a[0],a[3]);a.push(nv);nv+=a[0].length/3;ni+=a[3].length;return a;});
+    for(const p of ps){const m=mats[p.material];if(kd==='E'&&cabEPrim(nm,p,m,root,add,geo,mats))continue;if(nm==='02_Cowl'&&/Jade/.test(m.name)){cab4Ato(root,geo(p),m,mats);continue;}if(/Needle red lacquer/.test(m.name)){cab4Kv220(root,add,geo(p),m);continue;}if(kd!=='E'&&nm==='04_Instrument_gauges'&&/Warm ABS|Needle/.test(m.name)){cab4Needle(root,add,geo(p),m,/Needle/.test(m.name)?'mr':'bc');continue;}if(m.transparent){const e=add(root,geo(p),m,nm==='SUN_VISOR'?6:5);if(nm==='WINDSCREEN')D.ws=e;continue;}p.win=nm==='07_Windshield_frame';p.lamp=nm==='03_Instrument_pilot'&&/Warm ABS/.test(m.name);(ST4[p.material]=ST4[p.material]||[]).push(p);}}
+  for(const k in ST4){let nv=0,ni=0;const L=ST4[k].map(p=>{const a=[acc(p.attributes.POSITION),acc(p.attributes.NORMAL),p.attributes.TEXCOORD_0!=null?acc(p.attributes.TEXCOORD_0):null,acc(p.indices)];if(wn&&p.win){const q=geo(p);D.nCut=(D.nCut||0)+cab4Cut(q);a[3]=q.index.array;}if(p.lamp&&kd!=='E')a[3]=cab4LampCut(a[0],a[3]);if(p.cut)a[3]=p.cut(a[0],a[3]);a.push(nv);nv+=a[0].length/3;ni+=a[3].length;return a;});
     const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let o=0;for(const a of L){P.set(a[0],a[4]*3);N.set(a[1],a[4]*3);if(a[2])U.set(a[2],a[4]*2);for(let i=0;i<a[3].length;i++)I[o++]=a[3][i]+a[4];}
     const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('normal',new T.BufferAttribute(N,3));q.setAttribute('uv',new T.BufferAttribute(U,2));q.setIndex(new T.BufferAttribute(I,1));add(root,q,mats[k]);}
   if(wn)cab4Win(root,add,{white:mf('Silky light'),rub:mf('Rubber gasket'),dove:mf('Dove grey'),grv:mf('Groove'),glass:mf('Clear blue')});
   /* screens */
   const scr=(nm,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,w,h);const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;const m=D[nm].material;m.map=t;m.color.setHex(0xffffff);m.needsUpdate=true;return [x,t,c];};
-  D.spd=scr('LCD_LEFT_SCREEN',1200,896);D.atc=scr('AUX_READOUT_UPPER',420,190);D.vel=scr('AUX_READOUT_LOWER',420,190);
+  D.spd=scr('LCD_LEFT_SCREEN',1200,896);if(kd!=='E'){D.atc=scr('AUX_READOUT_UPPER',420,190);D.vel=scr('AUX_READOUT_LOWER',420,190);}
   D.monC=scr('LCD_CENTER_SCREEN',1280,968);D.monR=scr('LCD_RIGHT_SCREEN',1280,966);auxCtx=aux2Ctx=null;auxT=0;   /* v204: drawn by cab4Mon */
   /* confirm button = the model's right-hand button under its 'confirm' label: tap area and a light on its face while a confirm is wanted */
-  {const gl=new T.Mesh(new T.CircleGeometry(.0132,28),new T.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.92,depthWrite:false,toneMapped:false}));gl.position.set(-.125,.8135,-1.5385);gl.rotation.x=-.17;gl.renderOrder=4;gl.visible=false;gl.frustumCulled=false;root.add(gl);
+  if(kd==='E')cabEPost(root,add,scr);else{const gl=new T.Mesh(new T.CircleGeometry(.0132,28),new T.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.92,depthWrite:false,toneMapped:false}));gl.position.set(-.125,.8135,-1.5385);gl.rotation.x=-.17;gl.renderOrder=4;gl.visible=false;gl.frustumCulled=false;root.add(gl);
     const hit=new T.Mesh(new T.SphereGeometry(.045,8,6),new T.MeshBasicMaterial({visible:false}));hit.position.copy(gl.position);root.add(hit);CFM={hit,glow:gl,need:CFM?CFM.need:false,t:-9};}
-  cab4Watch(root,add);cab4Staff(root,add);cab4Lamp(root,add);cab4Mark(root,add);cab4Wipe(root);cab4Sw(root);cab4Crz(root,[.324,.787,-1.330],-.95);cab4Dot(root);cab4Merge(root);if(kd==='A')cab4Eight(root);
+  if(kd!=='E'){cab4Watch(root,add);cab4Lamp(root,add);cab4Sw(root);}cab4Staff(root,add);cab4Mark(root,add);cab4Wipe(root);cab4Crz(root,[.324,.787,-1.330],-.95);if(kd!=='E')cab4Dot(root);cab4Merge(root);if(kd==='A')cab4Eight(root);
   for(const c of cabG.children)c.visible=false;cabG.add(root);CAB4.root=root;
   const ex=CAB4.eye[0],S=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};
   S(0,[ex,EYE+.09,.04],-.05,-.215,.90);    S(1,[ex,EYE+.12,-.05],0,-.09,1.1);S(2,[ex+.12,EYE-.02,-.30],-.10,-.42,1.1);S(3,[ex+.12,EYE+.03,-.10],0,-.85,.85);S(4,[0,3.13,.60],0,-.25,.68);S(5,[.62,3.16,.50],.42,-.32,.72);
@@ -2927,7 +2950,9 @@ function cab4VisSet(){const k=CAB4V.t,d=CAB4V.d,f=CAB4V.film;CAB4V.g.position.se
   CAB4V.hit.position.set(0,1.575+.06*k,-1.69+.07*k);CAB4V.hit.scale.y=1-.45*k;}
 function cab4VisStep(dt){if(CAB4V.t===CAB4V.to)return;const s=dt/.45;CAB4V.t=CAB4V.to>CAB4V.t?Math.min(CAB4V.to,CAB4V.t+s):Math.max(CAB4V.to,CAB4V.t-s);cab4VisSet();}
 function cab4VisTap(e){if(cab4AtoTap(e))return true;if(cab4SwTap(e))return true;if(!CAB4V.g)return false;const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,camera);if(!rc.intersectObject(CAB4V.hit).length)return false;CAB4V.to=CAB4V.to?0:1;SAVE.vis203=CAB4V.to?0:1;persist();return true;}
-function cab4Unit(im){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const X=Math.round(im.width*.875),Y=Math.round(im.height*.056),W=Math.round(im.width*.053),H=Math.round(im.height*.2),d=x.getImageData(X,Y,W,H),p=d.data;
+ 
+function cab4Plates(x,k){x.save();x.textAlign='center';x.textBaseline='alphabetic';for(const [s,cx] of [['パンタ下',132],['起動試験',395],['又 入',708],['緊急又入',997],['確 認',1274]]){const p=x.getImageData(Math.round((cx-72)*k),Math.round(1015*k),1,1).data;x.setTransform(k,0,0,k,0,0);x.fillStyle='rgb('+p[0]+','+p[1]+','+p[2]+')';x.fillRect(cx-70,999,140,32);x.translate(cx,1015);x.scale(.76,1);x.font='600 32px '+CM4.kj;x.fillStyle='#eef0f1';const b=x.measureText(s);x.fillText(s,0,(b.actualBoundingBoxAscent-b.actualBoundingBoxDescent)/2);}x.restore();}
+function cab4Unit(im){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);cab4Plates(x,im.width/1440);const X=Math.round(im.width*.875),Y=Math.round(im.height*.056),W=Math.round(im.width*.053),H=Math.round(im.height*.2),d=x.getImageData(X,Y,W,H),p=d.data;
   for(let i=0;i<p.length;i+=4){const a=Math.max(0,Math.min(1,(p[i]-p[i+1]-4)/170));if(a>0){p[i]+=(238-p[i])*a;p[i+1]+=(242-p[i+1])*a;p[i+2]+=(246-p[i+2])*a;}}x.putImageData(d,X,Y);
    
   const k=im.width/1440,YL='#dcc583',GR='#78c092',RD='#dd7f72';x.setTransform(k,0,0,k,0,0);x.fillStyle='#17191c';x.fillRect(80,757,1027,139);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
@@ -2990,7 +3015,7 @@ function cab4Seg(s,txt,on,off,bg){if(s.k===txt)return;s.k=txt;const g=s[0],W=420
   s[1].needsUpdate=true;}
 function cab4Draw(){if(CAB4.d.V){cabVDraw();return;}const D=CAB4.d,title=G.mode==='title',A=G.atc,k=[Math.round(G.v*36),Math.round(A.sig),A.tgS|0,G.atcShow?1:0,G.atcEB?1:0,G.s/100|0,title?1:0,FONT204()].join();if(D.spdK!==k){D.spdK=k;cab4Spd(D.spd[0],title);D.spd[1].needsUpdate=true;}
   /* v205: after the photos and the recording: always three figures (070, 068), the speed red on a red-lit ground, a small lamp over the signal window (green, red at signal 0) */
-  const s3=v=>String(Math.max(0,Math.round(v))).padStart(3,'0'),sg=title?70:Math.round(A.sig);cab4Seg(D.atc,s3(sg),G.atcEB?'#ff5a48':'#97f03f','#12200f','#07120a');cab4Seg(D.vel,s3(G.v*3.6),'#ff7033','#4a1006','#360a04');if(D.dot)D.dot.material.color.setHex(sg===0||G.atcEB?0xff3a3a:0xc9ff7a);}
+  const s3=v=>String(Math.max(0,Math.round(v))).padStart(3,'0'),sg=title?70:Math.round(A.sig);cab4Seg(D.atc,s3(sg),G.atcEB?'#ff5a48':'#97f03f','#12200f','#07120a');cab4Seg(D.vel,s3(G.v*3.6),'#ff7033','#4a1006','#360a04');if(D.dot)D.dot.material.color.setHex(sg===0||G.atcEB?0xff3a3a:0xc9ff7a);if(D.rep)cabERep(D);}
 function cab4Dot(root){const T=THREE,D=CAB4.d,m=D.AUX_READOUT_UPPER,p=m.geometry.attributes.position,u=m.geometry.attributes.uv,at=(a,b)=>{let k=0,q=9;for(let i=0;i<p.count;i++){const d=Math.hypot(u.getX(i)-a,u.getY(i)-b);if(d<q){q=d;k=i;}}return new T.Vector3().fromBufferAttribute(p,k);},tl=at(0,0),tr=at(1,0),up=tl.clone().sub(at(0,1)).normalize(),r=tr.clone().sub(tl),n=r.clone().cross(up).normalize();
   const e=D.dot=new T.Mesh(new T.CircleGeometry(.0021,20),new T.MeshBasicMaterial({color:0xc9ff7a,toneMapped:false}));e.position.copy(tr).addScaledVector(r,-.1).addScaledVector(up,.0062).addScaledVector(n,.0012);e.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(r.normalize(),up,n));root.add(e);}
 /* pocket watch on the green holder, after a press photo of a Shinkansen cab and photos of a railway pocket watch (looked at only): polished case 52 mm, white dial, black Arabic figures, black hands, crown and bow on top, black cord. No maker's name */
@@ -3059,7 +3084,7 @@ function cab4Frame(dt){if(CAB4.k==='V'||CAB4.k==='W'){cabVFrame(dt);return;}cab4
   if(G.met)for(const k of ['bc','mr']){const h=D['nd_'+k];if(h)h.quaternion.setFromAxisAngle(CAB4G.n,h.userData.a0-(clamp(G.met[k],0,1500)/1500*260-130)*R);}
   if(D.nd_kv&&G.met){const h=D.nd_kv;h.position.copy(CAB4Q).multiplyScalar(.129+.792*clamp(G.met.kv,0,40)/40-h.userData.f0);}
   if(D.dl){const on=G.door==='closed'?1:0;D.dk=D.dk==null?on:D.dk+(on-D.dk)*Math.min(1,dt*18);D.dl.emissiveIntensity=D.dk*CAB4L.lit;D.dl.color.setRGB(.36-.26*D.dk,.295-.245*D.dk,.215-.215*D.dk);}
-  cab4Hands(D);cvRound(dt);if(D.p8)D.p8.visible=SV.ser==='R'||SV.ser==='E';
+  if(D.E)cabEStep(D,dt);else cab4Hands(D);cvRound(dt);if(D.p8)D.p8.visible=SV.ser==='R';
   if(D.ato)cab4AtoStep(dt);if(D.wpb)cab4WipeStep();if(D.swk){const a=-CAB4S.a[WIP.mode]*R;D.swa=D.swa==null?a:D.swa+(a-D.swa)*Math.min(1,dt*22);D.swk.rotation.z=D.swa;}}
  
 
@@ -3095,7 +3120,7 @@ function cab4SwTap(e){if(!CAB4S.hit)return false;const r=renderer.domElement.get
 /* v205 (lighter without any change to the picture): the cab took 113 of 429 draw calls and 89 of 155 in the shadow pass. Opaque parts that never move against each other and share a material become one mesh, and all shadows of the fixed parts come from one
    mesh that only the shadow pass draws. Same triangles, same materials, same order of size; only the number of calls falls. SAVE.cabMg===false keeps the parts apart (for comparing pictures) */
 function cab4Merge(root){if(SAVE.cabMg===false)return;const T=THREE,D=CAB4.d,v=new T.Vector3(),n3=new T.Matrix3();
-  const mov=new Set([D.Brake_Pivot,D.Master_Pivot,D.Direction_Pivot,D.nd_bc,D.nd_mr,D.nd_kv,D.wh,D.wm,D.wse,D.swk,D.wp2,D.wpb,CAB4V.g].concat(D.wpr||[]).filter(Boolean)),keep=new Set([D.ato,D.cr,D.ws,D.stfC,D.dot,D.WIPER,CAB4V.film,CAB4V.hit,CAB4S.hit,CFM&&CFM.hit,CFM&&CFM.glow].concat((D.wpm||[]).map(q=>q.e)).filter(Boolean));
+  const mov=new Set([D.Brake_Pivot,D.Master_Pivot,D.Direction_Pivot,D.nd_bc,D.nd_mr,D.nd_kv,D.wh,D.wm,D.wse,D.swk,D.swe,D.Watch_hour,D.Watch_minute,D.Watch_second,D.wp2,D.wpb,CAB4V.g].concat(D.wpr||[]).filter(Boolean)),keep=new Set([D.ato,D.cr,D.ws,D.stfC,D.dot,D.WIPER,CAB4V.film,CAB4V.hit,CAB4S.hit,CFM&&CFM.hit,CFM&&CFM.glow].concat((D.wpm||[]).map(q=>q.e)).filter(Boolean));
   const join=(L,uv,col)=>{let nv=0,ni=0;for(const [q] of L){nv+=q.attributes.position.count;ni+=q.index?q.index.count:q.attributes.position.count;}const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=uv?new Float32Array(nv*2):null,C=col?new Float32Array(nv*3):null,I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let a=0,b=0;
     for(const [q,m] of L){const p=q.attributes.position,n=q.attributes.normal,w=q.attributes.uv,c=q.attributes.color;n3.getNormalMatrix(m);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m).toArray(P,(a+i)*3);if(n)v.fromBufferAttribute(n,i).applyMatrix3(n3).normalize().toArray(N,(a+i)*3);if(U&&w){U[(a+i)*2]=w.getX(i);U[(a+i)*2+1]=w.getY(i);}if(C&&c){C[(a+i)*3]=c.getX(i);C[(a+i)*3+1]=c.getY(i);C[(a+i)*3+2]=c.getZ(i);}}
       if(q.index)for(let i=0;i<q.index.count;i++)I[b++]=q.index.getX(i)+a;else for(let i=0;i<p.count;i++)I[b++]=a+i;a+=p.count;}
@@ -3983,7 +4008,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=239;
+const VER236=240;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -4002,7 +4027,7 @@ function ops237(){if(TOHOKU||OPS237.el)return;const st=document.createElement('s
 
 /* ---- warm lamp. Two soft points in the cab frame, near the labels beside the speed screen and over the watch; strength follows the darkness outside. No source on the real lamps was found: colour (about 2,700 K) and strength are by eye */
 const WL237={u:{uWL:{value:new THREE.Vector3()},uWP:{value:new THREE.Vector3()},uWQ:{value:new THREE.Vector3()}},k:1,
-  P:{S:[[-.43,1.04,-1.47],[-.148,1.0,-1.47]],A:[[-.43,1.04,-1.47],[-.148,1.0,-1.47]],V:[[-.62,1.08,-.25],[-.30,1.05,-.22]]},
+  P:{S:[[-.43,1.04,-1.47],[-.148,1.0,-1.47]],A:[[-.43,1.04,-1.47],[-.148,1.0,-1.47]],E:[[-.47,1.04,-1.47],[-.135,1.0,-1.46]],V:[[-.62,1.08,-.25],[-.30,1.05,-.22]]},
   decl:'uniform vec3 uWL,uWP,uWQ;\n',
   code:'\n  {vec3 wn=normalize(normal);float ws=0.;for(int i=0;i<2;i++){vec3 w=(i==0?uWP:uWQ)+vViewPosition;float l=length(w);ws+=(.35+.65*max(dot(wn,w/max(l,1e-3)),0.))/(1.+pow(l/.16,2.)*(1.+pow(l/.28,2.)));}reflectedLight.indirectDiffuse+=diffuseColor.rgb*uWL*ws;}'};
 function wl237(dt){const U=WL237.u;if(COV237.no&&curView()!=='pax')cov237(0);if(TOHOKU||!CAB4||CAB4.st!=='ok'||curView()!=='cab'||!CAB4.root){U.uWL.value.set(0,0,0);return;}
@@ -4260,6 +4285,58 @@ async function offSave239(quiet){const O=OFF239;if(O.run||!O.ok)return;O.run=tru
     else{await offMark239({done:1,v:L.v});O.full=true;offUI239('保存できました。通信なしで遊べます。');}
   }finally{O.run=false;document.removeEventListener('visibilitychange',wake);try{O.lock&&O.lock.release();}catch(_){}O.lock=null;offUI239();}}
 
+ 
+
+
+
+const CABE={v:[.9582,.1014],g:new THREE.Vector3(),sw:[1.061,-.663],a:[0,39,68,97],
+  /* triangles of a primitive for which fn(x,y,z of the middle) holds, as a small geometry of their own */
+  sub(q,fn){const P=q.attributes.position,I=q.index.array,M=new Map(),J=[],at=Object.keys(q.attributes),V={};for(const k of at)V[k]=[];for(let i=0;i<I.length;i+=3){const a=I[i],b=I[i+1],c=I[i+2];if(!fn((P.getX(a)+P.getX(b)+P.getX(c))/3,(P.getY(a)+P.getY(b)+P.getY(c))/3,(P.getZ(a)+P.getZ(b)+P.getZ(c))/3))continue;for(const j of [a,b,c]){let n=M.get(j);if(n==null){M.set(j,n=M.size);for(const k of at){const t=q.attributes[k];for(let e=0;e<t.itemSize;e++)V[k].push(t.array[j*t.itemSize+e]);}}J.push(n);}}
+    const g=new THREE.BufferGeometry();for(const k of at)g.setAttribute(k,new THREE.Float32BufferAttribute(V[k],q.attributes[k].itemSize));g.setIndex(J);return g;},
+  cut:fn=>(P,I)=>{const J=[];for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;if(!fn((P[a]+P[b]+P[c])/3,(P[a+1]+P[b+1]+P[c+1])/3,(P[a+2]+P[b+2]+P[c+2])/3))J.push(I[i],I[i+1],I[i+2]);}return J;}};
+/* printed strips whose pictures the model stretches sideways (button names 2.4 x, caution tapes 1.06-1.35 x): same words, colours and places, drawn in the shape of the face they sit on */
+function cabELabel(m,mm){const T=THREE,im=m.map.image,H=160,W=Math.round(H*mm[0]/mm[1]),c=cvCpu(W,H),g=c.getContext('2d');g.drawImage(im,4,im.height/2|0,2,2,0,0,W,H);
+  if(/Controls/.test(m.name)){g.fillStyle='#ece6d2';g.textAlign='center';g.textBaseline='alphabetic';g.font='600 92px '+CM4.kj;for(const [s,x] of [['パンタ下',142],['原点復帰',378],['メーター',612],['表示灯',806],['照 明',970]]){const b=g.measureText(s);g.save();g.translate(x/1100*W,H/2+(b.actualBoundingBoxAscent-b.actualBoundingBoxDescent)/2);g.scale(.86,1);g.fillText(s,0,0);g.restore();}}
+  else{const k=H/im.height,w=888*im.width/1200;g.drawImage(im,160*im.width/1200,0,w,im.height,(W-w*k)/2,0,w*k,H);}
+  const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());cvFree(t);m.map=t;}
+const CABEL={'E • Controls':[352,16],'E • Caution':[111,14],'E • Caution.001':[142,14],'E • Caution.002':[127,14]};
+/* true = the primitive is dealt with here */
+function cabEPrim(nm,p,m,root,add,geo,mats){const T=THREE,D=CAB4.d;if(CABEL[m.name]&&m.map&&m.map.image)cabELabel(m,CABEL[m.name]);
+  if(/^SIDE_GLASS_/.test(nm)){const q=geo(p);add(root,q,m,5);rw235Add(root,q.clone(),1);return true;}
+  if(nm==='02_Cowl'&&/Service cap/.test(m.name)){   /* round button standing at an angle: cab4Ato works in a frame whose z is the axis of the button */
+    const q=geo(p);q.computeBoundingBox();const c=q.boundingBox.getCenter(new T.Vector3()),n=new T.Vector3(-.51,.17,.84).normalize(),x=new T.Vector3(0,1,0).cross(n).normalize(),y=n.clone().cross(x),M=new T.Matrix4().makeBasis(x,y,n).setPosition(c),W=new T.Group();M.decompose(W.position,W.quaternion,W.scale);q.applyMatrix4(M.invert());root.add(W);cab4Ato(W,q,m,mats);return true;}
+  if(nm==='04_Instrument_gauges'){
+    if(/Manometer/.test(m.name)){const q=geo(p);q.computeBoundingBox();q.boundingBox.getCenter(CAB4G.c);D.man=1;return false;}
+    if(/Needle red lacquer/.test(m.name)){const q=geo(p);add(root,CABE.sub(q,x=>x>-.70),m);const k=CABE.sub(q,x=>x<=-.70),h=new T.Group(),a=k.attributes.position;let y0=9,y1=-9;for(let i=0;i<a.count;i++){y0=Math.min(y0,a.getY(i));y1=Math.max(y1,a.getY(i));}h.userData.f0=((y0+y1)/2-CABE.v[0])/CABE.v[1];add(h,k,m);root.add(h);D.nd_kv=h;return true;}
+    if(/Needle vermilion/.test(m.name)){(D.late=D.late||[]).push(()=>cab4Needle(root,add,geo(p),m,'mr'));return true;}
+    if(/Warm ABS/.test(m.name)){const f=x=>x>-.9;(D.late=D.late||[]).push(()=>cab4Needle(root,add,CABE.sub(geo(p),f),m,'bc'));p.cut=CABE.cut(f);return false;}}
+  if(nm==='E_Side_auxiliary'&&/Warm ABS/.test(m.name)){const [y,z]=CABE.sw,f=(a,b,c)=>Math.abs(b-y)<.034&&Math.abs(c-z)<.024,k=CABE.sub(geo(p),f),h=D.swe=new T.Group();h.position.set(0,y,z);k.translate(0,-y,-z);add(h,k,m);root.add(h);p.cut=CABE.cut(f);
+    const t=CAB4S.hit=new T.Mesh(new T.BoxGeometry(.06,.1,.1),new T.MeshBasicMaterial({visible:false}));t.position.set(-.985,y,z);root.add(t);return false;}
+  if(nm==='NS_HOUSING'&&/Repeater lamp/.test(m.name)){D.repL=m;D.repC=m.color.clone();D.repE=m.emissive.clone();return false;}   /* lit lamp over the signal digits: green, red at signal 0 */
+  if(nm==='E8_Watch_cradle'&&/Ruby/.test(m.name)){D.rub=m;D.rubC=m.color.clone();D.rubE=m.emissiveIntensity;return false;}   /* round lamp over the watch: the door lamp, at the place it has in the N700 cab */
+  if(nm==='E8_Annunciator'&&/Tell tales/.test(m.name)){const c=cvCpu(1600,160),x=c.getContext('2d'),t=cvLive(new T.CanvasTexture(c));t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());m.map=m.emissiveMap=t;D.tell=[x,t,''];cabETell(D);add(root,geo(p),m).castShadow=false;return true;}
+  return false;}
+/* the row of lamps under the speed screen, drawn like its picture: lit = amber */
+function cabETell(D){const g=D.tell[0],run=G.mode!=='title',on=[G.door==='closed',run&&G.met&&G.met.bc>20,G.atcEB||ATOB()===8,!!G.cruise,0,0,!!(CFM&&CFM.need),0].map(v=>v?1:0),k=on.join('')+FONT204();if(k===D.tell[2])return;D.tell[2]=k;g.fillStyle='#16191b';g.fillRect(0,0,1600,160);g.textAlign='center';g.textBaseline='middle';
+  ['戸閉','空制','非常','定速','抑速','予告','確認','故障'].forEach((s,i)=>{const x=33+200*i;g.beginPath();g.roundRect(x,20,135,121,9);g.fillStyle=on[i]?'#cfa261':'#27282b';g.fill();g.lineWidth=5;g.strokeStyle='#77766a';g.stroke();g.font='700 47px '+CM4.kj;g.fillStyle=on[i]?'#1d1b18':'#9a8f78';g.fillText(s,x+67.5,83);});D.tell[1].needsUpdate=true;}
+/* the tall strip: labels of its picture, digits of the N700 cab (cab4Seg) */
+function cabERep(D){if(!D.atc[1].needsUpdate&&!D.vel[1].needsUpdate)return;D.atc[1].needsUpdate=D.vel[1].needsUpdate=false;const g=D.rep[0];g.fillStyle='#1b2029';g.fillRect(0,0,420,1184);g.textBaseline='middle';const t=(s,x,y,h,a)=>{g.font='600 '+h+'px '+CM4.kj;g.textAlign=a||'center';g.fillStyle='#e6ebe8';g.fillText(s,x,y);};
+  t('輝 度',214,48,50);t('暗',158,360,50);t('明',258,360,50);t('km/h',342,1132,48,'right');
+  g.drawImage(D.atc[0].canvas,50,4,330,182,48,622,324,178);g.drawImage(D.vel[0].canvas,50,4,330,182,48,914,324,178);if(D.repL){const r=G.atcEB||Math.round(G.atc.sig)===0&&G.mode!=='title'?1:0;if(D.repR!==r){D.repR=r;D.repL.color.copy(D.repC);D.repL.emissive.copy(D.repE);if(r){D.repL.color.setRGB(1,.10,.08);D.repL.emissive.setRGB(1,.10,.08);}}}D.rep[1].needsUpdate=true;}
+ 
+function cabETape(root,txt,c,r,up,w,h,bg,fg,k){const T=THREE,K=h>w?1:Math.min(1400/w,14000),cv=cvCpu(Math.round(w*K),Math.round(h*K)),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=Math.max(2,H*.03);g.strokeRect(0,0,W,H);g.fillStyle=fg;g.textAlign='center';g.textBaseline='alphabetic';let px=H*.66;g.font='700 '+px+'px '+CM4.kj;const tw=g.measureText(txt).width;if(tw>W*.9){px*=W*.9/tw;g.font='700 '+px+'px '+CM4.kj;}const b=g.measureText(txt);g.fillText(txt,W/2,H/2+(b.actualBoundingBoxAscent-b.actualBoundingBoxDescent)/2);
+  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());cvFree(t);const m=new T.MeshStandardMaterial({map:t,roughness:.44,metalness:0,envMap:ENVT,envMapIntensity:.3});selfLit(m,k);cab4Neut(m);TRM.push(m);
+  const n=r.clone().cross(up).normalize(),e=new T.Mesh(new T.PlaneGeometry(w,h),m);e.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(r,up,n));e.position.copy(c).addScaledVector(n,.0007);e.receiveShadow=true;root.add(e);return e;}
+function cabETapes(root){const T=THREE,D=CAB4.d,V=(x,y,z)=>new T.Vector3(x,y,z),q=D.LCD_REPEAT_SCREEN.geometry.attributes,at=(a,b)=>{let k=0,z=9;for(let i=0;i<q.uv.count;i++){const d=Math.hypot(q.uv.getX(i)-a,q.uv.getY(i)-b);if(d<z){z=d;k=i;}}return V().fromBufferAttribute(q.position,k);},o=at(0,0),r=at(1,0).sub(o),dn=at(0,1).sub(o),R=r.clone().normalize(),U=dn.clone().normalize().negate();
+  for(const [s,y,w] of [['ATC',462,.0155],['速度',870,.0175]])cabETape(root,s,o.clone().addScaledVector(r,.5).addScaledVector(dn,y/1184),R,U,w,.0082,'#17181a','#f1f2f0',.34);
+  cabETape(root,'ATC-NS更新車',V(-.046,.8125,-1.5163),V(1,0,0),V(0,.985,-.171).normalize(),.094,.0185,'#dcc45c','#24282a',.34);}
+function cabEPost(root,add,scr){const T=THREE,D=CAB4.d;D.E=1;for(const f of D.late||[])f();D.late=null;D.rep=scr('LCD_REPEAT_SCREEN',420,1184);const off=()=>{const c=cvCpu(420,190);return [c.getContext('2d'),{needsUpdate:true}];};D.atc=off();D.vel=off();cabETapes(root);
+  const n=new T.Vector3(-.25,.17,.95).normalize(),gl=new T.Mesh(new T.CircleGeometry(.0098,28),new T.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.92,depthWrite:false,toneMapped:false}));gl.position.set(.298,.979,-1.488).addScaledVector(n,.0075);gl.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),n);gl.renderOrder=4;gl.visible=false;gl.frustumCulled=false;root.add(gl);
+  const hit=new T.Mesh(new T.SphereGeometry(.04,8,6),new T.MeshBasicMaterial({visible:false}));hit.position.copy(gl.position);root.add(hit);CFM={hit,glow:gl,need:CFM?CFM.need:false,t:-9};}
+const _ceA=new THREE.Vector3(0,Math.sin(Math.PI/18),Math.cos(Math.PI/18));
+function cabEStep(D,dt){const R=Math.PI/180,t=G.time;for(const [k,b,a] of [['Watch_hour',288,t/120],['Watch_minute',216,t/10],['Watch_second',90,Math.floor(t)*6]])if(D[k])D[k].quaternion.setFromAxisAngle(_ceA,((b-a)%360)*R);
+  if(D.rub){const on=G.door==='closed'?1:0;D.rk=D.rk==null?on:D.rk+(on-D.rk)*Math.min(1,dt*18);D.rub.emissiveIntensity=D.rubE*D.rk;D.rub.color.copy(D.rubC).multiplyScalar(.22+.78*D.rk);}
+  if(D.tell)cabETell(D);if(D.swe){const a=CABE.a[WIP.mode]*R;D.swa=D.swa==null?a:D.swa+(a-D.swa)*Math.min(1,dt*22);D.swe.rotation.x=-D.swa;}}
 function cabBlend(){if(CABM.st)return;CABM.st='load';
   Promise.all([fetch('cab/cab.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}),new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='cab/cab_ao.jpg';})]).then(([buf,im])=>{
     if(!buf||!im||!cabG){CABM.st='none';return;}const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),nv=h.nv,ni=h.ni;let o=4+hl;
@@ -8057,7 +8134,7 @@ function buildAudio(ctx){
   const LG=(k,rms,rate,tc)=>{const l=LP[k];if(!l)return;l.g.gain.setTargetAtTime(rms/l.b.rms,ctx.currentTime,tc||.15);l.s.playbackRate.setTargetAtTime(rate||1,ctx.currentTime,.15);};
   const LGA=(k,g,rate)=>{const l=LP[k];if(!l)return;l.g.gain.setTargetAtTime(g,ctx.currentTime,.12);l.s.playbackRate.setTargetAtTime(rate,ctx.currentTime,.15);};
   const start=(b,lev,dest)=>{const s=ctx.createBufferSource(),g=gain(lev);s.buffer=b;s.connect(g);g.connect(dest||sfx0);s.start(ctx.currentTime+.01);return {s,g};};
-  let v5=null;const SB=k=>(v5&&v5.on&&v5.B[k])||(smp&&smp[k]);E.v5make=B=>{v5=E.v5=t5Engine(ctx,B,LP.eqIn||bus,bus,(k,r)=>play(k,r,bus));};   /* v222: the 500 series' own recordings take the place of the common ones */
+  let v5=null;const V5={};const SB=k=>(v5&&v5.on&&v5.B[k])||(smp&&smp[k]);E.v5make=(B,ch,k)=>{V5[k]=t5Engine(ctx,B,LP.eqIn||bus,bus,(k,r)=>play(k,r,bus),ch);V5[k].k=k;};   /* v222: the 500 series' own recordings take the place of the common ones */
   const play=(k,rms,dest)=>{const b=SB(k);return b?start(b,Math.min(rms/b.rms,.9/b.pk),dest):null;};
   const playPk=(k,pk)=>{const b=SB(k);return b?start(b,pk/b.pk):null;};
   E.setVol=v=>P(out.gain,clamp(v,0,1)*0.9,.06);
@@ -8065,7 +8142,7 @@ function buildAudio(ctx){
   if(!TOHOKU){const an=gain(1),al=ctx.createDynamicsCompressor();al.threshold.value=-8;al.knee.value=6;al.ratio.value=12;al.attack.value=.003;al.release.value=.2;const av=gain(.5); an.connect(al);al.connect(av);av.connect(out);E.ann=an;}
   E.update=function(st){
     const run=st.run?1:0,vk=st.vk,sp=clamp(vk/285,0,1.1),tun=st.tun,gOn=.14,isR=!TOHOKU&&st.tractionProfile==='n700-8000-r';
-    if(isR&&!n700R)n700R=createN700RTraction(ctx,bus,window.N700R_AUTHORIZED_LOOPS);if(n700R)n700R.update(st,isR);const isV=!!v5&&!!st.v5,nV=isV?0:1;if(v5)v5.update(st,isV);
+    if(isR&&!n700R)n700R=createN700RTraction(ctx,bus,window.N700R_AUTHORIZED_LOOPS);if(n700R)n700R.update(st,isR);{const n=V5[st.v5]||null;if(v5&&v5!==n)v5.update(st,false);v5=E.v5=n;}const isV=!!v5,nV=isV?0:1;if(v5)v5.update(st,isV);
     const sl=st.slab||0,old=TOHOKU?1:.45,bed=TOHOKU?0:.6;P(envLP.frequency,700+vk*36,.25);P(envPk.gain,5+1.5*SECM[st.sec||0],.8);P(envG.gain,nV*(smp?.12:1)*bed*(st.duck?.55:1)*run*.2*Math.pow(10,1.5*SECL[st.sec||0]/20)*Math.pow(clamp(vk/270,0,1.1),1.3)*(1+.45*tun)*(1+.15*sl),gOn);P(rollLP.frequency,(240+vk*7)*(1-.38*tun)*(1+.22*sl),.25);P(rollG.gain,(smp?0:1)*old*run*.40*Math.pow(sp,1.25)*(1+.55*tun)*(1+.18*sl),gOn);   // スラブ軌道(高架)は硬い音
     P(rumG.gain,(smp?0:1)*old*run*.55*sp*(1+.7*tun),gOn);
     {const cv=st.curve||0,nr=.6+.4*(st.near==null?1:st.near);P(railBP.frequency,750+vk*5,.3);P(railG.gain,(smp?0:1)*old*run*.07*Math.pow(sp,1.4)*(1+.3*sl)*nr,gOn);
@@ -8228,12 +8305,12 @@ function buildAudio(ctx){
     // v205: the chime after the doors have closed is the measured one above, no longer 'leave'
     E.pshh=function(){play('airzero',.04,bus);};
     E.thump=function(){play('point',.07,bus);};
-    E.door=function(closing,view){const V=view==='pax'||view==='ext'?view:'cab',f=filt('lowpass',V==='cab'?2600:12000,.5);f.connect(sfx);play(closing?'doorcls':'dooropn',(V==='pax'?.075:V==='ext'?.065:.045)*(closing&&v5&&v5.on&&v5.B.doorcls?.42:1) ,f);
-      if(v5&&v5.on&&v5.B[closing?'doorcls':'dooropn']){const t=ctx.currentTime+.03,g=gain(V==='pax'?1:V==='ext'?.9:.65);g.connect(f);ctone(t,558,.13,.34,.34,1.16,g);ctone(t+.33,442,.10,.45,.22,.9,g);ctone(t+1.17,558,.13,.40,.36,1.5,g);ctone(t+1.6,442,.10,.55,.26,1.3,g);}};    
+    E.door=function(closing,view){const V=view==='pax'||view==='ext'?view:'cab',f=filt('lowpass',V==='cab'?2600:12000,.5);f.connect(sfx);play(closing?'doorcls':'dooropn',(V==='pax'?.075:V==='ext'?.065:.045)*(closing&&v5&&v5.on&&v5.k==='5'&&v5.B.doorcls?.42:1) ,f);
+      if(v5&&v5.on&&v5.k==='5'&&v5.B[closing?'doorcls':'dooropn']){const t=ctx.currentTime+.03,g=gain(V==='pax'?1:V==='ext'?.9:.65);g.connect(f);ctone(t,558,.13,.34,.34,1.16,g);ctone(t+.33,442,.10,.45,.22,.9,g);ctone(t+1.17,558,.13,.40,.36,1.5,g);ctone(t+1.6,442,.10,.55,.26,1.3,g);}};    
     E.notch=function(k,lev,d){const nm=k===0?(d==='max'?'brake_full':d==='off'?'brake_off':d==='up'?'brake_up':'brake_down'):k===1?(d==='max'?'mc_full':d==='off'?'mc_off':d==='up'?'mc_up':'mc_down'):(d==='off'?'rev_off':'rev_on'),b=smp[nm];if(b)playPk(nm,(k===0&&d==='max')?.34:.2);};
     E.sw=function(on){playPk(on?'sw0':'sw1',.22);};
      
-    E.hornOn=function(){const b=SB('klaxon1');if(!b||hornN)return;hornN=start(b,.6/b.pk);hornN.s.loop=true;};
+    E.hornOn=function(){const b=SB('klaxon1');if(!b||hornN)return;hornN=start(b,.6/b.pk);hornN.s.loop=true;if(b.le){hornN.s.loopStart=b.ls;hornN.s.loopEnd=b.le;}};
     E.hornOff=function(){if(!hornN)return;const h=hornN,t=ctx.currentTime;hornN=null;h.g.gain.setTargetAtTime(0,t+.02,.02);try{h.s.stop(t+.2);}catch(e){}playPk('klaxon2',.6);};
     E.pip=function(){playPk('pip',.16);};}
   if(smp&&!TOHOKU){const MT=[['motor0',.2,19.8,19.8,.195,1,1],['motor1',20.2,89.8,89.4,.248,.65,1.49],['motor2',86,159,109.8,.248,1,1.98],['motor3',60.2,85.8,79.8,.197,2.16,2.86],['motor4',90.2,157.6,120.8,.195,1.5,3.42],['motor5',17.6,59.8,55,.234,1,1.49]];
@@ -8311,8 +8388,8 @@ function updateAudio(){
     auPrev.zone=zone;auPrev.tun=tun;auPrev.v=G.v;}
   AE.setVol(SAVE.mute?0:SAVE.vol);
   othUpd212();
-  if(t5On()&&!T5.dec)t5Audio(AE,AC);
-  AE.update({run,vk,v5:t5On(),bc:G.met.bc,bn:G.bn,comp:!!G.met.comp,tractionProfile:OWNR()?'n700-8000-r':undefined,power:clamp(G.effT/Math.max(tracMax(vk),.01),0,1),regen:clamp(G.effB/2.7,0,1.2),tun:tun?1:0,bridge:br?1:0,slab:run&&!tun&&slab219(G.s)&&(q=>q&&(TOHOKU||q[1]-q[0]>=150))(inR(VIA,gs))?1:0,curve:curveFx(gs),sec:TOHOKU?0:secAt(G.s),duck:annOn()?1:0,near:SAVE.view==='pax'?1:SAVE.view==='ext'?.8:.4,view:SAVE.view==='pax'?'pax':SAVE.view==='ext'?'ext':'cab'});
+  if(t5On()&&!T5.dec)t5Audio(AE,AC);if(t7On()&&!T7.dec)t7Audio(AE,AC);
+  AE.update({run,vk,v5:t5On()?'5':t7On()?'7':0,bc:G.met.bc,bn:G.bn,comp:!!G.met.comp,tractionProfile:OWNR()?'n700-8000-r':undefined,power:clamp(G.effT/Math.max(tracMax(vk),.01),0,1),regen:clamp(G.effB/2.7,0,1.2),tun:tun?1:0,bridge:br?1:0,slab:run&&!tun&&slab219(G.s)&&(q=>q&&(TOHOKU||q[1]-q[0]>=150))(inR(VIA,gs))?1:0,curve:curveFx(gs),sec:TOHOKU?0:secAt(G.s),duck:annOn()?1:0,near:SAVE.view==='pax'?1:SAVE.view==='ext'?.8:.4,view:SAVE.view==='pax'?'pax':SAVE.view==='ext'?'ext':'cab'});
 }
 /* 音の客観チェック用: 86 秒の走行シナリオを OfflineAudioContext で描き出して WAV(base64) を返す */
 function renderAudioTest(sr){
