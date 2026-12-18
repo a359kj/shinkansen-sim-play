@@ -4033,7 +4033,26 @@ function stops243(){const J=[];for(const st of ST)if(st.stop&&!st.out&&st.stopPo
   else if(!SANYO&&!UPD&&THS243.d[SV.id])J.push(...THS243.L[THS243.d[SV.id]].split(','));
   else if(SANYO&&!UPD&&kyu248(SV.name))J.push(...kyu248(SV.name),SV.dest);else J[J.length-1]+=' ほか';
   return J;}
-function led243(now){const g=ledCtx,W=1024,H=160,S=LED243,FG='"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif',FJ='"SimLcdL","SimLcd",'+FG;if(now-S.n<30&&ledKey)return;
+ 
+
+
+const RS259={id:'',t0:0,m:null,w:0,key:''};
+function rs259Msg(at,soon,nx){const O='#ff7a26',Gr='#86e04a',P='#ff3a86',M=[];
+  if(at)M.push([at.name,O],['です。',Gr]);
+  else if(soon&&nx)M.push(['まもなく、',Gr],[nx.name,O],['です。',Gr]);
+  else{const J=stops243().filter(n=>n!==SV.dest);M.push([SV.name,O],['  ',O],['RS',O],['  ',O],[SV.dest+'行',O],['です。',Gr]);if(J.length)M.push(['途中の停車駅は、',Gr],[J.join('、'),O],['です。',Gr]);M.push(['この電車は、',Gr],['全車禁煙',P],['です。車内でお煙草はお吸いいただけません。',Gr]);}
+  const c=document.createElement('canvas'),q=c.getContext('2d'),F='400 16px "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';q.font=F;let w=0;for(const [s] of M)w+=s==='RS'?78:Math.ceil(q.measureText(s).width);c.width=w+2;c.height=16;q.font=F;q.textBaseline='middle';let x=0;
+  const CO=[];for(const [s,col] of M){q.fillStyle='#fff';const w0=s==='RS'?78:Math.ceil(q.measureText(s).width);for(let i=0;i<w0;i++)CO[x+i]=col;if(s==='RS'){for(let i=0;i<3;i++)q.fillRect(x,4+i*3,14-i*2,1.6);q.font='italic 700 12px Arial,sans-serif';q.fillText('Rail Star',x+6,9);q.font=F;x+=78;continue;}q.fillText(s,x,8.5);x+=Math.ceil(q.measureText(s).width);}
+  const d=q.getImageData(0,0,c.width,16).data,A=new Array(c.width*16);for(let i=0;i<A.length;i++){const k=i*4;A[i]=d[k+3]>110?CO[i%c.width]||'#ff7a26':null;}return {A,w:c.width};}
+function led259(now){const g=ledCtx,W=1024,H=160;let nx=null;for(const st of ST)if(st.stopPos>G.s+5.5&&!st.out&&st.stop){nx=st;break;}
+  const at=G.atStation&&G.v<.5&&G.door!=='closed'?G.atStation:null,soon=!!nx&&!at&&nx.stopPos-G.s<2500&&G.v>0,id=(at?'a'+at.key:nx?(soon?'s':'n')+nx.key:'e')+SV.id,S=RS259;
+  const P=8.9,NC=Math.ceil(W/P),y0=(H-16*P)/2,cps=48;
+  if(id!==S.id||!S.m){S.id=id;S.m=rs259Msg(at,soon,nx);S.t0=now;}
+  let off=Math.floor((now-S.t0)/1000*cps);const per=S.m.w+NC+24;off%=per;const key=id+'|'+off;if(key===S.key&&ledKey===key)return;S.key=ledKey=key;
+  g.fillStyle='#050403';g.fillRect(0,0,W,H);g.fillStyle='#1b120c';for(let r=0;r<16;r++)for(let c=0;c<NC;c++)g.fillRect(c*P+1.2,y0+r*P+1.2,P-2.4,P-2.4);
+  const A=S.m.A,w=S.m.w;for(let c=0;c<NC;c++){const mx=c-NC+off;if(mx<0||mx>=w)continue;for(let r=0;r<16;r++){const col=A[r*w+mx];if(!col)continue;g.fillStyle=col;g.fillRect(c*P+.9,y0+r*P+.9,P-1.8,P-1.8);}}
+  ledTex.needsUpdate=true;}
+function led243(now){if(OWNE())return led259(now);const g=ledCtx,W=1024,H=160,S=LED243,FG='"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif',FJ='"SimLcdL","SimLcd",'+FG;if(now-S.n<30&&ledKey)return;
   let nx=null;for(const st of ST)if(st.stopPos>G.s+5.5&&!st.out&&st.stop){nx=st;break;}
   const at=G.atStation&&G.v<.5&&G.door!=='closed'?G.atStation:null,soon=!!nx&&!at&&nx.stopPos-G.s<2500&&G.v>0,ro=t=>ROMA[t.key]||t.roma||'',id=(at?'a'+at.key:nx?(soon?'s':'n')+nx.key:'e')+SV.id;
   if(id!==S.id||!ledKey){S.id=id;S.pg=0;S.t0=now;}
@@ -4142,7 +4161,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=259;
+const VER236=260;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
