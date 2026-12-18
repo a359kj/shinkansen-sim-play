@@ -1672,7 +1672,12 @@ function atoOut(f,vk){const now=G.time,due=now-ATO.nt>.5||now<ATO.nt;
   else{ATO.tr=ATO.bk=0;G.pn=G.bn=0;}}
 /* seconds from x (at speed v m/s) to the stop when running right under the pattern */
  
-function atoMg(p,l){return l>=110&&p>=l-.5?.4:clamp(1.6+p*.011,1.6,4.5);}
+ 
+
+/* cst269: the train only coasts down to the lower speed (x km/h too fast now, r km/h/s of resistance), which spares less time than being there at once: count that too, so the power goes off early enough */
+const cst269=(e,x,r,L)=>x>0?e+Math.min(1.5*e,x*x/(2*Math.max(r,.2)*L)):e;
+const mgL269=l=>l<110?1.1:l<200?.8:.45;
+function atoMg(p,l){return p>=l-.5?mgL269(l):1.4;}
 function atoRun(x,v,st){let T=0,C=0;const pr=G.atc.pre;G.atc.pre=null;   /* the train ahead moves on: not part of the estimate */
   const D=st.stopPos;for(let n=0;n<400&&x<D-.5;n++){const r=D-x,h=r>1500?100:r>200?25:5,m=x+h/2,p=atcPatAt(m)[1],q=Math.min(p-atoMg(p,atcPatAt(m)[0]),Math.sqrt(.72*Math.max(D-m,.5))*3.6)/3.6,w=Math.max(.5,Math.min(q,Math.sqrt(v*v+2*h*Math.max(.02,(tracN(PMAX,v*3.6)-resist(v*3.6)-GRADK*gradeAt(m))/3.6))));T+=h/w;if(p>=atcPatAt(m)[0]-1&&r>1500)C+=h/w;v=w;x+=h;}ATO.eC=C;G.atc.pre=pr;return T;}   /* eC: the part of it before the braking */
 /* how many seconds too early the train would be at the next stop. The last 15 km are reckoned with the pattern (the timetable is easier there than a run under the pattern), what comes out is spread over the way before */
@@ -1694,27 +1699,29 @@ function atoDrive(canGo,dt){
   if(v<.05&&A.pat<3){hold();return;}   /* the way ahead is not set */
   const d=st?st.stopPos-G.s:1e9;
   /* 1. speed to keep: under the ATC pattern, slower when ahead of the timetable */
-  const mg0=clamp(1.6+A.pat*.011,1.6,4.5),mg=A.lim<110?mg0:lerp(.4,mg0,clamp((A.lim-Math.min(A.pat,atcPatAt(G.s+v*8)[1]))/10,0,1));let tgt=Math.min(A.pat,atcPatAt(G.s+v*1.7)[1]+.3)-mg;
+  const mg0=clamp(1.6+A.pat*.011,1.6,4.5),mg=A.lim<110?mg0:lerp(.4,mg0,clamp((A.lim-Math.min(A.pat,atcPatAt(G.s+v*8)[1]))/10,0,1));const dyn=A.dyn,mL=mgL269(A.lim),tgt=dyn?Math.min(A.pat,atcPatAt(G.s+v*1.7)[1]+.3)-mg:A.pat;
   if(!(Math.abs(G.time-ATO.eT)<1)||ATO.eS!==st){ATO.eT=G.time;ATO.eS=st;atoEarly(st,d);}
-  {const e=Math.max(0,ATO.eV+(ATO.pas?-1:4)),L=A.lim,   /* +4: measured, the estimate for the last kilometres comes out that much too long */     H=ATO.pas?Math.max(ATO.eR,25):ATO.eR;if(ATO.oS!==st||e<=0||ATO.oP&&!(ATO.eR<ATO.oR+5)){ATO.on=0;ATO.oS=st;}ATO.oP=ATO.pas;ATO.oR=ATO.eR;if(e>H*(ATO.pas?ATOKF:.03))ATO.on=1;
-    const w=L<100||!ATO.on?0:Math.min(L*.4,L*1.05*e/(H+1.05*e+.01));ATO.rd=ATO.rd==null?w:ATO.rd+clamp(w-ATO.rd,-2*dt,2*dt);}   /* too early: that much slower, spread over the time left */
-  const keep=A.lim-mg-ATO.rd;
+  {const e=Math.max(0,ATO.eV+(ATO.pas?-1:7)),L=A.lim,   /* +7: measured, the estimate for the last kilometres comes out that much too long */     H=ATO.pas?Math.max(ATO.eR,25):ATO.eR;if(ATO.oS!==st||e<=0||ATO.oP&&!(ATO.eR<ATO.oR+5)){ATO.on=0;ATO.oS=st;}ATO.oP=ATO.pas;ATO.oR=ATO.eR;if(e>H*(ATO.pas?ATOKF:.03))ATO.on=1;
+    const q=cst269(e,vk-(L-mL-ATO.rd),resist(vk),L),w=L<=ENTRY||!ATO.on?0:Math.min(L*(L<100?.2:.4),L*1.4*q/(H+1.4*q+.01));ATO.rd=ATO.rd==null?w:ATO.rd+clamp(w-ATO.rd,-2*dt,2*dt);}   /* too early: that much slower, spread over the time left */
+  let keep=A.lim-(dyn?mg:mL)-ATO.rd;const low=!dyn&&A.target>0&&A.pat<=A.target+2.5;if(low)keep=Math.min(keep,A.target-(A.target<=30?.6:mgL269(A.target)));   /* low: the pattern has come down to its new speed, hold that */
   {let r=0;if(ATO.pp!=null&&dt>0&&A.pat<A.lim-.01){r=(A.pat-ATO.pp)/dt;if(r<-6||r>0)r=ATO.ff;}ATO.pp=A.pat;ATO.ff+=(r-ATO.ff)*Math.min(1,dt/.4);}   /* how fast the pattern falls */
-  let a=Math.min(ATO.ff*clamp(1-(tgt-vk)/6,0,1)+.38*(tgt-vk),Math.max(-.8,.38*(keep-vk))),up=.8,dn=vk>tgt+2.5?2.2:.9;a=clamp(a,-2.6,2.6);if(a>0&&vk>15)a=Math.min(a,Math.max(0,(atcPatAt(G.s+v*9)[1]-mg-vk)/4));   /* no power toward a pattern that is about to come down */
+  let a=Math.max(-.8,.38*(keep-vk)),up=.8,dn=vk>tgt+2.5?2.2:.9;if(dyn)a=Math.min(a,ATO.ff*clamp(1-(tgt-vk)/6,0,1)+.38*(tgt-vk));a=clamp(a,-2.6,2.6);
+  if(a>0&&vk>15)a=Math.min(a,dyn?Math.max(0,(atcPatAt(G.s+v*9)[1]-mg-vk)/4):Math.max(0,(atcPatAt(G.s+v*5)[1]-mL-vk)/3));   /* no power toward a pattern that is about to come down */
   /* 2. stop at the mark: even brake of 1.3 km/h/s, .8 over the last 3.8 m */
   if(st&&d<500&&d>-1){const b=.36,b1=.22,v1=1.3,d1=v1*v1/(2*b1),dv=x=>x<=0?0:x<d1?Math.sqrt(2*b1*x):Math.sqrt(v1*v1+2*b*(x-d1)),need=v>v1?(v*v-v1*v1)/(2*Math.max(d-d1,.3)):v*v/(2*Math.max(d,.03)),e=vk-dv(d)*3.6;
-    if(!ATO.sm&&v>dv(d-v*.75))ATO.sm=true;
+    if(!ATO.sm&&v>dv(d-v*.75)&&(vk<31.5||d<D30))ATO.sm=true;   /* v269: down to 30 the ATC brakes, then the hand takes over */
     if(ATO.sm){const aP=vk>20?a:9;   /* the ATC pattern toward 30 still counts while braking for the mark */
       if(d<.04||(v<.02&&Math.abs(d)<.3)){a=-1.2;}
       else if(v<.32&&d<.4){a=Math.min(ATO.c,-.5);}                                     /* the last hand: leave the brake as it is */
       else if(e<-3.5||(v<.25&&d>.4)){a=clamp((Math.max(dv(d)*3.6*.8,1.2)-vk)*.5,-.4,.8);}   /* too slow (someone braked by hand before): roll on */
       else a=-clamp(need*3.6+.12*e,.15,3);
       a=Math.min(a,aP);up=1.1;dn=need>.6||vk>tgt+1?2.2:1.1;}}
-  if(G.atcBrake)a=Math.min(a,0);
+  const rg=resist(vk)+GRADK*gradeAt(G.s);if(G.atcBrake){a=Math.min(a,0);if(!ATO.sm)ATO.c=a=clamp(-rg,-1.5,0);}   /* the ATC brakes: handles at rest */
   ATO.c+=clamp(a-ATO.c,-dn*dt,up*dt);
   /* 3. force for that acceleration on this gradient */
-  let f=ATO.c+resist(vk)+GRADK*gradeAt(G.s);if(v<.05&&ATO.c>0)f=Math.max(f,.3);
-  if(!ATO.sm&&f<0&&(keep<tgt-1&&vk<tgt-.5&&vk<keep+7||f>-.1&&vk<Math.min(tgt,keep)+Math.min(1.5,mg*.6)))f=0;   /* coast instead of a trace of brake */
+  let f=ATO.c+rg;if(v<.05&&ATO.c>0)f=Math.max(f,.3);
+  if(!ATO.sm&&f<0&&(dyn?keep<tgt-1&&vk<tgt-.5&&vk<keep+7||f>-.1&&vk<Math.min(tgt,keep)+Math.min(1.5,mg*.6):ATO.rd>1&&!low&&vk<A.lim-mL||f>-.1&&vk<keep+mL*.6))f=dyn||vk<keep?0:Math.max(f,Math.min(0,rg-.2));   /* coast instead of a trace of brake; too early = coast, a light brake only where the train would run away downhill */
+  if(!dyn&&!ATO.sm&&(G.atcBrake||!low&&A.pat<A.lim-.01&&atcPatAt(G.s+v*1.5)[1]<vk))f=0;   /* power off just before the pattern catches the train */
   if(Math.abs(f)<.012)f=0;
   atoOut(f,vk);}
  
@@ -1722,7 +1729,7 @@ function atoDrive(canGo,dt){
 function atoShow220(){const A=G.atc,vk=G.v*3.6;if(TOHOKU||G.ato!==1||G.atStation||G.v<=0)return ATO.sh=false;
   const fall=A.pat<A.lim-.5,to30=A.stopPat&&A.target===30||A.sig30,tg=to30?30.5:A.target;
   if(ATO.sh){if(A.sig30?vk<=30.5:!fall||vk<=tg+.5)ATO.sh=false;}
-  else if(fall&&ATO.bk>.25&&vk>tg+3&&vk>A.pat-7&&!(ATO.sm&&A.sig30))ATO.sh=true;
+  else if(A.dyn&&fall&&ATO.bk>.25&&vk>tg+3&&vk>A.pat-7&&!(ATO.sm&&A.sig30))ATO.sh=true;
   return ATO.sh;}
 
  
@@ -1765,21 +1772,22 @@ function stp268(m,dt){
   let tr=0,bk=0;
   if(v<.05&&pat<3){m.c=0;m.rd=0;m.ff=0;m.pp=null;m.sm=false;bk=C.B(5,0);}
   else{
-    const mg0=clamp(1.6+pat*.011,1.6,4.5),mg=lim<110?mg0:lerp(.4,mg0,clamp((lim-Math.min(pat,pat268(m,x+v*8)))/10,0,1)),tgt=Math.min(pat,pat268(m,x+v*1.7)+.3)-mg;
-    {const e=Math.max(0,m.eV),H=m.pas?Math.max(m.eR,25):m.eR;if(e<=0||m.oP&&!(m.eR<m.oR+5))m.on=0;m.oP=m.pas;m.oR=m.eR;if(e>H*(m.pas?ATOKF:.03))m.on=1;
-      const w=lim<100||!m.on?0:Math.min(lim*.4,lim*1.05*e/(H+1.05*e+.01));m.rd+=clamp(w-m.rd,-2*dt,2*dt);}
-    const keep=lim-mg-m.rd;
+    const mg0=clamp(1.6+pat*.011,1.6,4.5),dyn=kd===2,mL=mgL269(lim),mg=dyn?lim<110?mg0:lerp(.4,mg0,clamp((lim-Math.min(pat,pat268(m,x+v*8)))/10,0,1)):mL,tgt=dyn?Math.min(pat,pat268(m,x+v*1.7)+.3)-mg:pat,tq=pat<lim-.01?kd===1?tg:kd===0?C.q(x):0:0,low=!dyn&&tq>0&&pat<=tq+2.5;   /* v269: as atoDrive */
+    {const e=Math.max(0,m.eV+(m.pas?0:7)),H=m.pas?Math.max(m.eR,25):m.eR;if(e<=0||m.oP&&!(m.eR<m.oR+5))m.on=0;m.oP=m.pas;m.oR=m.eR;if(e>H*(m.pas?ATOKF:.03))m.on=1;
+      const q=cst269(e,vk-(lim-mL-m.rd),rs,lim),w=lim<=ENTRY||!m.on?0:Math.min(lim*(lim<100?.2:.4),lim*1.4*q/(H+1.4*q+.01));m.rd+=clamp(w-m.rd,-2*dt,2*dt);}
+    let keep=lim-mg-m.rd;if(low)keep=Math.min(keep,tq-(tq<=30?.6:mgL269(tq)));
     {let r=0;if(m.pp!=null&&dt>0&&pat<lim-.01){r=(pat-m.pp)/dt;if(r<-6||r>0)r=m.ff;}m.pp=pat;m.ff+=(r-m.ff)*Math.min(1,dt/.4);}
-    let a=Math.min(m.ff*clamp(1-(tgt-vk)/6,0,1)+.38*(tgt-vk),Math.max(-.8,.38*(keep-vk))),up=.8,dn=vk>tgt+2.5?2.2:.9;a=clamp(a,-2.6,2.6);if(a>0&&vk>15)a=Math.min(a,Math.max(0,(pat268(m,x+v*9)-mg-vk)/4));
+    let a=Math.max(-.8,.38*(keep-vk)),up=.8,dn=vk>tgt+2.5?2.2:.9;if(dyn)a=Math.min(a,m.ff*clamp(1-(tgt-vk)/6,0,1)+.38*(tgt-vk));a=clamp(a,-2.6,2.6);if(a>0&&vk>15)a=Math.min(a,dyn?Math.max(0,(pat268(m,x+v*9)-mg-vk)/4):Math.max(0,(pat268(m,x+v*5)-mL-vk)/3));
     if(d<500&&d>-1){const b=.36,b1=.22,v1=1.3,d1=v1*v1/(2*b1),dv=q=>q<=0?0:q<d1?Math.sqrt(2*b1*q):Math.sqrt(v1*v1+2*b*(q-d1)),need=v>v1?(v*v-v1*v1)/(2*Math.max(d-d1,.3)):v*v/(2*Math.max(d,.03)),e=vk-dv(d)*3.6;
-      if(!m.sm&&v>dv(d-v*.75))m.sm=true;
+      if(!m.sm&&v>dv(d-v*.75)&&(vk<31.5||d<D30))m.sm=true;
       if(m.sm){const aP=vk>20?a:9;
         if(d<.04||(v<.02&&Math.abs(d)<.3))a=-1.2;else if(v<.32&&d<.4)a=Math.min(m.c,-.5);else if(e<-3.5||(v<.25&&d>.4))a=clamp((Math.max(dv(d)*3.6*.8,1.2)-vk)*.5,-.4,.8);else a=-clamp(need*3.6+.12*e,.15,3);
         a=Math.min(a,aP);up=1.1;dn=need>.6||vk>tgt+1?2.2:1.1;}}
-    if(m.ab)a=Math.min(a,0);
+    if(m.ab){a=Math.min(a,0);if(!m.sm)m.c=a=clamp(-rs-gr,-1.5,0);}
     m.c+=clamp(a-m.c,-dn*dt,up*dt);
     let f=m.c+rs+gr;if(v<.05&&m.c>0)f=Math.max(f,.3);
-    if(!m.sm&&f<0&&(keep<tgt-1&&vk<tgt-.5&&vk<keep+7||f>-.1&&vk<Math.min(tgt,keep)+Math.min(1.5,mg*.6)))f=0;
+    if(!m.sm&&f<0&&(dyn?keep<tgt-1&&vk<tgt-.5&&vk<keep+7||f>-.1&&vk<Math.min(tgt,keep)+Math.min(1.5,mg*.6):m.rd>1&&!low&&vk<lim-mL||f>-.1&&vk<keep+mL*.6))f=dyn||vk<keep?0:Math.max(f,Math.min(0,rs+gr-.2));
+    if(!dyn&&!m.sm&&(m.ab||!low&&pat<lim-.01&&pat268(m,x+v*1.5)<vk))f=0;
     if(f>=.012)tr=Math.min(f,C.T(PMAX,vk));else if(f<=-.012)bk=Math.min(-f,C.B(7,vk));}
   if(m.ab)tr=0;
   m.bD=rl(m.bD,lg268(m.qb,bk,.1,m.t),110,125,dt);bk=m.bD;
@@ -1789,7 +1797,7 @@ function stp268(m,dt){
 /* run from stop to stop as fast as the limits allow (same tables, patterns and margins): place, time, speed, time without braking. Gives the timetable curve between two stops and the time still needed */
 function leg268(C,s0,D,sx){const k=C.key+s0+','+D+','+sx;let L=T268.leg.get(k);if(L)return L;
   const m={C,D,b:1e12,sx},X=[s0],T=[0],V=[0],Q=[0];let x=s0,v=0,t=1.6,c=1.6;
-  while(x<D-.02&&X.length<9000){const r=D-x,h=Math.min(r,r>1500?v<12?5:v<40?25:100:r>200?20:r>10?4:.5),y=x+h/2,p=pat268(m,y),l=lim268(m,y),mg=l>=110&&p>=l-.5?.4:clamp(1.6+p*.011,1.6,4.5),u=Math.max(D-x-h,0),q=Math.min((p-mg)/3.6,u<3.84?Math.sqrt(2*.22*u):Math.sqrt(1.69+.72*(u-3.84))),w=Math.max(.12,Math.min(q,Math.sqrt(v*v+2*h*Math.max(.02,(C.T(PMAX,v*3.6)-rs268(v*3.6)-GRADK*C.g(y))/3.6))));
+  while(x<D-.02&&X.length<9000){const r=D-x,h=Math.min(r,r>1500?v<12?5:v<40?25:100:r>200?20:r>10?4:.5),y=x+h/2,p=pat268(m,y),l=lim268(m,y),mg=p>=l-.5?mgL269(l):1.4,u=Math.max(D-x-h,0),q=Math.min((p-mg)/3.6,u<3.84?Math.sqrt(2*.22*u):Math.sqrt(1.69+.72*(u-3.84))),w=Math.max(.12,Math.min(q,Math.sqrt(v*v+2*h*Math.max(.02,(C.T(PMAX,v*3.6)-rs268(v*3.6)-GRADK*C.g(y))/3.6))));
     const dt=2*h/(v+w);t+=dt;if(p>=l-1&&r>1500)c+=dt;v=w;x+=h;X.push(x);T.push(t);V.push(v);Q.push(c);}
   L={X:Float64Array.from(X),T:Float64Array.from(T),V:Float64Array.from(V),Q:Float64Array.from(Q),tm:t,n:X.length};T268.leg.set(k,L);return L;}
 function ip268(A,B,n,a){if(a<=A[0])return B[0];if(a>=A[n-1])return B[n-1];let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(A[m]<=a)lo=m;else hi=m;}return B[lo]+(B[hi]-B[lo])*(a-A[lo])/Math.max(A[hi]-A[lo],1e-9);}
@@ -4251,7 +4259,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=268;
+const VER236=269;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
