@@ -4142,7 +4142,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=258;
+const VER236=259;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -5185,7 +5185,9 @@ function sanUpd(s){if(SANYO)return;const st=ST.find(z=>z.name==='新大阪'),S=S
   W.ty=q.ty;W.lab=q.lab;W.cars.visible=true;n7Put(W,cc,f,arr===UPD);n7Doors(W,o,platSide(st,X));if(d===0&&OTD.st===st)OTD.L.push([X,o,q.ty,g5]);UPW.on.push({q,lo:cc-101,hi:cc+101,v,x:X,o});}
 /* no passing up train (UP) while one of these stands on its track or is on the move near us */
 function upwBusy(s){const t=G.time;for(const st of ST){const c=st.km*1000;if(st.i===0||c<s-1400||c>s+4600||!opTT213(st.name))continue;for(const q of upwPlan(st))if((q.x===st.cfg.up&&q.a<t+50&&q.dep>t)||(q.a-115<t+50&&q.a>t)||(q.dep<t+50&&q.dep+170>t))return true;}return false;}
-function upAllowed(s){if(!TOHOKU&&upwBusy(s))return false;for(const st of ST){if(!st.cfg.alt)continue;const c=st.km*1000;if(c>s-900&&c<s+2900)return false;}return true;}
+ 
+const ALLSTOP259=new Set(['tokyo','shinagawa','shinyokohama','nagoya','kyoto','shinosaka','shinkobe','okayama','hiroshima','kokura','hakata']);
+function upAllowed(s){if(!TOHOKU&&upwBusy(s))return false;for(const st of ST){if(!st.cfg.alt&&!(!TOHOKU&&ALLSTOP259.has(st.key)))continue;const c=st.km*1000;if(c>s-900-(st.cfg.alt?0:NCAR*25+600)&&c<s+2900)return false;}return true;}
 function upLatAt(sx){const sd=stDiv(sx);return sd?4.2+(sd[0].cfg.up-4.2)*sd[1]:4.2;}
 function waitList(st){if(!st)return [];const c=st.cfg;
   if(!TOHOKU&&st.i===0&&TRF.list){const k=st.km*1000,ownHere=G.s<k+600,got={};const L=[];   /* v158: at Tokyo the waiting trains are the next departures, each on its real track (TKTRK), and vanish when the timetable train leaves from there */
@@ -9152,9 +9154,11 @@ function paUpdate(){if(!PA253.P||!AC||!AE||TOHOKU)return;const h=G.mode==='run'&
   if(!PA253.bus){PA253.bus=AC.createGain();PA253.lp=AC.createBiquadFilter();PA253.lp.type='lowpass';PA253.bus.connect(PA253.lp);PA253.lp.connect(AE.paOut);PA253.bus.gain.value=0;}
   if(PA253.sN!==st){if(PA253.sN)paStop();PA253.sN=st;PA253.done={};}PA253.N=1;const w=h[1],t=G.time,D=PA253.done,A=paTrains(st),lx=w?STW.lat:(st.cfg.ox||0),lv=x=>{const d=Math.abs(x-lx);return (d<9?1:d<18?.55:.3)*(w?1:curView()==='cab'?(G.door==='open'&&G.atStation?.2:.1):G.door==='open'&&G.atStation?.4:.13);};
   const on=new Set(),bell=(id,k,off,x,gn)=>{on.add(id);const g=gn*lv(x);let b=PA253.bells[id];if(!b){if(D[id]||off>PA253.P[k][1]-.5)return;D[id]=1;b=PA253.bells[id]=paClip(k,AC.currentTime+.05,Math.max(0,off),g,PA253.lpb||(PA253.lpb=(()=>{const f=AC.createBiquadFilter();f.type='lowpass';f.connect(AE.paOut);return f;})()));if(b)PA253.log.push([Math.round(t),k,id,'',0]);}else if(AC.currentTime<b.end)b.g.gain.setTargetAtTime(g,AC.currentTime,.08);};
-  for(const r of A){const a=r.own?null:r.a,e=r.own?0:t-r.a,key=r.id+'/';
-    if(!D[key+'a']&&w&&(r.own?!r.at&&r.d<2200&&r.d>850&&G.v>8:e>-88&&e<-62)){if(paSay(paApp(st,r),r,'app'))D[key+'a']=1;}
-    if(r.own?!r.at&&r.d<400&&r.d>0&&G.v>.3:e>-34&&e<.4)bell(key+'in','in',r.own?0:e+34,r.x,.34);
+   
+  const busy=r=>A.some(q=>q!==r&&Math.abs(q.x-r.x)<2&&(q.own?q.at||q.d<600:q.a<r.a&&t>q.a-40&&t<q.dep+20));
+  for(const r of A){const a=r.own?null:r.a,e=r.own?0:t-r.a,key=r.id+'/',bz=!r.own&&busy(r);
+    if(!D[key+'a']&&w&&(r.own?!r.at&&r.d<2200&&r.d>850&&G.v>8:!bz&&e>-88&&e<-40)){if(paSay(paApp(st,r),r,'app'))D[key+'a']=1;}
+    if(r.own?!r.at&&r.d<400&&r.d>0&&G.v>.3:!bz&&e>-34&&e<.4)bell(key+'in','in',r.own?0:e+34,r.x,.34);
     const g=st.cfg&&(st.cfg.pl||[]).flatMap(q=>[q[0],q[1]]).find(v=>Math.abs(Math.abs(v-r.x)-1.75)<.6),gate=g!=null&&pfE219(st,g)===2,od=r.own?r.open&&!r.shut:e>(gate?1+go252(st):3.2)&&t<r.dep-14,late=r.own?G.time-(D[key+'o']||(r.open?(D[key+'o']=G.time):G.time))<6:e<14;
     if(od&&late&&!D[key+'d']){if(st.name!=='博多'||!r.own){const L=paDep(st,r);if(!L.length||paSay(L,r,'dep'))D[key+'d']=1;}else D[key+'d']=1;}
     const c=r.own?r.cls:r.dep-12;if(c!=null&&PA999.includes(st.name)){const u=t-(c-18.6),mk=paMk(st,r);if(u>0&&t<c+(r.own?9:.6)&&(!r.own||r.at)&&PA253.P[mk])bell(key+'mel',mk,r.own?0:u,r.x,.5);if(!gate&&t>c&&t<c+3.4&&(!r.own||r.at))bell(key+'bz','bz',t-c,r.x,.4);}else if(c!=null){const u=t-(c-17.7);if(u>0&&t<c+.2&&(r.own?r.at&&!r.shut:1))bell(key+'out','out',u,r.x,.4);if(!gate&&t>c&&t<c+3.4&&(!r.own||r.at))bell(key+'bz','bz',t-c,r.x,.4);}}
