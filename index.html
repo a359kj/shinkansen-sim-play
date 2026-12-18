@@ -1330,7 +1330,7 @@ function trafficInit(){
 function trfU(a,b,x0){ // 区間 a→b を時間の割合 x0 だけ進んだときの位置(無停車時間曲線上)
   const Tt=b.arr-a.dep,fa=Math.min(.4,150/Tt),fd=Math.min(.4,110/Tt),vp=1/(1-fa/2-fd/2);
   // 余裕時分は区間の後半で使う(前半は制限速度に近い速さで走る)
-  const r=clamp(Tt/((b.u-a.u)*vp),1,1.18),x=x0<.7?r*x0:r*.7+(1-.7*r)*(x0-.7)/.3;   // .7*1.18<1
+  const r=clamp(Tt/((b.u-a.u)*vp),1,1.18),w=TOHOKU?0:Math.min(.08,40/Tt),x=Math.abs(x0-.7)<w?r*x0-(r-1)/.3*(x0-.7+w)*(x0-.7+w)/(4*w):x0<.7?r*x0:r*.7+(1-.7*r)*(x0-.7)/.3;/* v266: the change at .7 takes about 80 s (a train fell from 197 to 122 km/h at once there) */   // .7*1.18<1
   const q=x<fa?vp*x*x/(2*fa):x<1-fd?vp*(x-fa/2):1-vp*(1-x)*(1-x)/(2*fd);
   return a.u+(b.u-a.u)*q;}
 function trfPos(tr,t){const S=tr.S,L=S[S.length-1];t-=tr.delay;
@@ -1400,6 +1400,23 @@ function trfOnMain(tr){ // 本線(自列車の進路)をふさいでいるか
 function tkLat(tr,nm){if(TOHOKU)return null;nm=nm||ST[0].name;const T=STRK[nm];if(!T)return null;const tk=T[(tr.name||'').replace(/号$/,'')];if(tk==null)return null;const p=(TRKNO[nm]||[]).find(p=>p[1]===tk);return p?p[0]:null;}   /* v158: Tokyo departure track lateral of a timetable train */
 function trfLat(tr,x){const S=tr.S;let q;if(tr.dw>=0)q=S[tr.dw];else{const a=S[tr.k],b=S[tr.k+1];q=(x-a.s<b.s-x)?a:b;}
   return latP(q.st,latAt(tr,q.st),x);}
+ 
+
+function trfHold266(act,lG,pOff,stays,pst,t,dt){const A=.6,gs=G.stopSt,pIn=!pst&&gs&&offLat(gs)&&G.s>gs.stopPos-215;let C=null;/* pIn: we are clear of the line on our side track, a train waiting behind may set off */
+  for(const tr of act){const ah=tr.s>=G.s-1;if(ah&&!(tr.cs&&tr.dw<0)){tr.held=false;tr.cs=0;continue;}/* one that has just passed us goes on accelerating */
+    if(tr.dw>=0){const q=tr.S[tr.dw];tr.held=false;tr.cs=0;
+      if(q.dep!=null&&offLat(q.st)&&t-tr.delay>q.dep-12&&act.some(b=>b!==tr&&b.dw<0&&b.s<q.s+900&&b.s>q.s-9000&&b.s<G.s-1&&b.S[b.k+1].s>q.s+1&&b.S[b.k].s<q.s-1&&(tr.delay>5||b.delay>5)))tr.delay+=dt;
+      if(tr.delay>5)C={s:q.s-TLEN-1300,v:0,st:q.st,x:latAt(tr,q.st),p:C};continue;}
+    const nx=tr.S[tr.k+1],was=tr.cs;tr.held=false;tr.cs=0;let vb=1e9,far=1e12;const s0=tr.ps,u=tr.v||0;
+    const by=(l,v)=>{const r=l-(s0==null?tr.s:s0);vb=Math.min(vb,Math.sqrt(Math.max(0,v*v+2*A*r)));far=Math.min(far,r+1000);};
+    if(!ah&&!(pOff&&!stays(tr)&&!(nx.st===pst&&latAt(tr,pst)===myLat(pst)))&&!(pIn&&u<25&&!(nx.st===gs&&latAt(tr,gs)===myLat(gs)))&&!(nx.s<=G.s+1&&latAt(tr,nx.st)!==myLat(nx.st)))by(lG,G.v);
+    for(let c=ah?null:C;c;c=c.p){if(c.st){if(tr.s>c.st.stopPos-1||nx.s<c.st.stopPos-1||latAt(tr,c.st)!==c.x)continue;by(c.s,0);}else{if(!(nx.s<=c.a+1&&offLat(nx.st)&&latAt(tr,nx.st)===offLat(nx.st))&&(c.lt||c.s-(s0==null?tr.s:s0)>-300))by(c.s,c.v);break;}}
+    if(s0!=null&&dt>0){const ds=tr.s-s0;let vm=vb;if(was)vm=Math.min(vm,u+(u<30?.72:Math.max(.12,.72-.0122*(u-30)))*dt);if(far>0)vm=Math.max(vm,u-1.2*dt);
+      if(ds>vm*dt+1e-6){tr.delay+=dt*(1-vm*dt/ds);const s2=trfPos(tr,t);if(s2!=null)tr.s=s2;tr.held=tr.cs=1;}}
+    const b=tr.S[tr.k],on=!(tr.s>nx.s-215&&offLat(nx.st)&&latAt(tr,nx.st)===offLat(nx.st))&&!(tr.s<b.s+15&&offLat(b.st)&&latAt(tr,b.st)===offLat(b.st));
+    if(on&&!ah)C={a:tr.s,lt:tr.held||tr.delay>5,s:tr.s-TLEN-1300,v:s0!=null&&dt>0?Math.max(0,(tr.s-s0)/dt):u,p:null};}}
+/* v266: a late train behind makes up time without going over the line's top speed (it ran at up to 348 km/h) */
+function rec266(tr){const v0=(tr.v||0)/(1+(tr.rr||0));return tr.rr=v0>1?clamp(LINEMAX/3.6/v0-1,0,.2):0;}
 function trafficTick(dt){
   const t=G.time,L=TRF.list,pst=G.atStation,SEC=R.atcSections;
   const act=[];let gate=null;
@@ -1427,11 +1444,11 @@ function trafficTick(dt){
   // 後続列車は、自列車が本線にいるあいだは追い越せない
   act.sort((a,b)=>b.s-a.s);
   let lim=G.s-TLEN-1300;
-  for(const tr of act){if(tr.s>=G.s-1)continue;
+  if(!TOHOKU)trfHold266(act,lim,pOff,stays,pst,t,dt);else for(const tr of act){if(tr.s>=G.s-1)continue;
     const nx=tr.S[tr.k+1];
     tr.held=false;
     if(tr.s>lim&&tr.dw<0&&!(pOff&&!stays(tr)&&!(nx.st===pst&&latAt(tr,pst)===myLat(pst)))&&!(nx.s<=G.s+1&&latAt(tr,nx.st)!==myLat(nx.st))){tr.held=true;tr.delay+=dt;const s2=trfPos(tr,t);tr.s=s2!=null?s2:tr.s;lim=Math.min(lim,tr.s-TLEN-1300);}}
-  for(const tr of act)if(!tr.held&&!(tr.ev&&!tr.ev.done)&&tr.delay>0&&tr.dw<0&&(tr.s>G.s+2500||tr.s<G.s-TLEN-4000))tr.delay=Math.max(0,tr.delay-(!TOHOKU&&tr.s>G.s&&tr.S[tr.k+1]&&tr.S[tr.k+1].st===G.stopSt&&latAt(tr,G.stopSt)===myLat(G.stopSt)?.4:.2)*dt);   // 遅れた列車は余裕時分で少しずつ回復する
+  for(const tr of act)if(!tr.held&&!(tr.ev&&!tr.ev.done)&&tr.delay>0&&tr.dw<0&&(tr.s>G.s+2500||tr.s<G.s-TLEN-4000))tr.delay=Math.max(0,tr.delay-(!TOHOKU&&tr.s>G.s&&tr.S[tr.k+1]&&tr.S[tr.k+1].st===G.stopSt&&latAt(tr,G.stopSt)===myLat(G.stopSt)?.4:!TOHOKU&&tr.s<G.s?rec266(tr):.2)*dt);   // 遅れた列車は余裕時分で少しずつ回復する
   let best=null,bt=1e12;
   for(const tr of act){tr.v=tr.ps!=null&&dt>0?(tr.s-tr.ps)/dt:0;
     if(tr.s<G.s-1){   // 副本線で停車中に、本線を後ろから通過列車が来る → 出発できない
@@ -4084,7 +4101,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=265;
+const VER236=266;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -9319,7 +9336,7 @@ function ttsAnn(key){const [k,sk]=key.split(':'),st=ST.find(x=>x.key===sk);if(!s
  
 function annCut251(){const s=ANW.src,g=ANW.g;if(s&&g){const t=AC.currentTime;ANW.src=null;s.onended=null;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.35);s.stop(t+.4);}catch(e){}}annWStop();ANN.cur=-1;annMark();}
 function annRush251(nx){if(!ANN.queue.length||ANN.cur<0||ANN.preview>=0)return;const q=annSegs()[ANN.queue[0]];if(!q||q.t!=='arr:'+nx.key)return;if(rem265(nx)<q.b+2){annCut251();annPlay(ANN.queue.shift(),false);}}
-function annLead(nx){return nx.key==='shinagawa'&&UPD?6500:nx.key==='shinagawa'||nx.key==='ueno'?2600:nx.key==='shinyokohama'?5500:nx.key==='omiya'?7000:nx.key==='shinosaka'?9000:11000;}
+function annLead(nx){if(!TOHOKU)return nx.key==='shinagawa'&&!UPD?2600:SANYO?6500:5500; return nx.key==='shinagawa'&&UPD?6500:nx.key==='shinagawa'||nx.key==='ueno'?2600:nx.key==='shinyokohama'?5500:nx.key==='omiya'?7000:nx.key==='shinosaka'?9000:11000;}
 function annTrigger(key){if(!ANN.url)return;    if(ANN.played[key])return;ANN.played[key]=1;(ANN.tr||(ANN.tr={}))[key]=G.time;if(!TOHOKU&&!/^pass/.test(key)){ANN.queue.length=0;if(/^dep/.test(key)&&ANN.cur>=0&&ANN.preview<0)annCut251();}annSegs().forEach((sg,i)=>{if(sg.t===key)annPlay(i,false);});}
 function annUpdate(){ // 毎フレーム: 発車後(発車して30km/h超)・到着前(停止位置の手前)で流す
   if((TOHOKU&&!ANN.url)||G.mode!=='run')return;if(!TOHOKU)annWStep();if(ANN.el&&ANN.url&&(TOHOKU||ANN.el.getAttribute('src'))){ANN.el.volume=SAVE.mute?0:clamp(SAVE.vol*(TOHOKU?1.3:.65),0,1);if(ANN.cur>=0&&ANN.preview<0){if(G.paused&&!ANN.el.paused)ANN.el.pause();else if(!G.paused&&ANN.el.paused)ANN.el.play().catch(()=>{});}}
