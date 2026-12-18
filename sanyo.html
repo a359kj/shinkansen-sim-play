@@ -331,7 +331,7 @@ html.thru #title{display:none!important}html.thru #thruOv{display:grid;opacity:1
 </div>
 
 <div id="thruOv"><div><b>新大阪</b><span id="thruTx">乗務員交代中　このまま続きます</span></div></div>
-<script>try{if(sessionStorage.getItem('shinkansen.thru'))document.documentElement.classList.add('thru');}catch(e){}</script>
+<script>try{const j=sessionStorage.getItem('shinkansen.thru')||localStorage.getItem('shinkansen.thru'),r=j&&JSON.parse(j);if(r&&Date.now()-r.at<600000){document.documentElement.classList.add('thru');if(r.duty){document.querySelector('#thruOv b').textContent=r.nm;document.getElementById('thruTx').textContent='乗務員交代中　まもなく発車準備に入ります';}}}catch(e){}</script>
 <div id="title" class="ov on"><div class="sheet">
   <div class="led"><span id="ledName">のぞみ 9</span><span id="ledDest">博多</span></div>
   <div class="car">
@@ -1405,7 +1405,7 @@ function trafficInit(){
       S.push({st,s:st.stopPos,u,arr:prev?arr:q.dep,dep:q.dep});prev=S[S.length-1];}
     let cp=null;   // 併結: 福島で5分前後停まる やまびこ は つばさ(E8)、盛岡で3分以上停まる はやぶさ は こまち(E6)を前に連結して走り、その駅で切り離す
     if(TOHOKU)for(const q of v.stops){const key=ST[q.i].key;if(q.arr!=null&&q.dep!=null){if(key==='fukushima'&&v.type==='H'&&q.dep-q.arr>=240)cp={liv:'E8',i:q.i};if(key==='morioka'&&v.type==='N'&&q.dep-q.arr>=180)cp={liv:'E6',i:q.i};}}
-    TRF.list.push({svc:v,name:v.name,S,delay:0,k:0,s:null,ps:null,v:0,on:false,dw:-1,wh:false,stay:null,go:null,wp:null,cp});}
+    TRF.list.push({svc:v,name:v.name,S,delay:0,k:0,s:null,ps:null,v:0,on:false,dw:-1,wh:false,stay:null,go:null,wp:null,cp});if(!TOHOKU)ini268(TRF.list[TRF.list.length-1]);}if(!TOHOKU)T268.t=null;
   trafficPlan();
 }
 function trfU(a,b,x0){ // 区間 a→b を時間の割合 x0 だけ進んだときの位置(無停車時間曲線上)
@@ -1420,18 +1420,18 @@ function trfPos(tr,t){const S=tr.S,L=S[S.length-1];t-=tr.delay;
   const a=S[k],b=S[k+1];if(t>=b.arr){tr.dw=k+1;return b.s;}
   tr.dw=-1;let x0=(t-a.dep)/(b.arr-a.dep);const w=tr.wp;
   if(w&&w.k===k)x0=x0<w.xw?x0*w.xn/w.xw:w.xn+(x0-w.xw)*(1-w.xn)/(1-w.xw);     // 追い抜き駅を通過する時刻を合わせる
-  return t0inv(trfU(a,b,x0));}
+  return TOHOKU?t0inv(trfU(a,b,x0)):pos268(tr,k,x0);}
 /* 追い抜きの計画: 自列車より後に東京を出た列車が、自列車のどの停車駅で追い抜くかを時刻表から決め、
    その駅を自列車の発車の約2分前に通過するように走らせる(発車時には十分先へ行っている) */
 const bhd213=tr=>{const a=tr.S[0],o=FST213();if(a.s>o.stopPos+1)return planAt(a.s)<a.dep;if(a.s<o.stopPos-1){const q=trfAt212(tr,o.stopPos);return q==null||q>SV.dep;}return a.dep>SV.dep;};   /* v213: is it behind the own train? (up trains start at several stations) */
-function trafficPlan(){
+function trafficPlan(){if(!TOHOKU)return over268();
   const mine=SV.stops.map(q=>ST[q.i]),behind=TRF.list.filter(bhd213);
   for(const P of mine){if(P.arr==null||P.dep==null||!behind.length)continue;
     if(P.cfg.alt){for(let i=behind.length-1;i>=0;i--){const q=behind[i].S.find(z=>z.st===P);if(q&&q.dep!=null&&q.dep<P.dep)behind.splice(i,1);}continue;}   // もう1本のホーム線に着いて先に出る
     if(!P.cfg.sx)continue;
     const cand=[],uP=t0(P.stopPos);
     for(const tr of behind){let k=-1;for(let i=0;i<tr.S.length-1;i++)if(tr.S[i].s<P.stopPos-1&&tr.S[i+1].s>P.stopPos+1){k=i;break;}if(k<0)continue;
-      const a=tr.S[k],b=tr.S[k+1];let lo=0,hi=1;for(let i=0;i<28;i++){const m=(lo+hi)/2;if(trfU(a,b,m)<uP)lo=m;else hi=m;}
+      const a=tr.S[k],b=tr.S[k+1];let lo=0,hi=1;if(!TOHOKU)lo=hi=fr268(tr,k,P.stopPos);else for(let i=0;i<28;i++){const m=(lo+hi)/2;if(trfU(a,b,m)<uP)lo=m;else hi=m;}
       const xn=(lo+hi)/2,tn=a.dep+xn*(b.arr-a.dep);if(tn<=P.dep-40)cand.push({tr,k,a,b,xn,tn,tw:clamp(Math.min(tn,P.dep-120),P.arr+40,P.dep-40)});}
     cand.sort((x,y)=>x.tn-y.tn);
     for(let i=cand.length-2;i>=0;i--)cand[i].tw=Math.max(P.arr+40,Math.min(cand[i].tw,cand[i+1].tw-55));
@@ -1443,7 +1443,7 @@ function trafficPlan(){
  
 
 
-function trfAt212(tr,s){const S=tr.S;for(let k=0;k<S.length-1;k++){const a=S[k],b=S[k+1];if(s<a.s-1)return null;if(Math.abs(s-a.s)<=1)return a.dep;if(s<b.s-1){const u=t0(s);let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(trfU(a,b,m)<u)lo=m;else hi=m;}return a.dep+(lo+hi)/2*(b.arr-a.dep);}if(s<=b.s+1)return b.arr;}return null;}
+function trfAt212(tr,s){const S=tr.S;for(let k=0;k<S.length-1;k++){const a=S[k],b=S[k+1];if(s<a.s-1)return null;if(Math.abs(s-a.s)<=1)return a.dep;if(s<b.s-1){if(!TOHOKU)return a.dep+fr268(tr,k,s)*(b.arr-a.dep);const u=t0(s);let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(trfU(a,b,m)<u)lo=m;else hi=m;}return a.dep+(lo+hi)/2*(b.arr-a.dep);}if(s<=b.s+1)return b.arr;}return null;}
 function evList212(){const C=[];if(TOHOKU)return C;
   for(const tr of TRF.list)for(let k=0;k<tr.S.length-1;k++){const a=tr.S[k],b=tr.S[k+1],Q=b.st;
     if(b.s<G.s+6000||a.dep<G.time+20||Q.out||latAt(tr,Q)===myLat(Q))continue;
@@ -1475,38 +1475,24 @@ function trfOnMain(tr){ // 本線(自列車の進路)をふさいでいるか
   const S=tr.S;
   if(tr.dw>=0){const st=S[tr.dw].st;return latAt(tr,st)===myLat(st);}
   const a=S[tr.k],b=S[tr.k+1];
-  if(tr.s>b.s-215&&latAt(tr,b.st)!==myLat(b.st))return false;
+  if(!TOHOKU?offMain268(tr,b,myLat(b.st)):tr.s>b.s-215&&latAt(tr,b.st)!==myLat(b.st))return false;
   if(tr.s<a.s+15&&latAt(tr,a.st)!==myLat(a.st))return false;
   return true;}
 function tkLat(tr,nm){if(TOHOKU)return null;nm=nm||ST[0].name;const T=STRK[nm];if(!T)return null;const tk=T[(tr.name||'').replace(/号$/,'')];if(tk==null)return null;const p=(TRKNO[nm]||[]).find(p=>p[1]===tk);return p?p[0]:null;}   /* v158: Tokyo departure track lateral of a timetable train */
 function trfLat(tr,x){const S=tr.S;let q;if(tr.dw>=0)q=S[tr.dw];else{const a=S[tr.k],b=S[tr.k+1];q=(x-a.s<b.s-x)?a:b;}
   return latP(q.st,latAt(tr,q.st),x);}
- 
-
-function trfHold266(act,lG,pOff,stays,pst,t,dt){const A=.6,gs=G.stopSt,pIn=!pst&&gs&&offLat(gs)&&G.s>gs.stopPos-215;let C=null;/* pIn: we are clear of the line on our side track, a train waiting behind may set off */
-  for(const tr of act){const ah=tr.s>=G.s-1;if(ah&&!(tr.cs&&tr.dw<0)){tr.held=false;tr.cs=0;continue;}/* one that has just passed us goes on accelerating */
-    if(tr.dw>=0){const q=tr.S[tr.dw];tr.held=false;tr.cs=0;
-      if(q.dep!=null&&offLat(q.st)&&t-tr.delay>q.dep-12&&act.some(b=>b!==tr&&b.dw<0&&b.s<q.s+900&&b.s>q.s-9000&&b.s<G.s-1&&b.S[b.k+1].s>q.s+1&&b.S[b.k].s<q.s-1&&(tr.delay>5||b.delay>5)))tr.delay+=dt;
-      if(tr.delay>5)C={s:q.s-TLEN-1300,v:0,st:q.st,x:latAt(tr,q.st),p:C};continue;}
-    const nx=tr.S[tr.k+1],was=tr.cs;tr.held=false;tr.cs=0;let vb=1e9,far=1e12;const s0=tr.ps,u=tr.v||0;
-    const by=(l,v)=>{const r=l-(s0==null?tr.s:s0);vb=Math.min(vb,Math.sqrt(Math.max(0,v*v+2*A*r)));far=Math.min(far,r+1000);};
-    if(!ah&&!(pOff&&!stays(tr)&&!(nx.st===pst&&latAt(tr,pst)===myLat(pst)))&&!(pIn&&u<25&&!(nx.st===gs&&latAt(tr,gs)===myLat(gs)))&&!(nx.s<=G.s+1&&latAt(tr,nx.st)!==myLat(nx.st)))by(lG,G.v);
-    for(let c=ah?null:C;c;c=c.p){if(c.st){if(tr.s>c.st.stopPos-1||nx.s<c.st.stopPos-1||latAt(tr,c.st)!==c.x)continue;by(c.s,0);}else{if(!(nx.s<=c.a+1&&offLat(nx.st)&&latAt(tr,nx.st)===offLat(nx.st))&&(c.lt||c.s-(s0==null?tr.s:s0)>-300))by(c.s,c.v);break;}}
-    if(s0!=null&&dt>0){const ds=tr.s-s0;let vm=vb;if(was)vm=Math.min(vm,u+(u<30?.72:Math.max(.12,.72-.0122*(u-30)))*dt);if(far>0)vm=Math.max(vm,u-1.2*dt);
-      if(ds>vm*dt+1e-6){tr.delay+=dt*(1-vm*dt/ds);const s2=trfPos(tr,t);if(s2!=null)tr.s=s2;tr.held=tr.cs=1;}}
-    const b=tr.S[tr.k],on=!(tr.s>nx.s-215&&offLat(nx.st)&&latAt(tr,nx.st)===offLat(nx.st))&&!(tr.s<b.s+15&&offLat(b.st)&&latAt(tr,b.st)===offLat(b.st));
-    if(on&&!ah)C={a:tr.s,lt:tr.held||tr.delay>5,s:tr.s-TLEN-1300,v:s0!=null&&dt>0?Math.max(0,(tr.s-s0)/dt):u,p:null};}}
-/* v266: a late train behind makes up time without going over the line's top speed (it ran at up to 348 km/h) */
-function rec266(tr){const v0=(tr.v||0)/(1+(tr.rr||0));return tr.rr=v0>1?clamp(LINEMAX/3.6/v0-1,0,.2):0;}
+/* where a train has to stop behind the tail bt of the one ahead: the block boundary behind it (the same for our train and all others, v268) */
+function bnd268(bt){const SEC=R.atcSections;let lo=0,hi=SEC.length;while(lo<hi){const m=(lo+hi)>>1;if(SEC[m]<=bt)lo=m+1;else hi=m;}
+  let bnd=lo>0?SEC[lo-1]:bt;const qs=stationNear(bt-400,TOHOKU?1100:3000);if(qs){for(const c of [qs.stopPos+80,qs.stopPos+650])if(c<=bt&&c>bnd)bnd=c;}return bnd;}
 function trafficTick(dt){
-  const t=G.time,L=TRF.list,pst=G.atStation,SEC=R.atcSections;
+  const t=G.time,L=TRF.list,pst=G.atStation;
   const act=[];let gate=null;
-  evNote212();for(const tr of L){if(tr.ev)evTick212(tr,t);tr.ps=tr.s;const dw0=tr.dw;tr.s=trfPos(tr,t);if(!TOHOKU&&dw0<0&&tr.dw>0&&tr.delay>0){const q=tr.S[tr.dw];if(q.dep!=null)tr.delay=Math.min(tr.delay,Math.max(0,q.arr+tr.delay+50-q.dep));}   /* v211: a late train stops only 50 s (it kept its full stop and made the next train on the same track wait outside Nagoya) */tr.on=tr.s!=null;if(tr.on)act.push(tr);}
+  evNote212();if(!TOHOKU){pre268(t,dt);for(const tr of L)if(tr.on)act.push(tr);}else for(const tr of L){if(tr.ev)evTick212(tr,t);tr.ps=tr.s;const dw0=tr.dw;tr.s=trfPos(tr,t);if(!TOHOKU&&dw0<0&&tr.dw>0&&tr.delay>0){const q=tr.S[tr.dw];if(q.dep!=null)tr.delay=Math.min(tr.delay,Math.max(0,q.arr+tr.delay+50-q.dep));}   /* v211: a late train stops only 50 s (it kept its full stop and made the next train on the same track wait outside Nagoya) */tr.on=tr.s!=null;if(tr.on)act.push(tr);}
   // 副本線に停車中: 後ろから通過列車が近づいていれば先に通す。いなければ戸閉めの時点で自列車の進路が開く(以後、後続は手前で待つ)
   const sxSt=pst&&pst.cfg.sx?pst:null;
   // 追い抜きの順序: 次の停車駅に自列車より後に着く列車と、この駅の発車時刻の75秒前までに通過できない列車は、後ろで待つ(次の駅で追い抜く)
   const P=pst?nextStopAfter(pst.i):null;
-  const stays=tr=>{if(tr.ev&&tr.ev.kind==='B'&&tr.ev.Q===pst&&!tr.ev.done&&tr.s<G.s-1){tr.go=pst;tr.must=true;return false;}if(tr.stay===pst)return true;if(tr.go===pst){if(!tr.must&&sxSt&&pst.dep!=null&&(G.door!=='open'||!TOHOKU&&t>G.doorCloseAt-14)&&G.door!=='opening'&&tr.s<G.s-TLEN-1500&&t+(G.s-tr.s)/Math.max(tr.v,30)>Math.max(pst.dep,G.depTime||0)+10){tr.go=null;tr.stay=pst;return true;}return false;}   /* v77: it fell behind (held earlier): let it wait instead of keeping the kodama */const X=tr.S[tr.k+1];if(!!P&&X.st===P&&X.arr+tr.delay>P.arr)return true;
+  const stays=tr=>{if(tr.ev&&tr.ev.kind==='B'&&tr.ev.Q===pst&&!tr.ev.done&&tr.s<G.s-1){tr.go=pst;tr.must=true;return false;}if(tr.stay===pst)return true;const pl=!TOHOKU&&!!pst&&!!tr.wp&&tr.wp.P===pst;if(pl&&tr.go!==pst&&tr.s<G.s-1&&tr.dw<0){tr.go=pst;tr.must=false;}if(tr.go===pst){if(!tr.must&&sxSt&&pst.dep!=null&&(G.door!=='open'||!TOHOKU&&t>G.doorCloseAt-14)&&G.door!=='opening'&&tr.s<G.s-TLEN-1500&&t+(G.s-tr.s)/Math.max(tr.v,30)>Math.max(pst.dep,G.depTime||0)+(pl?90:10)){tr.go=null;tr.stay=pst;return true;}return false;}   /* v77: it fell behind (held earlier): let it wait instead of keeping the kodama */const X=tr.S[tr.k+1];if(!!P&&X.st===P&&X.arr+tr.delay>P.arr)return true;
     if(sxSt&&pst.dep!=null&&tr.s<G.s-1&&tr.dw<0&&X.st!==pst&&G.s-tr.s<16000){
       // この先、次に追い抜ける駅(Q)より手前で停まる列車で、時刻表ではそこへ自列車より先に着く列車は、必ずここで先に通す
       let Q=null;for(let k=pst.i+1;k<ST.length;k++)if(ST[k].stop&&ST[k].cfg.sx){Q=ST[k];break;}
@@ -1520,25 +1506,24 @@ function trafficTick(dt){
   else G.route=false;
   const pOff=!!(pst&&G.v===0&&offLat(pst)&&!G.route);
   // 自列車が通過する駅では、通り過ぎるまで待避列車は発車しない
-  for(const tr of act){if(tr.dw<0)continue;const q=tr.S[tr.dw];if(q.dep==null||!offLat(q.st))continue;
+  if(TOHOKU)for(const tr of act){if(tr.dw<0)continue;const q=tr.S[tr.dw];if(q.dep==null||!offLat(q.st))continue;
     if(t-tr.delay>q.dep-12&&G.stopSt!==q.st&&pst!==q.st&&G.s>q.s-9000&&G.s<q.s+900){tr.delay+=dt;}}
   // 後続列車は、自列車が本線にいるあいだは追い越せない
   act.sort((a,b)=>b.s-a.s);
   let lim=G.s-TLEN-1300;
-  if(!TOHOKU)trfHold266(act,lim,pOff,stays,pst,t,dt);else for(const tr of act){if(tr.s>=G.s-1)continue;
+  if(!TOHOKU)step268(act,t,dt,stays);else for(const tr of act){if(tr.s>=G.s-1)continue;
     const nx=tr.S[tr.k+1];
     tr.held=false;
     if(tr.s>lim&&tr.dw<0&&!(pOff&&!stays(tr)&&!(nx.st===pst&&latAt(tr,pst)===myLat(pst)))&&!(nx.s<=G.s+1&&latAt(tr,nx.st)!==myLat(nx.st))){tr.held=true;tr.delay+=dt;const s2=trfPos(tr,t);tr.s=s2!=null?s2:tr.s;lim=Math.min(lim,tr.s-TLEN-1300);}}
-  for(const tr of act)if(!tr.held&&!(tr.ev&&!tr.ev.done)&&tr.delay>0&&tr.dw<0&&(tr.s>G.s+2500||tr.s<G.s-TLEN-4000))tr.delay=Math.max(0,tr.delay-(!TOHOKU&&tr.s>G.s&&tr.S[tr.k+1]&&tr.S[tr.k+1].st===G.stopSt&&latAt(tr,G.stopSt)===myLat(G.stopSt)?.4:!TOHOKU&&tr.s<G.s?rec266(tr):.2)*dt);   // 遅れた列車は余裕時分で少しずつ回復する
+  if(TOHOKU)for(const tr of act)if(!tr.held&&!(tr.ev&&!tr.ev.done)&&tr.delay>0&&tr.dw<0&&(tr.s>G.s+2500||tr.s<G.s-TLEN-4000))tr.delay=Math.max(0,tr.delay-.2*dt);   // 遅れた列車は余裕時分で少しずつ回復する
   let best=null,bt=1e12;
-  for(const tr of act){tr.v=tr.ps!=null&&dt>0?(tr.s-tr.ps)/dt:0;
+  for(const tr of act){if(TOHOKU)tr.v=tr.ps!=null&&dt>0?(tr.s-tr.ps)/dt:0;
     if(tr.s<G.s-1){   // 副本線で停車中に、本線を後ろから通過列車が来る → 出発できない
       if(tr===gate&&!G.route){best=tr;bt=G.s-1;}
       continue;}
     if(!trfOnMain(tr))continue;
     const tail=tr.s-TLEN;if(tail<bt){bt=tail;best=tr;}}
-  if(best){let lo=0,hi=SEC.length;while(lo<hi){const m=(lo+hi)>>1;if(SEC[m]<=bt)lo=m+1;else hi=m;}
-    let bnd=lo>0?SEC[lo-1]:bt;const qs=stationNear(bt-400,TOHOKU?1100:3000);   /* v211: was 1100 for both: the short sections of a station vanished once the train ahead was 1.5 km off, and the ATC braked a train leaving right behind it */if(qs){for(const c of [qs.stopPos+80,qs.stopPos+650])if(c<=bt&&c>bnd)bnd=c;}   // 駅の出口は閉そくが短い
+  if(best){const bnd=bnd268(bt);
     const a0=best.S[best.k],ex=best.dw<0&&best.s>=G.s-1&&latAt(best,a0.st)!==myLat(a0.st)&&best.s<a0.s+1500;   // 隣のホーム線から発車した列車: 合流するのはホームの先なので、駅の出口までは進める
     TRF.block={tr:best,d:(ex?Math.max(bnd,a0.s+60):Math.min(bnd,bt))-50-G.s,gap:bt-G.s};
     if(sxSt&&bt<G.s+3000)TRF.block.d=-1;}   // 通過列車が3km先へ進むまで、副本線の出発信号は開かない
@@ -1711,7 +1696,7 @@ function arrive(st,err){
   const res={ato:G.ato>0,evl,redo,jerk,jerkD:G.jkD||0,noConfirm:G.noConfirm,key:st.key,name:st.name,err,over,delay:d,n,stopDecel:G.stopDecel,atcCount:G.atcCount,pos,tim,smo,atc,total:pos+tim+smo+atc};
   G.results.push(res);(G.record[st.key]=G.record[st.key]||{}).arr=d;
   G.atStation=st;G.door='opening';G.doorT=G.time+1.5;FX.doorChime++;FX.card=res;G.cruise=false;if(G.ato)G.ato=2;FX.gateMel=gk231(st);G.gt252=FX.gateMel?1:0;G.ponT=G.time+(FX.gateMel?go252(st):0)+6.1;   // 可動柵のある駅は「乙女の祈り」
-  if(st.dep==null){G.depTime=0;const th=thruTo();G.finalAt=G.time+(th?14:6);if(th)FX.toast='この列車は'+th+'へ直通します。乗務員交代のあと、そのまま続きを運転します';}
+  if(st.dep==null){G.depTime=0;const th=thruTo();G.finalAt=G.time+(th?10:6);if(th)FX.toast='この列車は'+th+'へ直通します。続けるか、乗務員を交代するかを選べます';}
    
   else{G.boardN=TOHOKU?0:paxAt(st.name);const g5=G.gt252;G.boardT0=G.time+(g5?go252(st)-1:1.5);G.doorCloseAt=Math.max(G.time+(TOHOKU?10:(g5?go252(st)+2.4:3.9)+D263),st.dep-(g5?16:10),boardDone());G.depTime=Math.max(st.dep,G.doorCloseAt+(g5?12:6));}
 }
@@ -1820,6 +1805,171 @@ function atoShow220(){const A=G.atc,vk=G.v*3.6;if(TOHOKU||G.ato!==1||G.atStation
   if(ATO.sh){if(A.sig30?vk<=30.5:!fall||vk<=tg+.5)ATO.sh=false;}
   else if(fall&&ATO.bk>.25&&vk>tg+3&&vk>A.pat-7&&!(ATO.sm&&A.sig30))ATO.sh=true;
   return ATO.sh;}
+
+ 
+
+
+
+
+const T268={C:new Map(),leg:new Map(),g:{},t:null,s:0,K:0,TG:0,X:null,bt:0,up:null};
+const rs268=vk=>{const m=vk/3.6;return (0.074+0.0098*m+12.4575*m*m*1e-4)*0.0353;};   /* = resist() of the N700 */
+const fd268=(F,v)=>{v=v<0?0:v>340?340:v;const i=v|0;return F[i]+(F[i+1]-F[i])*(v-i);};
+const fi268=(F,d)=>{if(d<=0)return 0;if(d>=F[340])return 340;let lo=0,hi=340;while(hi-lo>1){const m=(lo+hi)>>1;if(F[m]<=d)lo=m;else hi=m;}return lo+(d-F[lo])/(F[hi]-F[lo]);};
+/* one class per type of train and direction ('N' 'V' 'W' 'E', 'u' + type = oncoming, x = -s): line limits and the ATC pattern towards them every 20 m, the same numbers as limitAt / patV give */
+function cls268(key){let c=T268.C.get(key);if(c)return c;
+  const rev=key[0]==='u',y=rev?key.slice(1):key,f=y==='N'?bPat:(v=>v>230?1.2:v>160?1.45:v>110?1.85:2.1),F=new Float64Array(342);for(let v=1;v<342;v++)F[v]=F[v-1]+((v-.5)/3.6)*(1/3.6)/(f(v-.5)/3.6);
+  const mx=y==='V'||y==='E'?285:y==='W'&&!SANYO?270:LINEMAX,h=20,n=Math.ceil(R.end/h)+2,x0=rev?-R.end:0,L=new Float32Array(n).fill(mx),P=new Float32Array(n).fill(999),Q=new Float32Array(n).fill(mx);
+  const gk=rev?'u':'d',GR=T268.g[gk]||(T268.g[gk]=Float32Array.from({length:n},(_,i)=>{const x=x0+i*h;return gradeAt(rev?-x:x)*(rev?-1:1);}));
+  for(const z of Z0){const a=rev?-z.end:z.start,b=rev?-(z.start-TLEN-5):z.releaseAt;for(let i=Math.max(0,Math.ceil((a-x0)/h));i<n&&x0+i*h<b;i++)if(z.limit<L[i])L[i]=z.limit;}
+  for(let i=0;i<n;i++){P[i]=L[i];Q[i]=L[i];}
+  for(const z of Z0){const a=rev?-z.end:z.start,fl=fd268(F,z.limit);for(let i=Math.min(n-1,Math.ceil((a-x0)/h)-1);i>=0;i--){const p=fi268(F,fl+a-x0-i*h);if(p>=mx)break;if(p<P[i]){P[i]=p;Q[i]=z.limit;}}}
+  const ix=x=>{const i=((x-x0)/h)|0;return i<0?0:i>n-1?n-1:i;},[T,B]=y==='V'||y==='W'?[V8T,V8B]:y==='E'?[E8T,E8B]:[tracTok,brTok];
+  c={key,F,f,mx,T,B,f30:fd268(F,30),f70:fd268(F,ENTRY),l:x=>L[ix(x)],q:x=>Q[ix(x)],g:x=>GR[ix(x)],p:x=>{const q=(x-x0)/h;if(q<=0)return P[0];if(q>=n-1)return P[n-1];const i=q|0;return P[i]+(P[i+1]-P[i])*(q-i);}};
+  T268.C.set(key,c);return c;}
+const ty268=y=>y==='V'||y==='W'||y==='E'?y:'N';
+const lim268=(m,x)=>{const l=m.C.l(x);return x<m.sx&&l>ENTRY?ENTRY:l;};
+/* the ATC pattern at x; T268.K = what makes it (0 line, 1 stop, 2 train ahead), T268.TG = the speed it leads to */
+function pat268(m,x){const C=m.C;let p=Math.min(C.l(x),C.p(x)),k=0,g=-1;if(x<m.sx&&p>ENTRY)p=ENTRY;
+  const d=m.D-x;if(d<9500){const e=d-D30,f=d-900;let q=e>0?fi268(C.F,C.f30+e):30,w=f>0?fi268(C.F,C.f70+f):e>0?ENTRY:999,h=30;if(w<q){q=w;h=ENTRY;}if(q<p){p=q;k=1;g=h;}}
+  const r=m.b-x;if(r<14000){const q=r<=0?0:fi268(C.F,r);if(q<p){p=q;k=2;g=0;}}
+  T268.K=k;T268.TG=g;return p;}
+const mot268=(C,s,v,D,sx)=>({C,s,v,D,b:1e12,sx:sx==null?-1e12:sx,t:0,dt:0,eT:0,eB:0,bD:0,ac:0,ab:0,c:0,rd:0,ff:0,pp:null,sm:false,on:0,oP:0,oR:0,et:-9,eV:0,eR:999,pas:0,ni:0,qt:[],qb:[]});
+const lg268=(q,x,dl,t)=>{if(q.length&&q[q.length-1][0]>t)q.length=0;if(!q.length||q[q.length-1][1]!==x)q.push([t,x]);const cut=t-dl;let v=q[0][1];for(let i=0;i<q.length&&q[i][0]<=cut;i++)v=q[i][1];while(q.length>2&&q[1][0]<=cut)q.shift();return v;};   /* = lagged() */
+/* one step of a train: ATC, driver (the rules of atoDrive), then the forces as in tick() */
+function stp268(m,dt){
+  const C=m.C,v=m.v,vk=v*3.6,x=m.s,d=m.D-x,lim=lim268(m,x),pat=pat268(m,x),kd=T268.K,tg=T268.TG,gr=GRADK*C.g(x),rs=v>0?rs268(vk):0;m.t+=dt;
+  /* ATC brake */
+  if(!m.ab){if(vk>pat+.5||kd===2&&pat<1)m.ab=1;}
+  else if(kd===2){if(pat>=1&&vk<=pat-8)m.ab=0;}
+  else if(pat<lim-.5){if(vk<=(kd===1?tg===30?30:tg-1:C.q(x)-1))m.ab=0;}
+  else if(vk<lim-3)m.ab=0;
+  let tr=0,bk=0;
+  if(v<.05&&pat<3){m.c=0;m.rd=0;m.ff=0;m.pp=null;m.sm=false;bk=C.B(5,0);}
+  else{
+    const mg0=clamp(1.6+pat*.011,1.6,4.5),mg=lim<110?mg0:lerp(.4,mg0,clamp((lim-Math.min(pat,pat268(m,x+v*8)))/10,0,1)),tgt=Math.min(pat,pat268(m,x+v*1.7)+.3)-mg;
+    {const e=Math.max(0,m.eV),H=m.pas?Math.max(m.eR,25):m.eR;if(e<=0||m.oP&&!(m.eR<m.oR+5))m.on=0;m.oP=m.pas;m.oR=m.eR;if(e>H*(m.pas?ATOKF:.03))m.on=1;
+      const w=lim<100||!m.on?0:Math.min(lim*.4,lim*1.05*e/(H+1.05*e+.01));m.rd+=clamp(w-m.rd,-2*dt,2*dt);}
+    const keep=lim-mg-m.rd;
+    {let r=0;if(m.pp!=null&&dt>0&&pat<lim-.01){r=(pat-m.pp)/dt;if(r<-6||r>0)r=m.ff;}m.pp=pat;m.ff+=(r-m.ff)*Math.min(1,dt/.4);}
+    let a=Math.min(m.ff*clamp(1-(tgt-vk)/6,0,1)+.38*(tgt-vk),Math.max(-.8,.38*(keep-vk))),up=.8,dn=vk>tgt+2.5?2.2:.9;a=clamp(a,-2.6,2.6);if(a>0&&vk>15)a=Math.min(a,Math.max(0,(pat268(m,x+v*9)-mg-vk)/4));
+    if(d<500&&d>-1){const b=.36,b1=.22,v1=1.3,d1=v1*v1/(2*b1),dv=q=>q<=0?0:q<d1?Math.sqrt(2*b1*q):Math.sqrt(v1*v1+2*b*(q-d1)),need=v>v1?(v*v-v1*v1)/(2*Math.max(d-d1,.3)):v*v/(2*Math.max(d,.03)),e=vk-dv(d)*3.6;
+      if(!m.sm&&v>dv(d-v*.75))m.sm=true;
+      if(m.sm){const aP=vk>20?a:9;
+        if(d<.04||(v<.02&&Math.abs(d)<.3))a=-1.2;else if(v<.32&&d<.4)a=Math.min(m.c,-.5);else if(e<-3.5||(v<.25&&d>.4))a=clamp((Math.max(dv(d)*3.6*.8,1.2)-vk)*.5,-.4,.8);else a=-clamp(need*3.6+.12*e,.15,3);
+        a=Math.min(a,aP);up=1.1;dn=need>.6||vk>tgt+1?2.2:1.1;}}
+    if(m.ab)a=Math.min(a,0);
+    m.c+=clamp(a-m.c,-dn*dt,up*dt);
+    let f=m.c+rs+gr;if(v<.05&&m.c>0)f=Math.max(f,.3);
+    if(!m.sm&&f<0&&(keep<tgt-1&&vk<tgt-.5&&vk<keep+7||f>-.1&&vk<Math.min(tgt,keep)+Math.min(1.5,mg*.6)))f=0;
+    if(f>=.012)tr=Math.min(f,C.T(PMAX,vk));else if(f<=-.012)bk=Math.min(-f,C.B(7,vk));}
+  if(m.ab)tr=0;
+  m.bD=rl(m.bD,lg268(m.qb,bk,.1,m.t),110,125,dt);bk=m.bD;
+  {const want=m.ab?(pat<lim-.5?clamp(C.f(vk)+(vk-pat+1.5)*.9,0,2.7):clamp(1.2+(vk-lim)*.5,.8,2.7)):0;m.ac+=clamp(want-m.ac,-2.2*dt,(vk>pat+1.5?4:1.6)*dt);if(m.ac<.01&&!m.ab)m.ac=0;if(m.ac>0)bk=Math.max(bk,m.ac);}
+  m.eT=rl(m.eT,lg268(m.qt,tr,.8,m.t),70,110,dt);m.eB+=(bk-m.eB)*Math.min(1,dt/.35);
+  let a=m.eT-m.eB-rs-gr;if(v<=0&&a<=0)a=0;m.v=Math.max(0,v+a/3.6*dt);m.a=a;m.s+=(v+m.v)/2*dt;}
+/* run from stop to stop as fast as the limits allow (same tables, patterns and margins): place, time, speed, time without braking. Gives the timetable curve between two stops and the time still needed */
+function leg268(C,s0,D,sx){const k=C.key+s0+','+D+','+sx;let L=T268.leg.get(k);if(L)return L;
+  const m={C,D,b:1e12,sx},X=[s0],T=[0],V=[0],Q=[0];let x=s0,v=0,t=1.6,c=1.6;
+  while(x<D-.02&&X.length<9000){const r=D-x,h=Math.min(r,r>1500?v<12?5:v<40?25:100:r>200?20:r>10?4:.5),y=x+h/2,p=pat268(m,y),l=lim268(m,y),mg=l>=110&&p>=l-.5?.4:clamp(1.6+p*.011,1.6,4.5),u=Math.max(D-x-h,0),q=Math.min((p-mg)/3.6,u<3.84?Math.sqrt(2*.22*u):Math.sqrt(1.69+.72*(u-3.84))),w=Math.max(.12,Math.min(q,Math.sqrt(v*v+2*h*Math.max(.02,(C.T(PMAX,v*3.6)-rs268(v*3.6)-GRADK*C.g(y))/3.6))));
+    const dt=2*h/(v+w);t+=dt;if(p>=l-1&&r>1500)c+=dt;v=w;x+=h;X.push(x);T.push(t);V.push(v);Q.push(c);}
+  L={X:Float64Array.from(X),T:Float64Array.from(T),V:Float64Array.from(V),Q:Float64Array.from(Q),tm:t,n:X.length};T268.leg.set(k,L);return L;}
+function ip268(A,B,n,a){if(a<=A[0])return B[0];if(a>=A[n-1])return B[n-1];let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(A[m]<=a)lo=m;else hi=m;}return B[lo]+(B[hi]-B[lo])*(a-A[lo])/Math.max(A[hi]-A[lo],1e-9);}
+const sxe268=q=>{if(!q.x)return -1e12;const c=q.st.cfg;return (Math.abs(q.x)>=4&&c.up===4.2?q.st.km*1000+XO1:q.s+215)+TLEN+5;};   /* as in applyService */
+const lgt268=(tr,k)=>tr.L[k]||(tr.L[k]=leg268(tr.C,tr.S[k].s,tr.S[k+1].s,sxe268(tr.S[k])));
+const fr268=(tr,k,s)=>{const L=lgt268(tr,k);return ip268(L.X,L.T,L.n,s)/L.tm;},pos268=(tr,k,x)=>{const L=lgt268(tr,k);return ip268(L.T,L.X,L.n,x*L.tm);};
+/* timetable time at the place s on the way k -> k+1 (with the time set for overtaking, tr.wp) */
+function plan268(tr,k,s,nat){const a=tr.S[k],b=tr.S[k+1],w=tr.wp;let x=fr268(tr,k,s);if(!nat&&w&&w.k===k)x=x<w.xn?x*w.xw/w.xn:w.xw+(x-w.xn)*(1-w.xw)/(1-w.xn);return a.dep+x*(b.arr-a.dep);}
+function pass268(tr,s,nat){const S=tr.S;for(let k=Math.max(0,tr.k);k<S.length-1;k++)if(s>S[k].s+1&&s<S[k+1].s-1)return plan268(tr,k,s,nat);return null;}
+const at268=(tr,s)=>{for(let j=Math.max(0,tr.k);j<tr.S.length;j++)if(tr.S[j].s===s)return tr.S[j].arr;return pass268(tr,s,true);};
+/* delay events (evTick212): how late the train is meant to be there */
+function ev268(tr,k,s){const e=tr.ev;if(!e||e.done)return 0;if(e.kind==='B')return e.D;return k!==e.k?0:s==null?e.D0:e.D0+(e.D-e.D0)*fr268(tr,k,s);}
+/* class, tracks and arrival times of a train of the timetable. Times of arrival that the timetable does not give follow from what the train can really run, as for the own train */
+function ini268(tr){tr.C=cls268(ty268(n7Ty(tr)));tr.L=[];tr.m=null;tr.ta=tr.td=tr.ea=null;tr.fin=false;const S=tr.S;for(const q of S)q.x=latAt(tr,q.st);
+  for(let i=1;i<S.length;i++){const q=S[i],p=S[i-1],r=tr.svc.stops[i],tm=lgt268(tr,i-1).tm;q.arr=r.arr!=null?Math.min(r.arr+59,Math.max(r.arr,p.dep+tm*1.02)):Math.max(p.dep+tm*1.01,Math.min(q.dep-50,p.dep+tm*1.05+8));}}
+/* the way of a train at a station: its track there, 0 where it only passes */
+const lane268=(tr,st)=>{const S=tr.S;for(let j=Math.max(0,tr.k);j<S.length;j++)if(S[j].st===st)return S[j].x;return 0;},stops268=(tr,st)=>{const S=tr.S;for(let j=Math.max(0,tr.k);j<S.length;j++)if(S[j].st===st)return true;return false;};
+ 
+const PTS268=new Map();
+function pts268(st,lx,ly){const k=st.key+lx+','+ly;let p=PTS268.get(k);if(p==null){p=1e12;for(let s=st.km*1000-XO1;s<st.km*1000;s+=5)if(Math.abs(latP(st,lx,s)-latP(st,ly,s))>=3.4){p=s;break;}PTS268.set(k,p);}return p;}
+function open268(o,s,v,st,lx,ly){const k=st.key+lx+','+ly,t=G.time,M=o.po||(o.po={}),d=s-TLEN-pts268(st,lx,ly);if(d<0){delete M[k];return false;}if(M[k]==null||M[k]>t)M[k]=t-d/Math.max(v,1);return t-M[k]>=6;}
+const offMain268=(tr,b,ly)=>b.x!==ly&&tr.s>b.s-600&&open268(tr,tr.s,tr.v,b.st,b.x,ly);
+/* where the way ahead of a train standing / running at s ends: 50 m before the block boundary behind the nearest train that is on its way (the rule of TRF.block). E = all trains incl. the own one, the foremost first */
+function ahead268(tr,s,E,stays){T268.X=null;T268.bt=1e12;
+  for(let j=E.length-1;j>=0;j--){const X=E[j];if(X===tr||X.s<s-.5)continue;let st=null,lx=0,a0=null,ax=0;
+    if(X.own){const b=X.in;if(b&&X.s>b.stopPos-600&&(stops268(tr,b)||tr.wp&&tr.wp.P===b)){const ly=lane268(tr,b);if(ly!==myLat(b)&&open268(T268,X.s,X.v,b,myLat(b),ly))continue;}st=X.st;lx=X.lat;a0=X.a0;ax=X.ax;}else if(X.dw>=0){const q=X.S[X.dw];st=q.st;lx=q.x;}else{const a=X.S[X.k],b=X.S[X.k+1];if(offMain268(X,b,lane268(tr,b.st)))continue;if(X.s<a.s+1500){a0=a.st;ax=a.x;}}
+    if(st&&lane268(tr,st)!==lx&&!(X.own&&!stops268(tr,st)&&(G.route||stays(tr))))continue;
+    const bt=X.s-TLEN,bnd=bnd268(bt),ex=a0&&!st&&s<=a0.stopPos+1&&lane268(tr,a0)!==ax;T268.X=X;T268.bt=bt;return (ex?Math.max(bnd,a0.stopPos+60):Math.min(bnd,bt))-50;}
+  return 1e12;}
+/* may the train at the stop q leave? 0 = yes, else about how many seconds it has to wait. As for the own train: the block ahead free, a train that passes 3 km on (stations with side tracks), and what overtakes here by the timetable goes first */
+function wait268(tr,q,t,E,stays){const s=q.s,st=q.st,b=ahead268(tr,s,E,stays),X=T268.X,sx=!!st.cfg.sx;let w0=0;
+  if(X){const gap=T268.bt-s;if(b-s<150||sx&&gap<3000){const v=X.v||0;w0=v>20?clamp(((sx?3000:1200)-gap)/v,1,60):15;}}
+  if(!q.x)return w0;const N=tr.dw>=0?tr.S[tr.dw+1]:tr.S[1];   /* a train behind that would lose more time behind us as far as our next stop than we lose by waiting goes first */
+  for(const X of E){if(X===tr||X.s>=s-1)continue;const d=s-X.s;
+    if(X.own){if(!st.stop&&!st.out&&d<9000)return Math.max(w0,clamp((d+900)/Math.max(X.v,15),5,60));continue;}
+    if(d>45000||stops268(X,st)||X.S[X.S.length-1].s<s)continue;const p=pass268(X,s);if(p==null)continue;const w=p+Math.max(0,X.delay)+45-t;
+    const xn=N?at268(X,N.s):null;if(p<q.dep||xn!=null&&N.arr+80+Math.max(0,t-q.dep)-xn-Math.max(0,X.delay)>w){if(w<420&&!(X.v<10&&t>tr.t0+120))return Math.max(w0,clamp(w,2,60));}else if(X.dw<0&&X.v>30&&(d<6000||d<9000&&t>q.dep+20))return Math.max(w0,clamp((d+TLEN+3000)/X.v,2,60));}
+  if(G.atStation===st&&(G.door==='closing'||G.door==='closed')&&t<G.depTime+60)return Math.max(w0,5);   /* the way out is set for us */
+  return w0;}
+/* seconds too early at the next station (also where it only passes) and the time still needed, every second, as atoEarly */
+function tim268(tr,m,t){const k=tr.k,b=tr.S[k+1],L=lgt268(tr,k),at=x=>ip268(L.X,L.T,L.n,x),cr=x=>ip268(L.X,L.Q,L.n,x),vL=ip268(L.X,L.V,L.n,m.s);let ls=0;
+  if(vL>m.v+.5&&vL>8){const u=(vL+m.v)*1.8,a=Math.max(.05,(m.C.T(PMAX,u)-rs268(u))/3.6);ls=(vL-m.v)*(vL-m.v)/(2*a*vL);}
+  const T0=at(m.s),end=b.arr+ev268(tr,k,b.s),rD=L.tm-T0+ls;while(m.ni<ST.length&&ST[m.ni].stopPos<=m.s+60)m.ni++;
+  const N=ST[m.ni];if(N&&N.stopPos<m.D-60){const p=N.stopPos,r=at(p)-T0+ls,tn=Math.min(plan268(tr,k,p)+ev268(tr,k,p),end-(L.tm-at(p)));m.pas=1;m.eR=r;m.eV=tn-t-r-1;}
+  else{m.pas=0;m.eR=cr(b.s)-cr(m.s)+ls;m.eV=end-t-rD;}
+  tr.ea=Math.max(end,t+rD)-b.arr;}
+function go268(tr,k){const a=tr.S[k],b=tr.S[k+1];tr.k=k;tr.dw=-1;tr.ta=tr.td=null;tr.m=mot268(tr.C,a.s,0,b.s,sxe268(a));tr.m.bD=tr.m.eB=tr.C.B(5,0);tr.m.t=G.time;}
+/* where do the trains behind overtake us? For every stop of ours with a side track: the time at which the train can pass there (as fast as it can from its last stop .. late enough to be on time at its next one), from 90 s after we stand until 40 s before we leave.
+   Best = the smallest delay for both; staying behind us all the way counts with the delay it would have at its stops. (until v267: the first station that fitted by a straight time curve, whatever the train could really run) */
+function over268(){const own=SV.stops.map(q=>ST[q.i]),last=own[own.length-1],at=new Map();
+  for(const tr of TRF.list.filter(bhd213)){let best=null,stuck=0;
+    for(let k=0;k<tr.S.length-1&&tr.S[k].s<last.stopPos;k++){const a=tr.S[k],b=tr.S[k+1],L=lgt268(tr,k),tb=b.arr-a.dep;
+      for(const P of own){if(P.arr==null||P.dep==null||!P.cfg.sx||P.cfg.alt||P.stopPos<=a.s+1||P.stopPos>=b.s-1)continue;
+        const T=ip268(L.X,L.T,L.n,P.stopPos),lo=Math.max(a.dep+T,P.arr+75),l=b.arr-(L.tm-T),tn=a.dep+T/L.tm*tb,tw=Math.max(lo,Math.min(tn,P.dep-40,l)),dO=Math.max(0,tw+40-P.dep),c=Math.max(stuck,tw-l)+2*dO+.05*Math.abs(tw-tn);
+        if(dO<=90&&(!best||c<best.c))best={c,P,tw,lo,tn,tr,k,a,tb,xn:T/L.tm};}
+      const o=own.find(q=>q.stopPos===b.s);if(b.s<=last.stopPos+1)stuck=Math.max(stuck,(o&&o.arr!=null?o.arr:planAt(b.s))+90-b.arr);
+      if(o&&o.cfg.alt&&b.dep!=null&&o.dep!=null&&b.dep<o.dep&&(!best||stuck<best.c))best={c:stuck};}   /* stands at the other side of the platform there and leaves first */
+    if(best&&best.P&&best.c<stuck){const A=at.get(best.P);if(A)A.push(best);else at.set(best.P,[best]);}}
+  for(const [P,A] of at){A.sort((x,y)=>x.tn-y.tn);for(let i=A.length-2;i>=0;i--)A[i].tw=Math.max(A[i].lo,Math.min(A[i].tw,A[i+1].tw-60));
+    for(let i=0;i<A.length;i++){const q=A[i];if(i)q.tw=Math.max(q.tw,A[i-1].tw+60);if(q.tw+40>P.dep+90){q.tw=A[i-1].tw;continue;}q.tr.wp={k:q.k,xn:q.xn,xw:clamp((q.tw-q.a.dep)/q.tb,.02,.98),P};}}}
+/* put every train on its place of the timetable (start of a run, jump): then no train on top of another, and none faster than its pattern */
+function place268(t){const L=TRF.list,E=[];T268.t=t;T268.po=null;
+  for(const tr of L){const dl=tr.delay||0;tr.fin=false;tr.m=tr.po=null;tr.ta=tr.td=null;const k0=tr.k,p=trfPos(tr,t);tr.on=p!=null;tr.s=p;tr.v=0;
+    if(p==null){const Z=tr.S[tr.S.length-1];tr.fin=t-dl>=Z.arr+150;if(tr.fin){tr.ta=Z.arr+dl;}continue;}
+    if(tr.dw>=0){const q=tr.S[tr.dw];tr.ta=q.arr+dl;tr.td=tr.t0=q.dep==null?null:Math.max(q.dep+dl,t+2);E.push(tr);continue;}
+    const k=tr.k,a=tr.S[k],b=tr.S[k+1],f=u=>{let x=clamp((u-dl-a.dep)/(b.arr-a.dep),0,1);const w=tr.wp;if(w&&w.k===k)x=x<w.xw?x*w.xn/w.xw:w.xn+(x-w.xw)*(1-w.xn)/(1-w.xw);return pos268(tr,k,x);},v=(f(t+.5)-f(t-.5));
+    const m=tr.m=mot268(tr.C,p,v,b.s,sxe268(a));m.t=t;m.v=Math.min(v,Math.max(0,pat268(m,p)-2)/3.6);tr.v=m.v;const n=rs268(m.v*3.6)+GRADK*m.C.g(p);m.eT=Math.max(0,n);m.eB=m.bD=Math.max(0,-n);E.push(tr);}
+  E.push(own268());E.sort((a,b)=>b.s-a.s);
+  for(const tr of E){if(tr.own||tr.dw>=0)continue;const m=tr.m,b=ahead268(tr,m.s,E,()=>false),r=b-m.s;if(r>12000)continue;if(r<3){const a=tr.S[tr.k];m.s=b-3;m.v=0;m.eT=0;m.eB=m.bD=m.C.B(5,0);
+      if(m.s<=a.s){m.s=a.s;tr.m=null;if(tr.k>0){tr.dw=tr.k;tr.k--;tr.ta=t-60;tr.td=tr.t0=t+5;}else{tr.on=false;tr.delay=Math.max(tr.delay||0,t-a.dep+2);}}}
+    else m.v=Math.min(m.v,fi268(m.C.F,r)*.98/3.6);tr.s=tr.on?m.s:null;tr.v=m.v;}}
+const own268=()=>{const st=G.atStation;let a0=null;if(!st)for(const q of ST)if(q.stop&&q.stopPos<=G.s&&q.stopPos>G.s-1500)a0=q;return {own:1,in:st?null:G.stopSt,s:G.s,v:G.v,st,lat:st?myLat(st):0,a0,ax:a0?myLat(a0):0};};
+function pre268(t,dt){if(T268.t==null||Math.abs(t-T268.t)>dt+1||Math.abs(G.s-T268.s)>G.v*dt+200)place268(t);T268.t=t;T268.s=G.s;}
+function step268(act,t,dt,stays){
+  const E=act.concat(own268()).sort((a,b)=>b.s-a.s);
+  for(const tr of E){if(tr.own)continue;const S=tr.S;
+    if(tr.dw>=0){const q=S[tr.dw];tr.v=0;
+      if(q.dep==null){tr.delay=tr.ta-q.arr;if(t>=tr.ta+150){tr.on=false;tr.fin=true;tr.s=null;act.splice(act.indexOf(tr),1);}continue;}
+      if(t>=tr.td){const b=ahead268(tr,q.s,E,stays);if(b-q.s<150){tr.td=t+2;tr.delay=Math.max(0,tr.td-q.dep);}else{go268(tr,tr.dw);tr.delay=Math.max(0,t-q.dep);}}
+      else{if(t>tr.td-14.5&&t<tr.td-8){const w=wait268(tr,q,t,E,stays);if(w>0&&t+w+1>tr.td)tr.td=t+Math.max(w+1,14);}tr.delay=Math.max(0,tr.td-q.dep);}   /* the doors stay open until the signal is about to clear (hold221) */
+      continue;}
+    const m=tr.m;m.dt+=dt;if(m.dt<.2&&Math.abs(m.s-G.s)>5000)continue;   /* far away: five steps a second */
+    const h=m.dt;m.dt=0;m.b=ahead268(tr,m.s,E,stays);if(Math.abs(t-m.et)>=1){m.et=t;tim268(tr,m,t);}
+    const n=Math.ceil(h/.25);for(let i=0;i<n;i++)stp268(m,h/n);
+    tr.s=m.s;tr.v=m.v;const k=tr.k,q=S[k+1];
+    if(m.v===0&&q.s-m.s<1.2){const e=tr.ev;if(e&&!e.done&&e.kind==='A'&&e.k===k)e.done=true;tr.dw=k+1;tr.ta=t;tr.ea=null;tr.delay=t-q.arr;if(q.dep!=null){tr.td=tr.t0=Math.max(q.dep+ev268(tr,k+1),t+50);tr.delay=Math.max(0,tr.td-q.dep);}}
+    else{tr.delay=t-plan268(tr,k,m.s);const e=tr.ev;if(e&&!e.done&&e.kind==='B'&&m.s>e.Q.stopPos+900)e.done=true;}}
+  for(const tr of TRF.list){if(tr.on||tr.fin)continue;const q=tr.S[0],e=ev268(tr,0);tr.delay=Math.max(e,t-q.dep);if(t<q.dep+e)continue;tr.t0=q.dep+e;
+    const w=wait268(tr,q,t,E,stays);if(w>0){tr.delay=t-q.dep+2;continue;}
+    go268(tr,0);tr.on=true;tr.s=q.s;tr.v=0;act.push(tr);E.push(tr);E.sort((a,b)=>b.s-a.s);}}
+/* arrival / departure of another train at a stop as the platform sees it (station announcements): [seconds late in, seconds late out] */
+function late268(r,i){const z=r.S[i];if(r.dw===i&&r.ta!=null)return [r.ta-z.arr,r.td!=null?r.td-z.dep:0];const a=r.on&&r.dw<0&&i===r.k+1&&r.ea!=null?r.ea:Math.max(0,r.delay||0);return [a,z.dep==null?a:Math.max(0,z.arr+a+50-z.dep)];}
+/* the trains of the other direction at the stations (upwRun: metres and speed u seconds after the start / before the stop): the same train, run once into two tables. a < .7 = arriving */
+function up268(u,a){if(u<=0)return [0,0];let T=T268.up;if(!T){const C0=cls268('N'),C=Object.assign({},C0,{l:()=>C0.mx,p:()=>C0.mx,q:()=>C0.mx,g:()=>0}),run=(m,n)=>{const o=[[m.s,m.v]];for(let i=0;i<n;i++){for(let j=0;j<5;j++)stp268(m,.05);o.push([m.s,m.v]);if(m.D<1e11&&m.v===0)break;}return o;};
+    const d=mot268(C,0,0,1e12,215+TLEN+5);d.eB=d.bD=C.B(5,0);const i=mot268(C,0,(C.mx-1)/3.6,12000);i.eT=rs268(C.mx-1);const A=run(i,2400).reverse(),z=A[0][0];T=T268.up=[A.map(q=>[z-q[0],q[1]]),run(d,1000)];}
+  const L=a<.7?T[0]:T[1],n=L.length-1,q=u*4;if(q>=n)return [L[n][0]+L[n][1]*(u-n/4),L[n][1]];const i=q|0,f=q-i;return [L[i][0]+(L[i+1][0]-L[i][0])*f,L[i][1]+(L[i+1][1]-L[i][1])*f];}
+/* the oncoming train on the line: same limits, patterns and forces (x = -s) */
+function opp268(y,s){const C=cls268('u'+ty268(y)),m=UP.m=mot268(C,-s,0,1e12);const p=pat268(m,-s);m.v=Math.max(5,p-(p<C.l(-s)-.5?3.5:.4))/3.6;const n=rs268(m.v*3.6)+GRADK*C.g(-s);m.eT=Math.max(0,n);m.eB=m.bD=Math.max(0,-n);return m.v;}
+function oppT268(dt){const m=UP.m,n=Math.ceil(dt/.2);for(let i=0;i<n;i++)stp268(m,dt/n);UP.s=-m.s;UP.v=m.v;}
 
 /* ================= 3D ================= */
 const view=$('view'),canvas=$('gl');
@@ -4182,7 +4332,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=267;
+const VER236=268;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -5291,7 +5441,7 @@ function stationAhead(s){for(const st of ST){const c=st.km*1000;if(c>s-700&&c<s+
  
 
 const UPW={on:[]};
-function upwRun(u,a){const v=19.4;if(u<=0)return [0,0];if(u<2)return [a*u*u*u/12,a*u*u/4];u-=1;const t1=v/a,x1=.5*a*t1*t1+a/6;if(u<t1)return [.5*a*u*u+a/6,a*u];const t2=t1+Math.max(0,830-x1)/v;if(u<t2)return [x1+v*(u-t1),v];const w=u-t2,q=Math.min(w,(73-v)/.45);return [830+v*q+.225*q*q+73*(w-q),v+.45*q];}
+function upwRun(u,a){if(!TOHOKU)return up268(u,a);const v=19.4;if(u<=0)return [0,0];if(u<2)return [a*u*u*u/12,a*u*u/4];u-=1;const t1=v/a,x1=.5*a*t1*t1+a/6;if(u<t1)return [.5*a*u*u+a/6,a*u];const t2=t1+Math.max(0,830-x1)/v;if(u<t2)return [x1+v*(u-t1),v];const w=u-t2,q=Math.min(w,(73-v)/.45);return [830+v*q+.225*q*q+73*(w-q),v+.45*q];}
 function upwPlan(st){if(st.upw)return st.upw;const U=opTT213(st.name),c=st.cfg,out=st.upw=[],TE=UPD&&st.i===ST.length-1;if(TOHOKU||!U||!c||st.i===0)return out;
   const TN=TRKNO[st.name]||[],used=TE?[ownT213(st)]:STRK[st.name]?Object.values(STRK[st.name]):[],T=[],S=[-1e9,-1e9,-1e9];   /* Shin-Osaka: only tracks where no down train of the timetable ends */
   for(const x of [c.up,...(c.tr||[]).filter(t=>t[1]==='u').map(t=>t[0])]){const n=(TN.find(p=>p[0]===x)||[])[1];if((c.pl||[]).some(q=>q.some(e=>Math.abs(Math.abs(e-x)-1.75)<.4))&&!used.includes(n))T.push({x,n,f:-1e9});}
@@ -5360,7 +5510,7 @@ function updateTrf(s){
     if(cpl){const X=set.x[cpl].cars;X.visible=true;X.count=7;for(let i=0;i<7;i++){const x=tr.s-off+12.5+i*25,lat=trfLat(tr,x);pathAt(x);const c2=Math.cos(_p.th),sn=Math.sin(_p.th);_m.makeRotationY(Math.PI-_p.th);_m.setPosition(_p.x+c2*lat-cam.x,_p.y-cam.y,_p.z+sn*lat-cam.z);X.setMatrixAt(i,_m);}X.instanceMatrix.needsUpdate=true;}
     const tf=x=>trfLat(tr,x);if(!N7.ok)for(let i=0;i<NCAR;i++)set.cars.setMatrixAt(i,carM(lo+12.5+i*25,tf));
     set.ty=n7Ty(tr);set.lab=tr.svc;set.cars.instanceMatrix.needsUpdate=true;if(N7.ok)n7Put(set,tr.s-N7MID,tf,true);else carbSet(set);noseM(set.nose,lo,tf,Math.PI);if(set.head)noseM(set.head,lo+NCAR*25,tf,0);
-    if(set.dl){const b=tr.dw>=0?tr.S[tr.dw]:null,tt=G.time-(tr.delay||0),o5=!TOHOKU&&b&&b.st?od252(b.st,trfLat(tr,b.s),tt,b.arr,b.dep!=null?b.dep:UPD?1e9:b.arr+146,b.dep!=null?5.6:5.6):[0,null],op=b&&b.st&&tt>b.arr+3&&(b.dep==null?UPD||TOHOKU||tt<b.arr+138:tt<b.dep-8)?1:0,dtt=Math.max(0,Math.min(.2,G.time-(set.dTm||G.time)));set.dTm=G.time;set.dO=TOHOKU?clamp((set.dO||0)+(op?1:-1)*dtt/2.4,0,1):o5[0];    if(b&&b.st&&b.st===OTD.st&&(o5[1]==null?op||set.dO>0:o5[1]))OTD.L.push([trfLat(tr,b.s),Math.max(op,set.dO),set.ty,o5[1]]);doorsSet(set,set.dO,b&&b.st?platSide(b.st,trfLat(tr,b.s)):0,i=>carM(lo+12.5+i*25,tf),i=>NCAR-i);}
+    if(set.dl){const b=tr.dw>=0?tr.S[tr.dw]:null,tt=G.time-(tr.delay||0),o5=!TOHOKU&&b&&b.st?od252(b.st,trfLat(tr,b.s),G.time,tr.ta==null?tt:tr.ta,b.dep!=null?tr.td:UPD?1e9:tr.ta+146,5.6):[0,null],op=!TOHOKU?(b&&b.st&&tr.ta!=null&&G.time>tr.ta+3&&(b.dep==null?UPD||G.time<tr.ta+138:G.time<tr.td-8)?1:0):b&&b.st&&tt>b.arr+3&&(b.dep==null||tt<b.dep-8)?1:0,dtt=Math.max(0,Math.min(.2,G.time-(set.dTm||G.time)));set.dTm=G.time;set.dO=TOHOKU?clamp((set.dO||0)+(op?1:-1)*dtt/2.4,0,1):o5[0];    if(b&&b.st&&b.st===OTD.st&&(o5[1]==null?op||set.dO>0:o5[1]))OTD.L.push([trfLat(tr,b.s),Math.max(op,set.dO),set.ty,o5[1]]);doorsSet(set,set.dO,b&&b.st?platSide(b.st,trfLat(tr,b.s)):0,i=>carM(lo+12.5+i*25,tf),i=>NCAR-i);}
     covSet(set,true,i=>carM(lo+12.5+i*25,tf),i=>NCAR-i);   /* v158: stopping trains open their doors while they stand */
     const vs=TOHOKU?s:(VS||s),ov=!TOHOKU&&tr.v>G.v,rl9=Math.abs(G.v-tr.v);    
     if(!tr.wh&&(ov?lo<vs:lo<vs+60)&&tr.s>vs&&rl9>22){tr.wh=true;if(AE&&(TOHOKU||tr.v>=2))AE.whoosh(trfLat(tr,s)>=plat(s)?.65:-.65,rl9,TOHOKU?0:(ov?vs-tr.s+398:tr.s+6-vs)/rl9/SAVE.accel);if(G.v<1&&tr.v>20)showToast(tr.name+' が通過します');}if(tr.wh&&(lo>vs+(TOHOKU?50:80)||tr.s<vs-50))tr.wh=false;}}
@@ -8209,8 +8359,8 @@ function render(dt){
   updateBoards(cam.x,cam.y,cam.z,eye223(s));/* v228: on the platform the boards stay when the own train has left */stKitUpdate(s,cam.x,cam.y,cam.z,dt);
   // 上り列車
   if(G.mode==='run'&&!G.paused){const gdt=dt*SAVE.accel;
-    if(!UP.on){UP.next-=gdt;if(UP.next<=0&&!upAllowed(s))UP.next=4;if(UP.next<=0){UP.on=true;if(!TOHOKU)UPS.ty=n7Any();UP.s=s+2300;UP.cons=pickCons(UP.s);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.v=Math.min(limitAt(UP.s),TOHOKU?(UP.cons.length>1||UP.cons[0][0]==='E5'?320:UP.cons[0][0]==='E6'?320:275):SANYO?UPS.ty==='V'||UPS.ty==='E'?285:300:270)/3.6*.97;UP.next=35+Math.random()*80;UP.whoosh=false;}}
-    else{UP.s-=UP.v*gdt;{const pv=pf231(),vs=TOHOKU?s:pv?STW.s:(VS||s),rv=(pv?0:G.v)+UP.v;if(!UP.whoosh&&UP.s+n7H8(UPS.ty)<vs+90){UP.whoosh=true;sfxWhoosh(rv,TOHOKU?0:(UP.s+404.7-n7H8(UPS.ty)-vs)/rv/SAVE.accel);}}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}    
+    if(!UP.on){UP.next-=gdt;if(UP.next<=0&&!upAllowed(s))UP.next=4;if(UP.next<=0){UP.on=true;if(!TOHOKU)UPS.ty=n7Any();UP.s=s+2300;UP.cons=pickCons(UP.s);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.v=Math.min(limitAt(UP.s),TOHOKU?(UP.cons.length>1||UP.cons[0][0]==='E5'?320:UP.cons[0][0]==='E6'?320:275):SANYO?UPS.ty==='V'||UPS.ty==='E'?285:300:270)/3.6*.97;if(!TOHOKU)UP.v=opp268(UPS.ty,UP.s);UP.next=35+Math.random()*80;UP.whoosh=false;}}
+    else{if(TOHOKU)UP.s-=UP.v*gdt;else if(gdt>0)oppT268(gdt);{const pv=pf231(),vs=TOHOKU?s:pv?STW.s:(VS||s),rv=(pv?0:G.v)+UP.v;if(!UP.whoosh&&UP.s+n7H8(UPS.ty)<vs+90){UP.whoosh=true;sfxWhoosh(rv,TOHOKU?0:(UP.s+404.7-n7H8(UPS.ty)-vs)/rv/SAVE.accel);}}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}    
   updateParked(s);
   if(!TOHOKU)sanUpd(s);
   if(SKL&&skCars)skUpdate(s,G.mode==='run'&&!G.paused?dt*SAVE.accel:0);
@@ -9076,10 +9226,10 @@ function fillFullTT(){$('ttTitle').textContent='時刻表　'+SV.name+'　'+trai
     h+='<tr class="'+(st.stop?'stp':'pas')+'"><td>'+st.name+'</td><td>'+(st.arr!=null?fmtClock(st.arr):'')+'</td><td>'+(st.dep!=null?fmtClock(st.dep)+(st.stop?'':' 通過'):'')+'</td><td class="'+(v!=null?diffCls(v):'')+'">'+(v!=null?fmtDiff(v):'')+'</td></tr>';}
   $('ttFull').innerHTML=h;}
 function showFinal(){
-  if(thruTo()&&thruGo())return;
+  if(!TOHOKU&&thruTo()&&duty268(SV.name+'は '+thruTo()+'へ直通します。このまま続けるか、ここで乗務員を交代するかを選んでください。'))return;
   const rs=G.results.filter(r=>!r.th),mean=a=>a.length?Math.round(a.reduce((x,r)=>x+r.total,0)/a.length):0,avg=mean(rs);
   const b=SAVE.best[SV.id+':'+G.startKey],isBest=!G.warped&&!G.atoUsed&&(!b||avg>b.score);if(isBest){SAVE.best[SV.id+':'+G.startKey]={score:avg,stations:rs.map(r=>[r.name,r.total])};persist();}
-  if(!TOHOKU){showToast(ST[SV.last].name+' 終着　'+avg+'点'+(isBest?'（自己ベスト）':G.atoUsed?'（ATOあり）':'')+(G.thru?'　'+G.thru.from+'から通して '+mean(G.results)+'点':'')+'　おつかれさまでした。終わるときは 一時停止 →「タイトルへ」');return;}
+  if(!TOHOKU){const m=avg+'点'+(isBest?'（自己ベスト）':G.atoUsed?'（ATOあり）':'')+(G.thru?'　'+G.thru.from+'から通して '+mean(G.results)+'点':'')+'　おつかれさまでした。';if(!duty268(SV.name+'　'+m))showToast(ST[SV.last].name+' 終着　'+m+'終わるときは 一時停止 →「タイトルへ」');return;}
   const from=ST.find(s=>s.key===G.startKey).name,bk=SV.id+':'+G.startKey;$('finalH').textContent=ST[SV.last].name+' 終着';
   $('finalScore').innerHTML=avg+'<small>点 / 100</small>';
   $('finalNote').textContent=SV.name+'　'+from+' → '+ST[SV.last].name+'　'+(avg>=90?'お見事。プロの運転です。':avg>=75?'安定した運転でした。':avg>=55?'次は停止位置と定時を詰めましょう。':'ATC の予告を見て、早めにブレーキを。')+(isBest?'　自己ベスト更新。':'　自己ベストは '+b.score+' 点。');
@@ -9098,18 +9248,47 @@ function setDir213(d){if((SAVE.dir||'d')===d)return;const o=SAVE.svcO||(SANYO?d=
 function lineSec219(){if(TOHOKU||!/^http/.test(location.protocol))return;const other=SANYO?'index.html':'sanyo.html';fetch(other,{method:'HEAD'}).then(r=>{if(!r.ok)return;THR.ok=other;const o=$('optLine');o.innerHTML='';for(const [y,a,b] of [[false,'東海道','東京 ⇄ 新大阪'],[true,'山陽','新大阪 ⇄ 博多']]){const q=document.createElement('button');q.className='opt'+(y===SANYO?' sel':'');q.innerHTML='<span>'+a+'<small>'+b+'</small></span>';q.addEventListener('click',()=>{if(y!==SANYO)location.href=other;});o.appendChild(q);}$('lineSec').style.display='';if(G.mode==='title')buildOpts();}).catch(()=>{});}
  
 
-const THR=(()=>{const T={ok:null,t:null,rec:null,go:0,IDS:{d:['1','1w','3','5','7','9','11','13','15','61','701','703','17','63','19','21'],u:['66','68','70','72','74','76','78','2','80','700','702','704','706','4','6','8','10','12','14','16','18','20','22','82','84','86','88','90']}};try{const j=sessionStorage.getItem('shinkansen.thru');if(j){sessionStorage.removeItem('shinkansen.thru');const r=JSON.parse(j);if(!TOHOKU&&r&&Date.now()-r.at<180000&&r.to===(SANYO?'s':'t'))T.rec=r;}}catch(e){}if(!T.rec)document.documentElement.classList.remove('thru');return T;})();
+function thruPut(r){for(const s of [sessionStorage,localStorage])try{if(r)s.setItem('shinkansen.thru',JSON.stringify(r));else s.removeItem('shinkansen.thru');}catch(e){}}
+function thruSet(o){for(const q of ['view','seats','car220','accel','mute','vol','tod','rain','dlyEv','gfx','lite','photo185','pat','realmap','cabB','cabMg','cab4','vis203']){if(SAVE[q]!==undefined)o[q]=SAVE[q];else delete o[q];}}
+const THR=(()=>{const T={ok:null,t:null,rec:null,go:0,IDS:{d:['1','1w','3','5','7','9','11','13','15','61','701','703','17','63','19','21'],u:['66','68','70','72','74','76','78','2','80','700','702','704','706','4','6','8','10','12','14','16','18','20','22','82','84','86','88','90']}};if(!TOHOKU)try{const j=sessionStorage.getItem('shinkansen.thru')||localStorage.getItem('shinkansen.thru');if(j){const r=JSON.parse(j);r.n=(r.n||0)+1;if(Date.now()-r.at<600000&&r.to===(SANYO?'s':'t')&&r.n<=3){T.rec=r;thruPut(r);}else thruPut(null);}}catch(e){}if(!T.rec)document.documentElement.classList.remove('thru');return T;})();
 const thruSv=v=>!TOHOKU&&!!THR.ok&&SANYO===UPD&&(!SANYO||v.cars===16)&&THR.IDS[UPD?'u':'d'].includes(v.id),thruTo=()=>SV&&thruSv(SV)&&ST[SV.last].key==='shinosaka'?(SANYO?'東海道新幹線':'山陽新幹線'):'';
 function thruGo(){if(THR.go)return true;try{persist();const k=SANYO?'tokaidoSim.v1':'sanyoSim.v1',d=UPD?'u':'d',o=JSON.parse(localStorage.getItem(k)||'null')||{};
-  for(const q of ['view','seats','car220','accel','mute','vol','tod','rain','dlyEv','gfx','lite','photo185','pat','realmap','cabB','cabMg','cab4','vis203']){if(SAVE[q]!==undefined)o[q]=SAVE[q];else delete o[q];}
+  thruSet(o);
   if((o.dir||'d')!==d&&o.svc)o.svcO=[o.svc,o.start];o.dir=d;o.svc=SV.id;o.svcType=SV.type;o.start='shinosaka';localStorage.setItem(k,JSON.stringify(o));
-  sessionStorage.setItem('shinkansen.thru',JSON.stringify({at:Date.now(),to:SANYO?'t':'s',svc:SV.id,time:G.time,ato:G.ato>0,atoUsed:!!G.atoUsed,warped:!!G.warped,car:PAXCAR,from:ST.find(s=>s.key===G.startKey).name,res:G.results.map(r=>({name:r.name,total:r.total,th:1}))}));
+  thruPut({at:Date.now(),to:SANYO?'t':'s',svc:SV.id,time:THR.at||G.time,ato:G.ato>0,atoUsed:!!G.atoUsed,warped:!!G.warped,car:PAXCAR,from:ST.find(s=>s.key===G.startKey).name,res:G.results.map(r=>({name:r.name,total:r.total,th:1}))});
   }catch(e){console.error(e);return false;}
-  THR.go=1;const v=$('thruOv');v.style.display='grid';v.offsetWidth;v.style.opacity=1;setTimeout(()=>{location.href=THR.ok;},900);return true;}
-function thruStart(){const r=THR.rec,H=document.documentElement;if(!r)return;THR.rec=null;const st=SV.id===r.svc&&ST.find(s=>s.key==='shinosaka'&&s.dep!=null);
-  if(st){SAVE.start='shinosaka';THR.t=Math.max(r.time+5,st.dep-90);go();THR.t=null;G.thru={from:r.from};G.results=r.res||[];G.warped=r.warped;G.atoUsed=r.atoUsed;if(r.ato)G.ato=2;PAXCAR=clamp(r.car|0,0,ONC()-1);
+  return thruNav(true);}
+function thruStart(){const r=THR.rec,H=document.documentElement;if(!r)return;THR.rec=null;const st=SV.id===r.svc&&ST.find(s=>s.key===(r.st||'shinosaka')&&s.dep!=null);if(st)setTimeout(()=>thruPut(null),20000);else thruPut(null);
+  if(st&&r.duty){SAVE.start=st.key;THR.t=st.key==='tokyo'||SANYO&&st.i===0&&ANN.url?null:st.dep-150;go();THR.t=null;setTimeout(()=>showToast('乗務員交代　'+SV.name+'　'+SV.dest+'行　'+hm(st.dep)+' 発。'+(AC&&AC.state==='running'?'':'画面を1回さわると音が出ます')),SAVE.realmap?6900:2600);}
+  else if(st){SAVE.start='shinosaka';THR.t=Math.max(r.time+5,st.dep-90);go();THR.t=null;G.thru={from:r.from};G.results=r.res||[];G.warped=r.warped;G.atoUsed=r.atoUsed;if(r.ato)G.ato=2;PAXCAR=clamp(r.car|0,0,ONC()-1);
     setTimeout(()=>showToast(SV.name+'　'+SV.dest+'行　'+(SANYO?'山陽':'東海道')+'新幹線に入ります。'+(AC&&AC.state==='running'?'':'画面を1回さわると音が出ます')),SAVE.realmap?6900:2600);}
   setTimeout(()=>{const v=$('thruOv');v.style.display='grid';v.style.opacity=1;H.classList.remove('thru');v.offsetWidth;v.style.opacity=0;setTimeout(()=>{v.style.display='';},800);},st?(SAVE.realmap?6500:2200):0);}   /* the first buildings of the real map need a few seconds */
+ 
+
+
+const DUTY268={td:{tokyo:'1|N|博多|360|502;3|N|博多|375|519;631|H|新大阪|381|561;801|K|名古屋|390|546;5|N|博多|393|540;7|N|博多|408|555;803|K|新大阪|417|651;233|N|新大阪|420|567;701|H|岡山|423|597;9|N|博多|432|579;805|K|名古屋|447|606;11|N|博多|450|600;633|H|新大阪|456|627;237|N|新大阪|459|606;13|N|博多|468|615;807|K|新大阪|477|711;61|N|広島|480|630;703|H|岡山|483|657;15|N|博多|492|639;239|N|新大阪|501|648;809|K|名古屋|507|666;17|N|博多|510|660;635|H|新大阪|513|687;241|N|新大阪|519|666;63|N|広島|528|675;811|K|新大阪|537|771;243|N|新大阪|540|690;19|N|博多|552|699;247|N|新大阪|561|708;21|N|博多|570|720;249|N|新大阪|579|726'},tu:{shinosaka:'230|N|東京|360|503;300|N|東京|362|506;634|H|東京|371|549;232|N|東京|375|519;66|N|東京|384|531;68|N|東京|393|537;308|N|東京|399|546;636|H|東京|402|582;310|N|東京|405|552;70|N|東京|411|555;234|N|東京|417|564;72|N|東京|429|576;236|N|東京|435|585;638|H|東京|438|612;316|N|東京|441|591;74|N|東京|450|597;640|H|東京|456|642;238|N|東京|459|606;240|N|東京|465|615;322|N|東京|471|621;808|K|東京|474|708;76|N|東京|477|624;242|N|東京|486|633;326|N|東京|489|636;78|N|東京|495|645;642|H|東京|499|672;328|N|東京|502|651;2|N|東京|510|657;244|N|東京|519|666;80|N|東京|525|675;700|H|東京|528|702;82|N|東京|537|684;4|N|東京|546|693;84|N|東京|564|714;86|N|東京|573|723;6|N|東京|585|735;702|H|東京|588|762;88|N|東京|597|744;8|N|東京|606|753;10|N|東京|630|777;12|N|東京|645|795;704|H|東京|648|822;14|N|東京|666|813;90|N|東京|690|837;16|N|東京|705|855;706|H|東京|708|882;18|N|東京|726|873;20|N|東京|765|915;22|N|東京|786|933',kyoto:'548|N|東京|363|492',nagoya:'630|H|東京|380|495;288|N|東京|388|483;632|H|東京|405|522;802|K|東京|458|618;804|K|東京|488|648;806|K|東京|518|678',gifuhashima:'800|K|東京|390|570',hamamatsu:'914|K|東京|403|510;918|K|東京|415|534',shizuoka:'912|K|東京|422|497',mishima:'910|K|東京|435|488;916|K|東京|465|516;920|K|東京|489|543;922|K|東京|534|588'},sd:{shinosaka:'601|M|鹿児島中央|360|508;681|H|博多|366|559;741|S|鹿児島中央|385|544;743|S|鹿児島中央|410|566;939|K|広島|419|566;101|N|博多|431|579;603|M|鹿児島中央|443|591;731|H|博多|454|611;941|K|博多|460|724;605|M|鹿児島中央|470|618;103|N|博多|476|624;745|S|鹿児島中央|480|636;733|H|広島|495|596;99|N|博多|498|646;1|N|博多|504|652;3|N|博多|521|669;735|H|広島|524|633;747|S|鹿児島中央|533|686;5|N|博多|542|690;7|N|博多|557|705;749|S|鹿児島中央|560|719;945|K|博多|572|831;9|N|博多|581|729;607|M|鹿児島中央|594|742;701|H|岡山|599|666;11|N|博多|602|750;13|N|博多|617|765;751|S|鹿児島中央|620|779;61|N|広島|632|719;947|K|博多|637|891;15|N|博多|641|789;703|H|岡山|659|722;17|N|博多|662|810;63|N|広島|677|762;19|N|博多|701|849;21|N|博多|722|870',hiroshima:'875|K|博多|365|453;401|S|鹿児島中央|403|476;881|K|博多|413|501',okayama:'931|K|博多|370|522;933|K|博多|391|552;935|K|博多|439|600;943|K|博多|590|771',shinyamaguchi:'873|K|博多|387|433;877|K|博多|425|470',kokura:'871|K|博多|394|412;879|K|博多|475|491;883|K|博多|515|532',himeji:'937|K|博多|430|666'},su:{himeji:'68|N|東京|360|391',hiroshima:'74|N|東京|360|448;700|H|東京|380|526;76|N|東京|386|475;78|N|東京|405|493;80|N|東京|438|523;82|N|東京|450|535;84|N|東京|477|562;86|N|東京|486|571;90|N|東京|603|688',hakata:'2|N|東京|360|508;938|K|岡山|367|534;940|K|新大阪|381|625;4|N|東京|396|544;740|S|新大阪|419|577;942|K|新大阪|424|685;6|N|東京|435|583;870|K|小倉|442|458;8|N|東京|456|604;944|K|岡山|469|655;600|M|新大阪|473|621;10|N|東京|480|628;302|T|小倉|483|499;12|N|東京|495|643;14|N|東京|516|664;946|K|岡山|528|715;602|M|新大阪|533|681;16|N|東京|555|703;744|S|新大阪|563|719;872|K|新下関|571|596;18|N|東京|576|724;948|K|岡山|589|775;604|M|新大阪|593|741;20|N|東京|615|763;746|S|新大阪|623|779;22|N|東京|636|784;748|S|新大阪|645|801;950|K|岡山|652|835',nishiakashi:'66|N|東京|361|382',okayama:'70|N|東京|361|409;930|K|新大阪|365|424;72|N|東京|378|427;702|H|東京|522|586;88|N|東京|546|595;704|H|東京|576|646;706|H|東京|636|706',fukuyama:'932|K|新大阪|370|467',shinshimonoseki:'680|H|岡山|371|503',mihara:'934|K|新大阪|382|504',shiniwakuni:'936|K|新大阪|394|557'}};
+const DTN268={N:'のぞみ',H:'ひかり',K:'こだま',M:'みずほ',S:'さくら',T:'つばめ'};
+function thruNav(other){THR.go=1;const v=$('thruOv');v.style.display='grid';v.offsetWidth;v.style.opacity=1;   /* give the memory of this page back first: two of these pages at once are too much for a tablet */
+  setTimeout(()=>{try{if(AC)AC.close();}catch(e){}try{renderer.forceContextLoss();}catch(e){}if(other)location.replace(THR.ok);else location.reload();},900);return true;}
+function dutyList268(){const key=ST[SV.last].key,now=THR.at/60,R=[];
+  for(const g of SANYO?['sd','su','tu','td']:['tu','td','sd','su']){const other=(g[0]==='s')!==SANYO,a=(DUTY268[g]||{})[key];if(!a||other&&!THR.ok)continue;const by={};
+    for(const x of a.split(';')){const p=x.split('|'),v={g,other,id:p[0],t:p[1],dest:p[2],dep:+p[3],arr:+p[4]};if(v.id===SV.id)continue;v.j=v.dep>=now+3?v.dep-now:1e4+now-v.dep;const c=v.t==='M'?'S':v.t;if(!by[c]||v.j<by[c].j)by[c]=v;}   /* of each type the next one; if none is left today the last one before (the clock is set back) */
+    R.push(...Object.values(by).sort((p,q)=>p.j-q.j).slice(0,3));}
+  return R;}
+function dutyGo268(v){if(THR.go)return;const key=ST[SV.last].key,nm=ST[SV.last].name,pg=v.g[0],d=v.g[1];
+  try{persist();const k=pg==='s'?'sanyoSim.v1':'tokaidoSim.v1',o=v.other?JSON.parse(localStorage.getItem(k)||'null')||{}:SAVE;if(v.other)thruSet(o);
+    if((o.dir||'d')!==d&&o.svc)o.svcO=[o.svc,o.start];o.dir=d;o.svc=v.id;o.svcType=v.t;o.start=key;localStorage.setItem(k,JSON.stringify(o));
+    thruPut({at:Date.now(),to:pg,dir:d,svc:v.id,time:THR.at,st:key,nm,duty:1});}catch(e){console.error(e);return;}
+  $('thruOv').querySelector('b').textContent=nm;$('thruTx').textContent='乗務員交代中　次は '+DTN268[v.t]+' '+v.id+'号 '+v.dest+'行';thruNav(v.other);}
+function duty268(msg){THR.at=G.time;const th=thruTo(),L=dutyList268();if(!th&&!L.length)return false;
+  let O=$('dutyOv');if(!O){O=document.createElement('div');O.id='dutyOv';O.className='ov';O.style.background='rgba(11,13,16,.86)';document.body.appendChild(O);}
+  O.innerHTML='<div class="sheet"><h2 style="font-size:20px;margin:6px 0 8px"></h2><div class="m" style="font-size:13px;line-height:1.7;color:#b9c0c8"></div><div class="t"></div><div class="sec"><h2>乗務員交代（次に運転する列車）</h2><div class="opts"></div></div><button class="ghost">この駅に残る</button></div>';
+  const q=s=>O.querySelector(s),hm2=m=>Math.floor(m/60)+':'+('0'+m%60).slice(-2),off=()=>O.classList.remove('on');q('h2').textContent=ST[SV.last].name+' 終着';q('.m').textContent=msg||'';
+  if(th){const b=document.createElement('button');b.className='big';b.textContent='このまま続ける';b.addEventListener('click',()=>{if(!THR.go){off();if(!thruGo())O.classList.add('on');}});const s=document.createElement('div');s.style.cssText='font-size:12.5px;color:#b9c0c8;margin-top:6px;text-align:center';s.textContent=SV.name+' '+SV.dest+'行のまま '+th+'へ';q('.t').append(b,s);}
+  if(!L.length)q('.sec').style.display='none';
+  for(const v of L){const b=document.createElement('button');b.className='opt';b.innerHTML='<span><b></b><small></small></span><em></em>';b.querySelector('b').textContent=DTN268[v.t]+' '+v.id+'号　'+v.dest+'行';
+    b.querySelector('small').textContent=(v.g[0]==='s'?'山陽新幹線':'東海道新幹線')+(v.g[1]==='u'?' 上り':' 下り')+(v.t==='K'?'　各駅に停車':'')+(v.j>=1e4?'　時刻は '+hm2(v.dep)+' の前に戻ります':'');b.querySelector('em').textContent=hm2(v.dep)+' → '+hm2(v.arr);b.addEventListener('click',()=>{off();dutyGo268(v);});q('.opts').appendChild(b);}
+  q('.ghost').addEventListener('click',()=>{off();showToast('終わるときは 一時停止 →「タイトルへ」');});O.classList.add('on');O.scrollTop=0;return true;}
 lineSec219();
 function buildOpts(){if(TOHOKU){$('dirSec').style.display='none';document.querySelectorAll('.real247').forEach(e=>e.style.display='none');}else{chOpts247();const o=$('optDir');o.innerHTML='';for(const [d,a,b] of SANYO?[['d','下り','新大阪 → 博多'],['u','上り','博多 → 新大阪']]:[['d','下り','東京 → 新大阪'],['u','上り','新大阪 → 東京']]){const q=document.createElement('button');q.className='opt'+(((UPD?'u':'d')===d)?' sel':'');q.innerHTML='<span>'+a+'<small>'+b+'</small></span>';q.addEventListener('click',()=>setDir213(d));o.appendChild(q);}}
   const TY=TYN,ot=$('optType'),ov=$('optSvc'),LS=!TOHOKU&&ownTy220()==='E'?OWNSV.filter(v=>v.ser==='E'):OWNSV;   /* v239: with the Rail Star chosen the list shows its own trains only */
@@ -9160,7 +9339,7 @@ function warpTo(s,name){if(G.mode!=='run')return;s=clamp(s,UPD?Math.max(1400,FST
   let nx=null;for(const q of SV.stops)if(ST[q.i].stopPos>s+200){nx=ST[q.i];break;}G.stopSt=nx||ST[SV.last];G.v=Math.min(limitAt(s),285)*.85/3.6;G.pn=0;G.bn=0;G.cruise=false;G.atcBrake=false;G.atcEB=false;G.confirmed=false;G.warped=true;G.ato=0;if(!TOHOKU){/* timers of the place left (the clock can go back) */G.drvT=G.drvP=G.buzzAt=-99;G.aPrev=G.sigWas=null;G.jkPk=G.jkD=0;G.rev="F";G.needBack=false;G.atc.stopBrk=false;G.atc.t30=0;}annWarp203();
   trafficInit();trafficTick(0);G.sigLim=limitAt(G.s);G.sigShown=null;atcUpdate();if(!TOHOKU&&G.v*3.6>G.atc.pat-4){G.v=Math.max(20,G.atc.pat-4)/3.6;G.atc.stopBrk=false;G.atcBrake=G.atcEB=false;atcUpdate();}UP.on=false;   /* v203: 2.5 km before a stop the train was put on the line at 242 km/h, 70 over the pattern: it ran 540 m past Kyoto however hard one braked */UP.next=20;for(const ch of chunks){ch.ci=-999;ch.mesh.visible=false;}ensureChunks(G.s,true);pause(false);showToast((name||'')+' へ移動しました');}
 function pause(on){if(G.mode!=='run')return;G.paused=on;$('menu').classList.toggle('on',on);if(on){fillFullTT();buildOpts();}}
-function toTitle(){annWStop();if(ANN.el){try{ANN.el.pause();}catch(e){}ANN.cur=-1;ANN.queue.length=0;}G.mode='title';G.paused=false;G.v=0;$('menu').classList.remove('on');$('final').classList.remove('on');$('card').style.display='none';$('depart').style.display='none';buildOpts();$('title').classList.add('on');}
+function toTitle(){if(!TOHOKU)thruPut(null);annWStop();if(ANN.el){try{ANN.el.pause();}catch(e){}ANN.cur=-1;ANN.queue.length=0;}G.mode='title';G.paused=false;G.v=0;$('menu').classList.remove('on');$('final').classList.remove('on');$('card').style.display='none';$('depart').style.display='none';buildOpts();$('title').classList.add('on');}
 $('btnView').addEventListener('click',()=>{if(G.mode==='run')viewPick();});$('btnSeat').addEventListener('click',()=>{if(G.mode==='run')nextSeat();});
 {const pts=new Map();let pd=0,moved=0,lastTap=0;   // 視点の操作: ドラッグ=見回す、2本指=拡大、ダブルタップ=元に戻す
   view.addEventListener('pointerdown',e=>{if(G.mode!=='run'||e.target.closest('button,#card'))return;pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
@@ -9307,7 +9486,7 @@ function paHear(){if(curView()==='ext')return LOOK.T&&LOOK.T.stn&&STW.st?[STW.st
 function paTrains(st){const t=G.time,o=[],at=G.atStation===st;if(at||st.stop&&G.stopSt===st)o.push({id:'own'+st.i,own:1,x:st.cfg.ox||0,d:at?0:st.stopPos-G.s,at,open:at&&G.door==='open'&&!FX.doorAt,cls:at&&st.dep!=null?G.doorCloseAt:null,shut:at&&(G.door==='closing'||G.door==='closed'),nm:SV.name,dest:SV.dest,c8:(SV.cars||16)===8,nx:nextStopAfter(st.i)});
   const add=(id,x,a,dep,v)=>{if(a!=null&&dep!=null&&dep-a<2400&&t>a-100&&t<dep+3)o.push({id,x,a,dep,nm:v.name,dest:v.dest,c8:(v.cars||16)===8,dn:id[0]==='d'!==UPD});};
   for(const q of upwPlan(st))add('u'+q.lab.name+q.dep,q.x,q.a,q.dep,q.lab);
-  for(const r of TRF.list||[]){if(!r.svc)continue;const i=r.S.findIndex(z=>z.st===st),z=r.S[i];if(!z||!i||z.arr==null||z.dep==null||i===r.S.length-1)continue;const e=r.delay||0;add('d'+r.svc.name,trfLat(r,z.s),z.arr+e,z.dep+e,r.svc);}
+  for(const r of TRF.list||[]){if(!r.svc)continue;const i=r.S.findIndex(z=>z.st===st),z=r.S[i];if(!z||!i||z.arr==null||z.dep==null||i===r.S.length-1)continue;const [e,e2]=late268(r,i);add('d'+r.svc.name,trfLat(r,z.s),z.arr+e,z.dep+e2,r.svc);}
   return o;}
 function paApp(st,r){const P=PA253.P,ko=r.dest==='鹿児島中央',n=trkNo(st,r.x);if(ko)return ['chime',.25,'ogr',.5,'omm',.25,'ok_a'];if(!P['a_'+r.dest])return ['chime',.25,'gr'];return ['chime',.25,'gr',.45,'mm',.28,...(P['t'+n]?['t'+n,.24]:[]),'a_'+r.dest,.3,'mr',.5,'ns',.5,r.c8?'c8':'c16'];}
 /* does the train begin its run here (then nobody is thanked for the ride)? */
