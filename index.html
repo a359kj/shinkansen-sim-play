@@ -4080,7 +4080,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=260;
+const VER236=261;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -8367,7 +8367,7 @@ function buildAudio(ctx){
   }
   const passF=filt('bandpass',900,.6),passG=gain(0),passLG=gain(0),passL=osc('sine',4),passPan=ctx.createStereoPanner?ctx.createStereoPanner():null;
   passL.connect(passLG);passLG.connect(passG.gain);chain(loop(pink,3.3),passF,passG);if(passPan){passG.connect(passPan);passPan.connect(xb);}else passG.connect(xb);
-  E.pass=function(lv,pan,hz){P(passG.gain,lv*.42,.06);P(passLG.gain,lv*.1,.06);P(passL.frequency,clamp(hz||4,1,14),.1);P(passF.frequency,380+lv*1050,.12);if(passPan)P(passPan.pan,pan||0,.12);};   // 列車が横にいるあいだ鳴り続ける
+  E.pass=function(lv,pan,hz){P(passG.gain,lv*.59,.06);P(passLG.gain,lv*.14,.06);P(passL.frequency,clamp(hz||4,1,14),.1);P(passF.frequency,380+lv*1050,.12);if(passPan)P(passPan.pan,pan||0,.12);};   // 列車が横にいるあいだ鳴り続ける
    
 
   if(!TOHOKU){const aO=gain(0),aP=gain(0),aV=gain(0),aC=gain(0),pan2=(n,p)=>{if(!ctx.createStereoPanner)return n;const q=ctx.createStereoPanner();q.pan.value=p;n.connect(q);return q;};for(const n of [aO,aP,aV,aC])n.connect(xb);
@@ -8385,7 +8385,7 @@ function buildAudio(ctx){
   const stnF=filt('bandpass',900,.5),stnG=gain(0),stnLG=gain(0),stnL=osc('sine',6);stnL.connect(stnLG);stnLG.connect(stnG.gain);chain(loop(pink,2.1),stnF,stnG);stnG.connect(bus);
   E.stn=function(lv,hz){P(stnG.gain,lv*.5,.12);P(stnLG.gain,lv*.16,.12);P(stnL.frequency,clamp(hz||4,.5,18),.1);P(stnF.frequency,500+lv*1300,.15);};
    
-  E.whoosh=function(pan,rel,T){rel=rel>0?rel:140;const K=clamp(rel/140,.18,1.25),X=clamp(140/rel,.7,3.4),FQ=.5+.5*Math.min(K,1.15),LV=clamp(K*K,.1,1.2);   /* v49: follows the closing speed (m/s): slow = long, low and quiet; fast = short, sharp and loud */
+  E.whoosh=function(pan,rel,T){rel=rel>0?rel:140;const K=clamp(rel/140,.18,1.25),X=clamp(140/rel,.7,3.4),FQ=.5+.5*Math.min(K,1.15),LV=clamp(K*K,.1,1.2)*1.4;       /* v49: follows the closing speed (m/s): slow = long, low and quiet; fast = short, sharp and loud */
     const H=T>0?clamp(T,1.2*X,30):0,t=ctx.currentTime+.02,s=burst(pink,t,Math.max(3.4*X,H?H+1.4:0)),bp=filt('bandpass',500*FQ,.7);
     if(NW){const p0=pan||.6;let o=xb;if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime(p0*.15,t);pn.pan.linearRampToValueAtTime(p0,t+.5*X);pn.pan.linearRampToValueAtTime(p0*.4,t+2.4*X);pn.connect(xb);o=pn;}   // v38: pressure thud + a band that drops in pitch (Doppler), swinging across the stereo field
       const s2=burst(pink,t,2.8*X),d=filt('bandpass',1500*FQ,4);d.frequency.setValueAtTime(1500*FQ,t);d.frequency.setValueAtTime(1500*FQ,t+.4*X);d.frequency.exponentialRampToValueAtTime(500*FQ,t+.85*X);s2.connect(d);shot(d,t,.5*LV,.3*X,.3*X,.4*X).connect(o);
@@ -9367,7 +9367,7 @@ const PF196={n:0,t:0,w:0,c:0,j:0,txt:''};
 function loop(t){
   requestAnimationFrame(loop);
    /* v200: even steps. The clock of the browser jitters (Safari rounds it to 1 ms) and a hitch used to throw the train forward in one frame; now the time still to be run is paid out at the average frame length, and what is left over is caught up within about ten frames. No time is lost */
-   const raw=Math.min(.1,Math.max(0,(t-last)/1000));last=t;FST.a+=(clamp(raw,FST.a*.5,FST.a*2)-FST.a)*.06;FST.l+=raw;const dt=Math.min(FST.l,FST.a+(FST.l-FST.a)*.15);FST.l-=dt;
+   const raw=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(raw<FST.a*2.5)FST.a+=(clamp(raw,FST.a*.5,FST.a*2)-FST.a)*.06;FST.l+=raw;const cap=Math.max(.034,FST.a*2.5),dt=FST.l<=cap?FST.l:cap+(FST.l-cap)*.15;FST.l-=dt;    
   if(G.mode==='run'&&!G.paused){for(let i=0;i<SAVE.accel;i++)tick(dt);}
   const c0=performance.now();drainFX();render(dt);updateHUD(t);drawPat(t);updateAudio();gfxWatch(dt);if(G.mode==='run'&&!G.paused){const P=PF196;P.n++;P.t+=dt;P.w=Math.max(P.w,dt);P.c+=performance.now()-c0;if(dt>.034)P.j++;if(P.t>15){P.txt=Math.round(P.n/P.t)+' コマ/秒・いちばん長い間 '+Math.round(P.w*1000)+'ms・引っかかり '+P.j+' 回（直近15秒）・計算 '+(P.c/P.n).toFixed(1)+'ms';P.n=P.t=P.w=P.c=P.j=0;}}
 }
