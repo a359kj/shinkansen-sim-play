@@ -4084,7 +4084,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=264;
+const VER236=265;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -9168,12 +9168,30 @@ function annUse194(){if(TOHOKU||!ANN.el||!TK247)return;const k=annKey247();if(AN
   annWStop();ANN.key=k;ANN.set='P';ANN.cur=-1;ANN.preview=-1;ANN.queue.length=0;const F=ANNF194.P;ANN.segs=segs247(SV);ANN.url=F.st==='miss'?null:F.f;
   if(F.st)return;F.st='load';
    
-  const Z=TK247._z,vz='放送の録音がこのページと違う版です。ページを開き直してください',get=n=>fetch(n>=10&&Z?F.f+'?z='+Z:F.f,n>=10?{cache:'reload'}:undefined).then(r=>{if(!r.ok)throw r.status===404?0:1;return r.arrayBuffer();}).then(ab=>{if(ab.byteLength<=2000)throw 0;if(Z&&ab.byteLength!==Z){if(n<10){get(10);return;}throw 2;}F.m=annMp4(ab);F.st='ok';}).catch(e=>{if(e!==0&&e!==2&&n%10<3){setTimeout(()=>get(n+1),1500);return;}
+  const Z=TK247._z,vz='放送の録音がこのページと違う版です。ページを開き直してください',get=n=>fetch(n>=10&&Z?F.f+'?z='+Z:F.f,n>=10?{cache:'reload',priority:'high'}:{priority:'high'}).then(r=>{if(!r.ok)throw r.status===404?0:1;return r.arrayBuffer();}).then(ab=>{if(ab.byteLength<=2000)throw 0;if(Z&&ab.byteLength!==Z){if(n<10){get(10);return;}throw 2;}F.m=annMp4(ab);F.st='ok';}).catch(e=>{if(e!==0&&e!==2&&n%10<3){setTimeout(()=>get(n+1),1500);return;}
     F.st='miss';ANN.url=null;FX.toast=e===2?vz:'放送の録音 '+F.f+' が読めないので、放送は流れません';ANN.cur=-1;ANN.queue.length=0;});get(0);}
 /* menu: chime */
 function chOpts247(){for(const [id,key,def,l] of [['optChT','chT','ai',[['ai','会いにいこう'],['aj','AMBITIOUS JAPAN!'],['ii','いい日旅立ち']]],['optChK','chK','k',[['k','JR九州'],['w','JR西日本']]]]){const o=$(id);if(!o)continue;o.innerHTML='';
   for(const [v,a] of l){const b=document.createElement('button');b.className='opt'+((SAVE[key]||def)===v?' sel':'');b.innerHTML='<span>'+a+'</span>';b.addEventListener('click',()=>{SAVE[key]=v;persist();if(G.mode==='run'&&ANN.cur<0)annUse194();chOpts247();});o.appendChild(b);}}
   const s=$('chKSec');if(s)s.style.display=SANYO?'':'none';}
+ 
+const EN265=/^(E[A-Za-z]|e[tLRD]|e:|x:|xt:|ty$)/;
+function cut265(sg){if(sg.cj!=null)return sg;const q=sg.q||[],end=i=>{while(i>0&&typeof q[i-1]==='number')i--;return i>0&&i<q.length?len247(q.slice(0,i))+.25:sg.b-sg.a;},e=q.findIndex(p=>typeof p==='string'&&EN265.test(p)),n=q.findIndex(p=>typeof p==='string'&&/^(a:|at:|g:)/.test(p));sg.cj=end(e<0?q.length:e);sg.cn=n<0?sg.cj:end(n+1);return sg;}
+/* real seconds until the train stands at nx, a little on the short side: the plan, or braking from the present speed, whichever is shorter, over the speed of the clock */
+function rem265(nx){const d=nx.stopPos-G.s,v=Math.max(G.v,5);if(d<=0)return 0;const b=v*v,k=(d>b?2*v+(d-b)/v:2*Math.sqrt(d))+Math.min(20,d/20),p=nx.arr!=null?nx.arr-planAt(G.s):1e9;return Math.min(k,p>0?p:1e9)*.92/(SAVE.accel||1)-3;}
+function annFit265(sg,off){const L=sg.b-sg.a;if(!sg.q)return L;cut265(sg);const [k,key]=sg.t.split(':'),x=SAVE.accel||1,at=G.atStation,nx=G.stopSt,pick=(r,A)=>{for(const l of A)if(l>off+.3&&l-off<=r)return l;return 0;};
+  if(k==='pre')return !at||at.key!==key||G.v>.1||G.door!=='open'?0:pick((G.doorCloseAt-G.time)/x-1,[L,sg.cj]);
+  if(at||!nx)return 0;
+  if(k==='arr')return nx.key!==key?0:pick(rem265(nx),[L,sg.cj,sg.cn]);
+  if(k==='dep'){const pv=ST.slice(0,nx.i).reverse().find(t=>t.stop),a=annSegs().find(s=>s.t==='arr:'+nx.key);if(!pv||pv.key!==key||!off&&G.time-((ANN.tr||{})[sg.t]||0)>90)return 0;if(a)cut265(a);const r=rem265(nx);return pick(r-(a?a.b+2:0),[L,sg.cj])||pick(r-(a?a.cj+2:0),[sg.cj]);}
+  const m=ST.find(t=>t.key===key);return m&&G.s>m.stopPos+4000?0:L;}
+/* clock at x2 to x8: the arrival is announced earlier, so that at least the Japanese fits */
+function early265(nx){const a=annSegs().find(s=>s.t==='arr:'+nx.key);return !!(a&&a.q)&&!ANN.played[a.t]&&rem265(nx)<cut265(a).cj+3;}
+function annLate265(){if(ANN.cur<0||ANN.preview>=0)return;const sg=annSegs()[ANN.cur];if(!sg||!sg.q)return;
+  if(!ANW.src){if(!annFit265(sg,ANW.off))annStop();return;}
+  const pre=sg.t.startsWith('pre:');if(pre?G.atStation:!G.atStation)return;
+  if((ANW.lim||sg.b)-ANW.off-(AC.currentTime-ANW.t0)<(pre?3:4))return;ANN.queue.length=0;annCut251();}   /* the last words may end */
+
  
 
 
@@ -9246,7 +9264,7 @@ function annWStop(){annWKill();ANW.buf=null;ANW.dec=0;ANW.off=0;ANW.tok++;}
 function annWStep(){const F=ANNF194[ANN.set];if(ANN.cur<0||!F||F.st!=='ok'||!AC||!AE||!AE.ann)return;const sg=annSegs()[ANN.cur];if(!sg){annStop();return;}
   if(!ANW.buf){/* v251: a decoder that fails or never answers was passed over in silence (and the rest waited for ever): tried again twice, then said on the screen */const fail=()=>{ANW.tok++;ANW.dec=0;if(++ANW.bad<3)return;ANW.bad=0;FX.toast='車内放送を読み込めませんでした（'+sg.t+'）';annStop();};if(ANW.dec){if(performance.now()-ANW.decT>12000)fail();return;}ANW.dec=1;ANW.decT=performance.now();const tk=ANW.tok;annDec(F.m,sg.a,sg.b,sg.q).then(b=>{if(tk===ANW.tok){ANW.buf=b;ANW.dec=0;ANW.bad=0;}},()=>{if(tk===ANW.tok)fail();});return;}
   if(G.paused||G.mode!=='run'||AC.state!=='running'){if(ANW.src){ANW.off+=AC.currentTime-ANW.t0;annWKill();}return;}
-  if(!ANW.src){if(ANW.off>=ANW.buf.B.duration-.05){annStop();return;}const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=ANW.buf.B;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(ANW.buf.g,t+.04);s.connect(g);g.connect(AE.ann);s.onended=()=>{if(ANW.src===s){ANW.src=null;annStop();}};s.start(0,ANW.off);ANW.src=s;ANW.g=g;ANW.t0=t;ANW.n++;}}
+  if(!ANW.src){if(ANW.off>=ANW.buf.B.duration-.05){annStop();return;}const lm=ANN.preview>=0?sg.b-sg.a:annFit265(sg,ANW.off);if(!lm){annStop();return;}ANW.lim=lm;/* v265 */const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=ANW.buf.B;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(ANW.buf.g,t+.04);s.connect(g);g.connect(AE.ann);s.onended=()=>{if(ANW.src===s){ANW.src=null;annStop();}};if(lm<sg.b-sg.a-.1)s.start(0,ANW.off,lm-ANW.off);else s.start(0,ANW.off);ANW.src=s;ANW.g=g;ANW.t0=t;ANW.n++;}}
 const ANN_TRG=TOHOKU?[['','流さない'],['pre:tokyo','東京 発車前']].concat(...ST.map((t,k)=>(k?[['arr:'+t.key,t.name+' 到着前']]:[]).concat(k<ST.length-1?[['dep:'+t.key,t.name+' 発車後']]:[]))):[['','流さない'],['pre:tokyo','東京 発車前'],['dep:tokyo','東京 発車後'],['arr:shinagawa','品川 到着前'],['dep:shinagawa','品川 発車後'],['arr:shinyokohama','新横浜 到着前'],['dep:shinyokohama','新横浜 発車後'],
   ['arr:nagoya','名古屋 到着前'],['dep:nagoya','名古屋 発車後'],['arr:kyoto','京都 到着前'],['dep:kyoto','京都 発車後'],['arr:shinosaka','新大阪 到着前']];
 // 東北: 中身を聞いて測ってある録音(はやぶさ23号 東京→新函館北斗、25分32秒)。車掌の案内と新青森から先は入れていない
@@ -9300,15 +9318,15 @@ function ttsAnn(key){const [k,sk]=key.split(':'),st=ST.find(x=>x.key===sk);if(!s
   else if(k==='arr')say('まもなく、'+st.name+'です。お出口の準備をしてお待ちください。今日も、新幹線をご利用くださいまして、ありがとうございました。');}
  
 function annCut251(){const s=ANW.src,g=ANW.g;if(s&&g){const t=AC.currentTime;ANW.src=null;s.onended=null;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.35);s.stop(t+.4);}catch(e){}}annWStop();ANN.cur=-1;annMark();}
-function annRush251(nx){if(!ANN.queue.length||ANN.cur<0||ANN.preview>=0)return;const q=annSegs()[ANN.queue[0]];if(!q||q.t!=='arr:'+nx.key)return;if((nx.stopPos-G.s)/Math.max(8,G.v*.6)/(SAVE.accel||1)<q.b+5){annCut251();annPlay(ANN.queue.shift(),false);}}
+function annRush251(nx){if(!ANN.queue.length||ANN.cur<0||ANN.preview>=0)return;const q=annSegs()[ANN.queue[0]];if(!q||q.t!=='arr:'+nx.key)return;if(rem265(nx)<q.b+2){annCut251();annPlay(ANN.queue.shift(),false);}}
 function annLead(nx){return nx.key==='shinagawa'&&UPD?6500:nx.key==='shinagawa'||nx.key==='ueno'?2600:nx.key==='shinyokohama'?5500:nx.key==='omiya'?7000:nx.key==='shinosaka'?9000:11000;}
-function annTrigger(key){if(!ANN.url)return;    if(ANN.played[key])return;ANN.played[key]=1;if(!TOHOKU&&!/^pass/.test(key)){ANN.queue.length=0;if(/^dep/.test(key)&&ANN.cur>=0&&ANN.preview<0)annCut251();}annSegs().forEach((sg,i)=>{if(sg.t===key)annPlay(i,false);});}
+function annTrigger(key){if(!ANN.url)return;    if(ANN.played[key])return;ANN.played[key]=1;(ANN.tr||(ANN.tr={}))[key]=G.time;if(!TOHOKU&&!/^pass/.test(key)){ANN.queue.length=0;if(/^dep/.test(key)&&ANN.cur>=0&&ANN.preview<0)annCut251();}annSegs().forEach((sg,i)=>{if(sg.t===key)annPlay(i,false);});}
 function annUpdate(){ // 毎フレーム: 発車後(発車して30km/h超)・到着前(停止位置の手前)で流す
   if((TOHOKU&&!ANN.url)||G.mode!=='run')return;if(!TOHOKU)annWStep();if(ANN.el&&ANN.url&&(TOHOKU||ANN.el.getAttribute('src'))){ANN.el.volume=SAVE.mute?0:clamp(SAVE.vol*(TOHOKU?1.3:.65),0,1);if(ANN.cur>=0&&ANN.preview<0){if(G.paused&&!ANN.el.paused)ANN.el.pause();else if(!G.paused&&ANN.el.paused)ANN.el.play().catch(()=>{});}}
-  if(G.paused)return;const vk=G.v*3.6,nx=G.stopSt;
+  if(G.paused)return;if(!TOHOKU)annLate265();const vk=G.v*3.6,nx=G.stopSt;
   if(G.atStation&&G.atStation.key===G.startKey&&G.v===0&&(TOHOKU||G.door==='open'||G.time<G.depTime))annTrigger('pre:'+G.startKey);
   if(nx&&!G.atStation){const prev=ST.slice(0,nx.i).reverse().find(t=>t.stop);if(prev&&G.s>prev.stopPos+120&&vk>30)annTrigger('dep:'+prev.key);
-    const d=nx.stopPos-G.s,lead=annLead(nx);if(d<lead&&d>300&&(TOHOKU||!prev||ANN.played['dep:'+prev.key]))annTrigger('arr:'+nx.key);if(!TOHOKU)annRush251(nx);if(!TOHOKU&&!SANYO&&!UPD&&nx.key==='nagoya'){const m=ST.find(t=>t.key==='mikawaanjo');if(m&&!m.stop&&G.s>m.stopPos+60&&G.s<m.stopPos+1500&&G.time-planAt(G.s)<60)annTrigger('pass:mikawaanjo');}}}
+    const d=nx.stopPos-G.s,lead=annLead(nx);if((d<lead||!TOHOKU&&SAVE.accel>1&&early265(nx))&&d>300&&(TOHOKU||!prev||ANN.played['dep:'+prev.key]))annTrigger('arr:'+nx.key);if(!TOHOKU)annRush251(nx);if(!TOHOKU&&!SANYO&&!UPD&&nx.key==='nagoya'){const m=ST.find(t=>t.key==='mikawaanjo');if(m&&!m.stop&&G.s>m.stopPos+60&&G.s<m.stopPos+1500&&G.time-planAt(G.s)<60)annTrigger('pass:mikawaanjo');}}}
 function annMark(){document.querySelectorAll('#annList .pv').forEach((b,i)=>{b.classList.toggle('on',ANN.preview===i);b.textContent=ANN.preview===i?'■':'▶';});}
 function annRender(name){const has=!!ANN.url,L=$('annList');$('annClear').style.display=has?'':'none';
   if(!has){$('annState').textContent='録音は選ばれていません。';L.textContent='';return;}
