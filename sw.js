@@ -68,5 +68,5 @@ self.addEventListener('fetch', e => {
   if (!u.startsWith(BASE)) return;
   let p = decodeURI(u.slice(BASE.length).split(/[?#]/)[0]); if (p === '') p = 'index.html';
   if (p === LU || p === 'sw.js' || p.startsWith('__c/')) return;
-  e.respondWith(own(q, p, q.mode === 'navigate').catch(() => fetch(q)));
+  e.respondWith(own(q, p, q.mode === 'navigate' || /[?&]z=/.test(u)).catch(() => fetch(q)));   /* v257: ?z= = the page found an announcement file of another version: read files.json again first */
 });
