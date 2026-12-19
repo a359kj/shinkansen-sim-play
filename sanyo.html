@@ -1370,10 +1370,15 @@ const ES239=(()=>{if(!SANYO)return [];const L=UPD?[['H','ひかり548号','新�
  
 
 const KOX270=TOHOKU?[[],[]]:SANYO?[[['K','こだま997号','博多','10:27,10:39/10:41,10:49/10:53,11:03/11:09,11:17/11:19,11:35/11:37,11:46/11:56,12:06/12:09,12:16/12:18,12:23/12:28,12:38/12:40,12:50/12:52,13:06/13:08,13:20/13:24,13:36/13:39,13:48/13:50,13:59/14:01,14:09/14:19,14:35','997A',{c:16,s:''}],['K','こだま999号','博多','26:38,26:50/26:53,27:02/27:04,27:15/27:17,27:25/27:28,27:44/27:46,27:56/27:58,28:09/28:11,28:19/28:21,28:27/28:29,28:40/28:42,28:52/28:54,29:08/29:10,29:23/29:25,29:38/29:40,29:49/29:52,30:01/30:04,30:12/30:14,30:30','999A',{c:16,s:''}]],[['K','こだま996号','東京','6:28,6:44/6:47,6:55/7:00,7:09/7:12,7:21/7:23,7:36/7:39,7:51/8:00,8:14/8:16,8:27/8:33,8:43/8:46,8:52/8:54,9:01/9:07,9:18/9:29,9:39/9:46,10:02/10:05,10:13/10:18,10:29/10:31,10:40/10:42,10:54','996A',{c:16,s:''}],['K','こだま998号','東京','23:00,23:16/23:19,23:27/23:29,23:38/23:41,23:50/23:52,24:05/24:08,24:20/24:23,24:37/24:39,24:50/24:52,25:02/25:05,25:11/25:13,25:20/25:23,25:34/25:36,25:46/25:48,26:04/26:06,26:14/26:16,26:27/26:29,26:38/26:40,26:52','998A',{c:16,s:''}]]]:[[['K','こだま997号','博多','6:09,6:15/6:17,6:27/6:29,6:44/6:48,6:56/6:58,7:05/7:08,7:17/7:21,7:32/7:34,7:48/7:54,8:04/8:06,8:17/8:21,8:33/8:36,8:46/8:51,9:01/9:03,9:16/9:36,9:55/9:57,10:10','997A',{c:16,s:''}],['K','こだま999号','博多','23:00,23:06/23:08,23:18/23:21,23:37/23:39,23:47/23:49,23:56/23:58,24:07/24:09,24:20/24:22,24:36/24:38,24:48/24:50,25:02/25:04,25:17/25:19,25:29/25:32,25:42/25:44,25:57/26:00,26:20/26:22,26:35','999A',{c:16,s:''}]],[['K','こだま996号','東京','11:10,11:23/11:25,11:45/11:47,12:00/12:03,12:13/12:15,12:26/12:30,12:43/12:45,12:57/13:04,13:14/13:16,13:30/13:32,13:43/13:52,14:01/14:03,14:10/14:13,14:21/14:23,14:39/14:41,14:51/14:53,14:59','996A',{c:16,s:''}],['K','こだま998号','東京','26:55,27:08/27:10,27:30/27:32,27:45/27:48,27:58/28:00,28:11/28:13,28:26/28:28,28:40/28:42,28:52/28:54,29:08/29:10,29:21/29:23,29:32/29:34,29:41/29:44,29:52/29:54,30:10/30:12,30:22/30:24,30:30','998A',{c:16,s:''}]]],KOD270=TOHOKU?[]:svcMap(KOX270[UPD?1:0]).map(v=>{v.k270=1;v.sh=v.dep>=86400?86400:0;v.cars=SANYO?16:undefined;v.ser=SANYO?'':undefined;return v;});
-function kty270(v){const y=SAVE.car270;v.cars=y&&y!=='W'?8:SANYO?16:undefined;v.ser=y||(SANYO?'':undefined);}   /* own train type: R V E W in SAVE.car270, else SAVE.car220 */
+ 
+const XSV279=TOHOKU?[]:(()=>{const a=SANYO?UPD?['N','超特急のぞみ','東京','8:57,,,,,,,,,,,,,,,,,,11:05','9002A',{c:16,s:''}]:['N','超特急のぞみ','博多','12:33,,,,,,,,,,,,,,,,,,14:41','9001A',{c:16,s:''}]:UPD?['N','超特急のぞみ','東京','11:06,,,,,,,,,,,,,,,,13:19','9002A',{c:16,s:''}]:['N','超特急のぞみ','博多','10:20,,,,,,,,,,,,,,,,12:33','9001A',{c:16,s:''}];
+  return svcMap([a]).map(v=>{v.id=UPD?'x2':'x1';v.raw=a;v.k270=v.x279=1;v.sh=0;v.cars=SANYO?16:undefined;v.ser=SANYO?'':undefined;v.b279=[v.dep,v.arr];return v;});})(),XO279=SANYO?UPD?[['みずほ602'],['こだま944','のぞみ14','さくら744','こだま946','ひかり704','のぞみ90','ひかり706']]:[[],['こだま947','のぞみ21']]:UPD?[[],['のぞみ12','ひかり704','のぞみ14']]:[[],['こだま811','のぞみ249']];KOD270.push(...XSV279);
+function tm279(v){const y='VEW'.includes(v.ser||'-')?v.ser:'',t=y?y==='W'?3:1:0,s=y?y==='W'?1:5:0,A=SANYO===UPD?0:SANYO?t:s,B=A+(SANYO?s:t),S=v.stops;S[0].dep=v.dep=v.b279[0]+A*60;S[S.length-1].arr=v.arr=v.b279[1]+B*60;v.x279=y?2:1;}   /* the 500 and the 700 need a few minutes more; the run goes on from the other line that much later (2 = also the trains of the second list are left out) */
+const thru279=st=>!!(SV&&SV.x279)&&st.key==='shinosaka';   /* passed, though it is the end of the page */
+function kty270(v){const y=SAVE.car270;v.cars=y&&y!=='W'?8:SANYO?16:undefined;v.ser=y||(SANYO?'':undefined);if(v.x279)tm279(v);}   /* own train type: R V E W in SAVE.car270, else SAVE.car220 */
 let KON270=0;const DAY270=()=>SV&&SV.sh||0;
 function kPlan270(id){const k=KOD270.find(v=>v.id===id);if(!k){if(KON270){KON270=0;SVCS.length=0;SVCS.push(...SVALL);}return false;}
-  kty270(k);KON270=1;SVCS.length=0;const h=k.sh,f=t=>t==null?t:t+h;for(const v of SVALL)SVCS.push(h?Object.assign({},v,{dep:v.dep+h,arr:v.arr+h,stops:v.stops.map(q=>({i:q.i,arr:f(q.arr),dep:f(q.dep)}))}):v);SVCS.push(k);SVCS.sort((a,b)=>a.dep-b.dep);return true;}
+  kty270(k);KON270=1;SVCS.length=0;const h=k.sh,f=t=>t==null?t:t+h;for(const v of SVALL)if(!(k.x279&&XO279.slice(0,k.x279).some(a=>a.includes(v.name.replace(/号$/,'')))))SVCS.push(h?Object.assign({},v,{dep:v.dep+h,arr:v.arr+h,stops:v.stops.map(q=>({i:q.i,arr:f(q.arr),dep:f(q.dep)}))}):v);SVCS.push(k);SVCS.sort((a,b)=>a.dep-b.dep);return true;}
 function wPlan(id){if(kPlan270(id))return;if(ESVC){const e=id===ESVC.id?ESVC:ES239.find(v=>v.id===id)||null,c=SVCS.find(v=>v===ESVC||v.est)||null;if(e!==c){const x=e===ESVC;SVCS.length=0;for(const v of SVALL){if(e&&e.off===v.id)SVCS.push(e);else if(!(x&&EOFF.includes(v.id)))SVCS.push(v);}if(x){SVCS.push(...EPH,ESVC);SVCS.sort((a,b)=>a.dep-b.dep);}}if(e)return;}if(!WSVC)return;const w=id==='1w';if(w===SVCS.includes(WSVC))return;SVCS.length=0;for(const v of SVALL){if(w&&v.id==='1')SVCS.push(WSVC);if(!(w&&WOFF.includes(v.id)))SVCS.push(v);}}
 const OWNSV=(SANYO?SVALL.filter(v=>v.cars===16||v.ser==='V'||v.ser==='R'||v.ser==='E'):SVALL.slice()).concat(WSVC?[WSVC]:[],ES239,ESVC?[ESVC]:[],KOD270);   /* v219: the trains one can drive (Sanyo: the 16-car ones, the own train is the 16-car N700S) */
 const ROMA=SANYO?SYD.roma:{tokyo:'Tōkyō',shinagawa:'Shinagawa',shinyokohama:'Shin-Yokohama',odawara:'Odawara',atami:'Atami',mishima:'Mishima',shinfuji:'Shin-Fuji',shizuoka:'Shizuoka',kakegawa:'Kakegawa',hamamatsu:'Hamamatsu',toyohashi:'Toyohashi',mikawaanjo:'Mikawa-Anjō',nagoya:'Nagoya',gifuhashima:'Gifu-Hashima',maibara:'Maibara',kyoto:'Kyōto',shinosaka:'Shin-Ōsaka'};
@@ -1623,7 +1628,7 @@ if(ESVC){const a=UPD?'こだま940':'こだま945',b=ESVC.name.replace(/号$/,''
  
 
 
-for(const v of KOD270){const n=v.name.replace(/号$/,''),a=SANYO?UPD?'こだま942':'こだま945':UPD?'こだま808':'こだま803',M=SANYO?UPD?Object.assign({'新大阪':25},v.id==='996'?{'広島':14}:null):{'新大阪':21}:UPD?{'新大阪':25,'東京':14}:{'東京':17,'名古屋':16,'新大阪':21};for(const k in STRK){const T=STRK[k],t=M[k]!=null?M[k]:T[a];if(t!=null)T[n]=t;}}   /* v270 */
+for(const v of KOD270){const n=v.name.replace(/号$/,''),a=SANYO?UPD?'こだま942':'こだま945':UPD?'こだま808':'こだま803',M=v.x279?{'新大阪':UPD?23:22,'東京':UPD?14:17}:SANYO?UPD?Object.assign({'新大阪':25},v.id==='996'?{'広島':14}:null):{'新大阪':21}:UPD?{'新大阪':25,'東京':14}:{'東京':17,'名古屋':16,'新大阪':21};for(const k in STRK){const T=STRK[k],t=M[k]!=null?M[k]:T[a];if(t!=null)T[n]=t;}}   /* v270 */
 const XO0=430,XO1=550;
 function latP(st,X,s){if(!X)return 0;const d=Math.abs(s-st.km*1000);if(d>XO1)return 0;let t=d<215?1:clamp(1-(d-215)/200,0,1);t=t*t*(3-2*t);if(TOHOKU||X<4||st.cfg.up!==4.2)return X*t;return d<XO0?4.2+(X-4.2)*t:4.2*(1-smooth((d-XO0)/(XO1-XO0)));}
 function ownTrk(sv,st){const c=st.cfg;let x=c.sx||0;const k=tkLat(sv,st.name);if(k!=null)x=k;c.ox=x;c.pedge=c.edge;let b=.3;for(const q of c.pl)for(const e of q){const w=Math.abs(Math.abs(e-x)-1.75);if(w<b){b=w;c.pedge=e;}}}
@@ -1633,16 +1638,17 @@ const latAt=(tr,st)=>{const x=tkLat(tr,st.name);return x!=null?x:defLat(st);},my
 function applyService(id){
   wPlan(id);const sv=SVCS.find(v=>v.id===id)||SVCS.find(v=>v.id===DEFSVC);SV=sv;
   ST.forEach(s=>{s.stop=false;s.arr=s.dep=null;s.out=s.i>sv.last||s.i<sv.stops[0].i;});
-  for(const q of sv.stops)ST[q.i].stop=true;ST.forEach(st=>{ownTrk(sv,st);st.upw=null;});
+  for(const q of sv.stops)ST[q.i].stop=!(sv.x279&&q.i===sv.last&&thru279(ST[q.i]));ST.forEach(st=>{ownTrk(sv,st);st.upw=null;});
   ftab220();Z.length=0;for(const z of Z0)Z.push(z);
   for(const q of sv.stops){const st=ST[q.i];if(st.cfg.ox&&q.dep!=null){const e=!TOHOKU&&st.cfg.ox>=4&&st.cfg.up===4.2?st.km*1000+XO1:st.stopPos+215;Z.push({start:st.stopPos-5,end:e,limit:ENTRY,releaseAt:e+TLEN+5});}}   // 副本線から本線へ出る分岐
+  if(sv.x279&&ST[sv.last].key==='shinosaka'&&!SANYO){const x=ST[sv.last].stopPos;Z.push({start:x-450,end:x+5000,limit:ENTRY,releaseAt:x+5000+TLEN});}   /* v279: 70 through Shin-Osaka, as in the data of the Sanyo line */
   Z.sort((a,b)=>a.start-b.start);
    
   HOLD.length=0;/* and near a station stop: stay at the lower limit until the approach pattern takes over */
    
   const PS=(x,lv)=>x-(Fd(LMX220())-Fd(lv)),HW=LMX220()/3.6*HOLDSEC;
   if(!TOHOKU)hold191(sv);
-  const c=buildCurve(s=>s.stop);REF.T=c.T;REF.env=c.env;REF.ratio=[];
+  const c=buildCurve(s=>s.stop&&!thru279(s));REF.T=c.T;REF.env=c.env;REF.ratio=[];
   let prev=null;
   sv.stops.forEach((q,k)=>{const st=ST[q.i];
     if(k===0){st.dep=q.dep;}
@@ -1684,6 +1690,7 @@ const boardedNow=()=>G.boardN?Math.max(0,Math.min(G.boardN,Math.floor((G.time-G.
 function nextStopAfter(i){for(let k=i+1;k<ST.length;k++)if(ST[k].stop)return ST[k];return null;}
 function startRun(key){auxT=0;N7R++;G.ponT=null;G.hldI=-1;FX.pon=0;
   const st=ST.find(s=>s.key===key&&s.dep!=null)||FST213();
+  if(SV.x279&&ST[SV.last].key==='shinosaka')ST[SV.last].stop=!THR.ok;   /* v279: without the page of the other line the run has to end there */
   annUse194();const lead=THR.t!=null?st.dep-THR.t:((st.key==='tokyo'||SANYO&&st.i===0)&&(ANN.url||!TOHOKU))?annPreLen()+(TOHOKU?38:80):30;    
   PAXCAR=TOHOKU?Math.min(PAXCAR,ONC()-1):car235(SAVE.paxCar);Object.assign(G,{mode:'run',paused:false,s:st.stopPos,v:0,time:st.dep-lead,pn:0,bn:5,pcut:false,effT:0,effB:brakeOf(5,0),acc:0,
     door:'open',doorT:0,depTime:st.dep,atStation:st,stopSt:nextStopAfter(st.i),startKey:st.key,atcBrake:false,atcEB:false,atcCount:0,ebUsed:false,
@@ -1920,7 +1927,7 @@ function atcConfirm(){
   if((A.sig30||pre)&&!G.confirmed){if(vk<=(TOHOKU?30.5:33)){G.confirmed=true;if(A.sig30||vk<=A.pat)G.atcBrake=false;FX.toast='確認　手動ブレーキで停止位置へ';}else FX.toast='30km/h以下になってから確認';}
 }
 function tick(dt){
-  if(G.mode!=='run')return;
+  if(G.mode!=='run'||THR.go&&SV.x279)return;
   G.time+=dt;
   // 扉・発車
   hold221();
@@ -1971,7 +1978,7 @@ function tick(dt){
   if(G.atStation&&G.v>0.3&&G.door==='closed'){const st=G.atStation;(G.record[st.key]=G.record[st.key]||{}).dep=G.time-st.dep;G.atStation=null;FX.card='hide';}
   // 通過
   while(G.passIdx<ST.length&&G.s>=tmPos186(ST[G.passIdx])){const st=ST[G.passIdx];
-    if(!st.stop&&!st.out){const d=G.time-st.dep;G.record[st.key]={pass:d};const w=TRF.list.find(tr=>tr.on&&tr.dw>=0&&tr.S[tr.dw].st===st);FX.toast=st.name+' 通過　'+fmtDiff(d)+(w?'　（'+w.name+' 待避中）':'');}
+    if(!st.stop&&!st.out){const d=G.time-(st.dep!=null?st.dep:st.arr);G.record[st.key]={pass:d};const w=TRF.list.find(tr=>tr.on&&tr.dw>=0&&tr.S[tr.dw].st===st);FX.toast=st.name+' 通過　'+fmtDiff(d)+(w?'　（'+w.name+' 待避中）':'');if(thru279(st)&&st.i===SV.last)FX.thru279=1;}
     G.passIdx++;}
   // 停車判定
   if(G.v===0&&v0>0&&G.atcEB)G.atcEB=false;
@@ -2084,6 +2091,7 @@ const ATOKF=.11;
 function atoEarly(st,d){ATO.pas=0;if(!st){ATO.eV=0;ATO.eR=999;return;}
   let N=null,tn=0,t=st.arr;for(let k=st.i-1;k>=0&&ST[k].stopPos>G.s+60&&!ST[k].stop;k--){t=Math.min(ST[k].dep,t-(refT(ST[k+1].stopPos)-refT(ST[k].stopPos)));N=ST[k];tn=t;}
   if(N){ATO.pas=1;ATO.eR=(refT(N.stopPos)-refT(G.s))*ATO.kr;ATO.eV=tn-G.time-ATO.eR;return;}
+  if(!st.stop){ATO.eR=Math.max(0,refT(st.stopPos)-refT(G.s))*ATO.kr;ATO.eV=st.arr-G.time-ATO.eR;return;}   /* v279: passed without a stop */
   if(d<15000){ATO.eV=st.arr-G.time-atoRun(G.s,G.v,st);ATO.eR=ATO.eC;return;}
   const x=st.stopPos-15000,E=atoRun(x,limitAt(x)/3.6,st),r=(refT(x)-refT(G.s))*ATO.kr;ATO.eR=r+ATO.eC;ATO.eV=st.arr-G.time-r-E;}
 function atoDrive(canGo,dt){
@@ -2097,7 +2105,7 @@ function atoDrive(canGo,dt){
   const d=st?st.stopPos-G.s:1e9;
   /* 1. speed to keep: under the ATC pattern, slower when ahead of the timetable */
   const mg0=clamp(1.6+A.pat*.011,1.6,4.5),mg=A.lim<110?mg0:lerp(.4,mg0,clamp((A.lim-Math.min(A.pat,atcPatAt(G.s+v*8)[1]))/10,0,1));const dyn=A.dyn,mL=mgL269(A.lim),tgt=dyn?Math.min(A.pat,atcPatAt(G.s+v*1.7)[1]+.3)-mg:A.pat;
-  if(!(Math.abs(G.time-ATO.eT)<1)||ATO.eS!==st){ATO.eT=G.time;ATO.eS=st;atoEarly(st,d);}
+  if(!(Math.abs(G.time-ATO.eT)<1)||ATO.eS!==st){ATO.eT=G.time;ATO.eS=st;atoEarly(st||(SV.x279?ST[SV.last]:null),d);}
   {const e=Math.max(0,ATO.eV+(ATO.pas?-1:7)),L=A.lim,   /* +7: measured, the estimate for the last kilometres comes out that much too long */     H=ATO.pas?Math.max(ATO.eR,25):ATO.eR;if(ATO.oS!==st||e<=0||ATO.oP&&!(ATO.eR<ATO.oR+5)){ATO.on=0;ATO.oS=st;}ATO.oP=ATO.pas;ATO.oR=ATO.eR;if(e>H*(ATO.pas?ATOKF:.03))ATO.on=1;
     const q=cst269(e,vk-(L-mL-ATO.rd),resist(vk),L),w=L<=ENTRY||!ATO.on?0:Math.min(L*(L<100?.2:.4),L*1.4*q/(H+1.4*q+.01));ATO.rd=ATO.rd==null?w:ATO.rd+clamp(w-ATO.rd,-2*dt,2*dt);}   /* too early: that much slower, spread over the time left */
   let keep=A.lim-(dyn?mg:mL)-ATO.rd;const low=!dyn&&A.target>0&&A.pat<=A.target+2.5;if(low)keep=Math.min(keep,A.target-(A.target<=30?.6:mgL269(A.target)));   /* low: the pattern has come down to its new speed, hold that */
@@ -2299,8 +2307,9 @@ function oppT268(dt){const m=UP.m,n=Math.ceil(dt/.2);for(let i=0;i<n;i++)stp268(
 
 const O271={sv:null,k:null,t:null,x:null,L:null,A:null};
 const chk271=()=>{if(O271.sv!==SV){O271.sv=SV;O271.k=O271.x=O271.L=O271.A=O271.E=null;O271.t={};}return O271;};
-function kod271(){const O=chk271();if(O.k)return O.k;const M=O.k={},no={'997':'996','996':'997','998':'999','999':'998'}[SV.id],v=KOX270[UPD?0:1].find(r=>r[1].includes(no)),N=ST.length,h=(SV.sh||0)/60,m=t=>{const q=t.split(':');return +q[0]*60+ +q[1]-h;};
-  if(v)v[3].split(',').forEach((f,j)=>{const p=f.split('/'),d=j===0?p[0]:p[1];if(d)M[ST[N-1-j].name]=[m(d),'K',+no,v[2],null,'',j?m(p[0]):null];});return M;}
+const OPX279=SANYO?UPD?['N','','博多','12:33,,,,,,,,,,,,,,,,,,14:41']:['N','','東京','8:57,,,,,,,,,,,,,,,,,,11:05']:UPD?['N','','博多','10:20,,,,,,,,,,,,,,,,12:33']:['N','','東京','11:06,,,,,,,,,,,,,,,,13:19'];   /* v279: the one that comes the other way (XSV279 of the other direction) */
+function kod271(){const O=chk271();if(O.k)return O.k;const M=O.k={},no=SV.x279?'2000':{'997':'996','996':'997','998':'999','999':'998'}[SV.id],v=SV.x279?OPX279:KOX270[UPD?0:1].find(r=>r[1].includes(no)),N=ST.length,h=(SV.sh||0)/60,m=t=>{const q=t.split(':');return +q[0]*60+ +q[1]-h;};
+  if(v)v[3].split(',').forEach((f,j)=>{const p=f.split('/'),d=j===0?p[0]:p[1];if(d)M[ST[N-1-j].name]=[m(d),v[0],+no,v[2],null,'',j?m(p[0]):null];});return M;}
 function opTT213(n){const B=opB213(n);if(TOHOKU||!SV||!SV.k270||!B)return B;const O=chk271();if(!O.t[n]){const k=kod271()[n];O.t[n]=k?B.concat([k]).sort((a,b)=>a[0]-b[0]):B;}return O.t[n];}
 const nm271=r=>TYN[r[1]]+(r[2]<1000?r[2]+'号':'');
  
@@ -4611,7 +4620,8 @@ function led2Use(on){if(on&&!LED2.t){const c=document.createElement('canvas');c.
 /* stops beyond the last station of this page, for the trains that run through (timetable of 2026-12; the two pages know only their own part) */
 const THS243={d:{'1':'a','1w':'w','3':'b','5':'a','7':'c','9':'b','11':'a','13':'t','15':'b','17':'a','19':'b','21':'a','61':'h','63':'h','701':'k','703':'k'},
   L:{a:'新神戸,岡山,福山,広島,小倉,博多',b:'新神戸,岡山,広島,新山口,小倉,博多',c:'新神戸,姫路,岡山,広島,小倉,博多',t:'新神戸,岡山,広島,徳山,小倉,博多',w:'岡山,広島,小倉,博多',h:'新神戸,姫路,岡山,広島',k:'新神戸,西明石,姫路,相生,岡山'}};
-function stops243(){const J=[];for(const st of ST)if(st.stop&&!st.out&&st.stopPos>G.s+5.5)J.push(st.name);const last=ST[SV.last];if(!last||last.name===SV.dest||!J.length)return J;
+function stops243(){if(SV.x279)return G.done?[]:[SV.dest];const J=[];for(const st of ST)if(st.stop&&!st.out&&st.stopPos>G.s+5.5)J.push(st.name);const last=ST[SV.last];if(!last||last.name===SV.dest||!J.length)return J;
+  /* v279: above */
   if(SV.k270)J.push(...(UPD?['京都','米原','岐阜羽島','名古屋','三河安城','豊橋','浜松','掛川','静岡','新富士','三島','熱海','小田原','新横浜','品川','東京']:['新神戸','西明石','姫路','相生','岡山','新倉敷','福山','新尾道','三原','東広島','広島','新岩国','徳山','新山口','厚狭','新下関','小倉','博多']));   /* v270 */
   else if(SANYO&&UPD&&SV.dest==='東京'){if(/^のぞみ/.test(SV.name))J.push('京都','名古屋','新横浜','品川','東京');else J.push('京都','名古屋','浜松','静岡',/70[26]/.test(SV.id)?'三島':'熱海','新横浜','品川','東京');}
   else if(!SANYO&&!UPD&&THS243.d[SV.id])J.push(...THS243.L[THS243.d[SV.id]].split(','));
@@ -4761,7 +4771,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=277;
+const VER236=279;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -5290,8 +5300,10 @@ const pl276=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');   /* the dot d
 /* the running lines of the dot displays: [Japanese, English]; m = how the name is coloured */
 function soon276T(nx,m){const e=nx===ST[SV.last]&&nx.name===SV.dest;return [[['まもなく',0],[nx.name,m],['です。',0]],[[e?'We will soon arrive at ':'We will soon make a brief stop at ',0],[pl276(ro276(nx)),m],['.',0]]];}
 /* what a display has to show now: id + the stations it needs */
-function st276(S){let nx=null;for(const s of ST)if(s.stopPos>G.s+5.5&&!s.out&&s.stop){nx=s;break;}
+const NX279={key:'x279',name:SV?SV.dest:'',stopPos:1e9,stop:true,i:-1,cfg:{}};   /* v279: the next stop is on the other page */
+function st276(S){if(SV.x279)NX279.name=SV.dest;let nx=null;for(const s of ST)if(s.stopPos>G.s+5.5&&!s.out&&s.stop){nx=s;break;}
   {const q=G.stopSt;if(q&&!G.atStation&&G.s>q.stopPos-6&&G.s<q.stopPos+60)nx=q;}   /* v276: the last metres and until the doors open it is still this station (the next one flashed up) */
+  if(!nx&&SV.x279)nx=NX279;
   let at=G.atStation&&G.v<.5&&G.door!=='closed'?G.atStation:null;if(at&&at===ST[SV.first])at=null;   /* where the train starts: its name, destination and stops */
   const soon=!at&&!G.atStation&&soon276(nx),nr=at||(soon&&nx.stopPos-G.s<1200?nx:null);let ps=at||soon?null:pass275();const p='p'+PS275.n+'|'+SV.id;if(ps&&S.done===p)ps=null;
   return {nx,at,soon,ps,nr,id:ps?p:(at?'a'+at.key:soon?'s'+nx.key:nx?'n'+nx.key:'e')+'|'+SV.id};}
@@ -9781,17 +9793,20 @@ function lineSec219(){if(TOHOKU||!/^http/.test(location.protocol))return;const o
 
 function thruPut(r){for(const s of [sessionStorage,localStorage])try{if(r)s.setItem('shinkansen.thru',JSON.stringify(r));else s.removeItem('shinkansen.thru');}catch(e){}}
 function thruSet(o){for(const q of ['view','seats','car220','accel','mute','vol','tod','rain','dlyEv','gfx','lite','photo185','pat','realmap','cabB','cabMg','cab4','vis203','car270']){if(SAVE[q]!==undefined)o[q]=SAVE[q];else delete o[q];}}
-const THR=(()=>{const T={ok:null,t:null,rec:null,go:0,IDS:{d:['997','999','1','1w','3','5','7','9','11','13','15','61','701','703','17','63','19','21'],u:['996','998','66','68','70','72','74','76','78','2','80','700','702','704','706','4','6','8','10','12','14','16','18','20','22','82','84','86','88','90']}};if(!TOHOKU)try{const j=sessionStorage.getItem('shinkansen.thru')||localStorage.getItem('shinkansen.thru');if(j){const r=JSON.parse(j);r.n=(r.n||0)+1;if(Date.now()-r.at<600000&&r.to===(SANYO?'s':'t')&&r.n<=3){T.rec=r;thruPut(r);}else thruPut(null);}}catch(e){}if(!T.rec)document.documentElement.classList.remove('thru');return T;})();
+const THR=(()=>{const T={ok:null,t:null,rec:null,go:0,IDS:{d:['x1','997','999','1','1w','3','5','7','9','11','13','15','61','701','703','17','63','19','21'],u:['x2','996','998','66','68','70','72','74','76','78','2','80','700','702','704','706','4','6','8','10','12','14','16','18','20','22','82','84','86','88','90']}};if(!TOHOKU)try{const j=sessionStorage.getItem('shinkansen.thru')||localStorage.getItem('shinkansen.thru');if(j){const r=JSON.parse(j);r.n=(r.n||0)+1;if(Date.now()-r.at<600000&&r.to===(SANYO?'s':'t')&&r.n<=3){T.rec=r;thruPut(r);}else thruPut(null);}}catch(e){}if(!T.rec)document.documentElement.classList.remove('thru');return T;})();
 const thruSv=v=>!TOHOKU&&!!THR.ok&&SANYO===UPD&&(!SANYO||v.cars===16||v.k270)&&THR.IDS[UPD?'u':'d'].includes(v.id),thruTo=()=>SV&&thruSv(SV)&&ST[SV.last].key==='shinosaka'?(SANYO?'東海道新幹線':'山陽新幹線'):'';
 function thruGo(){if(THR.go)return true;try{persist();const k=SANYO?'tokaidoSim.v1':'sanyoSim.v1',d=UPD?'u':'d',o=JSON.parse(localStorage.getItem(k)||'null')||{};
   thruSet(o);
   if((o.dir||'d')!==d&&o.svc)o.svcO=[o.svc,o.start];o.dir=d;o.svc=SV.id;o.svcType=SV.type;o.start='shinosaka';localStorage.setItem(k,JSON.stringify(o));
-  thruPut({at:Date.now(),to:SANYO?'t':'s',svc:SV.id,time:THR.at||G.time,ato:G.ato>0,atoUsed:!!G.atoUsed,warped:!!G.warped,car:PAXCAR,from:ST.find(s=>s.key===G.startKey).name,res:G.results.map(r=>({name:r.name,total:r.total,th:1}))});
+  thruPut({at:Date.now(),to:SANYO?'t':'s',svc:SV.id,time:THR.at||G.time,ato:G.ato>0,atoUsed:!!G.atoUsed,warped:!!G.warped,car:PAXCAR,v:SV.x279?G.v:0,ds:SV.x279?G.s-ST[SV.last].stopPos:0,from:ST.find(s=>s.key===G.startKey).name,res:G.results.map(r=>({name:r.name,total:r.total,th:1}))});
   }catch(e){console.error(e);return false;}
   return thruNav(true);}
+/* v279: goes on at the speed and the place it had on the page before, no stop at Shin-Osaka */
+function thruMove279(r,st){st.stop=false;Object.assign(G,{s:st.stopPos+(+r.ds||0),v:+r.v,time:r.time,atStation:null,door:'closed',passIdx:st.i+1,stopSt:nextStopAfter(st.i),pn:0,bn:0,effT:0,effB:0,bkD:0,cruise:false,atcBrake:false,atcEB:false,confirmed:false,wasMoving:true,rev:'F',needBack:false,ponT:null,aPrev:null,sigWas:null,sigShown:null,jkPk:0,jkD:0});G.atc.stopBrk=false;G.atc.t30=0;G.record={};
+  annWarp203();ANN.played['dep:'+st.key]=1;trafficInit();trafficTick(0);G.sigLim=limitAt(G.s);atcUpdate();for(const ch of chunks){ch.ci=-999;ch.mesh.visible=false;}ensureChunks(G.s,true);$('card').style.display='none';}
 function thruStart(){const r=THR.rec,H=document.documentElement;if(!r)return;THR.rec=null;const st=SV.id===r.svc&&ST.find(s=>s.key===(r.st||'shinosaka')&&s.dep!=null);if(st)setTimeout(()=>thruPut(null),20000);else thruPut(null);
   if(st&&r.duty){SAVE.start=st.key;THR.t=st.key==='tokyo'||SANYO&&st.i===0&&ANN.url?null:st.dep-150;go();THR.t=null;setTimeout(()=>showToast('乗務員交代　'+SV.name+'　'+SV.dest+'行　'+hm(st.dep)+' 発。'+(AC&&AC.state==='running'?'':'画面を1回さわると音が出ます')),SAVE.realmap?6900:2600);}
-  else if(st){SAVE.start='shinosaka';THR.t=Math.max(r.time+5,st.dep-90);go();THR.t=null;G.thru={from:r.from};G.results=r.res||[];G.warped=r.warped;G.atoUsed=r.atoUsed;if(r.ato)G.ato=1;PAXCAR=clamp(r.car|0,0,ONC()-1);
+  else if(st){SAVE.start='shinosaka';THR.t=Math.max(r.time+5,st.dep-90);go();THR.t=null;if(SV.x279&&r.v>0)thruMove279(r,st);G.thru={from:r.from};G.results=r.res||[];G.warped=r.warped;G.atoUsed=r.atoUsed;if(r.ato)G.ato=1;PAXCAR=clamp(r.car|0,0,ONC()-1);
     setTimeout(()=>showToast(SV.name+'　'+SV.dest+'行　'+(SANYO?'山陽':'東海道')+'新幹線に入ります。'+(AC&&AC.state==='running'?'':'画面を1回さわると音が出ます')),SAVE.realmap?6900:2600);}
   setTimeout(()=>{const v=$('thruOv');v.style.display='grid';v.style.opacity=1;H.classList.remove('thru');v.offsetWidth;v.style.opacity=0;setTimeout(()=>{v.style.display='';},800);},st?(SAVE.realmap?6500:2200):0);}   /* the first buildings of the real map need a few seconds */
  
@@ -9876,7 +9891,9 @@ function mask273(k){const M=T273.mk=T273.mk||{};if(M[k])return M[k];const c=docu
 function led273(W,H,draw){const im=new ImageData(W,H),d=im.data,o=DP263.OFF;for(let i=0;i<d.length;i+=4){d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];d[i+3]=255;}draw(im);const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(im,0,0);return c;}
 function blit273(cv,src,W,H,k,sx){if(cv.width!==W*k||cv.height!==H*k){cv.width=W*k;cv.height=H*k;}const g=cv.getContext('2d',{alpha:false});g.imageSmoothingEnabled=false;g.drawImage(src,sx||0,0,W,H,0,0,W*k,H*k);g.fillStyle=g.createPattern(mask273(k),'repeat');g.fillRect(0,0,W*k,H*k);}
 function geo273(q){const w=q||$('bl273').clientWidth-16,nr=w<520,B=nr?200:384,dp=window.devicePixelRatio||1;let k=Math.floor(w*dp/B);const ex=k>=2;k=ex?Math.min(k,8):2;const W=ex?Math.min(Math.floor(w*dp/k),B*1.5|0):B;return {w,nr,W,H:nr?44:24,k,u:ex?k/dp:w/W,e:W-B};}
-function row273(cv,v,g){const m=/^(\D+)(\d+)号?/.exec(v.name)||[0,v.name,''];rowD273(cv,{c:DP263.COL[v.type]||DP263.WH,n:m[1],no:m[2],dep:v.dep,dest:v.dest,end:ST[v.last].name,arr:v.arr},g);}
+/* v279: the train that runs through Shin-Osaka too: where and when it really ends (the other page), [name, s] */
+function fin273(v){const e=ST[v.last].name;return !v.x279||v.dest===e?[e,v.arr]:[v.dest,(UPD?13*60+19:14*60+41)*60+(v.x279===2?v.ser==='W'?240:360:0)];}
+function row273(cv,v,g){const E=fin273(v),m=/^(\D+)(\d+)号?/.exec(v.name)||[0,v.name,''];rowD273(cv,{c:DP263.COL[v.type]||DP263.WH,n:m[1],no:m[2],dep:v.dep,dest:v.dest,end:E[0],arr:E[1]},g);}
 /* one train: c colour, n name, no number, dep / arr clock (s, null = not shown), dest for, end = where arr is (v274: also for the end of a run) */
 function rowD273(cv,v,g){const a=Math.round(g.e*.12),b=Math.round(g.e*.25),q=Math.round(g.e*.5),D=DP263,c=v.c,m=[0,v.n,v.no],e=v.end,hd=v.dep==null?'':dpHM(v.dep),ha=v.arr==null?'':e+' '+dpHM(v.arr)+'着',ds=v.dest.length===2?v.dest[0]+'　'+v.dest[1]:v.dest;
   blit273(cv,led273(g.W,g.H,im=>{dpPut(im,2,0,24,74,[[m[1],c]]);dpPut(im,80+a,7,16,34,[[m[2],c]],'r');if(g.nr){dpPut(im,g.W-78,0,24,76,[[hd,D.WH]],'r');const s=ha,w=Math.min(dotW245([[s,'']])+2,126);dpPut(im,2,27,16,g.W-w-10,[[v.dest+'行',D.WH]]);dpPut(im,g.W-w-2,27,16,w,[[s,D.GR]],'r');}
@@ -9886,19 +9903,19 @@ function board273(){const B=$('bl273');if(!B.clientWidth)return;const A=tr273(T2
   if(key!==T273.kb){T273.kb=key;$('bc273').style.display=g.nr?'none':'';$('bc273').style.gridTemplateColumns=g.nr?'':[82+g.e*.12,42+g.e*.13,68+g.e*.25].map(x=>(x*g.u).toFixed(1)+'px').join(' ')+' 1fr auto';if(T273.io)T273.io.disconnect();
     $('bh273').innerHTML=(SANYO?UPD?['新大阪・東京','Shin-Ōsaka, Tōkyō']:['広島・博多','Hiroshima, Hakata']:UPD?['東京','Tōkyō']:['新大阪・博多','Shin-Ōsaka, Hakata']).map((s,i)=>i?'<span>for '+s+'</span>':'<b>'+s+'<small>方面</small></b>').join('');
     $('bf273').innerHTML=[['','全部']].concat(ty.map(k=>[k,TYN[k]])).map(q=>'<button type="button" data-t="'+q[0]+'"'+(q[0]===T273.f?' aria-pressed="true"':'')+(q[0]?' style="--c:'+DP263.COL[q[0]]+'"':'')+'>'+q[1]+'</button>').join('');
-    B.innerHTML=L.map(v=>'<button type="button" class="rw" data-id="'+v.id+'" aria-label="'+esc273(v.name+' '+hm(v.dep)+'発 '+v.dest+'行 '+ST[v.last].name+' '+hm(v.arr)+'着')+'"><canvas width="'+g.W*g.k+'" height="'+g.H*g.k+'" style="width:'+g.W*g.u+'px"></canvas></button>').join('');
+    B.innerHTML=L.map(v=>'<button type="button" class="rw" data-id="'+v.id+'" aria-label="'+esc273(v.name+' '+hm(v.dep)+'発 '+v.dest+'行 '+fin273(v)[0]+' '+hm(fin273(v)[1])+'着')+'"><canvas width="'+g.W*g.k+'" height="'+g.H*g.k+'" style="width:'+g.W*g.u+'px"></canvas></button>').join('');
     const by=new Map(L.map(v=>[v.id,v])),dr=e=>{if(e.dataset.d)return;e.dataset.d=1;row273(e.firstChild,by.get(e.dataset.id),g);};
     if(window.IntersectionObserver){T273.io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){dr(e.target);T273.io.unobserve(e.target);}},{root:B,rootMargin:'300px'});for(const e of B.children)T273.io.observe(e);}else for(const e of B.children)dr(e);}
   for(const e of B.children){const s=e.dataset.id===SV.id;if(s===(e.getAttribute('aria-pressed')==='true'))continue;if(s){e.setAttribute('aria-pressed','true');const t=document.createElement('canvas');t.className='tk';t.style.width=g.W*g.u+'px';e.appendChild(t);tick273(t,g);}else{e.removeAttribute('aria-pressed');const t=e.querySelector('.tk');if(t)t.remove();}}}
 /* the second line of the chosen train: its stops, running through when they do not fit */
-function tick273(cv,g){const D=DP263,s=dpStops(SV,ST[SV.stops[0].i],SV.dep),tx=!s?SV.dest+'行':s.jp==='各駅'?'この列車は、終点まで各駅にとまります。':'停車駅：'+s.jp,w=dotW245([[tx,'']])+4,run=w>g.W,W=run?w+g.W:g.W;
+function tick273(cv,g){const D=DP263,s=dpStops(SV,ST[SV.stops[0].i],SV.dep),tx=SV.x279?'全駅通過':!s?SV.dest+'行':s.jp==='各駅'?'この列車は、終点まで各駅にとまります。':'停車駅：'+s.jp,w=dotW245([[tx,'']])+4,run=w>g.W,W=run?w+g.W:g.W;
   T273.tk={cv,g,W,run,src:led273(W,18,im=>dpPut(im,2,1,16,W,[[tx,D.WH]])),x:run?-30:0};blit273(cv,T273.tk.src,g.W,18,g.k,0);if(run&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!T273.rq)T273.rq=requestAnimationFrame(tkRun273);}
 function tkRun273(t){T273.rq=0;const q=T273.tk;if(!q||!q.run||!q.cv.isConnected||T273.step!==3||G.mode!=='title')return;if(!document.hidden&&t-(q.t||0)>32){q.x+=Math.min(3,Math.round((t-(q.t||t))*.045));q.t=t;if(q.x>=q.W)q.x=-q.g.W;const x=Math.max(0,q.x);blit273(q.cv,q.src,q.g.W,18,q.g.k,q.x<-30?0:x);if(q.x<-30)q.x=-30;}T273.rq=requestAnimationFrame(tkRun273);}
 function seeRow273(){const B=$('bl273'),e=B.querySelector('[aria-pressed]');if(e)B.scrollTop=Math.max(0,e.offsetTop-B.clientHeight*.3);const s=$('sp273'),p=s.querySelector('[aria-pressed]');if(p){s.scrollLeft=p.offsetLeft-60;s.scrollTop=p.offsetTop-40;}}
 /* ---- beside the board: the chosen train and the station to start from ---- */
 function detail273(){const c=T273.car,m=Math.round((SV.arr-SV.dep)/60),N=[];if(SV.k270)N.push('架空の列車');else if(SV.ser==='W')N.push('1997年・時刻は一部推定');else if(SV.old)N.push((UPD?'2023':'2022')+'年まで・時刻は一部推定');else if(SV.est)N.push('時刻は推定');
   $('dh273').innerHTML='<img src="ttl/c_'+(c==='a'?'a2':c.toLowerCase())+'.webp" alt="" width="1280" height="440" onerror="this.remove()"><b style="color:'+(DP263.COL[SV.type]||'#fff')+'">'+esc273(SV.name)+'</b><span>'+esc273(SV.dest)+'行</span>'+(N.length?'<small>'+N.map(esc273).join('<br>')+'</small>':'');
-  const L=ST.filter(s=>s.stop),i0=Math.max(0,L.findIndex(s=>s.key===SAVE.start)),a=L[i0],z=L[L.length-1],n=Math.round(((z.arr==null?SV.arr:z.arr)-a.dep)/60);
+  const L=ST.filter(s=>s.stop),i0=Math.max(0,L.findIndex(s=>s.key===SAVE.start)),a=L[i0],z=L[L.length-1],n=Math.round(((SV.x279?fin273(SV)[1]:z.arr==null?SV.arr:z.arr)-a.dep)/60);
   $('sl273').textContent=(n>=60?Math.floor(n/60)+'時間':'')+(n%60?n%60+'分':'');
   $('sp273').innerHTML=L.map((s,i)=>{const e=s.dep==null;return '<button type="button" data-k="'+s.key+'"'+(e?' disabled':'')+(i===i0?' aria-pressed="true"':'')+(i<i0?' class="bf"':'')+'><i></i><b>'+s.name+'</b><em>'+hm(e?(s.arr==null?SV.arr:s.arr):s.dep)+(e?'着':'')+'</em></button>';}).join('');}
 
@@ -10025,7 +10042,7 @@ const WARP=TOHOKU?[]:ST.map(s=>[s.name,Math.max(400,s.km*1000-2500)]).concat((SA
  
 function annWarp203(){if(TOHOKU)return;ANN.queue.length=0;annStop();ANW.tts=0;try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}const nx=G.stopSt,pv=nx?ST.slice(0,nx.i).reverse().find(t=>t.stop):null;ANN.played={};ANN.played['pre:'+(G.startKey||'tokyo')]=1;if(pv)ANN.played['dep:'+pv.key]=1;if(nx&&nx.stopPos-G.s<annLead(nx))ANN.played['arr:'+nx.key]=1;/* v251: only when the train is put down inside the stretch of that announcement; further away it comes as usual */}
 function warpTo(s,name){if(G.mode!=='run')return;s=clamp(s,UPD?Math.max(1400,FST213().stopPos+600):400,ST[SV.last].stopPos-1500);G.s=s;G.time=planAt(s);G.atStation=null;G.door='closed';G.passIdx=ST.findIndex(q=>q.stopPos>s);if(G.passIdx<0)G.passIdx=ST.length;
-  let nx=null;for(const q of SV.stops)if(ST[q.i].stopPos>s+200){nx=ST[q.i];break;}G.stopSt=nx||ST[SV.last];G.v=Math.min(limitAt(s),285)*.85/3.6;G.pn=0;G.bn=0;G.cruise=false;G.atcBrake=false;G.atcEB=false;G.confirmed=false;G.warped=true;G.ato=0;if(!TOHOKU){/* timers of the place left (the clock can go back) */G.drvT=G.drvP=G.buzzAt=-99;G.aPrev=G.sigWas=null;G.jkPk=G.jkD=0;G.rev="F";G.needBack=false;G.atc.stopBrk=false;G.atc.t30=0;}annWarp203();
+  let nx=null;for(const q of SV.stops)if(ST[q.i].stopPos>s+200){nx=ST[q.i];break;}G.stopSt=nx||ST[SV.last];if(!G.stopSt.stop)G.stopSt=null;G.v=Math.min(limitAt(s),285)*.85/3.6;G.pn=0;G.bn=0;G.cruise=false;G.atcBrake=false;G.atcEB=false;G.confirmed=false;G.warped=true;G.ato=0;if(!TOHOKU){/* timers of the place left (the clock can go back) */G.drvT=G.drvP=G.buzzAt=-99;G.aPrev=G.sigWas=null;G.jkPk=G.jkD=0;G.rev="F";G.needBack=false;G.atc.stopBrk=false;G.atc.t30=0;}annWarp203();
   trafficInit();trafficTick(0);G.sigLim=limitAt(G.s);G.sigShown=null;atcUpdate();if(!TOHOKU&&G.v*3.6>G.atc.pat-4){G.v=Math.max(20,G.atc.pat-4)/3.6;G.atc.stopBrk=false;G.atcBrake=G.atcEB=false;atcUpdate();}UP.on=false;   /* v203: 2.5 km before a stop the train was put on the line at 242 km/h, 70 over the pattern: it ran 540 m past Kyoto however hard one braked */UP.next=20;for(const ch of chunks){ch.ci=-999;ch.mesh.visible=false;}ensureChunks(G.s,true);pause(false);showToast((name||'')+' へ移動しました');}
  
 const WAK270={l:null,b:0};function wake270(){if(TOHOKU||!navigator.wakeLock)return;const w=G.mode==='run'&&!G.paused&&!G.done&&!document.hidden;if(!w){if(WAK270.l){const l=WAK270.l;WAK270.l=null;l.release().catch(()=>{});}return;}
@@ -10069,7 +10086,7 @@ const THRU247=(()=>{if(TOHOKU)return {};const N='kyoto nagoya shinyokohama shina
   else if(!UPD){const y='shinkobe okayama hiroshima shinyamaguchi kokura hakata',f='shinkobe okayama fukuyama hiroshima kokura hakata',h='shinkobe himeji okayama hiroshima';
     Object.assign(o,{'のぞみ1号W':'okayama hiroshima kokura hakata',/* v275: the 500 series one of 1997 (1w); the one of today also stops at Shin-Kobe and Fukuyama */'のぞみ7号':'shinkobe himeji okayama hiroshima kokura hakata','のぞみ13号':'shinkobe okayama hiroshima tokuyama kokura hakata','のぞみ61号':h,'のぞみ63号':h});
     for(const n of [3,9,15,19])o['のぞみ'+n+'号']=y;for(const n of [1,5,11,17,21])o['のぞみ'+n+'号']=f;for(const n of [701,703])o['ひかり'+n+'号']='shinkobe nishiakashi himeji aioi okayama';}
-  if(SANYO===UPD)for(const v of KOD270)o[v.name]=UPD?'kyoto maibara gifuhashima nagoya mikawaanjo toyohashi hamamatsu kakegawa shizuoka shinfuji mishima atami odawara shinyokohama shinagawa tokyo':'shinkobe nishiakashi himeji aioi okayama shinkurashiki fukuyama shinonomichi mihara higashihiroshima hiroshima shiniwakuni tokuyama shinyamaguchi asa shinshimonoseki kokura hakata';
+  if(SANYO===UPD)for(const v of KOD270)o[v.name]=v.x279?UPD?'tokyo':'hakata':UPD?'kyoto maibara gifuhashima nagoya mikawaanjo toyohashi hamamatsu kakegawa shizuoka shinfuji mishima atami odawara shinyokohama shinagawa tokyo':'shinkobe nishiakashi himeji aioi okayama shinkurashiki fukuyama shinonomichi mihara higashihiroshima hiroshima shiniwakuni tokuyama shinyamaguchi asa shinshimonoseki kokura hakata';
   for(const k in o)o[k]=o[k].split(' ');return o;})();
 const DST247={東京:'tokyo',名古屋:'nagoya',新大阪:'shinosaka',岡山:'okayama',広島:'hiroshima',新下関:'shinshimonoseki',小倉:'kokura',博多:'hakata',鹿児島中央:'kagoshimachuo'};
 const SIDE247=new Set('odawara atami mishima shinfuji shizuoka kakegawa hamamatsu toyohashi mikawaanjo gifuhashima maibara shinkobe nishiakashi aioi shinkurashiki fukuyama shinonomichi mihara higashihiroshima shiniwakuni tokuyama shinyamaguchi asa'.split(' '));
@@ -10078,7 +10095,7 @@ const FR247=1024/44100;
 function ch247(v){return v.ser==='R'?(SAVE.chK||'k')==='k'?'ky':'ii':(v.cars||16)===16?SAVE.chT||'ai':'ii';}
 /* all announcements of one train: [{t: when, q: [part or pause in s, ...]}] */
 function seq247(v,miss){if(!TK247||!v)return[];
-  const out=[],has=k=>!!TK247[k],st=v.stops.map(q=>ST[q.i].key),th=THRU247[v.name+(v.ser||'')]||THRU247[v.name]||[],dst=DST247[v.dest],ends=dst===st[st.length-1],all=ends?st:st.concat(th),known=ends||all[all.length-1]===dst;
+  const out=[],has=k=>!!TK247[k],st=v.stops.map(q=>ST[q.i].key).filter((k,i)=>!(v.x279&&i&&k==='shinosaka')),th=THRU247[v.name+(v.ser||'')]||THRU247[v.name]||[],dst=DST247[v.dest],ends=dst===st[st.length-1],all=ends?st:st.concat(th),known=ends||all[all.length-1]===dst;
   const ch=ch247(v),CL=ch==='ky'?'c:ky':'c:'+ch+'L',CS=ch==='ky'?'c:ky':ch==='ai'?'c:aiL':'c:'+ch+'S',P=.16,L=.36,G=1.0,JW=SANYO&&!'MST'.includes(v.type)&&(v.cars||16)!==16,E=v.ser==='E'&&v.type==='H',T=E?'R':v.type;
   let q=[];const say=(gap,parts)=>{const bad=parts.filter(p=>typeof p==='string'&&!has(p));if(bad.length){if(miss)for(const b of bad)miss[b]=(miss[b]||0)+1;return false;}if(q.length)q.push(gap);q.push(...parts);return true;};
   const end=t=>{if(q.length)out.push({t,q});q=[];},chime=c=>{say(0,[c]);q.push(4.2);};
@@ -10104,7 +10121,7 @@ function seq247(v,miss){if(!TK247||!v)return[];
   const guide=(i,k)=>{const lv=room(i)>=390?3:1;say(G,['tz']);if(v.cars===8)say(G,['g8']);seats();if(big16)say(G,['sh']);rules(lv>1||!big16?3:2,1);en(k);enG(lv,1,1);};
    
   const late=({tokyo:'shinagawa',shinosaka:SANYO?'':'kyoto',hakata:'kokura'})[st[0]],g2=!!late&&st[1]===late;
-  const start=st[0],org=!(SANYO&&!UPD&&(v.cars||16)===16)&&!(SANYO&&UPD&&(v.type==='M'||v.type==='S'||v.type==='T'))&&!(!SANYO&&UPD&&(/^のぞみ\d\d?号/.test(v.name)||/^ひかり70/.test(v.name)));
+  const start=st[0],org=!(SANYO&&!UPD&&(v.cars||16)===16)&&!(SANYO&&UPD&&(v.type==='M'||v.type==='S'||v.type==='T'))&&!(!SANYO&&UPD&&(!!v.k270||/^のぞみ\d\d?号/.test(v.name)||/^ひかり70/.test(v.name)));
   const big=new Set('nagoya shinosaka okayama hiroshima'.split(' '));if(v.type==='K')big.add('shizuoka');
   const live={'ひかり593号':{shinosaka:'v1',okayama:'v2',tokuyama:'v7',shinyamaguchi:'v5',shinshimonoseki:'v9'},'ひかり592号':{shinyamaguchi:'v6',tokuyama:'v8',hiroshima:'v3',himeji:'v4'}}[v.name]||{};
   if(org&&(start==='tokyo'||SANYO&&idx(start)===0)){train();stops(start);seats();say(G,['ns']);en(start);if(v.type==='N'&&v.ser!=='W')say(1.2,['EjN']);say(1.2,['Ens']);say(1.6,['Ekf']);end('pre:'+start);}
@@ -10125,13 +10142,13 @@ function seq247(v,miss){if(!TK247||!v)return[];
         if(has('En:'+k+':'+nx))say(.7,['En:'+k+':'+nx]);say(.7,['ty']);end('arr:'+k);}
     }
     if(term)return; /* after the departure */
-    if(i===0){chime(CL);thanks();train();stops(k);if(g2){const lv=room(0)>=330?2:1;rules(lv);en(k);enG(lv,0,1);}else guide(i,k);}
+    if(i===0){chime(org?CL:CS); thanks();train();stops(k);if(g2){const lv=room(0)>=330?2:1;rules(lv);en(k);enG(lv,0,1);}else guide(i,k);}
     else if(i===1&&g2){chime(CS);thanks();train();stops(k);guide(i,k);}
     else if(big.has(k)&&nx!==dst){chime(CS);thanks();train();stops(k);const lv=room(i)>=480?2:1;if(lv<2)seats();rules(lv,1);en(k);enG(lv,1,0);}
     else{chime(CS);thanks();train();if(nx===dst&&known)say(G,has('nt:'+nx)?['nt:'+nx]:['ntS',P,'g:'+nx]);else stops(k);say(G,['ns']);en(k);enG(1);}    
     if(live[k]){if(q.length)q.push(6);say(0,[live[k]]);}
     end('dep:'+k);});
-  if(!SANYO&&!UPD&&(v.type==='N'||v.type==='H')&&!st.includes('mikawaanjo')&&v.ser!=='W'){say(0,['mk']);end('pass:mikawaanjo');}
+  if(!SANYO&&!UPD&&!v.x279&&(v.type==='N'||v.type==='H')&&!st.includes('mikawaanjo')&&v.ser!=='W'){say(0,['mk']);end('pass:mikawaanjo');}
   return out;}
 /* exit side of the train's own track: -1 left, 1 right in the direction of travel */
 function side247(v,S){const c=S.cfg;if(!c||!c.pl)return 0;const ox=c.ox,pe=c.pedge;ownTrk(v,S);const d=c.pedge-c.ox;c.ox=ox;c.pedge=pe;return Math.abs(d)>.5?Math.sign(d):0;}
@@ -10301,7 +10318,7 @@ function annLead(nx){if(!TOHOKU)return nx.key==='shinagawa'&&!UPD?2600:SANYO?650
 function annTrigger(key){if(!ANN.url)return;    if(ANN.played[key])return;ANN.played[key]=1;(ANN.tr||(ANN.tr={}))[key]=G.time;if(!TOHOKU&&!/^pass/.test(key)){ANN.queue.length=0;if(/^dep/.test(key)&&ANN.cur>=0&&ANN.preview<0)annCut251();}annSegs().forEach((sg,i)=>{if(sg.t===key)annPlay(i,false);});}
 function annUpdate(){ // 毎フレーム: 発車後(発車して30km/h超)・到着前(停止位置の手前)で流す
   if((TOHOKU&&!ANN.url)||G.mode!=='run')return;if(!TOHOKU)annWStep();if(ANN.el&&ANN.url&&(TOHOKU||ANN.el.getAttribute('src'))){ANN.el.volume=SAVE.mute?0:clamp(SAVE.vol*(TOHOKU?1.3:.65),0,1);if(ANN.cur>=0&&ANN.preview<0){if(G.paused&&!ANN.el.paused)ANN.el.pause();else if(!G.paused&&ANN.el.paused)ANN.el.play().catch(()=>{});}}
-  if(G.paused)return;if(!TOHOKU)annLate265();const vk=G.v*3.6,nx=G.stopSt;
+  if(G.paused)return;if(!TOHOKU)annLate265();const vk=G.v*3.6,nx=G.stopSt||(SV.x279&&!G.done?ST[SV.last]:null);
   if(G.atStation&&G.atStation.key===G.startKey&&G.v===0&&(TOHOKU||G.door==='open'||G.time<G.depTime))annTrigger('pre:'+G.startKey);
   if(nx&&!G.atStation){const prev=ST.slice(0,nx.i).reverse().find(t=>t.stop);if(prev&&G.s>prev.stopPos+(TOHOKU?120:300)&&vk>30)annTrigger('dep:'+prev.key);
     const d=nx.stopPos-G.s,lead=annLead(nx);if((d<lead||!TOHOKU&&SAVE.accel>1&&early265(nx))&&d>300&&(TOHOKU||!prev||ANN.played['dep:'+prev.key]))annTrigger('arr:'+nx.key);if(!TOHOKU)annRush251(nx);if(!TOHOKU&&!SANYO&&!UPD&&nx.key==='nagoya'){const m=ST.find(t=>t.key==='mikawaanjo');if(m&&!m.stop&&G.s>m.stopPos+60&&G.s<m.stopPos+1500&&G.time-planAt(G.s)<60)annTrigger('pass:mikawaanjo');}}}
@@ -10426,6 +10443,7 @@ function drainFX(){
   if(FX.toast){showToast(FX.toast);FX.toast=null;}
   if(FX.card){if(FX.card==='hide')$('card').style.display='none';else showCard(FX.card);FX.card=null;}
   if(FX.final){FX.final=false;showFinal();}
+  if(FX.thru279){FX.thru279=0;if(thruTo()){THR.at=G.time;thruGo();}}
 }
 let last=0;
 /* ATCパターン表示: 前方の制限速度(青の階段)と、ATCのブレーキパターン(橙。この線に速度が触れるとATCブレーキ)、停止位置、先行列車。
