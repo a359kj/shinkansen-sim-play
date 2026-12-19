@@ -1,7 +1,7 @@
-{"v":"59a64204d400","f":{
+{"v":"b435b6a0dbe7","f":{
 "ann_p.mp4":[1957988,"d9c877514d9d483c"],
-"ann_s.mp4":[20403322,"34d282bf701fd078"],
-"ann_t.mp4":[11560098,"5edf8e3e4c986cfe"],
+"ann_s.mp4":[21650327,"4d1f339794411835"],
+"ann_t.mp4":[12965382,"6e7852f10a644001"],
 "cab/cab.json.gz":[1437620,"97ab56710656aae0"],
 "cab/cab_ao.jpg":[795835,"fb0a03b8ba516cf7"],
 "cab/n700a_cab.json.gz":[2668577,"8bc9a05b4e604f16"],
@@ -1972,7 +1972,7 @@
 "icon/apple-touch-icon.png":[59156,"042b8e6fdc7284e8"],
 "icon/icon-192.png":[65748,"c489f902dc60506f"],
 "icon/icon-512.png":[350790,"eab3f6bd2172d472"],
-"index.html":[4167160,"b01b51d0a252bf59"],
+"index.html":[4173871,"0a11449da19b054a"],
 "land173/b/052100.json.gz":[90272,"a47d11d3476fcd47"],
 "land173/b/058400.json.gz":[114160,"2d5e0bd0a655b826"],
 "land173/b/064700.json.gz":[102499,"337dd053b15930eb"],
@@ -2707,7 +2707,7 @@
 "pl/s/505700.json.gz":[308045,"600cfec3e5548781"],
 "pl/s/512000.json.gz":[276584,"00ae10d65dab9a0e"],
 "pl/sy.json.gz":[1557350,"e836030871004481"],
-"sanyo.html":[4427082,"1d821e72ae3b02ae"],
+"sanyo.html":[4433689,"46c29872305bf90c"],
 "sanyo/dem/14/14126-6565.png":[3274,"73221690af4f3302"],
 "sanyo/dem/14/14126-6566.png":[10656,"d26db3b19cc8fed7"],
 "sanyo/dem/14/14126-6567.png":[15077,"93e8b63074140d09"],
