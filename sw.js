@@ -44,6 +44,10 @@ async function old(p, c) { const e = '/' + p; for (const q of await c.keys()) if
 
 async function own(req, p, nav) {
   const l = await list(nav), f = l && l.f[p];
+  if (!f && l && l.f[p + '.gz'] && req.method === 'GET') {   /* v272: a page opened before the files were packed asks for the old name */
+    const r = await own(new Request(BASE + p + '.gz'), p + '.gz', false); if (!r.ok) return r;
+    return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': TY[p.split('.').pop()] || 'application/octet-stream' } });
+  }
   if (!f) return fetch(req);
   const c = await caches.open(FC); let r = await c.match(key(p, f[1]));
   if (req.method === 'HEAD') return r ? new Response(null, { headers: { 'Content-Length': String(f[0]) } }) : fetch(req);
