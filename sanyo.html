@@ -2312,17 +2312,33 @@ function over268(){const own=SV.stops.map(q=>ST[q.i]),last=own[own.length-1],at=
     if(best&&best.P&&best.c<stuck){const A=at.get(best.P);if(A)A.push(best);else at.set(best.P,[best]);}}
   for(const [P,A] of at){A.sort((x,y)=>x.tn-y.tn);for(let i=A.length-2;i>=0;i--)A[i].tw=Math.max(A[i].lo,Math.min(A[i].tw,A[i+1].tw-60));
     for(let i=0;i<A.length;i++){const q=A[i];if(i)q.tw=Math.max(q.tw,A[i-1].tw+60);if(q.tw+40>P.dep+90){q.tw=A[i-1].tw;continue;}q.tr.wp={k:q.k,xn:q.xn,xw:clamp((q.tw-q.a.dep)/q.tb,.02,.98),P};}}}
+ 
+
+function hold282(tr,t){const S=tr.S,f=FST213().stopPos,l=ST[SV.last].stopPos;let D=tr.delay||0,hit=0;
+  for(let k=0;k<S.length-1;k++){const a=S[k],st=a.st;let d=a.dep+D;if(hit&&k)d=Math.max(a.dep,a.arr+D+50);
+    if(a.x&&!st.stop&&!st.out&&a.s>f&&a.s<l&&planAt(a.s)>d&&planAt(Math.max(f,a.s-9000))<=d-8){hit=1;d=Math.max(d,planAt(Math.min(l,a.s+TLEN+(st.cfg.sx?3000:1200)))+10);}
+    if(t<d){if(hit)tr.delay=!k?d-a.dep:t<a.arr+D?D:Math.min(d-a.dep,t-a.arr);return;}
+    D=d-a.dep;}
+  if(hit)tr.delay=D;}
+/* what still runs too close ahead of us after a jump (two trains the timetable puts on one place) goes on ahead, as far as our braking distance, at most into its next stop */
+function ahd282(E,t){let z=G.s+G.v*G.v+1500;for(let j=E.findIndex(q=>q.own)-1;j>=0;j--){const tr=E[j];if(tr.dw>=0||!tr.m)continue;if(tr.s-TLEN>=z)break;
+    const a=tr.S[tr.k],b=tr.S[tr.k+1],v=tr.v,s=z+TLEN;
+    if(s>b.s-400){tr.dw=tr.k+1;tr.m=null;tr.s=b.s;tr.v=0;tr.ta=t-40;tr.td=tr.t0=b.dep==null?null:Math.max(b.dep,t+20);if(b.x!==(b.st.stop?myLat(b.st):0))continue;}
+    else{const m=tr.m=mot268(tr.C,s,v,b.s,sxe268(a));m.t=t;m.v=Math.min(v,Math.max(0,pat268(m,s)-2)/3.6);const n=rs268(m.v*3.6)+GRADK*m.C.g(s);m.eT=Math.max(0,n);m.eB=m.bD=Math.max(0,-n);tr.s=s;tr.v=m.v;}
+    z=tr.s+1500;}
+  E.sort((a,b)=>b.s-a.s);}
 /* put every train on its place of the timetable (start of a run, jump): then no train on top of another, and none faster than its pattern */
-function place268(t){const L=TRF.list,E=[];T268.t=t;T268.po=null;
-  for(const tr of L){const dl=tr.delay||0;tr.fin=false;tr.m=tr.po=null;tr.ta=tr.td=null;const k0=tr.k,p=trfPos(tr,t);tr.on=p!=null;tr.s=p;tr.v=0;
+function place268(t){const L=TRF.list,E=[],J=!G.atStation;T268.t=t;T268.po=null;
+  for(const tr of L){if(J)hold282(tr,t);const dl=tr.delay||0;tr.fin=false;tr.m=tr.po=null;tr.ta=tr.td=null;const k0=tr.k,p=trfPos(tr,t);tr.on=p!=null;tr.s=p;tr.v=0;
     if(p==null){const Z=tr.S[tr.S.length-1];tr.fin=t-dl>=Z.arr+150;if(tr.fin){tr.ta=Z.arr+dl;}continue;}
     if(tr.dw>=0){const q=tr.S[tr.dw];tr.ta=q.arr+dl;tr.td=tr.t0=q.dep==null?null:Math.max(q.dep+dl,t+2);E.push(tr);continue;}
     const k=tr.k,a=tr.S[k],b=tr.S[k+1],f=u=>{let x=clamp((u-dl-a.dep)/(b.arr-a.dep),0,1);const w=tr.wp;if(w&&w.k===k)x=x<w.xw?x*w.xn/w.xw:w.xn+(x-w.xw)*(1-w.xn)/(1-w.xw);return pos268(tr,k,x);},v=(f(t+.5)-f(t-.5));
     const m=tr.m=mot268(tr.C,p,v,b.s,sxe268(a));m.t=t;m.v=Math.min(v,Math.max(0,pat268(m,p)-2)/3.6);tr.v=m.v;const n=rs268(m.v*3.6)+GRADK*m.C.g(p);m.eT=Math.max(0,n);m.eB=m.bD=Math.max(0,-n);E.push(tr);}
-  E.push(own268());E.sort((a,b)=>b.s-a.s);
+  E.push(own268());E.sort((a,b)=>b.s-a.s);if(J)ahd282(E,t);
   for(const tr of E){if(tr.own||tr.dw>=0)continue;const m=tr.m,b=ahead268(tr,m.s,E,()=>false),r=b-m.s;if(r>12000)continue;if(r<3){const a=tr.S[tr.k];m.s=b-3;m.v=0;m.eT=0;m.eB=m.bD=m.C.B(5,0);
       if(m.s<=a.s){m.s=a.s;tr.m=null;if(tr.k>0){tr.dw=tr.k;tr.k--;tr.ta=t-60;tr.td=tr.t0=t+5;}else{tr.on=false;tr.delay=Math.max(tr.delay||0,t-a.dep+2);}}}
-    else m.v=Math.min(m.v,fi268(m.C.F,r)*.98/3.6);tr.s=tr.on?m.s:null;tr.v=m.v;}}
+    else m.v=Math.min(m.v,fi268(m.C.F,r)*.98/3.6);tr.s=tr.on?m.s:null;tr.v=m.v;}
+  if(J)for(const tr of E)if(!tr.own&&tr.on&&tr.dw>=0&&tr.td!=null&&tr.td<t+14){const w=wait268(tr,tr.S[tr.dw],t,E,()=>false);if(w>0)tr.td=t+Math.max(w+1,14);}}
 const own268=()=>{const st=G.atStation;let a0=null;if(!st)for(const q of ST)if(q.stop&&q.stopPos<=G.s&&q.stopPos>G.s-1500)a0=q;return {own:1,in:st?null:G.stopSt,s:G.s,v:G.v,st,lat:st?myLat(st):0,a0,ax:a0?myLat(a0):0};};
 function pre268(t,dt){if(T268.t==null||Math.abs(t-T268.t)>dt+1||Math.abs(G.s-T268.s)>G.v*dt+200)place268(t);T268.t=t;T268.s=G.s;}
 function step268(act,t,dt,stays){
@@ -4822,7 +4838,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=281;
+const VER236=282;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
