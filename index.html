@@ -4758,7 +4758,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=284;
+const VER236=285;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -5306,6 +5306,63 @@ const pass276=(s,en)=>[['ただいま',0],['　',0],[s.name+'駅',2],['を通過
 /* the station passed last and the next one of the line, whether the train stops there or not */
 function now276(){let a=null;for(const s of ST){if(s.out)continue;if(G.s>=s.km*1000)a=s;else return a?[a,s]:null;}return null;}
 
+ 
+
+
+const MK285={L:[],T:null,W:192,H:296};
+/* stairs and lifts by car, read from the stickers in the photos; elsewhere from STLAY */
+const MK285S={'東京':{16:[[4,6,10,12,16],[7]],17:[[4,6,10,12,16],[7]]},'品川':{23:[[4,7,11],[2]],24:[[4,7,11],[2]]},'新横浜':{1:[[6,10,12],[11]],2:[[6,10,12],[11]],3:[[6,10,12],[11]],4:[[6,10,12],[11]]}};
+function mk285On(st,WT){return !TOHOKU&&!WT&&(!SYS(st)||st.name==='新大阪')&&SAVE.mark285!==false;}
+function mk285Lay(st,n,q){const o=MK285S[st.name];if(o&&o[n])return o[n];const y=STLAY[st.name];if(!y)return [[],[]];const c=st.cfg,P=c.pl.slice().sort((a,b)=>a[0]+a[1]-b[0]-b[1]);let d=P.indexOf(q);if(UPD)d=P.length-1-d;
+  const D=[0,c.sx,c.alt],L=y.pl?y.pl[d]||y.pl[y.pl.length-1]:q.some(e=>D.some(x=>x!=null&&Math.abs(Math.abs(e-x)-1.75)<.3))?y.down:y.up,f=r=>[...new Set((L||[]).filter(i=>r.test(i[0])).map(i=>clamp(Math.ceil(i[1]),1,16)))].sort((a,b)=>a-b);return [f(/^(st|se)$/),f(/^lf$/)];}
+/* the two small yellow plates under the top rail of each leaf (Shin-Yokohama photo): triangles at the leading edge (its wording could not be read: bars), 'watch the door' at the housing. Atlas 764 / 866, 470, 98 x 32 */
+function mk285Plate(g){const y=470,J='"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';g.save();for(const x of [764,866]){g.fillStyle='#f2cf1d';g.fillRect(x,y,98,32);g.strokeStyle='#3a3410';g.lineWidth=1;g.strokeRect(x+.5,y+.5,97,31);}
+  g.strokeStyle='#17181b';g.lineWidth=2;for(const c of [776,850]){g.beginPath();g.moveTo(c,y+8);g.lineTo(c+9,y+25);g.lineTo(c-9,y+25);g.closePath();g.stroke();g.fillStyle='#17181b';g.fillRect(c-1,y+13,2,6);g.fillRect(c-1,y+21,2,2);}g.fillRect(797,y+8,32,3);g.fillRect(790,y+18,46,5);
+  g.fillStyle='#17181b';g.textAlign='left';g.textBaseline='alphabetic';g.font='700 15px '+J;g.fillText('戸袋注意',870,y+15,62);g.font='600 9px Arial,sans-serif';g.fillText('Watch the door',870,y+27,62);g.fillStyle='#f7f8f9';g.beginPath();g.arc(948,y+16,12,0,7);g.fill();g.fillStyle='#17181b';g.fillRect(945,y+9,6,13);g.strokeStyle='#d4302a';g.lineWidth=3;g.beginPath();g.arc(948,y+16,11,0,7);g.moveTo(940,y+8);g.lineTo(956,y+24);g.stroke();g.restore();}
+/* one sticker in a cell of 192 x 296: R = car number at the right end */
+function mk285Draw(g,x,y,o){const J='"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif',E='"Frutiger","Myriad Pro","Segoe UI",Arial,sans-serif',NV='#26348c',
+    t=(s,X,Y,z,c,al,w,f,b)=>{g.fillStyle=c;g.font=(b||700)+' '+z+'px '+(f||J);g.textAlign=al||'left';g.textBaseline='alphabetic';if(w)g.fillText(s,x+X,y+Y,w);else g.fillText(s,x+X,y+Y);};
+  g.fillStyle='#f7f8f9';g.fillRect(x,y,192,296);
+  t(o.n,6,32,29,'#15171a','left',34,E);t('番線',40,26,15,'#15171a','left',30);t('Track No.',40,36,7.5,'#15171a','left',30,E,400);t(o.to[0]+'方面',78,26,15,'#15171a','left',110);t(o.to[1],78,36,7.5,'#15171a','left',110,E,400);
+  g.fillStyle=NV;g.fillRect(x,y+42,192,10);g.fillRect(x,y+55,192,3.5);
+  if(o.c8!=null){t(o.c,o.c>9?60:52,112,62,'#15171a','center',92,E);t('号車',112,98,22,'#15171a');t('16両編成',112,112,10,NV);g.fillStyle='#c9ced6';g.fillRect(x+8,y+120,176,1.5);if(o.c8){t(o.c8,52,172,56,'#1c7a4a','center',92,E);t('号車',112,158,22,'#1c7a4a');t('8両編成',112,172,10,'#1c7a4a');}}
+  else{t(o.c,o.c>9?64:56,146,100,'#15171a','center',116,E);t('号車',126,124,27,'#15171a');t('Car No.',128,140,13,'#15171a','left',0,E,400);
+    g.fillStyle=NV;g.beginPath();g.moveTo(x+6,y+167);g.lineTo(x+17,y+158);g.lineTo(x+175,y+158);g.lineTo(x+186,y+167);g.lineTo(x+175,y+171);g.lineTo(x+17,y+171);g.closePath();g.fill();for(let i=0;i<16;i++){const c=o.R===1?16-i:i+1,X=18+i*9.75;g.fillStyle='#fff';g.fillRect(x+X-.4,y+158,.8,13);t(c,X+4.9,168,8.5,'#fff','center',8,E);if(c===o.c){g.fillStyle='#d4302a';g.beginPath();g.moveTo(x+X+4.9,y+173);g.lineTo(x+X+10,y+181);g.lineTo(x+X-.2,y+181);g.closePath();g.fill();}}}
+  const l=o.R===1?16:1;t('←'+l,6,199,17,'#15171a');t('号車',l>9?44:34,198,11,'#15171a');t(o.R+(o.R>9?'':' ')+'号車→',186,198,13,'#15171a','right');
+  g.fillStyle=NV;g.fillRect(x,y+206,192,26);if(o.S[0].length)t('階段 ('+o.S[0].join('・')+'号車付近)',6,222,10,'#fff','left',o.S[1].length?104:180);if(o.S[1].length)t('エレベーター ('+o.S[1].join('・')+'号車付近)',114,222,9,'#fff','left',74);
+  g.fillStyle='#17181b';g.fillRect(x,y+232,192,64);for(let i=0;i<3;i++){const a=x+9+i*61,b=y+237,m=a+26,n=b+21;g.fillStyle='#f7f8f9';g.fillRect(a,b,52,42);
+    if(i<2){g.strokeStyle='#22252a';g.lineWidth=2;g.beginPath();g.moveTo(a+6,b+30);g.lineTo(a+46,b+30);g.moveTo(a+12,b+16);g.lineTo(a+12,b+36);g.moveTo(a+40,b+16);g.lineTo(a+40,b+36);g.stroke();g.lineWidth=i?6:3.5;g.beginPath();g.moveTo(m-2,b+12);g.lineTo(m+(i?1:4),b+33);g.stroke();if(i){g.fillStyle='#22252a';g.beginPath();g.arc(m-3,b+9,4,0,7);g.fill();}
+      g.strokeStyle='#d4302a';g.lineWidth=3.5;g.beginPath();g.arc(m,n,17,0,7);g.moveTo(m-12,n-12);g.lineTo(m+12,n+12);g.stroke();}
+    else{g.fillStyle='#17181b';g.beginPath();g.moveTo(m,b+2);g.lineTo(m+23,b+40);g.lineTo(m-23,b+40);g.closePath();g.fill();g.fillStyle='#f2cf1d';g.beginPath();g.moveTo(m,b+7);g.lineTo(m+18.5,b+37.5);g.lineTo(m-18.5,b+37.5);g.closePath();g.fill();g.fillStyle='#17181b';g.fillRect(m-1,b+18,3,17);g.fillRect(m-9,b+25,9,6);}
+    g.fillStyle='#b9bcc0';for(let k=0;k<3;k++)g.fillRect(a+3,y+282+k*4,46-k*9,1.6);}}
+function mk285Build(st,ud){let m=ud.mk285;const L=MK285.L;if(!L.length){if(m)m.visible=false;return;}
+  const W=192,H=296,RW=[],row=new Map(),CW=3072;for(const o of L)if(!row.has(o.e)){const n=trkNo(st,o.e-o.d*1.75),x=o.e-o.d*1.75;row.set(o.e,RW.length);RW.push({n:n==null?'':n,to:trkTxt(st,trkDir(st,x)),S:mk285Lay(st,n,o.q),R:(o.d>0)===!UPD?1:16});}
+  const CH=RW.length*H+H*2,c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d'),so=st.name==='新大阪';g.fillStyle='#b3b8bc';g.fillRect(0,0,CW,CH);
+  RW.forEach((r,i)=>{for(let k=0;k<16;k++)mk285Draw(g,k*W,i*H,{n:r.n,to:r.to,S:r.S,R:r.R,c:k+1,c8:so?(k>3&&k<12?k-3:0):null});});
+  const y0=RW.length*H,J='"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';
+  /* extra row: gap note at 0, button plate at 300 */
+  g.fillStyle='#f2e6a8';g.fillRect(0,y0,260,296);g.fillStyle='#17181b';g.textAlign='left';g.textBaseline='alphabetic';g.font='700 23px '+J;g.fillText('ホームと列車のすき間を',10,y0+42,240);g.fillText('せまくしています',34,y0+76,200);g.font='400 17px Arial,sans-serif';g.fillText('The gap between train and',16,y0+108,228);g.fillText('platform is narrow here.',16,y0+130,228);
+  g.fillStyle='#0f82d2';g.fillRect(40,y0+146,180,134);g.strokeStyle='#fff';g.lineWidth=8;g.beginPath();g.arc(122,y0+232,26,-.4,4.2);g.moveTo(116,y0+186);g.lineTo(120,y0+222);g.lineTo(146,y0+222);g.lineTo(158,y0+250);g.moveTo(60,y0+266);g.lineTo(200,y0+266);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(115,y0+172,9,0,7);g.fill();
+  {const x=300,w=88;g.fillStyle='#f7f8f9';g.fillRect(x,y0,w,296);g.fillStyle='#d2242a';g.fillRect(x+42,y0+10,40,96);g.fillStyle='#fff';g.textAlign='center';g.font='700 14px Arial,sans-serif';g.fillText('STOP',x+62,y0+26,36);g.fillRect(x+50,y0+36,24,22);g.fillStyle='#d2242a';g.fillRect(x+54,y0+40,16,8);g.fillStyle='#fff';g.beginPath();g.arc(x+62,y0+82,12,0,7);g.fill();
+    g.fillStyle='#17181b';const v=(s,X,Y,z)=>{g.font='700 '+z+'px '+J;[...s].forEach((q,i)=>g.fillText(q,X,Y+i*(z+1.5)));};v('2番線側に',x+21,y0+30,23);v('あります',x+21,y0+158,20);v('非常停止',x+62,y0+128,16);v('ボタンは',x+62,y0+200,16);g.strokeStyle='#17181b';g.lineWidth=6;g.beginPath();g.moveTo(x+12,y0+284);g.lineTo(x+12,y0+262);g.arc(x+23,y0+262,11,Math.PI,0);g.lineTo(x+34,y0+276);g.stroke();}
+  /* floor of Shin-Yokohama after a photo of 2024-09 (measured by eye along the vanishing point): pale brick tiles between the yellow strip and a white line, grey asphalt inland, white marks along the platform. Metres: x = inland from the yellow strip, y = away from the door. Cell at 420 (1.3 x 2.2 m) = tiles + marks, cell at 800 (.36 x 2.2 m) = tiles + line only */
+  {const x=420,w=360,h=592,SX=w/1.3,SY=h/2.2,X=d=>x+w-d*SX,Z=v=>y0+v*SY,R=(d0,d1,v0,v1)=>g.fillRect(X(d1),Z(v0),(d1-d0)*SX,(v1-v0)*SY);
+    const tile=(q,W,d1,v0,v1)=>{g.fillStyle='#d9d3c4';g.fillRect(q+W-d1*SX,Z(v0),d1*SX,(v1-v0)*SY);g.fillStyle='#8f8a82';for(let d=.1;d<d1;d+=.1)g.fillRect(q+W-d*SX-1,Z(v0),2,(v1-v0)*SY);for(let k=0;k*.1<d1;k++)for(let v=v0+(k%2)*.1;v<v1;v+=.2)g.fillRect(q+W-Math.min(d1,(k+1)*.1)*SX,Z(v)-1,Math.min(.1,d1-k*.1)*SX,2);};
+    g.clearRect(x,y0,w,h);g.clearRect(800,y0,100,h);tile(x,w,.12,0,.36);tile(x,w,.3,.36,2.2);tile(800,100,.3,0,2.2);
+    g.fillStyle='#f3f1ea';g.fillRect(800+100-.36*SX,y0,.06*SX,h);R(.12,.18,0,.42);R(.12,.36,.36,.42);R(.3,.36,.36,2.2);
+    g.textAlign='center';g.textBaseline='middle';const t=(s,d,v)=>{g.save();g.translate(X(d),Z(v));g.scale(1.25,1);g.font='800 '+Math.round(.2*SY)+'px '+J;g.fillText(s,0,0);g.restore();};
+    t('2',.34,.12);t('列',.34,.32);R(.5,1.15,.27,.31);g.clearRect(X(.36),Z(.36),.06*SX,0);
+    g.beginPath();[[.55,.52],[.68,.68],[.6,.66],[.6,.88],[.5,.88],[.5,.66],[.42,.68]].forEach((p,i)=>g[i?'lineTo':'moveTo'](X(p[0]),Z(p[1])));g.closePath();g.fill();
+    R(.76,.8,.84,1.12);R(.76,.8,1.42,2.2);t('列',.6,1.27);t('2',.96,1.27);}
+  const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;
+  const pos=[],uv=[],fr=s=>mkFrame(s,ud.x,ud.y,ud.z),Y=1.25,Q=(a,b,C,d,U)=>{pos.push(...a,...b,...C,...a,...C,...d);const [u0,v0,u1,v1]=U;uv.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1);},
+    px=(x,y,w,h)=>[x/CW,1-(y+h)/CH,(x+w)/CW,1-y/CH],flat=(o,s,w,y,h,U,off)=>{const a=fr(s-o.d*w/2),b=fr(s+o.d*w/2),l=o.lf+o.d*(off||.137);Q(P(a,l,Y+y),P(b,l,Y+y),P(b,l,Y+y+h),P(a,l,Y+y+h),U);};
+  for(const o of L){const i=row.get(o.e),r=RW[i],k=o.no-1;if(k<0||k>15)continue;const U=px(k*W+1,i*H+1,W-2,H-2),s=o.s-o.op*.12;flat(o,s,.235,.6,.36,U);
+    /* small one on the lid */const a=fr(s-o.d*.09),b=fr(s+o.d*.09),l0=o.lf+o.d*.125,l1=o.lf+o.d*.02;Q(P(a,l0,Y+1.304),P(b,l0,Y+1.304),P(b,l1,Y+1.304),P(a,l1,Y+1.304),px(k*W+1,i*H+1,W-2,H*.52));
+    if(st.name==='東京'&&r.n===17&&o.no===11)flat(o,s,.26,.27,.296,px(1,y0+1,258,294));if(st.name==='新横浜'&&o.op>0){const l=x=>o.lf+o.d*(.65+x),fl=(s0,D,U)=>{/* top of the cell at s0, read by someone who walks toward the door */const f0=fr(s0+o.d*2.275),f1=fr(s0);Q(P(f0,l(D),Y+.012),P(f0,l(0),Y+.012),P(f1,l(0),Y+.012),P(f1,l(D),Y+.012),U);};for(let k=-5;k<=5;k++){const s0=o.gs+o.d*(.3+k*2.2727);if(k)fl(s0,.361,px(800,y0,100,592));else fl(s0,1.3,px(420,y0,360,592));}}
+    if(st.name==='新横浜'&&r.n===1)flat(o,s+o.op*.25,.18,.3,.6,px(301,y0+1,86,294));}
+  if(!m){m=new THREE.Mesh(new THREE.BufferGeometry(),selfLit(new THREE.MeshLambertMaterial({side:THREE.DoubleSide,alphaTest:.5}),.34));m.name='mark285';m.frustumCulled=false;m.receiveShadow=true;STK.add(m);ud.mk285=m;}
+  if(m.material.map)m.material.map.dispose();m.material.map=T;m.material.needsUpdate=true;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.computeVertexNormals();m.geometry.dispose();m.geometry=G;m.visible=true;}
 function cabBlend(){if(CABM.st)return;CABM.st='load';
   Promise.all([fetch('cab/cab.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b64)return null;const s=atob(j.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}),new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='cab/cab_ao.jpg';})]).then(([buf,im])=>{
     if(!buf||!im||!cabG){CABM.st='none';return;}const dv=new DataView(buf),hl=dv.getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),nv=h.nv,ni=h.ni;let o=4+hl;
@@ -6067,9 +6124,9 @@ function stKitTex(){const c=document.createElement('canvas');c.width=c.height=10
   {const x=512,al=(X,Y0,W,H)=>{const gr=g.createLinearGradient(0,Y0,0,Y0+H);gr.addColorStop(0,'#f0f2f3');gr.addColorStop(.45,'#c6cbce');gr.addColorStop(1,'#9fa5a9');g.fillStyle=gr;g.fillRect(X,Y0,W,H);};
     g.clearRect(x,0,256,256);al(x,2,246,22);al(x,203,246,20);g.fillStyle='#b9bec2';g.fillRect(x,2,9,221);g.fillRect(x+150,24,8,179);al(x+9,84,236,7);al(x+9,144,236,7);
     g.fillStyle='rgba(255,255,255,.6)';g.fillRect(x,5,246,3);g.fillStyle='#17181a';g.fillRect(x+244,2,12,221);
-    g.fillStyle='#f4c400';g.fillRect(x+22,38,98,28);g.strokeStyle='#1b1b1b';g.lineWidth=1.5;g.strokeRect(x+22.5,38.5,97,27);
+    if(TOHOKU||SAVE.mark285===false){g.fillStyle='#f4c400';g.fillRect(x+22,38,98,28);g.strokeStyle='#1b1b1b';g.lineWidth=1.5;g.strokeRect(x+22.5,38.5,97,27);
     for(const cx of [x+35,x+107]){g.beginPath();g.moveTo(cx,43);g.lineTo(cx+9,60);g.lineTo(cx-9,60);g.closePath();g.stroke();g.fillStyle='#1b1b1b';g.fillRect(cx-1,48,2,7);g.fillRect(cx-1,56.5,2,2);}
-    g.fillStyle='#1b1b1b';g.fillRect(x+50,45,42,4);g.fillRect(x+48,55,46,3);}
+    g.fillStyle='#1b1b1b';g.fillRect(x+50,45,42,4);g.fillRect(x+48,55,46,3);}else mk285Plate(g);}
   // (2) 自動販売機 3 台(170px ずつ)。その右は無地の色見本
   [['#f4f5f3','#d8dcde','#2a6fc9'],['#1f55b5','#163f88','#f4f5f3'],['#c9281e','#8e1b14','#f4f5f3']].forEach((k,i)=>{const x=i*170,y=256;g.fillStyle=k[0];g.fillRect(x,y,170,256);g.fillStyle=k[1];g.fillRect(x,y,170,8);g.fillRect(x,y+244,170,12);g.fillRect(x,y,5,256);g.fillRect(x+165,y,5,256);
     g.fillStyle='#10161c';g.fillRect(x+14,y+18,142,120);{const gr=g.createLinearGradient(0,y+20,0,y+136);gr.addColorStop(0,'#f6f8f9');gr.addColorStop(1,'#cdd5da');g.fillStyle=gr;g.fillRect(x+16,y+20,138,116);}
@@ -6290,7 +6347,7 @@ function stKitBuild(st){const k=st.km*1000,c=st.cfg,ud=STK.userData;pathAt(k);ud
    
   const GO=V8D?(()=>{const M=new Map(),L=[];for(const x of V8D.slice().sort((a,b)=>a-b)){const q=L[L.length-1];if(q&&x-q[q.length-1]<6.5)q.push(x);else L.push([x]);}
     for(const q of L){const a=q[0],c=q[q.length-1],s=(a+c)/2;if(s<a0+6||s>a1-6)continue;let g=null;for(const r of GD.values())if(!g||Math.abs(r.s-s)<Math.abs(g.s-s))g=r;M.set(s,{s,w:(c-a)/2+.95,d:q.map(x=>x-s),n:q.length>1||!g?(g?g.n:[1,1]):s>g.s?[g.n[1],g.n[1]]:[g.n[0],g.n[0]]});}
-    const own=[...M.values()];for(const g of GD.values())if(!own.some(q=>Math.abs(q.s-g.s)<q.w+g.w+4.8))M.set(g.s,Object.assign({},g,{shut:1}));return new Map([...M].sort((a,b)=>a[0]-b[0]));})():null;ud.GO=GO;const GL=ud.gl252=[];ud.nw252=1;
+    const own=[...M.values()];for(const g of GD.values())if(!own.some(q=>Math.abs(q.s-g.s)<q.w+g.w+4.8))M.set(g.s,Object.assign({},g,{shut:1}));return new Map([...M].sort((a,b)=>a[0]-b[0]));})():null;ud.GO=GO;const GL=ud.gl252=[];ud.nw252=1;MK285.L=[];
   const px=c.ox,OE=c.pedge,osg=OE<px?-1:1,pf=PFD[st.name]||0,EG={},EA=l=>(EG[l]||(EG[l]={A:mkT(),B:mkT()})).A,EB=l=>(EG[l]||(EG[l]={A:mkT(),B:mkT()})).B;   /* v158: door leaves of the other edges in their own meshes (open for other trains) */                                          // 自列車が止まる線のホームの端と、その向き
   for(const q of c.pl){const A=q[0],B=q[1],tA=c.hasTrack(A),tB=c.hasTrack(B);
     for(const e of [[A,1,tA],[B,-1,tB]]){if(!e[2])continue;const pf=pfE219(st,e[0]);const AT=!TOHOKU&&st.name==='熱海',lf=e[0]+e[1]*(AT?1.5:.35),lf0=lf,own=Math.abs(e[0]-OE)<.05;let s=a0;    
@@ -6319,7 +6376,7 @@ function stKitBuild(st){const k=st.km*1000,c=st.cfg,ud=STK.userData;pathAt(k);ud
         leaw=(T,s0,s1,op)=>{const i0=T.pos.length,g0=T.g?T.g.pos.length:0;lea0(T,s0,s1,op);if(TOHOKU||T===TF)return;leafMv(T,i0,s0,s1,op,2.34);if(T.g)leafMv(T.g,g0,s0,s1,op,2.34);},
          
         leafMv=(T,i0,s0,s1,op,dep)=>{const f=fr(op>0?s0:s1),o=P(f,lf,Y),w=s1-s0,mv=T.mv||(T.mv=[]);for(let i=mv.length/4*3;i<T.pos.length;i+=3){const u=clamp(((T.pos[i]-o[0])*f.dx+(T.pos[i+2]-o[2])*f.dz)*op,0,w);mv.push(-op*f.dx,-op*f.dz,w-.08,u+dep);}},
-        lea0=(T,s0,s1,op)=>{if(WT==='lat')leaf222(T,s0,s1,op);else if(WT==='pan')panw(T,s0,s1,1.24);else slab(T,s0,s1,lf,.05,1.24,op>0?.5:.75,op>0?.75:.5);};
+        lea0=(T,s0,s1,op)=>{if(WT==='lat')leaf222(T,s0,s1,op);else if(WT==='pan')panw(T,s0,s1,1.24);else{slab(T,s0,s1,lf,.05,1.24,op>0?.5:.75,op>0?.75:.5);if(!TOHOKU&&SAVE.mark285!==false)for(const [c,u] of [[op>0?s1-.27:s0+.27,764],[op>0?s0+.25:s1-.25,866]]){const a=fr(c-e[1]*.17),b=fr(c+e[1]*.17),l=lf+e[1]*.029;Q(T,P(a,l,Y+1.01),P(b,l,Y+1.01),P(b,l,Y+1.115),P(a,l,Y+1.115),(u+.5)/1024,1-501.5/1024,(u+97.5)/1024,1-470.5/1024);}}};
       const SB=[SW[0],SW[1],SW[0]+.02,SW[1]+.02],bal=(T,s0,s1,y1,of)=>{if(s1-s0<.05)return;const lf=lf0+(of||0);const bx=(a,b,x0,x1,y0,y2)=>{Q(T,P(a,x0,Y+y0),P(b,x0,Y+y0),P(b,x0,Y+y2),P(a,x0,Y+y2),...SB);Q(T,P(a,x1,Y+y0),P(b,x1,Y+y0),P(b,x1,Y+y2),P(a,x1,Y+y2),...SB);Q(T,P(a,x0,Y+y2),P(b,x0,Y+y2),P(b,x1,Y+y2),P(a,x1,Y+y2),...SB);},A2=fr(s0),B2=fr(s1);
         bx(A2,B2,lf-.03,lf+.03,y1-.06,y1);bx(A2,B2,lf-.02,lf+.02,.08,.13);for(const sb of [s0,s1])bx(fr(sb-.03),fr(sb+.03),lf-.03,lf+.03,0,y1);const nb=Math.round((s1-s0)/.12);for(let i=1;i<nb;i++){const sb=s0+(s1-s0)*i/nb,a=fr(sb-.012),b=fr(sb+.012),f2=fr(sb);Q(T,P(a,lf,Y+.13),P(b,lf,Y+.13),P(b,lf,Y+y1-.06),P(a,lf,Y+y1-.06),...SB);Q(T,P(f2,lf-.012,Y+.13),P(f2,lf+.012,Y+.13),P(f2,lf+.012,Y+y1-.06),P(f2,lf-.012,Y+y1-.06),...SB);}};
       if(pf===2&&AT){for(const gs of gates){const [h0,h1,hm]=ho(GD.get(gs)),g0=gs+h0,g1=gs+h1;if(own)GL.push([gs,Math.max(hm-h0,h1-hm)]);for(let s2=s;s2<g0-.3-.1;){const s3=Math.min(g0-.3,s2+2);bal(TF,s2,s3,1.2);s2=s3;}slab(TF,g0-.3,g0,lf,.16,1.3,.25,.26);slab(TF,g1,g1+.3,lf,.16,1.3,.25,.26);
@@ -6328,7 +6385,7 @@ function stKitBuild(st){const k=st.km*1000,c=st.cfg,ud=STK.userData;pathAt(k);ud
       else if(pf===2){const go=own?GO:null,g8=go?null:sanGates(st,e[0]),GM=go||g8||GD;const nv=e[0]+.001;if(g8){EA(e[0]);EG[e[0]].w=Math.max(...[...g8.values()].filter(g=>!g.shut).map(g=>g.w));EA(nv);EG[nv].w=.95;EG[nv].nv=1;}const ov=e[0]+.002;if(SYN(sp)){EA(ov);EG[ov].out=1;}/* v219: the doors beyond an 8-car train stay shut */for(const gs of go||g8?[...GM.keys()]:gates){const [h0,h1,hm]=ho(GM.get(gs)),g0=gs+h0,g1=gs+h1,sh=(go||g8)&&GM.get(gs).shut,ek=g8&&GM.get(gs).nv?nv:SYN(sp)&&Math.abs(gs-sp+N7MID)>101?ov:e[0];if(own&&!sh)GL.push([gs,Math.max(hm-h0,h1-hm)]);if(s<g0-2.4)fenw(s,g0-2.4);cabw(g0-2.4,g0,1);cabw(g1,g1+2.4,-1);
         leaw(sh?TF:own?TA:EA(ek),g0,gs+hm,1);leaw(sh?TF:own?TB:EB(ek),gs+hm,g1,-1);s=g1+2.4;if(sh&&!go)continue;
         const ci=Math.round((sp-DO-gs)/25);for(const w of [[g0-(WT==='pan'?.7:WT==='lat'?1.72:.44),GM.has(gs)?GM.get(gs).n[0]-1:ci],[g1+(WT==='pan'?.7:WT==='lat'?1.72:.44),GM.has(gs)?GM.get(gs).n[1]-1:ci-1]]){const no=TOHOKU?NCAR-w[1]:w[1]+1,l=lf+e[1]*(WT==='pan'?.157:WT==='lat'?.155:.137),u=(no-1)/16,a=fr(w[0]-e[1]*.09),b=fr(w[0]+e[1]*.09);   // 戸袋の案内札に号車の数字(ホームの側)
-          Q(TF,P(a,l,Y+.5),P(b,l,Y+.5),P(b,l,Y+.86),P(a,l,Y+.86),u+.002,.002,u+.0605,.123);}}
+          if(mk285On(st,WT)){const op=w[0]<gs?1:-1,v0=.752+.29/1.3*.246,v1=.752+.93/1.3*.246;/* plain steel over the old painted plate, on both sides of the box */for(const y of [-.1335,.1335]){const a=fr(w[0]-.27),b=fr(w[0]+.27);Q(TF,P(a,lf+y,Y+.29),P(b,lf+y,Y+.29),P(b,lf+y,Y+.93),P(a,lf+y,Y+.93),op>0?.28242:.33867,v0,op>0?.33867:.28242,v1);}MK285.L.push({e:e[0],d:e[1],lf,s:w[0],op,no,q,gs});}else Q(TF,P(a,l,Y+.5),P(b,l,Y+.5),P(b,l,Y+.86),P(a,l,Y+.86),u+.002,.002,u+.0605,.123);}}
         fenw(s,a1);}
       else if(pf===1){    
         const SU=[SW[0],SW[1],SW[0]+.02,SW[1]+.02],   /* v125: Shizuoka's fence is dark brown-black steel (photo_fence_bench.md / photo_st_east.md), the others stainless */bar=(s0,s1,y0,y1,t)=>{const a=fr(s0),b=fr(s1);for(const x of [lf-t,lf+t])Q(TF,P(a,x,Y+y0),P(b,x,Y+y0),P(b,x,Y+y1),P(a,x,Y+y1),...SU);Q(TF,P(a,lf-t,Y+y1),P(b,lf-t,Y+y1),P(b,lf+t,Y+y1),P(a,lf+t,Y+y1),...SU);Q(TF,P(a,lf-t,Y+y0),P(b,lf-t,Y+y0),P(b,lf+t,Y+y0),P(a,lf+t,Y+y0),...SU);},
@@ -6355,7 +6412,7 @@ function stKitBuild(st){const k=st.km*1000,c=st.cfg,ud=STK.userData;pathAt(k);ud
     if(SANYO||JN){let p=m.userData.gl;if(T.g&&!p){p=m.userData.gl=new THREE.Mesh(new THREE.BufferGeometry(),STK.userData.glm||(STK.userData.glm=new THREE.MeshPhongMaterial({color:0xb9cdd2,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide,specular:0xffffff,shininess:80})));p.frustumCulled=false;p.renderOrder=3;m.add(p);}
       if(p){p.visible=!!T.g;if(T.g){p.geometry.dispose();const q=p.geometry=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(T.g.pos,3));q.computeVertexNormals();p.userData.lv=T.g.mv?{p:new Float32Array(T.g.pos),v:new Float32Array(T.g.mv),o:0}:null;}}}};   // 法線は作り直す(前の駅より頂点が増えると、古い短い配列のままでは足りず真っ黒になる)
   if(STP.st==='ok')stpBuild(st,fr,Y,ud,rp);else{for(const key of ['po','ps','pa'])if(ud[key])ud[key].visible=false;ud.holes=[];}
-  set(ud.fix,TF);set(ud.ga,TA);set(ud.gb,TB);const f=fr(k);ud.ax=f.dx;ud.az=f.dz;
+  set(ud.fix,TF);mk285Build(st,ud);set(ud.ga,TA);set(ud.gb,TB);const f=fr(k);ud.ax=f.dx;ud.az=f.dz;
   let ei=0;for(const l in EG){if(!ud.eg[ei])ud.eg[ei]={ga:ud.mk(),gb:ud.mk()};const g=ud.eg[ei++];g.lat=+l;g.nv=EG[l].nv;g.out=EG[l].out;g.go=0;g.w=EG[l].w||N7GW;set(g.ga,EG[l].A);set(g.gb,EG[l].B);}for(;ei<ud.eg.length;ei++){ud.eg[ei].ga.visible=ud.eg[ei].gb.visible=false;ud.eg[ei].lat=null;}}
 /* v222: moves the corners of the platform-door leaves (o = 0 shut .. 1 open); written only while the opening changes */
 /* v252: go = 0 shut .. 1 open in the time of the longest leaf (TM); a shorter leaf goes its way in its own time (lfT252) and is there earlier. K = kind of door (gk231) */
@@ -6450,7 +6507,7 @@ const DEPW=768,DEPH=168,DEPC=2048,TYC=TOHOKU?{N:'#35e08a',H:'#ffb020',K:'#ff6a5a
  
 function stRoofY(st,l){const SY=(!TOHOKU&&STSTY[st.name])||{};if(!SY.rh||!SY.rs||SY.rs==='flat')return SY.ry||6.3;const c=st.cfg,q=c.pl.find(q=>l>=q[0]-.85&&l<=q[1]+.85);if(!q)return 6.3;const L0=q[0]-(c.hasTrack(q[0])?.8:0),L1=q[1]+(c.hasTrack(q[1])?.8:0),u=Math.max(-1,Math.min(1,(l-(L0+L1)/2)/((L1-L0)/2))),RH=SY.rh,RS=SY.rs;const tA=c.hasTrack(q[0]),tB=c.hasTrack(q[1]);return (SY.ry||6.3)+(RS==='gable'?RH*(1-Math.abs(u)):RS==='vault'?RH*(1-u*u):RS==='butterfly'?RH*Math.abs(u):RS==='shed'?RH*(u+1)/2:RS==='up'?(tA&&tB?RH*Math.abs(u):tA?RH*(1-u)/2:RH*(u+1)/2):RS==='down'?(tA&&tB?RH*(1-Math.abs(u)):tA?RH*(u+1)/2:RH*(1-u)/2):0);}   /* v121: roof underside height at lateral l (hangers reach it). 'up' = rises toward the track edge(s) */
 function stRoofAt(st,s){const SY=(!TOHOKU&&STSTY[st.name])||{},d=(s-st.km*1000)*(UPD?-1:1);return !SY.rr||(d>=SY.rr[0]&&d<=SY.rr[1]);}
-const STSTY={'東京':{pt:0xd6ccb6,rf:0xb4b8b8,rb:0x8c9194,pil:0xd8d1c1},'品川':{pt:0xd5d7d5,rf:0xeeeeea,rb:0xdcdcd7,pil:0xe9e8e4,round:.32},'新横浜':{pt:0xd8d1bf,rf:0x5f656b,rb:0x4f555b,pil:0x7c3131,round:.26,pilH:3.4,pilTop:0x868c92},
+const STSTY={'東京':{pt:0xd6ccb6,rf:0xb4b8b8,rb:0x8c9194,pil:0xd8d1c1},'品川':{pt:0xd5d7d5,rf:0xeeeeea,rb:0xdcdcd7,pil:0xe9e8e4,round:.32},'新横浜':{pt:0xa39f98,rf:0x5f656b,rb:0x4f555b,pil:0x7c3131,round:.26,pilH:3.4,pilTop:0x868c92},
   /* v111: Nagoya / Kyoto / Shin-Osaka (photos via a research agent: train-shiori Nagoya 16/17, ameblo Kyoto, ekilog / saitoshika Shin-Osaka; looked at only): dark grey steel deck roofs with light grey exposed beams, slim light grey columns, light grey / beige tiles */
   '名古屋':{pt:0xd3d1c9,rf:0x5b6065,rb:0xb7bcc0,pil:0xc9cdcf},'京都':{pt:0xcacbc9,rf:0x575c61,rb:0xaeb3b7,pil:0xc2c6c9},'新大阪':{pt:0xd4d0c5,rf:0x5d6267,rb:0xb3b8bc,pil:0xc8c3b7},
   /* v112: Odawara - Hamamatsu (research agent: ja.wikipedia layouts, Bing thumbnails, colours rough; Shizuoka and Kakegawa had no usable photo and keep the default) */
