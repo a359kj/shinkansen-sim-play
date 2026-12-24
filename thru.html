@@ -2483,7 +2483,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 const SIGHTS=SANYO?[]:[[252200,-170,'torii'],[475250,-300,'pagoda']].map(q=>UPD?[FL213(q[0]),4.2-q[1],q[2]]:q);
 const LM=SANYO?[]:TOHOKU?[['sendai',-180,160,40,145,0xcfd6dc],['omiya',150,120,34,105,0xd6dadd]]:[['nagoya',-160,70,52,245,0xc6d0d9],['nagoya',-80,78,48,226,0xd3d9de],['kyoto',40,190,14,100,0xf2efe8,31],['shinyokohama',120,150,36,149,0xdde1e4],['hamamatsu',-220,220,44,185,0xb7c1ca,27]];if(UPD)for(const m of LM){m[1]=-m[1]-m[3];m[2]=-m[2];}   // [駅, 位置m, 線路からの距離, 幅, 高さ, 色, 塔]
 const SIDEA=TOHOKU?Math.atan(.697/2.15):-Math.atan(.11/1.47),STOPL=.4,       // v12: 停目は運転席のほぼ真横(8°前)。運転席(目 z=.04)から見て、乗務員室の窓の白線(z=-.2)に重なる
-STOPM=(1.75+STOPL)*Math.tan(SIDEA),STOPH=TOHOKU?3.0:3.8,STOPH8=3.8,STOPHV=3.22;     // 停目は運転台の真横より少し前(横の窓から25°前を見たとき窓枠の線に重なる位置)
+STOPM=(1.75+STOPL)*Math.tan(SIDEA),STOPH=TOHOKU?3.0:3.28,STOPH8=3.28,STOPHV=2.72;      // 停目は運転台の真横より少し前(横の窓から25°前を見たとき窓枠の線に重なる位置)
 /* 埼京線: 赤羽の先〜北与野で新幹線の西側(下り列車の左)を並走する複線。駅は島式ホーム。位置は新幹線のキロ程に合わせた概略 */
 const SKL=TOHOKU?{a:13900,b:29900,st:[[14700,'北赤羽'],[16300,'浮間舟渡'],[18700,'戸田公園'],[20000,'戸田'],[21400,'北戸田'],[23800,'武蔵浦和'],[25000,'中浦和'],[26700,'南与野'],[28300,'与野本町'],[29400,'北与野']]}:null;
  
@@ -4839,7 +4839,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=285;
+const VER236=286;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -4992,7 +4992,7 @@ function lt239(st){if(!SYS(st)||!SYD.dnlt)return [];const k=(UPD?'u':'d')+st.nam
   for(const o of [1,0])for(const r of (((o===1)===!!UPD?SYD.uplt:SYD.dnlt)[st.name]||[])){if((o?own:op).has(N(r)))continue;const p=r[4]!=null?T.find(p=>p[1]===r[4]):null;out.push({t:r[0]*60,x:p?p[0]:null,o,r,v:{name:N(r)+'号',type:r[1],dest:r[3],cars:n7Is8(r[5])?8:16,ser:r[5],id:(o?'l':'u')+r[2]+'_'+r[0]}});}
   return out;}
 /* the same for the panels of the JR Central type boards (Shin-Osaka) and the boarding guides */
-function lt239P(st,pn,rows,now){for(const q of lt239(st)){if(q.t<now-15)continue;const x=q.x!=null?q.x:q.o?defLat(st):null,A=q.x!=null&&pn.TA&&pn.TA.length?pn.TA:q.o?pn.T:pn.TU;if(x!=null?!A.some(y=>Math.abs(y-x)<1.6):!pn.TU.length)continue;rows.push([q.t,q.v]);}}
+function lt239P(st,pn,rows,now){for(const q of lt239(st)){if(q.t<now-15)continue;const x=q.x!=null?q.x:q.o?defLat(st):upOne286(st),A=(q.x!=null||!q.o)&&pn.TA&&pn.TA.length?pn.TA:pn.T;if(!A.some(y=>Math.abs(y-x)<1.6))continue;rows.push([q.t,q.v]);}}
  
 
 
@@ -5212,7 +5212,7 @@ function dpStops(v,st,t){let L=null,all=false;
 function dpRows(st,pn,now){const c=st.cfg,rows=[];
   for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,tk=STRK[st.name]?STRK[st.name][(v.name||'').replace(/号$/,'')]:null,tp=tk!=null?(TRKNO[st.name]||[]).find(p=>p[1]===tk):null,x=own?(c.ox||0):tp?tp[0]:defLat(st);
     if(tp||own?!(pn.TA&&pn.TA.length?pn.TA:pn.T).some(y=>Math.abs(y-x)<1.6):!pn.T.includes(x))continue;const r5=row275(v,st,qd,now);if(own?(G.s>st.stopPos+30||!st.stop):!r5[0])continue;rows.push([qd,v,r5[1]]);}   /* v275: a late train stays until it has left */
-  let upC=null;const U=[],UT=opTT213(st.name);if(UT&&pn.TA&&pn.TA.length){const TN=TRKNO[st.name]||[];for(const r of UT){const t=r[0]*60;if(t<now-15)continue;let x=null;if(r[4]!=null){const p=TN.find(p=>p[1]===r[4]);if(p)x=p[0];}if(x!=null?!pn.TA.some(y=>Math.abs(y-x)<1.6):!pn.TU.length)continue;
+  let upC=null;const U=[],UT=opTT213(st.name);if(UT&&pn.TA&&pn.TA.length){const TN=TRKNO[st.name]||[];for(const r of UT){const t=r[0]*60;if(t<now-15)continue;let x=null;if(r[4]!=null){const p=TN.find(p=>p[1]===r[4]);if(p)x=p[0];}if(x==null)x=upOne286(st);if(!pn.TA.some(y=>Math.abs(y-x)<1.6))continue;
     if(!upC&&now>t-150&&now<t-55)upC=[x!=null?x:pn.TU[0],false];const lb={id:'u'+r[2]+'_'+r[0],name:TYN[r[1]]+r[2]+'号',type:r[1],dest:r[3],cars:n7Is8(r[5])?8:undefined};rows.push([t,lb]);if(t<now+300)U.push([t,lb,x!=null?x:pn.TU[0]]);}}
   upC=sanRows(st,pn,rows,now)||upC;lt239P(st,pn,rows,now);rows.sort((a,b)=>a[0]-b[0]);return {rows,upC,U};}
 /* ---- dot LED drawing ---- */
@@ -6613,6 +6613,8 @@ function opBb213(n){if(SANYO||JN&&J281.sy(n))return (UPD?SYD.dntt:SYD.uptt)[n];i
       f.forEach((q,j)=>{if(!q||q==='-')return;const st=ST[N-1-j],p=q.split('/');let d=p.length>1?(p[1]?m(p[1]):null):j===L?null:m(q);if(d==null&&st.name==='新大阪'&&SODEP[nm]!=null)d=SODEP[nm]/60;if(d==null)return;
         const tk=TK[st.name]||(STRKD[st.name]?STRKD[st.name][nm]:null);(OPT213[st.name]=OPT213[st.name]||[]).push([d,r[0],+nm.replace(/\D/g,''),r[2],tk==null?null:tk,undefined,p.length>1&&p[0]?m(p[0]):null]);});}
     for(const k in OPT213)OPT213[k].sort((a,b)=>a[0]-b[0]);}return OPT213[n];}
+/* v286: an up train whose track is not in the data is shown on one track only (the first up track with a platform, as brd228 jwList does) */
+function upOne286(st){const c=st.cfg,u=[c.up].concat((c.tr||[]).filter(q=>q[1]==='u').map(q=>q[0])).find(x=>c.pl.some(p=>p.some(e=>Math.abs(Math.abs(e-x)-1.75)<.3)));return u==null?c.up:u;}
 function depPanels(st){const c=st.cfg,D=[0];if(c.sx)D.push(c.sx);if(c.alt&&!D.includes(c.alt))D.push(c.alt);const U=[],A=[];if(!TOHOKU&&opTT213(st.name)){U.push(c.up);A.push(0,c.up);for(const t of c.tr||[]){if(t[1]==='u'&&!U.includes(t[0]))U.push(t[0]);if(!A.includes(t[0]))A.push(t[0]);}}if(!TOHOKU&&STRK[st.name])for(const p of TRKNO[st.name]||[])if(!A.includes(p[0]))A.push(p[0]);let n=0;   /* v158: Tokyo: every track has departures (TKTRK) */
   return c.pl.map(q=>{const tch=x=>q.some(e=>Math.abs(Math.abs(e-x)-1.75)<.3),T=D.filter(tch),TU=U.filter(tch),TA=A.filter(tch);return {T,TU,TA,m:(q[0]+q[1])/2,p:(T.length||TA.length)?Math.min(5,n++):6};});}
 function depBuild(st,ud){const k=st.km*1000,pos=[],uv=[],pan=depPanels(st);
@@ -6639,7 +6641,7 @@ function depDraw(st,pan){const c=st.cfg,k=st.km*1000,now=G.time,bl=Math.floor(pe
   for(const tr of TRF.list){if(tr.s==null||tr.dw>=0||tr.s>k+210||tr.s<k-1600)continue;const stp=tr.S.some(z=>z.st===st);app.push([stp?latAt(tr,st):0,!stp]);}}
   const info=pan.map(pn=>{if(pn.p>5)return null;const rows=[];
     for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,tk=!TOHOKU&&STRK[st.name]?STRK[st.name][(v.name||'').replace(/号$/,'')]:null,tp=tk!=null?(TRKNO[st.name]||[]).find(p=>p[1]===tk):null,x=own?(c.ox||0):tp?tp[0]:defLat(st);if(tp||own?!(pn.TA&&pn.TA.length?pn.TA:pn.T).some(y=>Math.abs(y-x)<1.6):!pn.T.includes(x))continue;if(own?(G.s>st.stopPos+30||!st.stop):qd<now-15)continue;rows.push([qd,v]);}
-    let upC=null;const UT=opTT213(st.name);if(UT&&pn.TA&&pn.TA.length){const TN=TRKNO[st.name]||[];for(const r of UT){const t=r[0]*60+DAY270();if(t<now-15)continue;let x=null;if(r[4]!=null){const p=TN.find(p=>p[1]===r[4]);if(p)x=p[0];}if(x!=null?!pn.TA.some(y=>Math.abs(y-x)<1.6):!pn.TU.length)continue;
+    let upC=null;const UT=opTT213(st.name);if(UT&&pn.TA&&pn.TA.length){const TN=TRKNO[st.name]||[];for(const r of UT){const t=r[0]*60+DAY270();if(t<now-15)continue;let x=null;if(r[4]!=null){const p=TN.find(p=>p[1]===r[4]);if(p)x=p[0];}if(x==null)x=upOne286(st);if(!pn.TA.some(y=>Math.abs(y-x)<1.6))continue;
       if(!upC&&now>t-150&&now<t-55)upC=[x!=null?x:pn.TU[0],false];   /* v158: up trains come in about 1 to 2.5 min before they leave (timetable only): approach notice */
       rows.push([t,{id:'u'+r[2]+'_'+r[0],name:TYN[r[1]]+r[2]+'号',type:r[1],dest:r[3],cars:n7Is8(r[5])?8:undefined}]);}}   /* v152: up departures; track known -> only that platform, else every platform with an up track */
     if(!TOHOKU){upC=sanRows(st,pn,rows,now)||upC;lt239P(st,pn,rows,now);}rows.sort((a,b)=>a[0]-b[0]);const come=app.find(a=>!a[1]&&pn.T.includes(a[0]))||upC,pass=(TOHOKU||pn.T.length)&&app.find(a=>a[1]),nt=come||pass||null;
@@ -6663,14 +6665,15 @@ function depDraw(st,pan){const c=st.cfg,k=st.km*1000,now=G.time,bl=Math.floor(pe
 
 
 let posM=null,posCtx=null,posTex=null,posKey='';
-const POSST=SANYO?SYD.posst:['東京','品川','新横浜','名古屋','京都','新大阪'],POSW=256,POSH=96,POSCOL=6,POSCV=1568,POSRV=1920;   /* v153: 7 slots (6 platforms + dark) x 16 cars */
+const POSST=SANYO?SYD.posst:['東京','品川','新横浜','名古屋','京都','新大阪'],POSW=256,POSH=96,POSCOL=6,POSCV=1568,POSRV=3072;/* v286: 12 slots (one per platform edge) x 16 cars */   /* v153: 7 slots (6 platforms + dark) x 16 cars */
 const posCls=(ty,no,cars,ser)=>ser==='W'?(no>=8&&no<=10?'グリーン':'指定席'):cars===8?(ty==='S'||ty==='M'?(no<=3?'自由席':'指定席'):ty==='K'?(no<=3||no>=7?'自由席':'指定席'):(no<=(ser==='E'?5:3)?'自由席':'指定席')):no>=8&&no<=10?'グリーン':(ty==='K'?no<=6||no>=13:no<=(ty==='N'?2:5))?'自由席':'指定席';   /* v239: nozomi cars 1-2 only (since 2025-03-15), kodama of 16 cars 1-6 and 13-16 */
 function posBuild(st,ud){const pos=[],uv=[],pan=depPanels(st),c=st.cfg,sp=st.stopPos,k=st.km*1000;
   const quad=(a,b,cc,d,u0,v0,u1,v1)=>{for(const p of [a,b,cc,a,cc,d])pos.push(p[0],p[1],p[2]);uv.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1);};
   const GU=(POSW*POSCOL+8)/POSCV,GV=1-4/POSRV,NU=(POSW*POSCOL+24)/POSCV,BU=(POSW*POSCOL+16)/POSCV,BV=1-18/POSRV;   // grey and navy patches right of the faces
   const y0=3.85,y1=4.43,W=.75,T=.05;       /* above the station name boards (3.5-4.54): lower they hid the sign from the window seats */
-  pan.forEach((pn,pi)=>{const q=c.pl[pi];const slot=pn.p>5?6:pn.p;
-    for(const [e,sg] of [[q[0],1],[q[1],-1]]){if(!c.hasTrack(e))continue;const l=e+sg*1.3;
+   
+  const E286=[];pan.forEach((pn,pi)=>{const q=c.pl[pi];for(const [e,sg] of [[q[0],1],[q[1],-1]]){if(!c.hasTrack(e)||E286.length>11)continue;const x=e-sg*1.75,F=a=>(a||[]).filter(y=>Math.abs(y-x)<1.6);E286.push({e,sg,pn:{p:E286.length,m:pn.m,T:F(pn.T),TU:F(pn.TU),TA:F(pn.TA)}});}});
+  E286.forEach(({e,sg,pn})=>{const slot=pn.p;{const l=e+sg*1.3;
       const DR=[],G8=san8(st,pn)?sanGates(st,e):null;   /* v218: track 20: over the doors of the 8-car trains; cells 0 and 15 = the nose-end doors, which the 500 series does not have */
       if(G8)for(const [s8,g] of G8){if(g.shut)continue;const h=(g.w-.95)/2;if(g.nv)DR.push([s8,g.n[0]===1?0:15]);else if(g.n[0]===g.n[1])DR.push([s8,g.n[0]+3]);else DR.push([s8-Math.max(.8,h),g.n[0]+3],[s8+Math.max(.8,h),g.n[1]+3]);}
       else for(const g of n7Gates(sp)){if(g.d.length<2)DR.push([g.s,g.n[0]-1]);else{const h=Math.max(.8,g.d[1]);DR.push([g.s-h,g.n[0]-1],[g.s+h,g.n[1]-1]);}}   /* v158: 1.2 m = the door centres of the car bodies (pax z +-11.3, livery) */    
@@ -6685,16 +6688,16 @@ function posBuild(st,ud){const pos=[],uv=[],pan=depPanels(st),c=st.cfg,sp=st.sto
         {const RY=stRoofY(st,l);for(const z of [-.55,.55])for(const d of [0,1])quad(P(f,l-.025+d*.05,y1,z-.025),P(f,l-.025+d*.05,y1,z+.025),P(f,l-.025+d*.05,RY,z+.025),P(f,l-.025+d*.05,RY,z-.025),GU,GV,GU,GV);}}}});
   if(!posM){const cv=document.createElement('canvas');cv.width=POSCV;cv.height=POSRV;posCtx=cv.getContext('2d');posTex=new THREE.CanvasTexture(cv);posTex.colorSpace=THREE.SRGBColorSpace;posTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     posM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:posTex,side:THREE.DoubleSide,toneMapped:false}));posM.frustumCulled=false;posM.userData={st:null,pan:null};scene.add(posM);}
-  const g=posM.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));posM.userData.st=st;posM.userData.pan=pan;posKey='';}
+  const g=posM.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));posM.userData.st=st;posM.userData.pan=E286.map(o=>o.pn);posKey='';}
 function posDraw(st,pan){const now=G.time,c=st.cfg,FJ='"SimDot","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif',FS='"SimSumi","Hiragino Sans","Noto Sans JP",sans-serif';
-  const info=pan.map(pn=>{if(pn.p>5)return null;const rows=[];
+  const info=pan.map(pn=>{const rows=[];
     for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i),qd=q?sDep(v,q,st):null;if(qd==null)continue;const own=v===SV,tk=!TOHOKU&&STRK[st.name]?STRK[st.name][(v.name||'').replace(/号$/,'')]:null,tp=tk!=null?(TRKNO[st.name]||[]).find(p=>p[1]===tk):null,x=own?(c.ox||0):tp?tp[0]:defLat(st);if(tp||own?!(pn.TA&&pn.TA.length?pn.TA:pn.T).some(y=>Math.abs(y-x)<1.6):!pn.T.includes(x))continue;if(own?(G.s>st.stopPos+30||!st.stop):qd<now-15)continue;rows.push([qd,v]);}
-    const UT=opTT213(st.name);if(UT&&pn.TA&&pn.TA.length){const TN=TRKNO[st.name]||[];for(const r of UT){const t=r[0]*60+DAY270();if(t<now-15)continue;let x=null;if(r[4]!=null){const p=TN.find(p=>p[1]===r[4]);if(p)x=p[0];}if(x!=null?!pn.TA.some(y=>Math.abs(y-x)<1.6):!pn.TU.length)continue;
+    const UT=opTT213(st.name);if(UT&&pn.TA&&pn.TA.length){const TN=TRKNO[st.name]||[];for(const r of UT){const t=r[0]*60+DAY270();if(t<now-15)continue;let x=null;if(r[4]!=null){const p=TN.find(p=>p[1]===r[4]);if(p)x=p[0];}if(x==null)x=upOne286(st);if(!pn.TA.some(y=>Math.abs(y-x)<1.6))continue;
       rows.push([t,{id:'u'+r[2]+'_'+r[0],name:TYN[r[1]]+r[2]+'号',type:r[1],dest:r[3],cars:n7Is8(r[5])?8:undefined}]);}}   /* v152/v153: up departures on the boarding guides too */
     sanRows(st,pn,rows,now);if(!TOHOKU)lt239P(st,pn,rows,now);rows.sort((a,b)=>a[0]-b[0]);return rows.slice(0,2);});
   const key=info.map(r=>r?r.map(x=>x[1].id).join(','):'-').join('|');if(key===posKey)return;posKey=key;
   const g=posCtx;g.fillStyle='#8f9397';g.fillRect(0,0,POSCV,POSRV);g.fillStyle='#24326e';g.fillRect(POSW*POSCOL+18,0,14,8);g.fillStyle='#0b0c0e';g.fillRect(POSW*POSCOL+2,12,28,12);g.textBaseline='middle';
-  for(let slot=0;slot<7;slot++){const rows=slot<6?info.find((r,i)=>pan[i].p===slot)||[]:[],s8=slot<6&&san8(st,pan.find(p=>p.p===slot));
+  for(let slot=0;slot<12;slot++){const rows=info[slot]||[],s8=!!pan[slot]&&san8(st,pan[slot]);
     for(let i=0;i<16;i++){const fi=slot*16+i,x0=(fi%POSCOL)*POSW,y0=Math.floor(fi/POSCOL)*POSH,ed=s8&&(i===0||i===15),no=s8?(i===0?1:i===15?8:i-3):i+1,has=no>=1&&(!s8||no<=8);
       g.fillStyle='#9a9ea2';g.fillRect(x0,y0,POSW,POSH);g.fillStyle='#b3b7bb';g.fillRect(x0,y0,POSW,2);
       g.fillStyle='#24326e';g.fillRect(x0+62,y0+3,132,22);g.fillStyle='#fff';g.textAlign='left';if(has){g.font='700 17px '+FS;g.fillText(no+'号車',x0+68,y0+15);g.font='600 10px '+FS;g.fillText('Car No.'+no,x0+140,y0+16);}
@@ -6712,7 +6715,7 @@ function lnBuild(st,ud){const pos=[],uv=[],c=st.cfg,sp=st.stopPos,lay=STLAY[st.n
   const ord=c.pl.map((q,i)=>i).sort((a,b)=>(c.pl[a][0]+c.pl[a][1])-(c.pl[b][0]+c.pl[b][1]));
   const rl1=(lay&&lay.rl)?lay.rl[1]:-.42,FS=(rl1<8?-1:1)*(UPD?-1:1),s0=car213(st,rl1)+.4*FS,Y=1.25,NS=8;   /* FS -1: at the Osaka end, face toward -s (the departing driver sees it from the cab) */
   ord.forEach((pi,k)=>{const q=c.pl[pi];for(const [e,sg] of [[q[0],1],[q[1],-1]]){if(!c.hasTrack(e)||n>=NS)continue;const tn=trkNo(st,e-sg*1.75)||'';const l=e+sg*.95,f=mkFrame(s0,ud.x,ud.y,ud.z),r=n++;
-      sl.push({x:e,tn});const vt=1-r/NS,vb=1-(r+1)/NS,uL=64/LNW,BK=[.98,vb+.02/NS];
+      sl.push({x:e-sg*1.75,tn});const vt=1-r/NS,vb=1-(r+1)/NS,uL=64/LNW,BK=[.98,vb+.02/NS];
       const w=.36,y0=Y+2.05,y1=Y+2.33,d0=-.09*FS,d1=.09*FS,wl=w*FS;   // LED box; d1 = the lit face side
       quad(P(f,l+wl,y0,d1),P(f,l-wl,y0,d1),P(f,l-wl,y1,d1),P(f,l+wl,y1,d1),uL,vb,1,vt);                     // face toward +s
       quad(P(f,l-w,y0,d0),P(f,l+w,y0,d0),P(f,l+w,y1,d0),P(f,l-w,y1,d0),BK[0],BK[1],BK[0],BK[1]);
@@ -6732,7 +6735,7 @@ function lnSeg(g,ch,x,y,w,h,on,off){const SG={'0':'abcdef','1':'bc','2':'abdeg',
   const t=w*.16,sk=w*.12,R={a:[t,0,w-2*t,t],b:[w-t,t,t,h/2-1.5*t],c:[w-t,h/2+.5*t,t,h/2-1.5*t],d:[t,h-t,w-2*t,t],e:[0,h/2+.5*t,t,h/2-1.5*t],f:[0,t,t,h/2-1.5*t],g:[t,h/2-t/2,w-2*t,t]};
   for(const k in R){const r=R[k],lit=SG.includes(k);g.fillStyle=lit?on:off;const yy=y+r[1],dx=sk*(1-(r[1]+r[3]/2)/h);g.beginPath();g.moveTo(x+r[0]+dx+t*.15,yy);g.lineTo(x+r[0]+r[2]+dx,yy);g.lineTo(x+r[0]+r[2]+dx-sk*r[3]/h,yy+r[3]);g.lineTo(x+r[0]+dx-sk*r[3]/h+t*.15,yy+r[3]);g.fill();}}
 function lnDraw(st){const c=st.cfg,now=G.time,sl=lnM.userData.sl;
-  const txt=sl.map(o=>{let best=null;if(UPD){const r=(opTT213(st.name)||[]).find(r=>r[4]===o.tn&&r[0]*60+DAY270()>=now-15);return r?r[2]+'A':'';}for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i);if(!q||q.dep==null)continue;const own=v===SV,x=own?(c.ox||0):latAt(v,st);if(Math.abs(x-o.x)>2.2)continue;if(own?(G.s>st.stopPos+30||!st.stop):q.dep<now-15)continue;if(!best||q.dep<best[0])best=[q.dep,v];}
+  const txt=sl.map(o=>{let best=null;if(UPD){const r=(opTT213(st.name)||[]).find(r=>r[4]===o.tn&&r[0]*60+DAY270()>=now-15);return r?r[2]+'A':'';}for(const v of SVCS){const q=v.stops.find(z=>z.i===st.i);if(!q||q.dep==null)continue;const own=v===SV,tl=own?null:tkLat(v,st.name),x=own?(c.ox||0):tl!=null?tl:latAt(v,st);if(Math.abs(x-o.x)>1.6)continue;if(own?(G.s>st.stopPos+30||!st.stop):q.dep<now-15)continue;if(!best||q.dep<best[0])best=[q.dep,v];}
     return best?trainNoOf(best[1]):'';});
   const key=txt.join('|');if(key===lnKey)return;lnKey=key;const g=lnCtx;g.fillStyle='#070707';g.fillRect(0,0,LNW,LNH*8);
   sl.forEach((o,r)=>{const y=r*LNH;g.fillStyle='#f2f2ee';g.fillRect(2,y+2,60,LNH-4);g.fillStyle='#111';g.font='700 40px "SimLcd","BIZ UDPGothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(o.tn),32,y+LNH/2+2);
