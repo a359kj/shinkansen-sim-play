@@ -2901,7 +2901,9 @@ let PWR292=null;/* v291 power: the Shinkansen's own substations beside the line,
    feeders leave it over a steel gantry across the tracks. Only places seen on the GSI photo of the app AND named by a source are here
    (deadsection.image.coocan.jp, one page per substation). The yard contents are a simple generic model, not a survey; the tower and
    the direction of the incoming line are approximate. No logos, no photo textures.
-   Same menu switch as the track detail (SAVE.trk). Built around the train, disposed behind it. */
+   Same menu switch as the track detail (SAVE.trk). Built around the train, disposed behind it.
+   v293: the Sanyo yards too, and the building-type substations (footprints traced on the GSI photo, list in BLD; heights estimated
+   from the photos on the source pages). Coordinates list of the source: /dead_sec/all_deadsection/all_swsection_table.htm */
 if(!TOHOKU)PWR292=(()=>{
 /* name, the four corners of the yard as read on the photo (lat, lon), feed: 'ovh' overhead line, 'ug' underground cable, 'g' gantry only (line not identified) */
 const LIST=[
@@ -2915,7 +2917,50 @@ const LIST=[
   ['futagawa','ovh',34.726782,137.432764,34.726588,137.433622,34.726165,137.433515,34.726359,137.432699],
   ['odaka','ug',35.052501,136.950202,35.052624,136.950545,35.051957,136.950889,35.051834,136.950524],
   ['hashima','ovh',35.329353,136.669607,35.329230,136.670108,35.328271,136.670033,35.328454,136.669432],
-  ['ritto','ovh',35.031586,135.992069,35.032196,135.992674,35.031954,135.993077,35.031358,135.992478]];const BEHIND=900,AHEAD=3200;
+  ['ritto','ovh',35.031586,135.992069,35.032196,135.992674,35.031954,135.993077,35.031358,135.992478],
+  /* v293. A ninth entry is the kind: none = open yard, 'big' = large open yard (Sanyo), 'b' = equipment in buildings, 'fc' = converter buildings (no feeder gantry) */
+  ['numazu','ovh',35.126221,138.849978,35.126271,138.850422,35.125671,138.850737,35.125656,138.850164],
+  ['numazufc','g',35.126870,138.849288,35.126885,138.849825,35.125648,138.849993,35.125694,138.849413,'fc'],
+  ['shimizu','g',35.004864,138.444442,35.004567,138.443978,35.004964,138.443599,35.005261,138.444064,'b'],
+  ['otsuka','g',34.814736,137.277126,34.814805,137.277878,34.814472,137.277962,34.814396,137.277103],
+  ['shintakatsuka','g',34.694235,137.684571,34.694223,137.683618,34.693459,137.683641,34.693471,137.684577,'b'],
+  ['anjo','ovh',34.931542,137.095181,34.931234,137.095674,34.931559,137.096254,34.931841,137.095824,'b'],
+  ['shinbiwajima','g',35.197271,136.863521,35.197998,136.862972,35.198341,136.863618,35.197583,136.864190,'b'],
+  ['shinhimeji','ovh',34.830566,134.650532,34.830471,134.648218,34.831209,134.648349,34.831062,134.650585,'big'],
+  ['shinkamogata','ovh',34.536552,133.554578,34.535809,133.552450,34.535368,133.552717,34.535983,133.554665,'big'],
+  ['shinmihara','ovh',34.399150,133.041336,34.399279,133.040476,34.397472,133.040150,34.397387,133.040717,'big'],
+  ['shiniwakuni','ovh',34.157728,132.145296,34.155521,132.143978,34.156079,132.143741,34.157882,132.144795,'big'],
+  ['shintokuyama','ovh',34.085679,131.722272,34.084846,131.720110,34.085529,131.719986,34.086129,131.722136,'big'],
+  ['shinkoto','g',34.036941,131.247994,34.036967,131.247050,34.035566,131.245908,34.035436,131.246374,'big']];const BEHIND=900,AHEAD=3200;
+/* buildings read on the photo: [height from the ground m (estimate), flags ('g' steel gantry on the roof, 'w' wall bushings, 'f' = an open
+   steel frame, not a building), the four corners (lat, lon)] */
+const BLD={
+  numazufc:[[15,'',35.126783,138.849385,35.126806,138.849717,35.126104,138.849825,35.126086,138.849485],
+    [10,'',35.125934,138.849460,35.125876,138.849932,35.125671,138.849885,35.125724,138.849435]],
+  shimizu:[[12,'g',35.004825,138.444327,35.004671,138.444086,35.004820,138.443945,35.004974,138.444185],
+    [11,'g',35.005057,138.444190,35.004831,138.443837,35.004973,138.443702,35.005198,138.444055]],
+  shintakatsuka:[[10,'g',34.694204,137.684150,34.694201,137.683954,34.694066,137.683957,34.694069,137.684153],
+    [9,'g',34.693980,137.684220,34.693977,137.684024,34.693887,137.684025,34.693890,137.684221],
+    [10,'',34.693728,137.684279,34.693725,137.684007,34.693536,137.684010,34.693540,137.684282],
+    [8,'',34.694100,137.684474,34.694098,137.684315,34.693846,137.684320,34.693848,137.684476]],
+  anjo:[[14,'g',34.931485,137.095400,34.931533,137.095546,34.931392,137.095614,34.931344,137.095470],
+    [14,'g',34.931573,137.095595,34.931615,137.095743,34.931468,137.095818,34.931424,137.095674],
+    [7,'',34.931355,137.095657,34.931462,137.095927,34.931366,137.095992,34.931281,137.095728],
+    [9,'',34.931732,137.095927,34.931765,137.096061,34.931665,137.096129,34.931626,137.095996]],
+  shinbiwajima:[[17,'gw',35.197536,136.863421,35.197704,136.863294,35.197841,136.863565,35.197673,136.863692],
+    [13,'',35.197341,136.863561,35.197482,136.863462,35.197615,136.863724,35.197466,136.863828],
+    [10,'',35.197549,136.863872,35.197828,136.863665,35.197909,136.863824,35.197625,136.864034],
+    [10,'',35.197929,136.863551,35.198073,136.863437,35.198201,136.863677,35.198052,136.863794],
+    [12,'f',35.197439,136.863041,35.197569,136.862943,35.197673,136.863149,35.197543,136.863247]],
+  shinhimeji:[[7,'',34.830457,134.649679,34.830472,134.649464,34.830625,134.649481,34.830610,134.649695],
+    [8,'',34.830699,134.649818,34.830712,134.649637,34.830846,134.649651,34.830833,134.649832],
+    [6,'',34.830899,134.649839,34.830911,134.649668,34.831031,134.649681,34.831019,134.649852]],
+  shinkamogata:[[7,'',34.535615,133.553616,34.535510,133.553333,34.535610,133.553278,34.535715,133.553561]],
+  shinmihara:[[6,'',34.398269,133.041042,34.398296,133.040930,34.398533,133.041025,34.398506,133.041138]],
+  shiniwakuni:[[7,'',34.157725,132.145216,34.157626,132.145160,34.157734,132.144882,34.157833,132.144939],
+    [6,'',34.157167,132.144915,34.157097,132.144875,34.157207,132.144594,34.157277,132.144634]],
+  shintokuyama:[[7,'',34.085288,131.721218,34.085211,131.720925,34.085323,131.720889,34.085393,131.721180]],
+  shinkoto:[[7,'',34.036535,131.246937,34.036359,131.246726,34.036436,131.246631,34.036602,131.246841]]};
 const stats={sites:0,builds:0,disposed:0,tris:{},maxMs:0};
 let litP=null,sites=null,sig='',wait=0;const M={};
 const on=()=>SAVE.trk!==0;
@@ -2951,13 +2996,17 @@ function locate(){
     const as=quad.map(p=>p[0]),us=quad.map(p=>p[1]);
     q.a0=Math.min(...as);q.a1=Math.max(...as);q.u0=Math.min(...us);q.u1=Math.max(...us);q.mid=(us[0]+us[1]+us[2]+us[3])/4;
     q.l0=Math.min(sd*q.u0,sd*q.u1);q.l1=Math.max(sd*q.u0,sd*q.u1);
-    q.t2=name==='ritto'?60:108;   /* v292: at Ritto the second tower came down on the roof of a warehouse */
+    q.t2=name==='ritto'?60:name==='iwabuchi'?100:108;   /* v292: at Ritto the second tower came down on the roof of a warehouse. v293: at Iwabuchi it went through a house (100 m = nothing under it: no roof, road or water) */
     q.towers=feed==='ovh'?[at(q,0,q.W+13),at(q,0,q.W+q.t2)]:[];
     /* (east, north) from the site centre of a place [along, out] */
     const en=(a,u)=>{const l=sd*u;return [c.px+c.ux*a+c.uz*l,c.pz+c.uz*a-c.ux*l];};
     const pt=(a,u)=>{const [x,y]=en(a,u);return [y/(D*E),x/(D*E*Math.cos(la*D))];};
     const poly=m=>m.map(([a,u])=>{const [dla,dlo]=pt(a,u);return [la+dla,lo+dlo];});
     q.spots.push(poly(quad));
+    /* v293: kind, and the traced buildings as [metres along the line from the site, signed metres from the track] */
+    q.kind=ll[8]||'';
+    q.bld=(BLD[name]||[]).map(([h,f,...c4])=>{const p=[];for(let i=0;i<8;i+=2){const r=proj(c4[i],c4[i+1]);p.push([r.s-c.s,r.l]);}
+      if(f!=='f')q.spots.push([0,2,4,6].map(i=>[c4[i],c4[i+1]]));return {h,f,p};});
     for(const [ta,tu] of q.towers)q.spots.push(poly([[ta-6,tu-6],[ta+6,tu-6],[ta+6,tu+6],[ta-6,tu+6]]));
     sites.push(q);}
   stats.sites=sites.length;return sites;
@@ -2986,14 +3035,33 @@ function materials(){
   M.wire=new THREE.LineBasicMaterial({color:0x30343a});
 }
 const rel=(s,l)=>RM.on?rmRel(s,l):groundOff(s)+relH(relAt(s,l<0?-1:1),Math.abs(l));
+/* v293: the height of the drawn real-map ground at (s, signed l) from the rail, worked out the way rmMeshRow does it (rmRel leaves out the fill over a tunnel mouth and the cut beside one); null while the elevation is on its way */
+function ground(s,l){let v=rmRaw(s,l);if(v===null)return null;const tun=inR(TUN,s),d=Math.abs(l);
+  if(tun){const pi=Math.min(s-tun[0],tun[1]-s);if(pi>=10&&pi<60)v=rmFloor(v,11,d,10);}
+  else if(!inR(BRG,s)){const pk=clamp(1-rmPortD(s)/30,0,1);v=rmCarve(v,groundOff(s)-pk,d,rmW0(s)+10*pk);}
+  return v;}
 function build(q){
   const t0=performance.now(),{sd,L,s:sc}=q,near=0,far=q.W;
   /* ground: the highest of 25 places (so the ground never comes through the floor; the edge wall reaches the lowest); with the real map it waits for the elevation */
-  const hs=[];for(const a of [-L/2,-L/4,0,L/4,L/2])for(const u of [0,far/4,far/2,far*3/4,far]){const [ta,tu]=at(q,a,u),v=rel(sc+ta,sd*tu);if(v===null)return false;hs.push(v);}
-  hs.sort((a,b)=>a-b);const gy=hs[24]+.15,low=hs[0]-.6;
+  const hs=[],hp=[];for(const a of [-L/2,-L/4,0,L/4,L/2])for(const u of [0,far/4,far/2,far*3/4,far]){const [ta,tu]=at(q,a,u),v=rel(sc+ta,sd*tu);if(v===null)return false;hs.push(v);hp.push([a,u,v]);}
+  hs.sort((a,b)=>a-b);
+  /* v293 big (Sanyo) yards: they stand on slopes and terraces, and a corner or two of the samples falls on the hill beside them (the highest place put one 20 m up in the air):
+     there the floor is a gently tilted plane (7 percent at most) through the middle of the samples */
+  let ka=0,ku=0,gy=hs[24]+.15,low=hs[0]-.6;
+  const tl=(a,u)=>u>far+5?0:ka*a+ku*(clamp(u,0,far)-far/2);
+  /* v293 bare (the large Sanyo yards on the real map): no floor is drawn, the aerial photo is the ground of the yard and the ground is not changed. Every piece stands on the ground under it (ground())
+     and where that is steep it is left out */
+  const bare=RM.on&&q.kind==='big';let miss=false;
+  const Gs=(s,l)=>{const v=ground(s,l);if(v===null){miss=true;return 0;}return v;};
+  if(q.kind==='big'&&!bare){let saa=0,suu=0,sav=0,suv=0;for(const [a,u,v] of hp){saa+=a*a;suu+=(u-far/2)**2;sav+=a*v;suv+=(u-far/2)*v;}
+    ka=clamp(sav/saa,-.07,.07);ku=clamp(suv/suu,-.07,.07);const res=hp.map(([a,u,v])=>v-tl(a,u)).sort((a,b)=>a-b);gy=res[19]+.3;low=res[0]-.6;}
+  /* G = the height a piece stands at: the floor, or (bare) the ground; span = highest and lowest ground under a footprint of half size ra x ru; dig = how far a post goes into the ground */
+  const G=(a,u)=>{if(!bare)return gy;const [ta,tu]=at(q,a,u);return Gs(sc+ta,sd*tu);},dig=bare?.3:0;
+  const span=(a,u,ra,ru)=>{let hi=-1e9,lo=1e9;for(const [x,z] of [[0,0],[-ra,-ru],[ra,-ru],[ra,ru],[-ra,ru]]){const v=G(a+x,u+z);hi=Math.max(hi,v);lo=Math.min(lo,v);}return [hi,lo];};
+  const steep=(a,u)=>{if(!bare)return false;const [hi,lo]=span(a,u,3,3);return hi-lo>1.8;};
   const o=mkFrame(sc,0,0,0),cache=new Map(),F=a=>{const k=Math.round(a/2);let f=cache.get(k);if(!f){f=mkFrame(sc+k*2,o.x,o.y,o.z);f.a0=k*2;cache.set(k,f);}return f;};
   /* a = metres along the line from the yard centre, u = distance from the track towards the yard side, h = height from the rail */
-  const V=(a,u,h)=>{const [ta,tu]=at(q,a,u),f=F(ta);return P(f,sd*tu,h,ta-f.a0);},T=(a,l,h)=>{const f=F(a);return P(f,l,h,a-f.a0);};
+  const V=(a,u,h)=>{const [ta,tu]=at(q,a,u),f=F(ta);return P(f,sd*tu,h+tl(a,u),ta-f.a0);},T=(a,l,h)=>{const f=F(a);return P(f,l,h,a-f.a0);};
   const pos=[],col=[],wp=[];
   const tri=(a,b,c,k)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],ny=uz*vx-ux*vz;
     if(ny<0&&-ny>.7*Math.hypot(uy*vz-uz*vy,ny,ux*vy-uy*vx)){const x=b;b=c;c=x;}   /* v292: level faces are wound upwards (a face wound downwards got its shadow offset into itself and showed wavy dark bands) */
@@ -3020,85 +3088,166 @@ function build(q){
 
   /* yard floor: gravel in slightly different shades, a concrete drive along the feeder side, and the concrete edge down to below the lowest ground */
   const na=Math.max(2,Math.ceil(L/6)),nu=Math.max(2,Math.ceil(far/6)),rnd=mulberry(Math.round(sc));
+  if(!bare){
   for(let i=0;i<na;i++){const a=-L/2+L*i/na,b=-L/2+L*(i+1)/na;
     for(let j=0;j<nu;j++){const x=far*j/nu,y=far*(j+1)/nu;quad(V(a,x,gy),V(b,x,gy),V(b,y,gy),V(a,y,gy),mul(GRAVEL,.88+.2*rnd()));}
     for(const u of [near,far])quad(V(a,u,low),V(b,u,low),V(b,u,gy),V(a,u,gy),mul(CONC,.75));
     quad(V(a,13,gy+.02),V(b,13,gy+.02),V(b,16.5,gy+.02),V(a,16.5,gy+.02),mul(CONC,.86));}
+  /* v293: the edge walls at the two ends as well (on a slope one could look under the floor) */
   for(let j=0;j<nu;j++){const x=far*j/nu,y=far*(j+1)/nu;for(const a of [-L/2,L/2])quad(V(a,x,low),V(a,y,low),V(a,y,gy),V(a,x,gy),mul(CONC,.7));}
+  }
+  /* v293: everything up to here (the floor slab) casts no shadow. The photo ground under it was shadowed by the slab, and the building-shadow copy of that ground (drawn a little toward the eye) showed through the floor as dark wavy blotches */
+  const nFlat=pos.length;
   /* v292: an earth bank in front of the edge wall, where the land around lies lower (the yard stood there like a thick slab on the photo) */
-  {const EARTH=lin(128,122,96),foot=(a,u,da,du)=>{const [ta,tu]=at(q,a,u),v=rel(sc+ta,sd*tu),d=clamp((gy-(v===null?low:v))*1.3,.25,3.2),[fa,fu]=at(q,a+da*d,u+du*d),w=rel(sc+fa,sd*fu);return V(a+da*d,u+du*d,Math.max(low,Math.min(gy-.1,(w===null?low:w)-.1)));};
+  if(!bare){const EARTH=lin(128,122,96),foot=(a,u,da,du)=>{const [ta,tu]=at(q,a,u),v=rel(sc+ta,sd*tu),d=clamp((gy+tl(a,u)-(v===null?low:v))*1.3,.25,3.2),[fa,fu]=at(q,a+da*d,u+du*d),w=rel(sc+fa,sd*fu);return V(a+da*d,u+du*d,Math.max(low,Math.min(gy-.1,(w===null?low:w)-.1-tl(a+da*d,u+du*d))));};
     const edge=(a0,u0,a1,u1,da,du)=>{const n=Math.max(1,Math.ceil(Math.hypot(a1-a0,u1-u0)/6));for(let i=0;i<n;i++){const x=a0+(a1-a0)*i/n,z=u0+(u1-u0)*i/n,y=a0+(a1-a0)*(i+1)/n,w=u0+(u1-u0)*(i+1)/n;quad(V(x,z,gy-.04),V(y,w,gy-.04),foot(y,w,da,du),foot(x,z,da,du),mul(EARTH,.9+.18*rnd()));}};
     edge(-L/2,near,L/2,near,0,-1);edge(-L/2,far,L/2,far,0,1);edge(-L/2,near,-L/2,far,-1,0);edge(L/2,near,L/2,far,1,0);
     for(const [a,da] of [[-L/2,-1],[L/2,1]])for(const [u,du] of [[near,-1],[far,1]])tri(V(a,u,gy-.04),foot(a,u,da,0),foot(a,u,0,du),mul(EARTH,.92));}
   /* fence */
   const fence=(a0,u0,a1,u1)=>{const n=Math.max(1,Math.round(Math.hypot(a1-a0,u1-u0)/2.5));for(let i=0;i<n;i++){const x=a0+(a1-a0)*i/n,z=u0+(u1-u0)*i/n,y=a0+(a1-a0)*(i+1)/n,w=u0+(u1-u0)*(i+1)/n;
-      box(x-.05,x+.05,z-.05,z+.05,gy,gy+2.1,STEEL);for(const h of [.3,1.15,1.95])quad(V(x,z,gy+h),V(y,w,gy+h),V(y,w,gy+h+.07),V(x,z,gy+h+.07),STEEL);
-      for(const t of [.33,.66]){const bx=x+(y-x)*t,bz=z+(w-z)*t;line(V(bx,bz,gy+.3),V(bx,bz,gy+1.95));}}};
+      const g0=G(x,z),g1=G(y,w);if(bare&&Math.abs(g1-g0)>1.2)continue;
+      box(x-.05,x+.05,z-.05,z+.05,g0-dig,g0+2.1,STEEL);for(const h of [.3,1.15,1.95])quad(V(x,z,g0+h),V(y,w,g1+h),V(y,w,g1+h+.07),V(x,z,g0+h+.07),STEEL);
+      for(const t of [.33,.66]){const bx=x+(y-x)*t,bz=z+(w-z)*t,bg=g0+(g1-g0)*t;line(V(bx,bz,bg+.3),V(bx,bz,bg+1.95));}}};
   const e=.4;fence(-L/2+e,near+e,L/2-e,near+e);fence(L/2-e,near+e,L/2-e,far-e);fence(L/2-e,far-e,-L/2+e,far-e);fence(-L/2+e,far-e,-L/2+e,near+e);
+  /* v293: an open yard (none / 'big') or equipment inside buildings ('b', 'fc') */
+  const big=q.kind==='big',open=q.kind===''||big,traced=q.bld.length>0;
   /* control building at the Tokyo-side end */
   const bw=Math.min(20,L*.26),ba=-L/2+3,bu0=near+4,bu1=near+4+Math.min(10,(far-near)*.3);
+  if(open&&!traced){
   box(ba,ba+bw,bu0,bu1,gy,gy+6.2,WALL);box(ba-.2,ba+bw+.2,bu0-.2,bu1+.2,gy+6.2,gy+6.5,ROOF);
   for(let x=ba+1.4;x<ba+bw-1.6;x+=3)for(const h of [1.2,4.1])quad(V(x,bu0-.03,gy+h),V(x+1.4,bu0-.03,gy+h),V(x+1.4,bu0-.03,gy+h+1),V(x,bu0-.03,gy+h+1),GLASS);
-  quad(V(ba+bw+.03,bu0+1,gy),V(ba+bw+.03,bu0+2.2,gy),V(ba+bw+.03,bu0+2.2,gy+2.2),V(ba+bw+.03,bu0+1,gy+2.2),DARK);
+  quad(V(ba+bw+.03,bu0+1,gy),V(ba+bw+.03,bu0+2.2,gy),V(ba+bw+.03,bu0+2.2,gy+2.2),V(ba+bw+.03,bu0+1,gy+2.2),DARK);}
   /* two main (Scott) transformers, one for each incoming circuit */
-  const room=ba+bw+4,step=Math.min(16,Math.max(9,(L/2-6-room)/2)),tu=near+Math.min(26,Math.max(19,(far-near)*.42)),tx=[room+step*.4,room+step*1.4].map(a=>Math.min(a,L/2-6));
-  for(const a of tx){box(a-3,a+3,tu-2.4,tu+2.4,gy,gy+.35,CONC);box(a-2.2,a+2.2,tu-1.5,tu+1.5,gy+.35,gy+3.3,BODY);
-    for(let i=0;i<7;i++){const x=a-1.9+i*.6;box(x,x+.16,tu-2.3,tu-1.6,gy+.8,gy+2.9,mul(BODY,.82));box(x,x+.16,tu+1.6,tu+2.3,gy+.8,gy+2.9,mul(BODY,.82));}
-    cyl(a+1.6,tu,gy+3.3,gy+3.9,.12,.12,DARK);box(a+.6,a+2.6,tu-.35,tu+.35,gy+3.9,gy+4.5,BODY);
-    for(let i=0;i<3;i++){insul(a-1.5+i*1.1,tu+.7,gy+3.3,1.5,PORC);insul(a-1.5+i*1.1,tu-.9,gy+3.3,.9,PORC);}
+  const room=ba+bw+4,step=Math.min(16,Math.max(9,(L/2-6-room)/2)),tu=near+Math.min(26,Math.max(19,(far-near)*.42)),tx=big?[-.22,-.08,.14,.28].map(k=>k*L):[room+step*.4,room+step*1.4].map(a=>Math.min(a,L/2-6));
+  const gw=Math.min(big?80:36,L/2-3),gu=far-4,u1=Math.min(gu-3.4,tu+13),u2=Math.min(gu-6.4,tu+10),fu=near+2,fw=Math.min(12,L/2-3);
+  /* a line of n gantry bays from x0 to x1 at u, beams H above the higher foot of each bay; a column on steep ground is left out with its bays. Returns: a -> beam height there, or null */
+  const gantry=(n,x0,x1,u,H,w)=>{const xs=[],ys=[],tops=[];
+    for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;xs.push(x);ys.push(steep(x,u)?null:G(x,u));}
+    for(let i=0;i<n;i++)tops.push(ys[i]===null||ys[i+1]===null?null:Math.max(ys[i],ys[i+1])+H);
+    for(let i=0;i<=n;i++)if(ys[i]!==null)column(xs[i],u,ys[i]-dig,Math.max(ys[i]+H,tops[i-1]??-1e9,tops[i]??-1e9)+.5,w);
+    for(let i=0;i<n;i++)if(tops[i]!==null)beam(xs[i],xs[i+1],u,tops[i]);
+    return a=>tops[clamp(Math.floor((a-x0)/(x1-x0)*n),0,n-1)];};
+  /* wires from post to post: (a, u, height above the foot); non-bare: one straight run */
+  const run=(a0,a1,step,u,h)=>{let prev=null;for(let a=a0;;a+=step){const x=Math.min(a,a1),p=steep(x,u)?null:V(x,u,G(x,u)+h);if(prev&&p)line(prev,p);prev=p;if(a>=a1)break;}};
+  let gTop=()=>null,fTop=()=>null;
+  if(open){
+  const ty=new Map();
+  for(const a of tx){let y=gy,yl=gy;if(bare){const [hi,lo]=span(a,tu,3,2.4);if(hi-lo>1.5)continue;y=hi;yl=lo-.3;}ty.set(a,y);
+    box(a-3,a+3,tu-2.4,tu+2.4,yl,y+.35,CONC);box(a-2.2,a+2.2,tu-1.5,tu+1.5,y+.35,y+3.3,BODY);
+    for(let i=0;i<7;i++){const x=a-1.9+i*.6;box(x,x+.16,tu-2.3,tu-1.6,y+.8,y+2.9,mul(BODY,.82));box(x,x+.16,tu+1.6,tu+2.3,y+.8,y+2.9,mul(BODY,.82));}
+    cyl(a+1.6,tu,y+3.3,y+3.9,.12,.12,DARK);box(a+.6,a+2.6,tu-.35,tu+.35,y+3.9,y+4.5,BODY);
+    for(let i=0;i<3;i++){insul(a-1.5+i*1.1,tu+.7,y+3.3,1.5,PORC);insul(a-1.5+i*1.1,tu-.9,y+3.3,.9,PORC);}
     /* a blast wall on each side */
-    for(const x of [a-3.7,a+3.5])box(x,x+.2,tu-2.6,tu+2.6,gy,gy+4,mul(CONC,.9));}
+    for(const x of [a-3.7,a+3.5])box(x,x+.2,tu-2.6,tu+2.6,yl,y+4,mul(CONC,.9));}
   /* primary side: incoming gantry, then rows of breakers and disconnectors between it and the transformers */
-  const gw=Math.min(36,L/2-3),gu=far-4,nc=Math.max(2,Math.round(gw*2/15));
-  for(let i=0;i<=nc;i++)column(-gw+gw*2*i/nc,gu,gy,gy+10.5,.7);for(let i=0;i<nc;i++)beam(-gw+gw*2*i/nc,-gw+gw*2*(i+1)/nc,gu,gy+10);
-  const nb=clamp(Math.floor(gw*2/6),3,9),bays=[],u1=Math.min(gu-3.4,tu+13),u2=Math.min(gu-6.4,tu+10);
+  const nc=Math.max(2,Math.round(gw*2/15));
+  gTop=gantry(nc,-gw,gw,gu,10,.7);
+  const nb=clamp(Math.floor(gw*2/6),3,big?18:9),bays=[],bayY=new Map();
   for(let i=0;i<nb;i++)bays.push(-gw+gw*2*(i+.5)/nb);
-  for(const a of bays){for(const u of [u1,u2])for(let i=-1;i<=1;i++){const x=a+i*1.05;box(x-.09,x+.09,u-.09,u+.09,gy,gy+2,STEEL);box(x-.22,x+.22,u-.22,u+.22,gy+2,gy+2.25,DARK);insul(x,u,gy+2.25,1.5,u===u1?PORC:WHITE);}
-    for(let i=-1;i<=1;i++){const x=a+i*1.05;line(V(x,u1,gy+3.75),V(x,u2,gy+3.75));insul(x,gu,gy+9,.9,WHITE);sag(V(x,gu,gy+9),V(x,u1,gy+3.75),.25,4);}}
-  for(const a of tx){const b=bays.reduce((m,v)=>Math.abs(v-a)<Math.abs(m-a)?v:m,bays[0]);for(let j=0;j<3;j++)sag(V(b+(j-1)*1.05,u2,gy+3.75),V(a-1.5+j*1.1,tu+.7,gy+4.8),.15,3);}
+  for(const a of bays){if(steep(a,u1)||steep(a,u2))continue;const y1=G(a,u1),y2=G(a,u2),hg=gTop(a);bayY.set(a,y2);
+    for(const [u,y] of [[u1,y1],[u2,y2]])for(let i=-1;i<=1;i++){const x=a+i*1.05;box(x-.09,x+.09,u-.09,u+.09,y-dig,y+2,STEEL);box(x-.22,x+.22,u-.22,u+.22,y+2,y+2.25,DARK);insul(x,u,y+2.25,1.5,u===u1?PORC:WHITE);}
+    for(let i=-1;i<=1;i++){const x=a+i*1.05;line(V(x,u1,y1+3.75),V(x,u2,y2+3.75));if(hg!==null){insul(x,gu,hg-1,.9,WHITE);sag(V(x,gu,hg-1),V(x,u1,y1+3.75),.25,4);}}}
+  if(bayY.size)for(const [a,y] of ty){const b=[...bayY.keys()].reduce((m,v)=>Math.abs(v-a)<Math.abs(m-a)?v:m);for(let j=0;j<3;j++)sag(V(b+(j-1)*1.05,u2,bayY.get(b)+3.75),V(a-1.5+j*1.1,tu+.7,y+4.8),.15,3);}
   /* deep yards: one more bus on post insulators between the breakers and the incoming gantry */
-  if(gu-u1>12){const bu=(u1+gu)/2;for(const d of [-1.2,0,1.2]){line(V(-gw,bu+d,gy+4.4),V(gw,bu+d,gy+4.4));for(let a=-gw+1;a<=gw-1;a+=7){box(a-.07,a+.07,bu+d-.07,bu+d+.07,gy,gy+3.2,STEEL);insul(a,bu+d,gy+3.2,1.15,WHITE);}}}
+  if(gu-u1>12){const bu=(u1+gu)/2;for(const d of [-1.2,0,1.2]){if(bare)run(-gw+1,gw-1,7,bu+d,4.35);else line(V(-gw,bu+d,gy+4.4),V(gw,bu+d,gy+4.4));
+    for(let a=-gw+1;a<=gw-1;a+=7){if(steep(a,bu+d))continue;const y=G(a,bu+d);box(a-.07,a+.07,bu+d-.07,bu+d+.07,y-dig,y+3.2,STEEL);insul(a,bu+d,y+3.2,1.15,WHITE);}}}
+  /* v293: a deep yard (the line is at one end of it): more rows of equipment out to the incoming gantry */
+  if(big)for(let u=Math.max(u1,near+30)+16;u<gu-12;u+=32){const top=gantry(nc,-gw,gw,u,8,.5);
+    for(const a of bays.filter((_,i)=>i%2===0)){if(steep(a,u+4))continue;const y=G(a,u+4),h=top(a);for(let i=-1;i<=1;i++){const x=a+i*1.05;box(x-.09,x+.09,u+4-.09,u+4+.09,y-dig,y+2,STEEL);box(x-.22,x+.22,u+4-.22,u+4+.22,y+2,y+2.25,DARK);insul(x,u+4,y+2.25,1.5,PORC);if(h!==null)line(V(x,u+4,y+3.75),V(x,u,h));}}}
   /* switchgear cabinets in a row at the Hakata end */
-  for(let a=Math.max(tx[1]+6,L/2-24);a<L/2-4;a+=3){box(a,a+2.4,near+5,near+8.2,gy,gy+.25,CONC);box(a+.1,a+2.3,near+5.2,near+8,gy+.25,gy+2.9,lin(176,180,174));quad(V(a+1.19,near+5.19,gy+.4),V(a+1.22,near+5.19,gy+.4),V(a+1.22,near+5.19,gy+2.7),V(a+1.19,near+5.19,gy+2.7),DARK);}
+  if(!big)for(let a=Math.max(tx[1]+6,L/2-24);a<L/2-4;a+=3){box(a,a+2.4,near+5,near+8.2,gy,gy+.25,CONC);box(a+.1,a+2.3,near+5.2,near+8,gy+.25,gy+2.9,lin(176,180,174));quad(V(a+1.19,near+5.19,gy+.4),V(a+1.22,near+5.19,gy+.4),V(a+1.22,near+5.19,gy+2.7),V(a+1.19,near+5.19,gy+2.7),DARK);}
   /* lightning masts in the corners */
-  for(const a of [-L/2+1.5,L/2-1.5])for(const u of [near+1.5,far-1.5]){column(a,u,gy,gy+13,.35);line(V(a,u,gy+13),V(a,u,gy+15));}  /* feeder side: a low gantry facing the line, bus and insulators */
-  const fu=near+2,fw=Math.min(12,L/2-3);
-  for(const a of [-fw,0,fw])column(a,fu,gy,gy+9.5,.55);beam(-fw,0,fu,gy+9);beam(0,fw,fu,gy+9);
-  for(let i=0;i<6;i++){const a=-fw*.8+i*fw*.32;insul(a,fu,gy+8.1,.9,WHITE);box(a-.08,a+.08,fu+2.5-.08,fu+2.5+.08,gy,gy+2.6,STEEL);insul(a,fu+2.5,gy+2.6,1.1,WHITE);line(V(a,fu+2.5,gy+3.7),V(a,fu,gy+8.1));}
-  for(const h of [3.7,3.72])line(V(-fw,fu+2.5,gy+h),V(fw,fu+2.5,gy+h));
-  /* the gantry over the tracks, half way between two catenary masts, and the feeders from the yard to it */
-  const am=(q.quad[0][0]+q.quad[1][0])/2,ga=Math.round((sc+am-25)/50)*50+25-sc,cl=sd<0?-4.6:8.8,gl=rel(sc+ga,-4.6),gr=rel(sc+ga,8.8),top=11;
-  column(ga,-4.6,Math.min(gl===null?low:gl,low)-.3,top,.55,T);column(ga,8.8,Math.min(gr===null?low:gr,low)-.3,top,.55,T);
+  for(const a of [-L/2+1.5,L/2-1.5])for(const u of [near+1.5,far-1.5]){if(steep(a,u))continue;const y=G(a,u);column(a,u,y-dig,y+13,.35);line(V(a,u,y+13),V(a,u,y+15));}  /* feeder side: a low gantry facing the line, bus and insulators */
+  fTop=gantry(2,-fw,fw,fu,9,.55);
+  for(let i=0;i<6;i++){const a=-fw*.8+i*fw*.32,h=fTop(a);if(h!==null)insul(a,fu,h-.9,.9,WHITE);if(steep(a,fu+2.5))continue;const y=G(a,fu+2.5);box(a-.08,a+.08,fu+2.5-.08,fu+2.5+.08,y-dig,y+2.6,STEEL);insul(a,fu+2.5,y+2.6,1.1,WHITE);if(h!==null)line(V(a,fu+2.5,y+3.7),V(a,fu,h-.9));}
+  for(const h of [3.7,3.72]){if(bare)run(-fw*.8,fw*.8,fw*.32,fu+2.5,h);else line(V(-fw,fu+2.5,gy+h),V(fw,fu+2.5,gy+h));}
+  }
+  /* v293: the traced buildings; T works in real metres (along the line, signed from the track) */
+  let feed=null;
+  /* a flat truss between two places [a, l] at height h, standing on edge */
+  const truss=(A,B,h)=>{const n=Math.max(1,Math.round(Math.hypot(B[0]-A[0],B[1]-A[1])/1.8)),m=(t,y)=>T(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,y);
+    for(const y of [h,h+.6])quad(m(0,y),m(1,y),m(1,y+.13),m(0,y+.13),STEEL);
+    for(let i=0;i<n;i++){line(m(i/n,h),m((i+.5)/n,h+.6));line(m((i+.5)/n,h+.6),m((i+1)/n,h));}};
+  for(const b of q.bld){
+    const p=b.p,ctr=[(p[0][0]+p[1][0]+p[2][0]+p[3][0])/4,(p[0][1]+p[1][1]+p[2][1]+p[3][1])/4];
+    /* (on a tilted yard each building stands level at the floor height under its middle) */
+    const [qa,qb,qc,qd]=q.quad,pa=ctr[0]/L+.5,n0=qa[1]+(qb[1]-qa[1])*pa,f0=qd[1]+(qc[1]-qd[1])*pa;
+    let g0=gy+tl(ctr[0],(sd*ctr[1]-n0)/((f0-n0)||1)*far),base=g0-.6;
+    if(bare){const h=[...p,ctr].map(([a,l])=>Gs(sc+a,l)),hi=Math.max(...h),lo=Math.min(...h);if(hi-lo>2.5)continue;g0=hi;base=lo-.3;}
+    const gantry=b.f.includes('g'),frame=b.f==='f',y1=g0+(gantry?Math.max(b.h,3-g0):b.h);
+    /* the side facing the track */
+    let e=0,low2=1e9;for(let i=0;i<4;i++){const v=Math.abs(p[i][1]+p[(i+1)%4][1]);if(v<low2){low2=v;e=i;}}
+    const E0=p[e],E1=p[(e+1)%4],F1=p[(e+2)%4],F0=p[(e+3)%4];
+    const bi=(s2,t)=>{const x0=E0[0]+(E1[0]-E0[0])*s2,z0=E0[1]+(E1[1]-E0[1])*s2,x1=F0[0]+(F1[0]-F0[0])*s2,z1=F0[1]+(F1[1]-F0[1])*s2;return [x0+(x1-x0)*t,z0+(z1-z0)*t];};
+    const elen=Math.hypot(E1[0]-E0[0],E1[1]-E0[1]),deep=Math.hypot(F0[0]-E0[0],F0[1]-E0[1]);
+    if(frame){
+      const feet=p.map(([a,l])=>{const g=rel(sc+a,l);return g===null?low:g;});
+      p.forEach(([a,l],i)=>column(a,l,feet[i]-.3,y1+.8,.6,T));for(let i=0;i<4;i++)truss(p[i],p[(i+1)%4],y1);
+      for(const t of [.33,.66])truss(bi(t,0),bi(t,1),y1);
+      for(const t of [.2,.5,.8])for(const s2 of [.2,.5,.8]){const [a,l]=bi(s2,t);insul(a,l,y1-.95,.8,WHITE,T);}
+      continue;}
+    for(let i=0;i<4;i++){const A=p[i],B=p[(i+1)%4],k=mul(WALL,[.92,.74,.84,.66][i]);
+      quad(T(A[0],A[1],base),T(B[0],B[1],base),T(B[0],B[1],y1-.45),T(A[0],A[1],y1-.45),k);
+      quad(T(A[0],A[1],y1-.45),T(B[0],B[1],y1-.45),T(B[0],B[1],y1),T(A[0],A[1],y1),mul(k,.82));}
+    quad(T(p[0][0],p[0][1],y1-.02),T(p[1][0],p[1][1],y1-.02),T(p[2][0],p[2][1],y1-.02),T(p[3][0],p[3][1],y1-.02),ROOF);
+    /* a few small openings and a door on the track side (a hand's width in front of the wall) */
+    {const out=[E0[0]-F0[0],E0[1]-F0[1]],ol=.06/Math.max(1,Math.hypot(out[0],out[1])),on2=(s2,y)=>{const [a,l]=bi(s2,0);return T(a+out[0]*ol,l+out[1]*ol,y);},n=Math.floor(elen/5);
+      for(let i=1;i<n;i++){const s2=i/n,w=.55/elen;quad(on2(s2-w,y1-3.2),on2(s2+w,y1-3.2),on2(s2+w,y1-2.2),on2(s2-w,y1-2.2),GLASS);}
+      {const at0=bi(.08+.65/elen,0),d0=bare?Gs(sc+at0[0],at0[1]):g0;quad(on2(.08,d0),on2(.08+1.3/elen,d0),on2(.08+1.3/elen,d0+2.3),on2(.08,d0+2.3),DARK);}
+      if(b.f.includes('w')){const m=Math.min(12,Math.floor(elen/1.7)),len=1.3/Math.max(1,Math.hypot(out[0],out[1])),h=y1-4.2;
+        quad(on2(.04,h-1.1),on2(.96,h-1.1),T(E1[0]+out[0]*len,E1[1]+out[1]*len,h-1.1),T(E0[0]+out[0]*len,E0[1]+out[1]*len,h-1.1),mul(CONC,.7));
+        for(let i=0;i<m;i++){const [a,l]=bi((i+.5)/m,0);for(let j=0;j<4;j++){const t=(.25+j*.25)*len,w=j%2?.13:.18;box(a+out[0]*t-w,a+out[0]*t+w,l+out[1]*t-w,l+out[1]*t+w,h-w,h+w,WHITE,T);}
+          line(T(a+out[0]*len,l+out[1]*len,h),T(a+out[0]*len*.9,l+out[1]*len*.9,y1+1.5));}}}
+    if(!gantry)continue;
+    /* the steel gantry on the roof: posts in a grid, trusses between them, insulators hanging */
+    const ns=Math.max(1,Math.round(elen/6)),nt=Math.max(1,Math.round(deep/7)),at2=(i,j)=>bi(.06+.88*i/ns,.1+.8*j/nt);
+    for(let i=0;i<=ns;i++)for(let j=0;j<=nt;j++){const [a,l]=at2(i,j);column(a,l,y1,y1+4.6,.45,T);line(T(a,l,y1+4.6),T(a,l,y1+6));}
+    for(let j=0;j<=nt;j++)for(let i=0;i<ns;i++){truss(at2(i,j),at2(i+1,j),y1+4);for(const t of [.3,.7]){const A=at2(i,j),B=at2(i+1,j),a=A[0]+(B[0]-A[0])*t,l=A[1]+(B[1]-A[1])*t;insul(a,l,y1+3.05,.75,WHITE,T);insul(a,l,y1,1.3,PORC,T);line(T(a,l,y1+1.3),T(a,l,y1+3.05));}}
+    for(let i=0;i<=ns;i++)for(let j=0;j<nt;j++)truss(at2(i,j),at2(i,j+1),y1+4);
+    if(!feed)feed={y:y1+4,out:k=>at2(ns*k,0),back:k=>at2(ns*k,nt)};
+  }
+  /* the gantry over the tracks, half way between two catenary masts, and the feeders from the yard (or from the roof) to it */
+  const am=feed&&!open?feed.out(.5)[0]:(q.quad[0][0]+q.quad[1][0])/2;
+  /* v293: never inside a tunnel: the nearest open mast bay along the yard, or none */
+  const ga=[0,1,-1,2,-2,3,-3].map(k=>Math.round((sc+am-25)/50)*50+25-sc+k*50).find(g=>!inR(TUN,sc+g-2)&&!inR(TUN,sc+g+2)&&g>q.a0-30&&g<q.a1+30);
+  if(q.kind!=='fc'&&(open||feed)&&ga!==undefined){
+  const cl=sd<0?-4.6:8.8,gl=bare?Gs(sc+ga,-4.6):rel(sc+ga,-4.6),gr=bare?Gs(sc+ga,8.8):rel(sc+ga,8.8),top=11,foot=g=>g===null?low:bare?g:Math.min(g,low);
+  column(ga,-4.6,foot(gl)-.3,top,.55,T);column(ga,8.8,foot(gr)-.3,top,.55,T);
   /* (beam() runs along a; this one runs across the line) */
   for(let l=-4.6;l<8.79;l+=1.675){const m=l+1.675;for(const z of [-.22,.22]){box(ga+z-.04,ga+z+.04,l,m,top-.6,top-.52,STEEL,T);box(ga+z-.04,ga+z+.04,l,m,top-.04,top+.04,STEEL,T);
       line(T(ga+z,l,top-.56),T(ga+z,(l+m)/2,top));line(T(ga+z,(l+m)/2,top),T(ga+z,m,top-.56));}}
-  for(let i=0;i<4;i++){const a=(i-1.5)*1.6;sag(V(clamp(a*2,-fw,fw),fu,gy+9.5),T(ga+(i-1.5)*.12,cl,top-i*.14),.35,6);}
+  for(let i=0;i<4;i++){const a=(i-1.5)*1.6,[fa,fl]=open?[0,0]:feed.out(.2+i*.2),x=clamp(a*2,-fw,fw),h=open?fTop(x):0;if(h===null)continue;
+    sag(open?V(x,fu,h+.5):T(fa,fl,feed.y),T(ga+(i-1.5)*.12,cl,top-i*.14),.35,6);}
   /* down to the feeder wires on the mast tops and to each track's contact wire */
   for(const [l,h] of [[-3.32,7.93],[7.52,7.93],[0,5.16],[4.2,5.16]]){const at=l<0?l+.02:l;insul(ga,at,top-1.55,.95,PORC,T);line(T(ga,at,top-1.55),T(ga,l,h));}
-  line(T(ga,-3.32,top-1.55),T(ga,0,top-1.55));line(T(ga,4.2,top-1.55),T(ga,7.52,top-1.55));
+  line(T(ga,-3.32,top-1.55),T(ga,0,top-1.55));line(T(ga,4.2,top-1.55),T(ga,7.52,top-1.55));}
   /* what brings the power in */
   if(q.feed==='ovh'){
-    const tower=(u,H)=>{const lv=[0,.3,.55,.74,.88,1],half=t=>2.7-2.1*Math.min(1,t/.74);
-      for(let i=0;i<lv.length-1;i++){const t0=lv[i],t1=lv[i+1],h0=gy+H*t0,h1=gy+H*t1,r0=half(t0),r1=half(t1);
+    const tower=(u,H,y)=>{const lv=[0,.3,.55,.74,.88,1],half=t=>2.7-2.1*Math.min(1,t/.74);
+      for(let i=0;i<lv.length-1;i++){const t0=lv[i],t1=lv[i+1],h0=y+H*t0,h1=y+H*t1,r0=half(t0),r1=half(t1);
         for(const x of [-1,1])for(const z of [-1,1]){const b=V(x*r0,u+z*r0,h0),c=V(x*r1,u+z*r1,h1),b2=V(x*r0+.16,u+z*r0,h0),c2=V(x*r1+.16,u+z*r1,h1),b3=V(x*r0,u+z*r0+.16,h0),c3=V(x*r1,u+z*r1+.16,h1);quad(b,b2,c2,c,STEEL);quad(b,b3,c3,c,mul(STEEL,.8));}
         for(const x of [-1,1]){line(V(-r0*x,u+x*r0,h0),V(r1*x,u+x*r1,h1));line(V(r0*x,u+x*r0,h0),V(-r1*x,u+x*r1,h1));line(V(x*r0,u-r0*x,h0),V(x*r1,u+r1*x,h1));line(V(x*r0,u+r0*x,h0),V(x*r1,u-r1*x,h1));
           line(V(-r1,u+x*r1,h1),V(r1,u+x*r1,h1));line(V(x*r1,u-r1,h1),V(x*r1,u+r1,h1));}}
       /* arms run along the line, so the conductors leave across it */
-      for(const [t,w] of [[.74,4.2],[.86,3.7],[.97,3.2]]){box(-w,w,u-.09,u+.09,gy+H*t,gy+H*t+.18,STEEL);for(const x of [-w,w]){line(V(x,u,gy+H*t),V(x*.14,u,gy+H*t+1.2));insul(x,u,gy+H*t-1.3,1.2,WHITE);}}};
-    const t1=far+13,t2=far+q.t2,H=30;   /* (the two towers stand where locate() keeps the ground free) */tower(t1,H);tower(t2,H+2);
+      for(const [t,w] of [[.74,4.2],[.86,3.7],[.97,3.2]]){box(-w,w,u-.09,u+.09,y+H*t,y+H*t+.18,STEEL);for(const x of [-w,w]){line(V(x,u,y+H*t),V(x*.14,u,y+H*t+1.2));insul(x,u,y+H*t-1.3,1.2,WHITE);}}};
+    /* a tower stands level on its highest leg; the footings reach down to the ground under the others */
+    const t1=far+13,t2=far+q.t2,H=30,ty1=bare?span(0,t1,2.7,2.7)[0]:gy,ty2=bare?span(0,t2,2.7,2.7)[0]:gy;   /* (the two towers stand where locate() keeps the ground free) */tower(t1,H,ty1);tower(t2,H+2,ty2);
     const lvl=[[.74,4.2],[.86,3.7],[.97,3.2]];
-    for(const x of [-1,1]){lvl.forEach(([t,w],i)=>{const a=V(x*w,t1,gy+H*t-1.3),b=V(x*w,t2,gy+(H+2)*t-1.3),c=V(x*gw*(.3+.3*i),gu,gy+9.9);
-        sag(a,b,2.6,8);sag(a,c,.7,6);sag(b,V(x*w,t2+70,gy+(H+2)*t-3.5),.8,4);insul(x*gw*(.3+.3*i),gu,gy+9,.9,WHITE);});}
-    sag(V(0,t1,gy+H+1.2),V(0,t2,gy+H+3.2),2,8);
-    for(const u of [t1,t2])for(const x of [-2.7,2.7])for(const z of [-2.7,2.7]){const [ta,tu]=at(q,x,u+z),g=rel(sc+ta,sd*tu);box(x-.35,x+.35,u+z-.35,u+z+.35,Math.min(g===null?low:g,gy)-.5,gy+.1,CONC);}
+    for(const x of [-1,1]){lvl.forEach(([t,w],i)=>{const a=V(x*w,t1,ty1+H*t-1.3),b=V(x*w,t2,ty2+(H+2)*t-1.3),gx=x*gw*(.3+.3*i),hg=open?gTop(gx):null;let c;
+        if(open){if(hg!==null)c=V(gx,gu,hg-.1);}else if(feed){const [ka,kl]=feed.back(.5+x*(.15+.13*i));c=T(ka,kl,feed.y+.7);}
+        sag(a,b,2.6,8);if(c)sag(a,c,.7,6);sag(b,V(x*w,t2+70,ty2+(H+2)*t-3.5),.8,4);if(hg!==null)insul(gx,gu,hg-1,.9,WHITE);});}
+    sag(V(0,t1,ty1+H+1.2),V(0,t2,ty2+H+3.2),2,8);
+    for(const [u,y] of [[t1,ty1],[t2,ty2]])for(const x of [-2.7,2.7])for(const z of [-2.7,2.7]){const [ta,tu]=at(q,x,u+z),g=bare?Gs(sc+ta,sd*tu):rel(sc+ta,sd*tu);box(x-.35,x+.35,u+z-.35,u+z+.35,(g===null?low:bare?g:Math.min(g,y))-.5,y+.1,CONC);}
   }else if(q.feed==='ug'){
     /* cables come up out of the ground to the sealing ends under the gantry */
     for(const a of [-gw*.5,gw*.5]){box(a-2,a+2,gu-.6,gu+.6,gy,gy+.25,CONC);for(let i=-1;i<=1;i++){const x=a+i*1.2;box(x-.12,x+.12,gu-.12,gu+.12,gy,gy+2.3,STEEL);cyl(x,gu,gy+.25,gy+2.3,.07,.07,DARK);insul(x,gu,gy+2.3,1.5,PORC);line(V(x,gu,gy+3.8),V(x,u1,gy+3.75));}}
   }
-  const grp=new THREE.Group(),g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
-  g.setAttribute('sun',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3).fill(1),1));g.computeVertexNormals();g.computeBoundingSphere();
-  const mesh=new THREE.Mesh(g,M.solid);mesh.castShadow=true;mesh.receiveShadow=true;grp.add(mesh);
+  if(miss)return false;   /* (bare: the elevation is still on its way somewhere under the yard) */
+  const grp=new THREE.Group(),solid=(i,j,cast)=>{if(j<=i)return;const g=new THREE.BufferGeometry();   /* v293: the floor slab and what stands on it are two meshes (only the second casts shadows) */
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos.slice(i,j),3));g.setAttribute('color',new THREE.Float32BufferAttribute(col.slice(i,j),3));
+    g.setAttribute('sun',new THREE.Float32BufferAttribute(new Float32Array((j-i)/3).fill(1),1));g.computeVertexNormals();g.computeBoundingSphere();
+    const mesh=new THREE.Mesh(g,M.solid);mesh.castShadow=cast;mesh.receiveShadow=true;grp.add(mesh);};
+  solid(0,nFlat,false);solid(nFlat,pos.length,true);
   const w=new THREE.BufferGeometry();w.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));w.computeBoundingSphere();grp.add(new THREE.LineSegments(w,M.wire));
   grp.visible=false;scene.add(grp);q.obj={grp,o};
   stats.builds++;stats.tris[q.name]=pos.length/9;stats.maxMs=Math.max(stats.maxMs,performance.now()-t0);
@@ -3117,13 +3266,14 @@ function frame(s){
   for(const q of list){
     if(q.s<s-BEHIND-300||q.s>s+AHEAD+300){drop(q);continue;}
     if(!q.obj&&!done&&wait===0&&q.s>s-BEHIND&&q.s<s+AHEAD){
-      if(inR(TUN,q.s)||inR(TUN,q.s+q.a0)||inR(TUN,q.s+q.a1)||stDiv(q.s))continue;
+      /* v293: on the real map a yard beside a tunnel mouth is built too (several Sanyo yards are); only one wholly beside tunnel is left out */
+      const tn=[q.s,q.s+q.a0,q.s+q.a1].map(v=>inR(TUN,v));if((RM.on?tn.every(Boolean):tn.some(Boolean))||stDiv(q.s))continue;
       if(build(q))done=true;else wait=20;}
     if(q.obj){const p=q.obj;p.grp.visible=true;p.grp.position.set(p.o.x-cam.x,p.o.y-cam.y,p.o.z-cam.z);}
   }
   if(typeof SKY!=='undefined')M.wire.color.setRGB(.19,.205,.23).multiplyScalar(lerp(.2,1,SKY.day));
 }
-window.__pwr292={stats,locate,hit,inLL,heights:n=>{const q=locate().find(x=>x.name===n),h=[];for(let a=0;a<=4;a++)for(let u=0;u<=4;u++){const [ta,tu]=at(q,(a/4-.5)*q.L,u/4*q.W),v=rel(q.s+ta,q.sd*tu);h.push(v===null?null:Math.round(v*10)/10);}return h;}};
+window.__pwr292={stats,locate,hit,inLL,ground,pos:(o,s,l,h)=>P(mkFrame(s,o.x,o.y,o.z),l,h,0),heights:n=>{const q=locate().find(x=>x.name===n),h=[];for(let a=0;a<=4;a++)for(let u=0;u<=4;u++){const [ta,tu]=at(q,(a/4-.5)*q.L,u/4*q.W),v=rel(q.s+ta,q.sd*tu);h.push(v===null?null:Math.round(v*10)/10);}return h;}};
 return {init:f=>{litP=f;},frame,hit,inLL};
 })();
    /* v291: the line's substations and their power feed (power292.js) */
@@ -3231,6 +3381,12 @@ function buildChunk(ch,ci){
         for(let i=0;i<8;i++){const p=ARCH[i],q=ARCH[i+1];quad(P(a,2.1+p[0],p[1]),P(a,2.1+q[0],q[1]),P(a,2.1+q[0],9),P(a,2.1+p[0],9),PC,.9);}
         if(!RS){tri(P(a,-70,-.25),P(a,-70,H),P(a,-70-H*2.2,ga),HILL,.7,.03,.03,.03,.03,.03,.03);tri(P(a,74,-.25),P(a,74,H),P(a,74+H*2.2,ga),HILL,.7,.03,.03,.03,.03,.03,.03);}
       }
+      if(RS&&!tn223&&!inR(TUN,b.s+step/2)){   /* v293: the far mouth had no concrete at all, only the open end of the green earth cover (203.87 km): the same face wall, wing walls and arch as at the entrance, facing the other way */
+        const PC=C(0xa2a39c),fc=(p,q,r,t,k)=>quad(t,r,q,p,PC,k);   /* paler than the entrance: this face mostly stands in its own shade and read as a black hole */
+        fc(P(b,-5.2,11.7,.55),P(b,9.4,11.7,.55),P(b,9.4,12.35,.55),P(b,-5.2,12.35,.55),1.1);quad(P(b,-5.2,12.35),P(b,9.4,12.35),P(b,9.4,12.35,.55),P(b,-5.2,12.35,.55),PC,1.1);   /* coping */
+        fc(P(b,-3.6,-.25),P(b,-2.7,-.25),P(b,-2.7,9),P(b,-3.6,9),.9);fc(P(b,6.9,-.25),P(b,7.8,-.25),P(b,7.8,9),P(b,6.9,9),.9);fc(P(b,-3.6,9),P(b,7.8,9),P(b,7.8,9.9),P(b,-3.6,9.9),1);
+        fc(P(b,-19.4,gb),P(b,-3.6,-.25),P(b,-3.6,12),P(b,-5,12),.72);fc(P(b,7.8,-.25),P(b,23.6,gb),P(b,9.2,12),P(b,7.8,12),.72);fc(P(b,-3.6,9.9),P(b,7.8,9.9),P(b,7.8,12),P(b,-3.6,12),.8);
+        for(let i=0;i<8;i++){const p=ARCH[i],q=ARCH[i+1];fc(P(b,2.1+p[0],p[1]),P(b,2.1+q[0],q[1]),P(b,2.1+q[0],9),P(b,2.1+p[0],9),.9);}}
       continue;
     }
     // 地面
@@ -5559,7 +5715,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=292;
+const VER236=293;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -8128,7 +8284,16 @@ async function rmFetchGsi(list){RM.busy=true;const Z=16;
  
 const E205={x15:-1,y15:-1,a:false,x17:-1,y17:-1,c:false,lat:NaN,by:0,D:[{z:0,x:0,y:0,d:null},{z:0,x:0,y:0,d:null}]};
 function e205Clr(){E205.x15=E205.x17=-1;E205.D[0].d=E205.D[1].d=null;}
-function rmElev(lat,lon,z){const bx=(lon+180)/360;if(lat!==E205.lat){const r=lat*RMD;E205.by=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2;E205.lat=lat;}const by=E205.by;
+ 
+
+const FLAT293=[[33.783572,130.719946,33.782872,130.717017,19,9,25]];
+function rmElev(lat,lon,z){let e=rmElevRaw(lat,lon,z);if(e===null)return e;
+  for(const F of FLAT293){const la=F[0],lo=F[1];if(Math.abs(lat-la)>.006||Math.abs(lon-lo)>.008)continue;
+    const kx=111319.5*Math.cos(la*RMD),ex=(F[3]-lo)*kx,ez=(F[2]-la)*111319.5,L=Math.hypot(ex,ez),x=(lon-lo)*kx,y=(lat-la)*111319.5,u=(x*ex+y*ez)/L,v=Math.abs(x*ez-y*ex)/L,
+      w=clamp((F[4]+F[5]-v)/F[5],0,1)*clamp((u+F[6])/F[6],0,1)*clamp((L+F[6]-u)/F[6],0,1);if(w<=0)continue;
+    const a=rmElevRaw(la,lo,z),b=rmElevRaw(F[2],F[3],z);if(a===null||b===null)return null;e=lerp(e,lerp(a,b,clamp(u/L,0,1)),w*w*(3-2*w));}
+  return e;}
+function rmElevRaw(lat,lon,z){const bx=(lon+180)/360;if(lat!==E205.lat){const r=lat*RMD;E205.by=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2;E205.lat=lat;}const by=E205.by;
   if(z===14&&!TOHOKU){const x=Math.floor(bx*32768),y=Math.floor(by*32768);if(x!==E205.x15||y!==E205.y15){E205.x15=x;E205.y15=y;E205.a=rm5.active.has(x+'/'+y);}
     if(E205.a||cmIn(lat,lon)){const e5=rmElevZ(bx,by,15,32768);if(e5===null)return null;if(e5===e5)return e5;}}
   if(z===-14)z=14;return rmElevZ(bx,by,z,Math.pow(2,z));}
@@ -9172,6 +9337,9 @@ function pwSet(){const on=PW290.on();for(const ch of chunks)if(ch.pw)ch.pw.visib
 /* is this spot (data units of the detailed map, decimetres) on a building, or the same spot (simulator's space) on water? */
 function pwHouse(x,z){for(const s of HD.foot180.get(Math.floor(x/500)*65536+Math.floor(z/500))||[]){if(x<s.l-8||x>s.r+8||z<s.t-8||z>s.b+8)continue;const q=s.p;let ins=false;for(let i=0,n=q.length,j=n-1;i<n;j=i++){const ax=q[j][0],az=q[j][1],ex=q[i][0]-ax,ez=q[i][1]-az,u=clamp(((x-ax)*ex+(z-az)*ez)/(ex*ex+ez*ez||1),0,1);
       if(Math.hypot(ax+ex*u-x,az+ez*u-z)<8)return true;if((az>z)!==(q[i][1]>z)&&x<ax+(z-az)/ez*ex)ins=!ins;}if(ins)return true;}return false;}
+/* v293: would a tree here grow out of a building? Inside a footprint or within m decimetres of its walls (crowns are a few metres wide) */
+function treeOnHouse(x,z,m){if(!HD.foot180)return false;for(let i=Math.floor((x-m)/500);i<=Math.floor((x+m)/500);i++)for(let j=Math.floor((z-m)/500);j<=Math.floor((z+m)/500);j++)for(const s of HD.foot180.get(i*65536+j)||[]){if(x<s.l-m||x>s.r+m||z<s.t-m||z>s.b+m)continue;const q=s.p;let ins=false;
+  for(let k=0,n=q.length,h=n-1;k<n;h=k++){const ax=q[h][0],az=q[h][1],ex=q[k][0]-ax,ez=q[k][1]-az,u=clamp(((x-ax)*ex+(z-az)*ez)/(ex*ex+ez*ez||1),0,1);if(Math.hypot(ax+ex*u-x,az+ez*u-z)<m)return true;if((az>z)!==(q[k][1]>z)&&x<ax+(z-az)/ez*ex)ins=!ins;}if(ins)return true;}return false;}
 function pwWet(x,z){for(const w of RM.wt.values()){if(!w.bins)continue;const lx=x-w.ox,lz=z-w.oz;for(const t of w.bins.get(Math.floor(lx/32)*65536+Math.floor(lz/32))||[]){const dx=lx-t[0],dz=lz-t[1],a=dx*t[2]+dz*t[3],b=dx*t[4]+dz*t[5];if(a>=-.02&&b>=-.02&&a+b<=1.02)return true;}}return false;}
 function rmRdBuild(w){if(!w.roads){w.st='empty';return true;}const sR=RM.ms,K=RMD*RME,KX=K*Math.cos(w.lat0*RMD);if(rmCs(sR)===null)return false;hdMats();rmWarp(w.lat0,w.lon0,WQ,sR);const ox=WQ.x,oz=WQ.z;w.ox=ox;w.oz=oz;
   const TS=[],q={},smax=GEO[GEO.length-3];for(let s=Math.max(0,sR-3000);s<=Math.min(smax,sR+6000);s+=10){geoLL(s,q);const x=(q.lon-w.lon0)*KX,z=-(q.lat-w.lat0)*K;if(Math.abs(x)>520||Math.abs(z)>520)continue;
@@ -9525,7 +9693,7 @@ function* rmWoodBuild(c,pt,onSt,out,blocksTrack){
     if(hdOff((c.i*300+x+.5)*10))return;const r=hdHh(id),q=hdHh(id^0x5abd102f),a=hdHh(id^0x72d9364b);
     const o=pt((c.i*300+x+.5+(q-.5)*2.8)*10,(c.j*300+z+.5+(a-.5)*3.2)*10);
     if(!o||o.d<21||onSt(o)||blocksTrack(o.x,o.y-1,o.z,7,21))return;
-    {const X=(c.i*300+x+.5+(q-.5)*2.8)*10,Z=(c.j*300+z+.5+(a-.5)*3.2)*10;if(rmWetLL(hdLa(X,Z),hdLo(X))||onRoad(X,Z,3)||PWR292&&PWR292.inLL(hdLa(X,Z),hdLo(X)))return;}
+    {const X=(c.i*300+x+.5+(q-.5)*2.8)*10,Z=(c.j*300+z+.5+(a-.5)*3.2)*10;if(rmWetLL(hdLa(X,Z),hdLo(X))||onRoad(X,Z,3)||PWR292&&PWR292.inLL(hdLa(X,Z),hdLo(X)))return;if(treeOnHouse(X,Z,30)){window.__treeOff=(window.__treeOff||0)+1;return;}}
     trees.push([o,r,q,a]);
   };
   for(let k=0;k<data.length;k++){if(!(k&63)&&performance.now()>RM.due)yield;one(k);}
@@ -9883,7 +10051,7 @@ function* hdBuildG(c){hdMats();const tA=performance.now();
         if(l>250&&dp<5){const ab=[(a[0]+b[0])/2,(a[1]+b[1])/2],bc=[(b[0]+c[0])/2,(b[1]+c[1])/2],ca=[(c[0]+a[0])/2,(c[1]+a[1])/2];sub(a,ab,ca,dp+1);sub(ab,b,bc,dp+1);sub(ca,bc,c,dp+1);sub(ab,bc,ca,dp+1);return;}
         const i0=vt(a[0],a[1]),i1=vt(b[0],b[1]),i2=vt(c[0],c[1]);if(i0>=0&&i1>=0&&i2>=0)IX.push(i0,i1,i2);};
       for(const tr of tri)sub([p[tr[0]*2],p[tr[0]*2+1]],[p[tr[1]*2],p[tr[1]*2+1]],[p[tr[2]*2],p[tr[2]*2+1]],0);}
-    else if(ty==='t'){const o=pt(HD.T[ix],HD.T[ix+1]);if(o&&!(!o.raised&&o.d<9)&&!onSt(o)&&inst.tree.length<capT)inst.tree.push({x:o.x,y:o.y,z:o.z,yaw:hdHh(ix)*6.28,s:.8+.5*hdHh(ix+1)});}
+    else if(ty==='t'){const o=pt(HD.T[ix],HD.T[ix+1]);if(o&&!(!o.raised&&o.d<9)&&!onSt(o)&&!treeOnHouse(HD.T[ix],HD.T[ix+1],8)&&inst.tree.length<capT)inst.tree.push({x:o.x,y:o.y,z:o.z,yaw:hdHh(ix)*6.28,s:.8+.5*hdHh(ix+1)});}
     else if(ty==='s'&&HD.street){const sx=HD.SG[ix],sz=HD.SG[ix+1],o0=pt(sx,sz);if(!o0||(!o0.raised&&o0.d<12))continue;const found=[];
       for(const id2 of ids){if(id2[0]!=='r')continue;const r=HD.R[+id2.slice(1)];if(r.c>6||(r.f&38))continue;const p=r.p;
         for(let k=0;k+1<p.length/2;k++){const ax=p[k*2],az=p[k*2+1],ex=p[k*2+2]-ax,ez=p[k*2+3]-az,l2=ex*ex+ez*ez||1,uu=clamp(((sx-ax)*ex+(sz-az)*ez)/l2,0,1),dd=Math.hypot(ax+ex*uu-sx,az+ez*uu-sz);
