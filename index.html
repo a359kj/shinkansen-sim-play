@@ -1344,7 +1344,7 @@ const DEFSVC=TOHOKU?'5':SANYO?SYD.def[UPD?'u':'d']:UPD?'240':'9',TYN=SANYO?Objec
  
 
 const OWN8=()=>!!SV&&SV.cars===8&&(SANYO||!!SV.k270),OWNR=()=>OWN8()&&SV.ser==='R',OWNE=()=>OWN8()&&SV.ser==='E',OWNV=()=>OWN8()&&SV.ser!=='R'&&SV.ser!=='E',OWNW=()=>!!SV&&SV.ser==='W',own16V=OWNW,OWN5=()=>OWNV()||OWNW(),FO220=()=>OWNR()||OWNE()?100:OWN8()?100.855:OWNW()?.855:0,OKB=()=>OWN5()?-4.9:N7KB,ONC=()=>OWN8()?8:NCAR,OMID=()=>OWNR()||OWNE()?N7MID-100:OWN8()?95.1:OWNW()?195.1:N7MID,LMX220=s=>OWNV()||OWNE()?285:OWNW()?300:JN&&!SYA(s)?285:LINEMAX;   /* v225: W = the 16-car 500 series (Nozomi of 1997): same cab and nose as V, its middle stands where that of the N700S stands */   /* v221: R = N700-8000 (8 cars): 100 m behind G.s, bodies as the 16-car N700; performance = the N700 tables. V = 500 series as in v220 */
-const N8DR=(L=>UPD?L.slice().reverse().map(d=>[d[1]==null?null:-d[1],d[0]==null?null:-d[0]]):L)([[null,-9.6],[11.5,-11.62],[10.1,-10.17],[11.1,null],[11,-10.3],[10.89,null],[10.94,-7.72],[10.99,null]]),NRDR=(L=>UPD?L.slice().reverse().map(d=>[-d[1],-d[0]]):L)([[5.75,-9.24],[11.73,-11.72],[9.84,-8.5],[11.73,-11.72],[11.73,-8.88],[11.73,-11.72],[11.67,-8.44],[11.71,-5.75]]),NEDR=(L=>UPD?L.slice().reverse().map(d=>[-d[1],-d[0]]):L)([[6.16,-11.66],[11.66,-11.70],[9.38,-8.86],[11.65,-11.68],[11.65,-8.92],[11.64,-11.65],[11.65,-6.93],[9.19,-6.16]]),NWDR=(L=>UPD?L.slice().reverse().map(d=>[d[1]==null?null:-d[1],d[0]==null?null:-d[0]]):L)([[null,-9.6],[11.52,-11.52],[10.48,-9.4],[11.52,-11.52],[11.52,-9.4],[11.52,-11.52],[11.52,-9.4],[null,-11.52],[null,-9.4],[11.52,null],[11.52,-7.05],[11.52,-11.52],[11.52,-9.4],[11.52,-11.52],[10.48,-9.4],[10.99,null]]),ODR=()=>OWNR()?NRDR:OWNE()?NEDR:OWN8()?N8DR:OWNW()?NWDR:N7DR;
+const N8DR=(L=>UPD?L.slice().reverse().map(d=>[d[1]==null?null:-d[1],d[0]==null?null:-d[0]]):L)([[null,-9.6],[11.5,-11.62],[10.1,-10.17],[11.1,null],[11,-10.3],[10.89,null],[10.94,-7.72],[10.99,null]]),NRDR=(L=>UPD?L.slice().reverse().map(d=>[-d[1],-d[0]]):L)([[5.75,-9.24],[11.73,-11.72],[9.84,-8.5],[11.73,-11.72],[11.73,-8.88],[11.73,-11.72],[11.67,-8.44],[11.71,-5.75]]),NEDR=(L=>UPD?L.slice().reverse().map(d=>[-d[1],-d[0]]):L)([[6.16,-11.66],[11.66,-11.70],[9.38,-8.86],[11.65,-11.68],[11.65,-8.92],[11.64,-11.65],[11.65,-6.93],[9.19,-6.16]]),NWDR=(L=>UPD?L.slice().reverse().map(d=>[d[1]==null?null:-d[1],d[0]==null?null:-d[0]]):L)([[null,-9.6],[11.52,-11.52],[10.48,-9.4],[11.52,-11.52],[11.52,-9.4],[11.52,-11.52],[11.52,-9.4],[null,-11.52],[null,-9.4],[11.52,null],[11.52,-7.05],[11.52,-11.52],[11.52,-9.4],[11.52,-11.52],[10.48,-9.4],[10.99,null]]),ODR=()=>OWNR()?NRDR:OWNE()?NEDR:OWN8()?N8DR:OWNW()?NWDR:own10S()?N7DRS:N7DR;
 const V8T=(n,vk)=>1.6*Math.min(1,2*n/13,170/Math.max(vk,1)*n/13),V8B=(n,vk)=>n<=0?0:n>=8?tabAt([3.64,3.64,3.1,2.03,1.57],[0,70,120,230,320],vk):n/7*tabAt([2.7,2.7,2.24,1.45,1.12],[0,70,120,230,320],vk);
  
 const E8T=(n,vk)=>1.92*Math.min(1,2*n/13,139/Math.max(vk,1)*n/13),E8B=(n,vk)=>n<=0?0:n>=8?tabAt([3.64,3.64,2.1,1.89],[0,70,230,270],vk):n/7*tabAt([2.7,2.7,1.5,1.35],[0,70,230,270],vk);
@@ -5735,6 +5735,48 @@ function i8Prim(D,i){let q=D.P[i];if(q)return q;const p=D.head.prims[i];if(p.foo
   const d=p.w===2?new Int16Array(B,p.ix,p.ni):new Int32Array(B,p.ix,p.ni),ix=new Uint32Array(p.ni);for(let k=0,a=0;k<p.ni;k++){a+=d[k];ix[k]=a;}
   return D.P[i]={pos,nr:new Int8Array(B,p.nr,n*4),col:new Uint8Array(B,p.col,n*4),uv,ix:p.cut?foot288Cut(p.cut,pos,ix):ix,mat:p.mat};}
 const i8Key=(D,pid)=>{const i=D.head.prims[pid].mat,M=D.head.mats[i];return M.t||M.nt||M.cut||M.dz?'m'+i:M.b?'pb':'p';};
+ 
+
+
+
+const I8F=.42,i8Fx=x=>x>=-.565&&x<=.475?-.09-x:x<-.565?(x<-1.6?-x:.475+(-.565-x)*1.087):(x>1.6?-x:-.565-(x-.475)/1.087);
+function i8Flip(G,ze,lettered){const [z0,z1]=ze,c0=z0-I8F,c1=z1+I8F,NM=Object.keys(G.attributes),A=NM.map(n=>G.attributes[n]),kp=NM.indexOf('position'),IX=G.index.array,nv=A[0].count,X=A.map(()=>[]),out=[],flipped=[];let added=0;
+  const get=(v,k,c)=>v<nv?A[k].array[v*A[k].itemSize+c]:X[k][(v-nv)*A[k].itemSize+c];
+  const make=f=>{A.forEach((q,k)=>{for(let c=0;c<q.itemSize;c++)X[k].push(f(k,c,q));});return nv+added++;};
+  const mid=(a,b,t)=>make((k,c,q)=>{const x=get(a,k,c),v=x+(get(b,k,c)-x)*t;return q.array instanceof Float32Array?v:Math.round(v);});
+  const copy=new Map(),cp=v=>{let n=copy.get(v);if(n===undefined){n=make((k,c)=>get(v,k,c));copy.set(v,n);}return n;};
+  const emit=P=>{const z=(get(P[0],kp,2)+get(P[1],kp,2)+get(P[2],kp,2))/3;if(z<c0||z>c1){const t=[cp(P[0]),cp(P[2]),cp(P[1])];out.push(...t);flipped.push(t);}else out.push(...P);};
+  for(let i=0;i<IX.length;i+=3){let polys=[[IX[i],IX[i+1],IX[i+2]]];
+    for(const c of [c0,c1]){const next=[];for(const P of polys){const d=P.map(v=>get(v,kp,2)-c);if(Math.min(...d)>-1e-4||Math.max(...d)<1e-4){next.push(P);continue;}
+        const lo=[],hi=[];for(let j=0;j<P.length;j++){const a=P[j],b=P[(j+1)%P.length],da=d[j],db=d[(j+1)%P.length];if(da<=0)lo.push(a);if(da>=0)hi.push(a);if(da<0&&db>0||da>0&&db<0){const v=mid(a,b,da/(da-db));lo.push(v);hi.push(v);}}
+        next.push(lo,hi);}polys=next;}
+    for(const P of polys)for(let j=1;j+1<P.length;j++)emit([P[0],P[j],P[j+1]]);}
+  const B=NM.map((n,k)=>{const q=A[k],arr=new q.array.constructor((nv+added)*q.itemSize);arr.set(q.array.subarray(0,nv*q.itemSize));arr.set(X[k],nv*q.itemSize);return arr;});
+  const P=B[kp],Q=B[NM.indexOf('normal')];for(const v of copy.values()){P[v*3]=i8Fx(P[v*3]);Q[v*3]=-Q[v*3];}
+  const ku=NM.indexOf('uv');
+  if(lettered&&ku>=0){const U=B[ku],R=new Map(),find=a=>{while(R.get(a)!==a){R.set(a,R.get(R.get(a)));a=R.get(a);}return a;},at=new Map(),key=v=>[0,1,2].map(c=>Math.round(P[v*3+c]*500)).join();
+    for(const t of flipped)for(const v of t){if(!R.has(v)){R.set(v,v);const k=key(v),w=at.get(k);if(w===undefined)at.set(k,v);else R.set(find(v),find(w));}}
+    for(const t of flipped){const r=find(t[0]);for(const v of t)R.set(find(v),r);}
+    const C=new Map();for(const t of flipped){const r=find(t[0]);let q=C.get(r);if(!q)C.set(r,q={v:new Set(),yu:0,yv:0});for(const v of t)q.v.add(v);
+      const [a,b,c]=t,e1=[0,1,2].map(i=>P[b*3+i]-P[a*3+i]),e2=[0,1,2].map(i=>P[c*3+i]-P[a*3+i]),du1=U[b*2]-U[a*2],dv1=U[b*2+1]-U[a*2+1],du2=U[c*2]-U[a*2],dv2=U[c*2+1]-U[a*2+1];
+      const T=e1.map((x,i)=>x*dv2-e2[i]*dv1),S=e2.map((x,i)=>x*du1-e1[i]*du2),ar=Math.hypot(e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]);
+      q.yu+=Math.abs(T[1])/(Math.hypot(...T)||1)*ar;q.yv+=Math.abs(S[1])/(Math.hypot(...S)||1)*ar;}
+    for(const q of C.values()){const o=q.yu<=q.yv?0:1;let lo=1e9,hi=-1e9;for(const v of q.v){lo=Math.min(lo,U[v*2+o]);hi=Math.max(hi,U[v*2+o]);}for(const v of q.v)U[v*2+o]=lo+hi-U[v*2+o];}}
+  NM.forEach((n,k)=>G.setAttribute(n,new THREE.BufferAttribute(B[k],A[k].itemSize,A[k].normalized)));G.setIndex(new THREE.BufferAttribute(new Uint32Array(out),1));G.computeBoundingSphere();}
+const I8LET=/^(wcsign|signs|wcnote|wcpanel|boothsign|touch|outlet)$/;
+/* the walk grid and the middle of the way of the deck rows, flipped like the meshes */
+function i8FlipWalk(h){const w=h.wg,[z0,z1]=h.ze,G=h.grid,L=h.ln,G2=new Uint8Array(G),L2=new Int8Array(L);
+  for(let iz=0;iz<w.nz;iz++){const cz=w.z0+(iz+.5)*w.c;if(cz>=z0-I8F&&cz<=z1+I8F)continue;L2[iz]=Math.round(i8Fx(L[iz]*.02)/.02);
+    for(let ix=0;ix<w.nx;ix++){const jx=Math.floor((i8Fx(w.x0+(ix+.5)*w.c)-w.x0)/w.c),b=iz*w.nx+ix,o=iz*w.nx+jx,on=jx>=0&&jx<w.nx&&(G[o>>3]&(128>>(o&7)));if(on)G2[b>>3]|=128>>(b&7);else G2[b>>3]&=~(128>>(b&7));}}
+  h.grid=G2;h.ln=L2;if(h.rs)h.rs=h.rs.map(([x,y,z,label,s])=>[i8Fx(x),y,z,label,-s]);if(h.sw)h.sw=h.sw.map(q=>Object.assign({},q,{sx:-q.sx}));}
+ 
+
+async function i8Shut(e,D,C,day,g){const q=C.st.find(q=>D.head.mats[D.head.prims[q[0]].mat].n==='deckwall');if(!q)return;const M=D.head.mats[D.head.prims[q[0]].mat],mt=await i8Mat(D,i8Key(D,q[0]));
+  const pos=[],nr=[],col=[],ap=[],uv=[];
+  for(const s of [-1,1]){const za=-12.15,zb=s<0&&I7.ty==='S'?-11.92:-11.31,x=s*1.6;
+    for(const [z,y] of [[za,0],[zb,0],[zb,1.99],[za,0],[zb,1.99],[za,1.99]]){pos.push(x,y,z);nr.push(-s*127,0,0);col.push(232,232,232,255);ap.push(0,Math.round(M.m*255),Math.round(M.r*255),255*day(x,y,z));uv.push(z,y);}}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(nr),3,true));G.setAttribute('aC',new THREE.BufferAttribute(new Uint8Array(col),4,true));G.setAttribute('aP',new THREE.BufferAttribute(new Uint8Array(ap),4,true));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.computeBoundingSphere();
+  const m=new THREE.Mesh(G,mt);m.frustumCulled=false;g.add(m);}
 /* [[primitive, 3x4 matrix]] of one material class -> one geometry. day(x,y,z) = share of daylight */
 function i8Geo(D,list,day){let nv=0,ni=0,hasUv=false;for(const [pid] of list){const q=i8Prim(D,pid);nv+=q.pos.length/3;ni+=q.ix.length;if(q.uv)hasUv=true;}
   const pos=new Float32Array(nv*3),nr=new Int8Array(nv*3),col=new Uint8Array(nv*4),ap=new Uint8Array(nv*4),uv=hasUv?new Float32Array(nv*2):null,ix=new Uint32Array(ni);let v=0,o=0;
@@ -5755,7 +5797,8 @@ function i8Geo(D,list,day){let nv=0,ni=0,hasUv=false;for(const [pid] of list){co
     if(uv&&q.uv)uv.set(q.uv,v*2);
     const bar=day.noBar&&/^(frame|arm)$/.test(M.n),hit=i=>{const j=(v+q.ix[i])*3;return i8BarAt(pos[j],pos[j+1]);};
     for(let i=0;i<q.ix.length;i+=3){if(bar&&hit(i)&&hit(i+1)&&hit(i+2))continue;ix[o]=v+q.ix[i];ix[o+1]=v+q.ix[i+(flip?2:1)];ix[o+2]=v+q.ix[i+(flip?1:2)];o+=3;}v+=n;}
-  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nr,3,true));G.setAttribute('aC',new THREE.BufferAttribute(col,4,true));G.setAttribute('aP',new THREE.BufferAttribute(ap,4,true));if(uv)G.setAttribute('uv',new THREE.BufferAttribute(uv,2));G.setIndex(new THREE.BufferAttribute(ix.subarray(0,o),1));G.computeBoundingSphere();return G;}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nr,3,true));G.setAttribute('aC',new THREE.BufferAttribute(col,4,true));G.setAttribute('aP',new THREE.BufferAttribute(ap,4,true));if(uv)G.setAttribute('uv',new THREE.BufferAttribute(uv,2));G.setIndex(new THREE.BufferAttribute(ix.subarray(0,o),1));G.computeBoundingSphere();
+  if(day.deck&&list.length)i8Flip(G,day.deck,I8LET.test(D.head.mats[i8Prim(D,list[0][0]).mat].n));return G;}
 /* a list of [primitive, matrix] as meshes (one per material class) in par; with count > 0 they are instanced */
 async function i8Meshes(e,D,list,day,par,count){const K=new Map();for(const q of list){const k=i8Key(D,q[0]);if(!K.has(k))K.set(k,[]);K.get(k).push(q);}const out=[];
   for(const [k,L] of K){const mt=await i8Mat(D,k),G=i8Geo(D,L,day),m=count?new THREE.InstancedMesh(G,mt,count):new THREE.Mesh(G,mt);m.frustumCulled=false;if(mt.transparent)m.renderOrder=5;par.add(m);out.push(m);if(e.lazy)await i7Rest(e);
@@ -5825,14 +5868,17 @@ function rot286At(e,s){if(!e.i8)return 0;const sg=i7Sg();for(let bi=0;bi<e.seats
 function rot286Ahead(e,q){const sg=i7Sg(),z=e.h.rows[q.ix]*sg+(q.yaw?1.04:-1.04);for(const ri of q.b.r)if(Math.abs(e.h.rows[ri]*sg-z)<.35)return ri;return -1;}
 function i8Load(e){const ty=I7.ty,no=e.no;e.shared=true;e.i8=true;
   (async()=>{const D=await i8Get(ty);i7Mats();if(I7.c.get(no)!==e)return;const C=D.head.cars[no],h=Object.assign({},C.h),sg=i7Sg(),g=new THREE.Group(),w=h.wg;h.i8=true;
-    h.grid=new Uint8Array(D.body,w.o,w.n);h.ln=new Int8Array(D.body,w.ln,w.nz);e.h=h;const [z0,z1]=h.ze;
+    h.grid=new Uint8Array(D.body,w.o,w.n);h.ln=new Int8Array(D.body,w.ln,w.nz);e.h=h;const [z0,z1]=h.ze;i8FlipWalk(h);
+    /* v297: car 10 has no door at the Tokyo end (-z) */
+    const shut=no===10&&I7.ty==='S',sd=shut?C.sd.filter(d=>d.s>0):C.sd;if(shut)h.dk=h.dk.map(k=>k.s<0?Object.assign({},k,{ud:null}):k);
     const day=(x,y,z)=>z>z0&&z<z1?(.2+.8*clamp((Math.abs(x)-.35)/1.15,0,1))*(y>2.25?.6:1):.12;
      
 
     day.ao=(x,y,z)=>z<z0-.05||z>z1+.05?.4:1;const soft=()=>.6;soft.ao=()=>.4;
     /* all pictures of the car at once */
-    {const K=new Set();for(const L of [C.st,...C.ad.map(a=>a.p),...C.sd.map(d=>d.p)])for(const q of L)K.add(i8Key(D,q[0]));for(const q of C.seat)for(const p of q[0])K.add(i8Key(D,p));await Promise.all([...K].map(k=>i8Mat(D,k)));}
-    await i8Meshes(e,D,C.st.filter(q=>!/^(dispcase|table|latch)$/.test(D.head.mats[D.head.prims[q[0]].mat].n)&&!i8FootOutlet(D,q)),Object.assign((x,y,z)=>day(x,y,z),{ao:day.ao,tabUp:.03,noBar:true}),g);
+    {const K=new Set();for(const L of [C.st,...C.ad.map(a=>a.p),...sd.map(d=>d.p)])for(const q of L)K.add(i8Key(D,q[0]));for(const q of C.seat)for(const p of q[0])K.add(i8Key(D,p));await Promise.all([...K].map(k=>i8Mat(D,k)));}
+    await i8Meshes(e,D,C.st.filter(q=>!/^(dispcase|table|latch)$/.test(D.head.mats[D.head.prims[q[0]].mat].n)&&!i8FootOutlet(D,q)),Object.assign((x,y,z)=>day(x,y,z),{ao:day.ao,tabUp:.03,noBar:true,deck:h.ze}),g);
+    if(shut)await i8Shut(e,D,C,day,g);
     await i8Tables(e,D,C,day,g);i8Outlets(e,D,C,g);await i8Blinds(e,D,C,day,g);
     /* seats: one instanced mesh per set of places and material; they face +z (Osaka) as delivered: turned round for an up train */
     const S=new Map();for(const [prims,rel,at] of C.seat){const k=JSON.stringify(at);let q=S.get(k);if(!q)S.set(k,q={at,L:[]});for(const p of prims)q.L.push([p,rel]);}
@@ -5841,8 +5887,8 @@ function i8Load(e){const ty=I7.ty,no=e.no;e.shared=true;e.i8=true;
     e.seats.forEach((b,bi)=>b.r.forEach(ri=>{if(R286.on.has(rot286Key(e,bi,ri)))rot286Place(e,bi,ri,Math.PI);}));
     e.ed=[[],[]];e.gd=[];e.sd=[];
     for(const a of C.ad){const s=a.end?1:-1,i=s*sg<0?0:1,q=new THREE.Group();await i8Meshes(e,D,a.p,Object.assign((x,y,z)=>day(x,y,z),{ao:soft.ao}),q);q.userData={x0:0,dx:a.dx};g.add(q);e.ed[i].push(q);}
-    for(const d of C.sd){const q=new THREE.Group();await i8Meshes(e,D,d.p,soft,q);q.position.z=d.z;g.add(q);rw235Plane(q,d.sx*1.70,-.36,.36,.5,1.95,(UPD?1:-1)*(d.s>0?-1:1));e.sd.push({q,s:d.s,sx:d.sx,zd:d.z});}
-    rw235Car(g,h);i8Signs(e,g);i8Back(h,C.sd.concat(h.sw||[]),g);
+    for(const d of sd){const q=new THREE.Group();await i8Meshes(e,D,d.p,soft,q);q.position.z=d.z;g.add(q);rw235Plane(q,d.sx*1.70,-.36,.36,.5,1.95,(UPD?1:-1)*(d.s>0?-1:1));e.sd.push({q,s:d.s,sx:d.sx,zd:d.z});}
+    rw235Car(g,h);i8Signs(e,g);i8Back(h,sd.concat(h.sw||[]),g);
     if(I7.c.get(no)!==e||I7.ty!==ty){e.g=g;i7Free(e);return;}
     D.P=[];g.rotation.y=UPD?0:Math.PI;g.position.y=PFL;g.visible=false;paxG.add(g);e.g=g;e.st='ok';if(I7.rt)I7.rt[no]=0;
   })().catch(x=>{e.st='none';console.warn('i8',no,x);const R=I7.rt||(I7.rt={}),n=R[no]=(R[no]||0)+1;if(n<7)setTimeout(()=>{if(I7.c.get(no)===e)I7.c.delete(no);},1200*n);});}
@@ -6342,7 +6388,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=296;
+const VER236=297;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -7224,6 +7270,8 @@ const u295M0=i8Meshes;
 i8Meshes=async function(e,D,list,day,par,count){if(count||!day.noBar||!e.i8)return u295M0(e,D,list,day,par,count);
   let R=null;try{R=u295Rooms(D,list);}catch(x){console.warn('use295',x);}
   if(!R)return u295M0(e,D,list,day,par);
+  /* v297: the decks are flipped left-right (pax286.js i8Flip): the places found in the model go to the other side too */
+  if(day.deck)for(const r of R){r.flip=true;r.s=-r.s;if(r.x0!=null){const a=i8Fx(r.x1),b=i8Fx(r.x0);r.x0=a;r.x1=b;r.off=-r.off;}if(r.bx!=null){r.bx0=r.bx;r.bx=i8Fx(r.bx);}}
   const taken=new Set();for(const r of R)if(r.list)for(const q of r.list)taken.add(q);
   const out=await u295M0(e,D,list.filter(q=>!taken.has(q)),day,par);
   for(const r of R){if(!r.list)continue;const g=new THREE.Group(),lamp=new THREE.Group(),green=r.list.filter(q=>u295Mat(D,q)==='green');
@@ -7239,20 +7287,22 @@ function u295Snd(sec,freq,vol){if(!AC||AC.state!=='running'||SAVE.mute)return;co
 function u295Water(r,on){if(!r.water){if(!on||!U295.e.g)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(.004,.007,.17,8,1,true),new THREE.MeshBasicMaterial({color:0xcfe6f2,transparent:true,opacity:.6,depthWrite:false}));m.position.set(r.bx,r.by+.04,r.bz);m.renderOrder=7;U295.e.g.add(m);r.water=m;}r.water.visible=on;}
 /* ---- the way in, about and out. a pose: eye and the point looked at, car frame (y from the floor) */
 function u295Pose(x,y,z,tx,ty,tz,o){const sg=i7Sg(),dx=(tx-x)*sg,dz=(tz-z)*sg;return Object.assign({p:[x*sg,PFL+y,z*sg],yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(ty-y,Math.hypot(dx,dz)),dur:.5},o);}
-function u295Spot(r,what,i){const s=r.s;
-  if(r.k==='wc'){if(what==='sit')return u295Pose(1.02,1.14,r.lz,.47,.66,r.bz!=null?r.lz+.38*Math.sign(r.bz-r.lz):r.z);   /* the door and the basin beside it */if(what==='wash')return u295Pose(r.bx-.04,1.36,r.bz-.34,r.bx,r.by,r.bz);return u295Pose(.70,1.56,r.z,1.15,.65,r.lz);}
-  if(r.k==='ur'){if(what==='use')return u295Pose(-.98,1.56,r.uz,-1.46,1.50,r.uz);return u295Pose(-.80,1.56,r.z,-1.46,1.30,r.uz);}
-  if(r.k==='wm'){if(what==='wash')return u295Pose(-.96,1.44,r.z,-1.26,.80,r.z);return u295Pose(-.82,1.54,r.z,-1.43,1.30,r.z);}
-  if(what==='sit')return u295Pose(.70,1.44,r.st[i],1.60,1.02,r.st[i]);return u295Pose(.76,1.58,r.z,1.60,1.0,r.z);}
+/* x of the model -> x of the flipped deck */
+const u295X=(r,x)=>r.flip?i8Fx(x):x,u295P=(r,x,y,z,tx,ty,tz,o)=>u295Pose(u295X(r,x),y,z,u295X(r,tx),ty,tz,o);
+function u295Spot(r,what,i){const bx=r.flip?r.bx0:r.bx,P=(...a)=>u295P(r,...a);
+  if(r.k==='wc'){if(what==='sit')return P(1.02,1.14,r.lz,.47,.66,r.bz!=null?r.lz+.38*Math.sign(r.bz-r.lz):r.z);   /* the door and the basin beside it */if(what==='wash')return P(bx-.04,1.36,r.bz-.34,bx,r.by,r.bz);return P(.70,1.56,r.z,1.15,.65,r.lz);}
+  if(r.k==='ur'){if(what==='use')return P(-.98,1.56,r.uz,-1.46,1.50,r.uz);return P(-.80,1.56,r.z,-1.46,1.30,r.uz);}
+  if(r.k==='wm'){if(what==='wash')return P(-.96,1.44,r.z,-1.26,.80,r.z);return P(-.82,1.54,r.z,-1.43,1.30,r.z);}
+  if(what==='sit')return P(.70,1.44,r.st[i],1.60,1.02,r.st[i]);return P(.76,1.58,r.z,1.60,1.0,r.z);}
 function u295Start(){const a=U295.a=U295.q.shift()||null;if(!a)return;const p=LOOK.pos;a.t=0;a.p0=[p.x,p.y,p.z];a.y0=LOOK.yaw;a.pt0=LOOK.pitch;if(a.door!=null&&U295.r)U295.r.to=a.door;if(a.begin)a.begin();}
 function u295Go(list){U295.q=list;LOOK.anim=0;WK.vx=WK.vz=0;u295Start();}
-function u295Enter(r){const e=I7.cur,sg=i7Sg(),p=LOOK.pos,s=r.s,here=u295Pose(p.x*sg,p.y-PFL,p.z*sg,s*1.2,1.3,r.z,{dur:.6,door:1}),inside=u295Spot(r,'stand');
+function u295Enter(r){const e=I7.cur,sg=i7Sg(),p=LOOK.pos,s=r.flip?-r.s:r.s,here=u295Pose(p.x*sg,p.y-PFL,p.z*sg,u295X(r,s*1.2),1.3,r.z,{dur:.6,door:1}),inside=u295Spot(r,'stand');
   U295.r=r;U295.e=e;U295.car=PAXCAR;U295.mode='stand';
-  u295Go([here,u295Pose(s*.20,1.58,r.z,s*1.2,1.3,r.z,{dur:.4}),u295Pose(s*.56,1.57,r.z,s*1.3,1.2,r.z,{dur:.45}),inside,
+  u295Go([here,u295P(r,s*.20,1.58,r.z,s*1.2,1.3,r.z,{dur:.4}),u295P(r,s*.56,1.57,r.z,s*1.3,1.2,r.z,{dur:.45}),inside,
     Object.assign(u295Spot(r,'stand'),{dur:r.g?.7:.05,door:0,end:()=>{if(r.g)u295Lock(r,true);U295.t=performance.now();}})]);}
-function u295Leave(){const r=U295.r,s=r.s,c=r.z<0?1:-1;U295.mode='';
-  u295Go([u295Pose(s*.70,1.58,r.z,0,1.4,r.z,{dur:r.g?.7:.35,door:1,begin:()=>u295Lock(r,false)}),u295Pose(s*.50,1.58,r.z,-s*1,1.45,r.z,{dur:.35}),
-    u295Pose(s*.16,1.60,r.z,s*.16,1.50,r.z+c*2,{dur:.55,end:()=>{r.to=0;U295.r=null;U295.e=null;}})]);}
+function u295Leave(){const r=U295.r,s=r.flip?-r.s:r.s,c=r.z<0?1:-1;U295.mode='';
+  u295Go([u295P(r,s*.70,1.58,r.z,0,1.4,r.z,{dur:r.g?.7:.35,door:1,begin:()=>u295Lock(r,false)}),u295P(r,s*.50,1.58,r.z,-s*1,1.45,r.z,{dur:.35}),
+    u295P(r,s*.16,1.60,r.z,s*.16,1.50,r.z+c*2,{dur:.55,end:()=>{r.to=0;U295.r=null;U295.e=null;}})]);}
 function u295Sit(i){const r=U295.r;U295.mode='sit';U295.seat=i;u295Go([Object.assign(u295Spot(r,'sit',i),{dur:.8,end:()=>{U295.t=performance.now();}})]);}
 function u295Stand(){const r=U295.r;U295.mode='stand';if(r.k==='wc')u295Snd(2.6,700,.5);u295Go([Object.assign(u295Spot(r,'stand'),{dur:.8,end:()=>{U295.t=performance.now();}})]);}
 function u295Wash(){const r=U295.r;u295Go([Object.assign(u295Spot(r,'wash'),{dur:.7,end:()=>{u295Water(r,true);u295Snd(2.2,2600,.28);}}),Object.assign(u295Spot(r,'wash'),{dur:2.2,end:()=>u295Water(r,false)}),Object.assign(u295Spot(r,'stand'),{dur:.7,end:()=>{U295.t=performance.now();}})]);}
@@ -7272,7 +7322,7 @@ const u295Seat0=near235;
 near235=function(){return U295.r?null:u295Seat0();};
 const u295Name0=paxName235,U295N={wc:'トイレ',ur:'男性用トイレ',wm:'洗面所',bk:'ビジネスブース'};
 /* car 11, the toilet at the Tokyo end on the D/E side is the large one */
-const u295Multi=r=>r.k==='wc'&&r.s>0&&r.z<0&&carNo235()===11,u295Kind=r=>u295Multi(r)?'多機能トイレ':U295N[r.k];
+const u295Multi=r=>r.k==='wc'&&(r.flip?r.s<0:r.s>0)&&r.z<0&&carNo235()===11,u295Kind=r=>u295Multi(r)?'多機能トイレ':U295N[r.k];
 paxName235=function(){const r=U295.r;return r?'客室 ／ '+carNo235()+'号車 '+u295Kind(r)+(r.lock?'（使用中）':''):u295Name0();};
 const u295Look0=look235;
 look235=function(){if(!U295.r)return u295Look0();LOOK.yaw=U295.yaw;LOOK.pitch=U295.pitch;LOOK.anim=0;LOOK.zoom=.75;applyFov();};
@@ -7308,8 +7358,8 @@ window.__use295=()=>({U295,I7,LOOK,PFL,sg:i7Sg(),paxG,car:PAXCAR,title:paxName23
 
 
 const SUP={r:null,e:null,car:-1,a:null,q:[],mode:'',yaw:0,pitch:0,t:0,key:'',box:null,tx:{},last:null,air:null,airV:1,anV:2};
-const SUPD={7:{no:'21A',x0:.60,W:1.0,zr:-9.66,dir:1,L:2.86,d0:1.45,d1:2.10,pn:1.25,win:[.66,1.50],ww:.54,lamp:1.08,face:.57,clip:[-9.70,-6.16]},
-  10:{no:'21D',x0:.51,W:1.08,zr:-9.99,dir:-1,L:1.34,d0:.68,d1:1.29,pn:.48,win:[.36,.98],ww:.44,lamp:.67,face:.48,clip:[-11.36,-9.985]}};
+const SUPD={7:{no:'21A',sx:1,x0:.505,W:1.09,zr:-9.66,dir:1,L:2.86,d0:1.45,d1:2.10,pn:1.25,win:[.66,1.50],ww:.54,lamp:1.08,face:.475,clip:[-9.70,-6.16]},
+  10:{no:'21D',sx:-1,x0:.51,W:1.08,zr:-9.99,dir:-1,L:1.9,d0:1.2,d1:1.84,pn:1.0,win:[.48,1.34],ww:.5,lamp:.91,face:.48,clip:[-11.93,-9.985]}};
 const SUP_Y=1.23,SUP_H=.52,SUP_SC=[['ノーマル',[1,.95,.88],1],['ビジネス',[1.04,1.07,1.12],.9],['リラックス',[.68,.52,.38],.85],['おやすみ',[.15,.12,.09],.3]];
 /* ---- pictures of our own ---- */
 function supTex(key,w,h,draw,rep){let t=SUP.tx[key];if(t)return t;const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep!==false)t.wrapS=t.wrapT=THREE.RepeatWrapping;return SUP.tx[key]=t;}
@@ -7370,7 +7420,7 @@ function supTabDraw(r){const c=r.tc,g=c.getContext('2d');g.fillStyle='#0f2a4a';g
   g.fillStyle='#7f9cc0';g.font='500 11px sans-serif';g.textAlign='center';g.fillText('腰当て '+(SUP.lum?'入':'切')+' ・ シートヒーター '+(SUP.heat?'入':'切')+' ・ モバイルオーダー ・ 呼び出し ・ SOS',192,246);r.tt.needsUpdate=true;}
 /* ---- the room itself ---- */
 function supBuild(e,g){const d=SUPD[e.no],C=supMats(),R=new THREE.Group(),r={d,e,C,g:R,o:0,to:0,lock:false,sc:0,br:1,rec:0,rk:0,tab:0,tk:0};
-  const mir=-d.dir<0,W=d.W,L=d.L,T=1.95,seven=d.L>2;R.position.set(-d.x0,0,d.zr);R.scale.set(-1,1,d.dir);
+  const mir=d.sx*d.dir<0,W=d.W,L=d.L,T=1.95,seven=d.L>2;R.position.set(d.sx*d.x0,0,d.zr);R.scale.set(d.sx,1,d.dir);
   C.world=true;const A=supBag(C);
   /* floor, the two end walls (wood, dark padded band of two rows), ceiling with the curve down to the window wall */
   A.box('carpet',0,W,.002,.012,0,L);
@@ -7385,7 +7435,7 @@ function supBuild(e,g){const d=SUPD[e.no],C=supMats(),R=new THREE.Group(),r={d,e
     const G0=new THREE.ExtrudeGeometry(S,{depth:.022,bevelEnabled:false,curveSegments:8});G0.rotateY(-Math.PI/2);A.put('white',G0,W,0,0);}
   {const n=7,R0=.25;for(let i=0;i<n;i++){const a0=i/n*Math.PI/2,a1=(i+1)/n*Math.PI/2,u0=W-R0+R0*Math.cos(a0),y0=1.7+R0*Math.sin(a0),u1=W-R0+R0*Math.cos(a1),y1=1.7+R0*Math.sin(a1);
       A.put('white',new THREE.BoxGeometry(.012,Math.hypot(u1-u0,y1-y0)+.004,L+.06),(u0+u1)/2,(y0+y1)/2,L/2,0,0,(a0+a1)/2);}A.box('white',0,W-R0,T,T+.012,0,L);}
-  for(const v of seven?[.5,1.45,2.35]:[.35,1.0]){A.put('metal',new THREE.CylinderGeometry(.058,.058,.008,20),.42,T-.004,v);A.put('down',new THREE.CylinderGeometry(.043,.043,.006,20),.42,T-.01,v);}
+  for(const v of seven?[.5,1.45,2.35]:[.45,1.4]){A.put('metal',new THREE.CylinderGeometry(.058,.058,.008,20),.42,T-.004,v);A.put('down',new THREE.CylinderGeometry(.043,.043,.006,20),.42,T-.01,v);}
   /* windows: reveal out to the skin, warm glow round the opening, a beige blind drawn part of the way, rounded corners */
   for(const vc of d.win){const a=vc-d.ww/2,b=vc+d.ww/2,y0=SUP_Y-SUP_H/2,y1=SUP_Y+SUP_H/2;
     const ring=(key,grow,thick,depth,u)=>{const S=supRR(new THREE.Shape(),a-grow,y0-grow,b+grow,y1+grow,.11+grow);S.holes.push(supRR(new THREE.Path(),a-grow+thick,y0-grow+thick,b+grow-thick,y1+grow-thick,Math.max(.03,.11+grow-thick)));
@@ -7469,22 +7519,22 @@ const supCar=(e)=>e&&I7.ty==='S'&&SUPD[e.no]?SUPD[e.no]:null;
 let supNow=null;
 const supSigns0=i8Signs;
 i8Signs=function(e,g){const d=supCar(e);supNow=d;if(!d)return supSigns0(e,g);const h=e.h,[za,zb]=d.clip,w=h.wg;
-  if(h.rs)h.rs=h.rs.filter(([x,,z])=>!(x<0&&z>za-.1&&z<zb+.1));
-  if(h.sw)h.sw=h.sw.filter(q=>!(q.sx<0&&Math.abs(q.z)>-zb&&Math.abs(q.z)<-za));
-  try{supCut(g,[-1.85,.006,za],[-.455,1.99,zb]);}catch(x){console.warn('supreme cut',x);}
+  if(h.rs)h.rs=h.rs.filter(([x,,z])=>!(x*d.sx>0&&z>za-.1&&z<zb+.1));
+  if(h.sw)h.sw=h.sw.filter(q=>!(q.sx*d.sx>0&&Math.abs(q.z)>-zb&&Math.abs(q.z)<-za));
+  try{supCut(g,[d.sx<0?-1.85:.455,.006,za],[d.sx<0?-.455:1.85,1.99,zb]);}catch(x){console.warn('supreme cut',x);}
   supSigns0(e,g);
-  if(w&&h.grid){const G0=new Uint8Array(h.grid);for(let iz=0;iz<w.nz;iz++){const cz=w.z0+(iz+.5)*w.c;if(cz<za-.02||cz>zb+.02)continue;for(let ix=0;ix<w.nx;ix++){if(w.x0+(ix+.5)*w.c>-(d.face-.12))continue;const b=iz*w.nx+ix;G0[b>>3]&=~(128>>(b&7));}}h.grid=G0;}
+  if(w&&h.grid){const G0=new Uint8Array(h.grid);for(let iz=0;iz<w.nz;iz++){const cz=w.z0+(iz+.5)*w.c;if(cz<za-.02||cz>zb+.02)continue;for(let ix=0;ix<w.nx;ix++){if((w.x0+(ix+.5)*w.c)*d.sx<d.face-.12)continue;const b=iz*w.nx+ix;G0[b>>3]&=~(128>>(b&7));}}h.grid=G0;}
   try{e.sup=supBuild(e,g);}catch(x){console.warn('supreme',x);e.sup=null;}};
 /* the dark lining behind the deck is open at the two windows */
 const supBack0=i8Back;
-i8Back=function(h,doors,g){const d=supNow;supNow=null;if(d)doors=doors.concat(d.win.map(v=>({s:-1,sx:-1,z:d.zr+d.dir*v,w:[SUP_Y-SUP_H/2,SUP_Y+SUP_H/2,d.ww/2]})));return supBack0(h,doors,g);};
+i8Back=function(h,doors,g){const d=supNow;supNow=null;if(d)doors=doors.concat(d.win.map(v=>({s:-1,sx:d.sx,z:d.zr+d.dir*v,w:[SUP_Y-SUP_H/2,SUP_Y+SUP_H/2,d.ww/2]})));return supBack0(h,doors,g);};
 const supFree0=i7Free;
 i7Free=function(e){if(e.sup){e.sup.pt.dispose();e.sup.tt.dispose();e.sup=null;}supFree0(e);};
 /* ---- going in, sitting, leaving ---- */
-function supP(r,u,y,v,tu,ty,tv,o){const d=r.d;return u295Pose(-(d.x0+u),y,d.zr+d.dir*v,-(d.x0+tu),ty,d.zr+d.dir*tv,o);}
+function supP(r,u,y,v,tu,ty,tv,o){const d=r.d;return u295Pose(d.sx*(d.x0+u),y,d.zr+d.dir*v,d.sx*(d.x0+tu),ty,d.zr+d.dir*tv,o);}
 const supMid=r=>(r.d.d0+r.d.d1)/2,supZ=r=>r.d.zr+r.d.dir*supMid(r);
 function supSpot(r,what){const d=r.d,W=d.W,seven=d.L>2;
-  if(what==='stand')return seven?supP(r,.3,1.6,1.9,W-.3,.75,.4):supP(r,.12,1.6,1.12,W-.35,.55,.2);
+  if(what==='stand')return seven?supP(r,.3,1.6,1.9,W-.3,.75,.4):supP(r,.15,1.6,1.6,W-.35,.55,.3);
   if(what==='sofa')return supP(r,.45,1.12,d.L-.3,.52,.85,.4);
   return r.rec?supP(r,seven?.47:.5,1.06,.44,.6,1.08,1.6):supP(r,seven?.47:.5,1.17,.5,seven?.6:.66,.93,1.5);}
 function supStart(){const a=SUP.a=SUP.q.shift()||null;if(!a)return;const p=LOOK.pos;a.t=0;a.p0=[p.x,p.y,p.z];a.y0=LOOK.yaw;a.pt0=LOOK.pitch;if(a.door!=null&&SUP.r){SUP.r.to=a.door;supPanelDraw(SUP.r);}if(a.begin)a.begin();}
@@ -7500,7 +7550,7 @@ function supEnter(r){const sg=i7Sg(),p=LOOK.pos,m=supMid(r);SUP.r=r;SUP.e=I7.cur
     Object.assign(supSpot(r,'stand'),{dur:.7,door:0}),Object.assign(supSpot(r,'stand'),{dur:.5,end:()=>{r.lock=true;supPanelDraw(r);supBeep(1046,1);SUP.t=performance.now();}})]);}
 function supLeave(){const r=SUP.r,m=supMid(r);SUP.mode='';
   supGo([supP(r,.2,1.58,m,-.6,1.3,m,{dur:.6}),Object.assign(supP(r,.2,1.58,m,-.6,1.3,m),{dur:.75,door:1,begin:()=>{r.lock=false;supPanelDraw(r);supBeep(1568,2);}}),
-    supP(r,-.3,1.6,m,-.9,1.45,m,{dur:.55}),Object.assign(u295Pose(-(r.d.x0-.42),1.6,supZ(r),-(r.d.x0-.42),1.5,supZ(r)+(r.d.zr<0?1:-1)*2),{dur:.5,end:()=>{r.to=0;supPanelDraw(r);SUP.r=SUP.e=null;supAir();}})]);}
+    supP(r,-.3,1.6,m,-.9,1.45,m,{dur:.55}),Object.assign(u295Pose(r.d.sx*(r.d.x0-.42),1.6,supZ(r),r.d.sx*(r.d.x0-.42),1.5,supZ(r)+(r.d.zr<0?1:-1)*2),{dur:.5,end:()=>{r.to=0;supPanelDraw(r);SUP.r=SUP.e=null;supAir();}})]);}
 function supSit(what){const r=SUP.r;SUP.mode=what;supGo([Object.assign(supSpot(r,what),{dur:.8,end:()=>{SUP.t=performance.now();}})]);}
 function supStand(){const r=SUP.r;SUP.mode='stand';if(r.rec)r.rec=0;supTabDraw(r);supGo([Object.assign(supSpot(r,'stand'),{dur:.9,end:()=>{SUP.t=performance.now();}})]);}
 function supRec(){const r=SUP.r;r.rec=r.rec?0:1;supTabDraw(r);if(SUP.mode==='rec')supGo([Object.assign(supSpot(r,'rec'),{dur:1.6})]);}
@@ -7520,7 +7570,7 @@ function supStep(dt){const a=SUP.a,p=LOOK.pos;LOOK.anim=0;WK.vx=WK.vz=0;
   if(Math.hypot(WALK.f,WALK.r)>.5&&performance.now()-SUP.t>1100){if(SUP.mode==='stand')supLeave();else supStand();}}
 /* the cabin door in front of the walker */
 function supNear(){const e=I7.cur,r=e&&e.sup;if(SUP.r||!r||WK.seat||!i7On()||U295.r)return null;const p=LOOK.pos,sg=i7Sg(),cx=p.x*sg,cz=p.z*sg,fx=-Math.sin(LOOK.yaw)*sg,fz=-Math.cos(LOOK.yaw)*sg,z=supZ(r);
-  if(Math.abs(cz-z)>.75||cx>.45||cx<-(r.d.face+.02))return null;const x=-r.d.face-cx,u=z-cz;return (fx*x+fz*u)/(Math.hypot(x,u)||1)>.35?r:null;}
+  const a=cx*r.d.sx;if(Math.abs(cz-z)>.75||a<-.45||a>r.d.face+.02)return null;const x=r.d.sx*r.d.face-cx,u=z-cz;return (fx*x+fz*u)/(Math.hypot(x,u)||1)>.35?r:null;}
 const supStep0=pax235Step;
 pax235Step=function(dt){const e=I7.cur;if(SUP.r&&(e!==SUP.e||PAXCAR!==SUP.car))supReset();if(e&&e.sup)supAnim(e,dt);if(SUP.r){supStep(dt);return;}supStep0(dt);};
 const supSeat0=near235;
@@ -7552,9 +7602,9 @@ const supSkin=y=>1.686*Math.pow(1-Math.pow(Math.abs(y-2.1)/1.8,5),.2)+.012;
 const supPut0=n7Put;
 n7Put=function(S,c,f,dn){const ok=supPut0(S,c,f,dn);if(S!==OWN)return ok;let K=OWN.supm;const on=ok&&OWN.ty==='S'&&OWN.n7;
   if(on&&!K){K=OWN.supm=[];const mk=map=>new THREE.MeshBasicMaterial({map,side:THREE.DoubleSide,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-2}),mm=mk(supMarkTex()),mw=mk(supWinTex());
-    const add=(no,kind,w,h,sx,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),kind==='mark'?mm:mw),o=n7Ori(no,OWN.n7.T7.nc,OWN.n7.T7.w5),X=sx*o,L=new THREE.Matrix4().makeRotationY(X*Math.PI/2);L.setPosition(X*(supSkin(y)+.003),y,z*o);m.frustumCulled=false;m.matrixAutoUpdate=false;OWN.cars.add(m);K.push({m,no,L,kind});};
+    const add=(no,kind,w,h,sx,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),kind==='mark'?mm:mw),o=n7Ori(no,OWN.n7.T7.nc,OWN.n7.T7.w5),X=sx*o,L=new THREE.Matrix4().makeRotationY(X*Math.PI/2);L.setPosition(X*(supSkin(y)+.012),y,z*o);m.frustumCulled=false;m.matrixAutoUpdate=false;OWN.cars.add(m);K.push({m,no,L,kind});};
     for(const [no,z] of [[7,-4.98],[10,-11.02]])for(const sx of [-1,1])add(no,'mark',.2,.2,sx,1.98,z);
-    for(const no of [7,10]){const d=SUPD[no];for(const v of d.win)add(no,'win',d.ww+.06,SUP_H+.06,-1,PFL+SUP_Y,d.zr+d.dir*v);}}
+    for(const no of [7,10]){const d=SUPD[no];for(const v of d.win)add(no,'win',d.ww+.06,SUP_H+.06,d.sx,PFL+SUP_Y,d.zr+d.dir*v);}}
   if(K)for(const q of K){q.m.visible=!!on&&!!OWN.n7.M[q.no];if(q.m.visible){q.m.matrix.multiplyMatrices(OWN.n7.M[q.no],q.L);q.m.matrixWorldNeedsUpdate=true;}}
   return ok;};
 /* test hook */
@@ -7983,10 +8033,13 @@ const N7KB=TOHOKU?2.6:-4.045,N7MID=195.955;   /* N7MID = eye to the middle of th
 const N7DR=[[5.77,-9.26],[11.74,-11.74],[10.55,-8.86],[11.74,-11.74],[11.74,-8.86],[11.74,-11.74],[11.74,-5.70],[11.74,-11.74],[11.74,-8.86],[11.74,-11.74],[8.58,-9.23],[11.74,-11.74],[11.74,-8.86],[11.74,-11.74],[9.87,-8.49],[11.80,-5.84]];   /* v286: cars 1, 15, 16 by the new models; v295: cars 7 and 11 - the outer door there is the staff door; cars 8-10 have a door at both ends */
 
 if(UPD){const q=N7DR.slice();for(let i=0;i<NCAR;i++){const d=q[NCAR-1-i];N7DR[i]=[d[1]==null?null:-d[1],d[0]==null?null:-d[0]];}}   /* v213: by place from the front: car 16 leads an up train */
+/* v297: the N700S (only) has no door at the Tokyo end of car 10; N700A / small a keep it. N7DRS = the own list of an N700S;
+   C10I / C10K = the place and end of that door in N7DR */
+const C10I=UPD?NCAR-10:9,C10K=UPD?0:1,N7DRS=N7DR.map((d,i)=>i===C10I?d.map((v,k)=>k===C10K?null:v):d),own10S=()=>!TOHOKU&&NCAR===16&&ownTy220()==='S';
 const N7={ok:false,st:null,D0:46,D1:230,P:{},E:null,mat:null,shM:null,T:new THREE.Matrix4(),F:new THREE.Frustum(),v:[0,1,2,3,4,5].map(()=>new THREE.Vector3()),m:new THREE.Matrix4(),u:{uPal:{value:null},uNt:{value:0}}};
 /* door openings along a platform: neighbouring doors of two cars share one opening. s = middle, w = half width, d = door centres from s, n = [car on the Tokyo side, car on the Osaka side] */
 function n7Gates(sp){const L=[];for(let j=0;j<=NCAR;j++){const b=sp-N7KB-25*j,f=j>0&&N7DR[j-1][1]!=null?b+12.5+N7DR[j-1][1]:null,r=j<NCAR&&N7DR[j][0]!=null?b-12.5+N7DR[j][0]:null;
-    if(f==null&&r==null)continue;if(f!=null&&r!=null&&Math.abs(f-r)>4.5&&!SYN(sp)){for(const [s,k] of [[f,j],[r,j+1]]){const q=UPD?NCAR+1-k:k;L.push({s,e:0,w:.95,d:[0],n:[q,q]});}continue;}let a=r==null?f:r,c=f==null?r:f;const A0=a,C0=c;   /* v295: doors far apart at one car end get an opening each */
+    if(f==null&&r==null)continue;if(f!=null&&r!=null&&Math.abs(f-r)>4.5&&!SYN(sp)){for(const [s,k] of [[f,j],[r,j+1]]){const q=UPD?NCAR+1-k:k;L.push({s,e:0,w:.95,d:[0],n:[q,q],t10:k===C10I+1&&(k===j?1:0)===C10K});}continue;}let a=r==null?f:r,c=f==null?r:f;const A0=a,C0=c;   /* v295: doors far apart at one car end get an opening each */
     if(SYN(sp)&&j>3&&j<13){for(const x of [N8DR,NRDR,NEDR].flatMap(R=>{const v=j>4?R[j-5][1]:null,q=j<12?R[j-4][0]:null;return [v==null?null:b+12.5+v,q==null?null:b-12.5+q];}))if(x!=null){a=Math.min(a,x);c=Math.max(c,x);}}   /* v220: the openings in the middle 200 m also cover the doors of the 8-car 500 series */
     const s=(a+c)/2;L.push({s,e:j===0?1:j===NCAR?-1:0,w:(c-a)/2+.95,d:A0===C0?[A0-s]:[A0-s,C0-s],n:[r==null?j:j+1,f==null?j+1:j].map(q=>UPD?NCAR+1-q:q)});}
   return L.sort((a,b)=>a.s-b.s);}
@@ -8109,10 +8162,26 @@ else if(sl==3)diffuseColor.rgb*=textureGrad(uHood,vUb,gx,gy).rgb;`);
   F('float roughnessFactor=vCl.y>.5?1.:vM.y;','float roughnessFactor=vCl.y>.5?1.:vM.y*brm;');
   F('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 if(sl==1||sl==2){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition),q1p=cross(q1,normal),q0p=cross(normal,q0),T=q1p*gx.x+q0p*gy.x,B=q1p*gx.y+q0p*gy.y;float det=max(dot(T,T),dot(B,B));if(det>0.){float sc=inversesqrt(det);normal=normalize(T*(sc*bnm.x)-B*(sc*bnm.y)+normal*bnm.z);}}`);}
+ 
+
+function n7NoDoor(g){const za=11.25,zb=12.17,sa=10.8,sb=10.9,NM=['position','normal','aD','aML','aU'].filter(a=>g[a]),A=NM.map(n=>g[n]),kp=0,I=g.ix.array,V=A.map(()=>[]),ix=[],seen=new Map();let n=0;
+  const read=i=>A.map(q=>Array.from(q.array.subarray(i*q.itemSize,(i+1)*q.itemSize))),put=v=>{v.forEach((q,k)=>{for(const x of q)V[k].push(x);});return n++;},old=i=>{let j=seen.get(i);if(j===undefined){j=put(read(i));seen.set(i,j);}return j;};
+  const lerpV=(a,b,t)=>a.map((q,k)=>q.map((x,c)=>{const v=x+(b[k][c]-x)*t;return A[k].array instanceof Float32Array?v:Math.round(v);}));
+  /* the part of the polygon on one side of z = c (s = 1: below, -1: above) */
+  const clip=(P,c,s)=>{const o=[];for(let j=0;j<P.length;j++){const a=P[j],b=P[(j+1)%P.length],da=(a[kp][2]-c)*s,db=(b[kp][2]-c)*s;if(da<=0)o.push(a);if(da<0&&db>0||da>0&&db<0)o.push(lerpV(a,b,da/(da-db)));}return o;};
+  const fan=P=>{if(P.length<3)return;const v=P.map(put);for(let j=1;j+1<v.length;j++)ix.push(v[0],v[j],v[j+1]);};
+  const pos=g.position.array;
+  for(let t=0;t<I.length;t+=3){const T=[I[t],I[t+1],I[t+2]],z=T.map(i=>pos[i*3+2]),lo=Math.min(...z),hi=Math.max(...z),side=Math.abs(pos[T[0]*3]+pos[T[1]*3]+pos[T[2]*3])/3>1.4;
+    if(!side||hi<=sa||lo>=zb){ix.push(...T.map(old));continue;}
+    const P=T.map(read);if(hi>za&&lo<zb){fan(clip(P,za,1));fan(clip(P,zb,-1));}else ix.push(...T.map(old));
+    if(hi>sa&&lo<sb){const Q=clip(clip(P,sa,-1),sb,1).map(v=>v.map(q=>q.slice()));for(const v of Q)v[kp][2]=za+(v[kp][2]-sa)/(sb-sa)*(zb-za);fan(Q);}}
+  const out={};for(const k in g)out[k]=g[k];NM.forEach((nm,k)=>{const q=A[k];out[nm]=new THREE.BufferAttribute(new q.array.constructor(V[k]),q.itemSize,q.normalized);});out.ix=new THREE.BufferAttribute(new Uint32Array(ix),1);out.nt=ix.length/3;return out;}
 function n7Init(S,ty){const T7=N7TY[ty],x=(S.n7t=S.n7t||{})[ty]={T7,k:{},M:[],st:[],dn:true,sp:[]};for(let i=0;i<=T7.nc;i++)x.M.push(new THREE.Matrix4());
   const mk=(n,c)=>{const xn=n[0]==='X',p=xn?T7.X[n.slice(1)]:T7.P[n];if(!p)return;const g=new THREE.BufferGeometry();for(const a of xn?['position','normal','uv']:p.aU?['position','normal','aD','aML','aU']:['position','normal','aD','aML'])g.setAttribute(a,p[a]);g.setIndex(p.ix);const sh=n==='M3'||n==='E3',st=new THREE.InstancedBufferAttribute(new Float32Array(c*3),3);st.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aSt',st);
     const m=new THREE.InstancedMesh(g,sh?N7.shM:xn?T7.xmat:T7.mat,c);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=!sh;m.visible=false;m.count=0;if(!sh&&typeof instCut272==="function")instCut272(m,24);S.cars.add(m);x.k[n]=m;};
-  for(const l of [0,1,2,3]){mk('M'+l,14);mk('E'+l,2);}for(let no=1;no<=T7.nc;no++){for(const l of [0,1,2])mk('U'+no+l,1);mk('X'+no,1);}if(S.sp7){x.sp=S.sp7;return x;}
+  if(ty==='S'&&T7.nc===16&&!T7.w5&&!T7.shut10){T7.shut10=1;for(const l of [0,1,2])if(T7.P['U10'+l])T7.P['U10'+l]=n7NoDoor(T7.P['U10'+l]);}
+  for(const l of [0,1,2,3]){mk('M'+l,14);mk('E'+l,2);}for(let no=1;no<=T7.nc;no++){for(const l of [0,1,2])mk('U'+no+l,1);mk('X'+no,1);}
+  if(S.sp7){x.sp=S.sp7;return x;}
   let gt=null;for(const n of NOSES)if(!gt&&n.children[0]&&n.children[0].material)gt=n.children[0].material.map;
   for(let i=0;i<4;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0xfff4d6,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,transparent:true}));S.cars.add(sp);x.sp.push(sp);}S.sp7=x.sp;
   if(S.cb)for(const q in S.cb)if(S.cb[q]&&S.cb[q].isObject3D){S.cars.remove(S.cb[q]);S.cb[q].visible=false;}
@@ -8736,7 +8805,7 @@ function stKitBuild(st){const k=st.km*1000,c=st.cfg,ud=STK.userData;pathAt(k);ud
    
   const GO=V8D?(()=>{const M=new Map(),L=[];for(const x of V8D.slice().sort((a,b)=>a-b)){const q=L[L.length-1];if(q&&x-q[q.length-1]<6.5)q.push(x);else L.push([x]);}
     for(const q of L){const a=q[0],c=q[q.length-1],s=(a+c)/2;if(s<a0+6||s>a1-6)continue;let g=null;for(const r of GD.values())if(!g||Math.abs(r.s-s)<Math.abs(g.s-s))g=r;M.set(s,{s,w:(c-a)/2+.95,d:q.map(x=>x-s),n:q.length>1||!g?(g?g.n:[1,1]):s>g.s?[g.n[1],g.n[1]]:[g.n[0],g.n[0]]});}
-    const own=[...M.values()];for(const g of GD.values())if(!own.some(q=>Math.abs(q.s-g.s)<q.w+g.w+4.8))M.set(g.s,Object.assign({},g,{shut:1}));return new Map([...M].sort((a,b)=>a[0]-b[0]));})():null;ud.GO=GO;const GL=ud.gl252=[];ud.nw252=1;MK285.L=[];
+    const own=[...M.values()];for(const g of GD.values())if(!own.some(q=>Math.abs(q.s-g.s)<q.w+g.w+4.8))M.set(g.s,Object.assign({},g,{shut:1}));return new Map([...M].sort((a,b)=>a[0]-b[0]));})():own10S()?new Map([...GD].map(([s,g])=>[s,g.t10?Object.assign({},g,{shut:1}):g])):null;ud.GO=GO;   /* v297: N700S: the platform door at the missing car-10 door stays shut */const GL=ud.gl252=[];ud.nw252=1;MK285.L=[];
   const px=c.ox,OE=c.pedge,osg=OE<px?-1:1,pf=PFD[st.name]||0,EG={},EA=l=>(EG[l]||(EG[l]={A:mkT(),B:mkT()})).A,EB=l=>(EG[l]||(EG[l]={A:mkT(),B:mkT()})).B;   /* v158: door leaves of the other edges in their own meshes (open for other trains) */                                          // 自列車が止まる線のホームの端と、その向き
   for(const q of c.pl){const A=q[0],B=q[1],tA=c.hasTrack(A),tB=c.hasTrack(B);
     for(const e of [[A,1,tA],[B,-1,tB]]){if(!e[2])continue;const pf=pfE219(st,e[0]);const AT=!TOHOKU&&st.name==='熱海',lf=e[0]+e[1]*(AT?1.5:.35),lf0=lf,own=Math.abs(e[0]-OE)<.05;let s=a0;    
@@ -9017,7 +9086,7 @@ function posBuild(st,ud){const pos=[],uv=[],pan=depPanels(st),c=st.cfg,sp=st.sto
   E286.forEach(({e,sg,pn})=>{const slot=pn.p;{const l=e+sg*1.3;
       const DR=[],G8=san8(st,pn)?sanGates(st,e):null;   /* v218: track 20: over the doors of the 8-car trains; cells 0 and 15 = the nose-end doors, which the 500 series does not have */
       if(G8)for(const [s8,g] of G8){if(g.shut)continue;const h=(g.w-.95)/2;if(g.nv)DR.push([s8,g.n[0]===1?0:15]);else if(g.n[0]===g.n[1])DR.push([s8,g.n[0]+3]);else DR.push([s8-Math.max(.8,h),g.n[0]+3],[s8+Math.max(.8,h),g.n[1]+3]);}
-      else for(const g of n7Gates(sp)){if(g.d.length<2)DR.push([g.s,g.n[0]-1]);else{const h=Math.max(.8,g.d[1]);DR.push([g.s-h,g.n[0]-1],[g.s+h,g.n[1]-1]);}}   /* v158: 1.2 m = the door centres of the car bodies (pax z +-11.3, livery) */    
+      else for(const g of n7Gates(sp)){if(g.t10&&own10S())continue;if(g.d.length<2)DR.push([g.s,g.n[0]-1]);else{const h=Math.max(.8,g.d[1]);DR.push([g.s-h,g.n[0]-1],[g.s+h,g.n[1]-1]);}}   /* v158: 1.2 m = the door centres of the car bodies (pax z +-11.3, livery) */    
       for(const [sc,i] of DR){if(Math.abs(sc-k)>215)continue;const f=mkFrame(sc,ud.x,ud.y,ud.z),fi=slot*16+i,col=fi%POSCOL,row=Math.floor(fi/POSCOL);
         const u0=col*POSW/POSCV,u1=(col+1)*POSW/POSCV,vt=1-row*POSH/POSRV,vb=1-(row+1)*POSH/POSRV;
         {const bk=sg>0;    
