@@ -6481,7 +6481,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=299;
+const VER236=300;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -12930,7 +12930,7 @@ function lineSec219(){if(TOHOKU||JN||!/^http/.test(location.protocol))return;con
  
 
 function thruPut(r){for(const s of [sessionStorage,localStorage])try{if(r)s.setItem('shinkansen.thru',JSON.stringify(r));else s.removeItem('shinkansen.thru');}catch(e){}}
-function thruSet(o){for(const q of ['view','seats','car220','accel','mute','vol','tod','rain','dlyEv','gfx','lite','photo185','pat','realmap','cabB','cabMg','cab4','vis203','car270']){if(SAVE[q]!==undefined)o[q]=SAVE[q];else delete o[q];}}
+function thruSet(o){for(const q of ['view','seats','car220','accel','mute','vol','tod','rain','dlyEv','gfx','lite','photo185','pat','realmap','cabB','cabMg','cab4','vis203','car270','chT','chK']){if(SAVE[q]!==undefined)o[q]=SAVE[q];else delete o[q];}}
 const THR=(()=>{const T={ok:null,t:null,rec:null,go:0,hold:0,IDS:{d:['x1','997','999','1','1w','3','5','7','9','11','13','15','61','701','703','17','63','19','21'],u:['x2','996','998','66','68','70','72','74','76','78','2','80','700','702','704','706','4','6','8','10','12','14','16','18','20','22','82','84','86','88','90']}};if(!TOHOKU)try{const j=sessionStorage.getItem('shinkansen.thru')||localStorage.getItem('shinkansen.thru');if(j){const r=JSON.parse(j);r.n=(r.n||0)+1;const fr=Date.now()-r.at<600000&&r.n<=3;if(fr&&r.to===(JN?'j':SANYO?'s':'t')){T.rec=r;thruPut(r);}else if(fr&&r.e28&&!EMB&&/^http/.test(location.protocol)){thruPut(r);location.replace(SANYO?'index.html':'sanyo.html');}else thruPut(null);}}catch(e){}if(JN){T.ok=T.home=(T.rec&&T.rec.home)||'index.html';T.j=1;if(!T.rec&&!/[?&]t281/.test(location.search))(EMB?window.parent:window).location.replace('index.html');}if(!T.rec)document.documentElement.classList.remove('thru');return T;})();
 const thruSv=v=>!TOHOKU&&!JN&&!!THR.ok&&SANYO===UPD&&(!SANYO||v.cars===16||v.k270)&&THR.IDS[UPD?'u':'d'].includes(v.id),thruTo=()=>SV&&thruSv(SV)&&ST[SV.last].key==='shinosaka'?(SANYO?'東海道新幹線':'山陽新幹線'):'';
 function thruSave(x){persist();const k=SANYO?'tokaidoSim.v1':'sanyoSim.v1',d=UPD?'u':'d',o=JSON.parse(localStorage.getItem(k)||'null')||{};
@@ -13624,18 +13624,22 @@ function annTwo281(F){const get=(f,Z,n)=>fetch(n&&Z?f+'?z='+Z:f,n?{cache:'reload
     F.m={u,sr:a.sr,sfi:a.sfi,ch:a.ch,n:a.n+b.n,n0:a.n,size,pos};F.st='ok';}).catch(e=>{F.st='miss';ANN.url=null;FX.toast=e===2?'放送の録音がこのページと違う版です。ページを開き直してください':'放送の録音が読めないので、放送は流れません';ANN.cur=-1;ANN.queue.length=0;});}
 /* menu: chime */
 function chOpts247(){for(const [id,key,def,l] of [['optChT','chT','ai',[['ai','会いにいこう'],['aj','AMBITIOUS JAPAN!'],['ii','いい日旅立ち']]],['optChK','chK','k',[['k','JR九州'],['w','JR西日本']]]]){const o=$(id);if(!o)continue;o.innerHTML='';
-  for(const [v,a] of l){const b=document.createElement('button');b.className='opt'+((SAVE[key]||def)===v?' sel':'');b.innerHTML='<span>'+a+'</span>';b.addEventListener('click',()=>{SAVE[key]=v;persist();if(G.mode==='run'&&ANN.cur<0)annUse194();chOpts247();});o.appendChild(b);}}
+  for(const [v,a] of l){const b=document.createElement('button');b.className='opt'+((SAVE[key]||def)===v?' sel':'');b.innerHTML='<span>'+a+'</span>';b.addEventListener('click',()=>{SAVE[key]=v;persist();if(G.mode==='run'){if(ANN.cur<0)annUse194();else if(!TOHOKU&&TK247){/* v300: chosen while something is being said (the long one before the start): the later ones use it too, same order of announcements */ANN.key=annKey247();ANN.segs=segs247(SV);}}chOpts247();});o.appendChild(b);}}
   const s=$('chKSec');if(s)s.style.display=SANYO?'':'none';}
  
 const EN265=/^(?:S\|)?(E[A-Za-z]|e[tLRD]|e:|x:|xt:|ty$)/;
-function cut265(sg){if(sg.cj!=null)return sg;const q=sg.q||[],end=i=>{while(i>0&&typeof q[i-1]==='number')i--;return i>0&&i<q.length?len247(q.slice(0,i))+.25:sg.b-sg.a;},e=q.findIndex(p=>typeof p==='string'&&EN265.test(p)),n=q.findIndex(p=>typeof p==='string'&&/^(?:S\|)?(a:|at:|g:)/.test(p));sg.cj=end(e<0?q.length:e);sg.cn=n<0?sg.cj:end(n+1);return sg;}
+function cut265(sg){if(sg.cj!=null)return sg;const q=sg.q||[],end=i=>{while(i>0&&typeof q[i-1]==='number')i--;return i>0&&i<q.length?len247(q.slice(0,i))+.25:sg.b-sg.a;},e=q.findIndex(p=>typeof p==='string'&&EN265.test(p)),n=q.findIndex(p=>typeof p==='string'&&/^(?:S\|)?(a:|at:|g:)/.test(p));sg.cj=end(e<0?q.length:e);sg.cn=n<0?sg.cj:end(n+1);
+  /* v300: sentence ends before the English (the first one = the chime alone), for the departure from the station the run starts at */
+  sg.hd=[];for(let i=1;i<(e<0?q.length:e);i++)if(typeof q[i]==='number'&&q[i]>=.5&&typeof q[i-1]==='string')sg.hd.push(len247(q.slice(0,i))+.25);return sg;}
 /* real seconds until the train stands at nx, a little on the short side: the plan, or braking from the present speed, whichever is shorter, over the speed of the clock */
 function rem265(nx){const d=nx.stopPos-G.s,v=Math.max(G.v,5);if(d<=0)return 0;const b=v*v,k=(d>b?2*v+(d-b)/v:2*Math.sqrt(d))+Math.min(20,d/20),p=nx.arr!=null?nx.arr-planAt(G.s):1e9;return Math.min(k,p>0?p:1e9)*.92/(SAVE.accel||1)-3;}
 function annFit265(sg,off){const L=sg.b-sg.a;if(!sg.q)return L;cut265(sg);const [k,key]=sg.t.split(':'),x=SAVE.accel||1,at=G.atStation,nx=G.stopSt,pick=(r,A)=>{for(const l of A)if(l>off+.3&&l-off<=r)return l;return 0;};
   if(k==='pre')return !at||at.key!==key||G.v>.1||G.door!=='open'?0:pick((G.doorCloseAt-G.time)/x-1,[L,sg.cj]);
   if(at||!nx)return 0;
   if(k==='arr')return nx.key!==key?0:pick(rem265(nx),[L,sg.cj,sg.cn]);
-  if(k==='dep'){const pv=ST.slice(0,nx.i).reverse().find(t=>t.stop),a=annSegs().find(s=>s.t==='arr:'+nx.key);if(!pv||pv.key!==key||!off&&G.time-((ANN.tr||{})[sg.t]||0)>90)return 0;if(a)cut265(a);const r=rem265(nx);return pick(r-(a?a.b+2:0),[L,sg.cj])||pick(r-(a?a.cj+2:0),[sg.cj]);}
+  if(k==='dep'){const pv=ST.slice(0,nx.i).reverse().find(t=>t.stop),a=annSegs().find(s=>s.t==='arr:'+nx.key);if(!pv||pv.key!==key||!off&&G.time-((ANN.tr||{})[sg.t]||0)>90*x)return 0;if(a)cut265(a);const r=rem265(nx),f=pick(r-(a?a.b+2:0),[L,sg.cj])||pick(r-(a?a.cj+2:0),[sg.cj]);
+     
+    const h=key===G.startKey&&sg.hd||[];return f||pick(r-(a?a.cj+2:0),h.slice().reverse())||(h[0]>off+.3?h[0]:0);}
   const m=ST.find(t=>t.key===key);return m&&G.s>m.stopPos+4000?0:L;}
 /* clock at x2 to x8: the arrival is announced earlier, so that at least the Japanese fits */
 function early265(nx){const a=annSegs().find(s=>s.t==='arr:'+nx.key);return !!(a&&a.q)&&!ANN.played[a.t]&&rem265(nx)<cut265(a).cj+3;}
@@ -13777,7 +13781,7 @@ function annTrigger(key){if(!ANN.url)return;    if(ANN.played[key])return;ANN.pl
 function annUpdate(){ // 毎フレーム: 発車後(発車して30km/h超)・到着前(停止位置の手前)で流す
   if((TOHOKU&&!ANN.url)||G.mode!=='run')return;if(!TOHOKU)annWStep();if(ANN.el&&ANN.url&&(TOHOKU||ANN.el.getAttribute('src'))){ANN.el.volume=SAVE.mute?0:clamp(SAVE.vol*(TOHOKU?1.3:.65),0,1);if(ANN.cur>=0&&ANN.preview<0){if(G.paused&&!ANN.el.paused)ANN.el.pause();else if(!G.paused&&ANN.el.paused)ANN.el.play().catch(()=>{});}}
   if(G.paused)return;if(!TOHOKU)annLate265();const vk=G.v*3.6,nx=G.stopSt||(SV.x279&&!G.done?ST[SV.last]:null);
-  if(G.atStation&&G.atStation.key===G.startKey&&G.v===0&&(TOHOKU||G.door==='open'||G.time<G.depTime))annTrigger('pre:'+G.startKey);
+  if(G.atStation&&G.atStation.key===G.startKey&&G.v===0&&(TOHOKU?true:G.door==='open'))annTrigger('pre:'+G.startKey);   /* v300: from the depot the doors are still opening when the train stands at Tokyo; the announcement started then was dropped at once and never came back */
   if(nx&&!G.atStation){const prev=ST.slice(0,nx.i).reverse().find(t=>t.stop);if(prev&&G.s>prev.stopPos+(TOHOKU?120:300)&&vk>30)annTrigger('dep:'+prev.key);
     const d=nx.stopPos-G.s,lead=annLead(nx);if((d<lead||!TOHOKU&&SAVE.accel>1&&early265(nx))&&d>300&&(TOHOKU||!prev||ANN.played['dep:'+prev.key]))annTrigger('arr:'+nx.key);if(!TOHOKU)annRush251(nx);if(!TOHOKU&&!SANYO&&!UPD&&nx.key==='nagoya'){const m=ST.find(t=>t.key==='mikawaanjo');if(m&&!m.stop&&G.s>m.stopPos+60&&G.s<m.stopPos+1500&&G.time-planAt(G.s)<60)annTrigger('pass:mikawaanjo');}}}
 function annMark(){document.querySelectorAll('#annList .pv').forEach((b,i)=>{b.classList.toggle('on',ANN.preview===i);b.textContent=ANN.preview===i?'■':'▶';});}
