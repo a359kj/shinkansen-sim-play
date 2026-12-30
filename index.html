@@ -10440,7 +10440,7 @@ col=mix(col,base*mix(.74,1.12,step(.5,h2)),rail);
  float reveal=smoothstep(.0,.14,min(f.x,1.-f.x))*smoothstep(.0,.13,1.-f.y);
  diffuseColor.rgb*=1.-win*(1.-reveal)*.46*fa;
  float dawnK=smoothstep(.25,1.,rmNt);lit*=dawnK;rmEm=diffuseColor.rgb*(.073*(1.-rmNt)+.016*rmNt)+(mix(vec3(1.,.69,.38),vec3(.85,.94,1.),step(.56,r2)*step(.5,st))*mix(lit*(st<.5?.1:st<2.5?.4:.05),win*step(mix(r,rmH(vec2(id.y+7.,h2*64.+floor(id.x*.33))),.38*step(.5,st)),lit)*(.49+.43*r2)*roomGlow*mix(.55,1.,dawnK),fp)+col*sign*1.6*fp)*rmNt*(.35+.65*fa);
-  
+ /* v172 (glass */ 
  {float wg=tx>.5?win:mix(wgF,win,fa);wg*=1.-min(1.,rail)*fa;if(wg>.001){vec3 Nv=normalize(vNormal),Vv=normalize(vViewPosition);if(dot(Nv,Vv)<0.)Nv=-Nv;vec3 Rw=normalize((vec4(reflect(-Vv,Nv),0.)*viewMatrix).xyz);
   vec2 pt=vec2(rmH(id+h2*13.),rmH(id.yx+h1*7.))-.5;Rw=normalize(Rw+vec3(pt.x,pt.y*.6,pt.y)*(office?.006:.034)*fa);
   float cv=clamp(dot(Nv,Vv),0.,1.),fr=mix(st>1.5&&st<2.5?.16:.09,1.,pow(1.-cv,4.)),ry=Rw.y,az=atan(Rw.z,Rw.x);
@@ -11908,9 +11908,9 @@ const N295W=`
   rmEm=mix(rmEm,E+diffuseColor.rgb*amb,rmNk);
  }
 `;
-function n295Wall(sh){sh.uniforms.rmNk=N295.nkU;sh.uniforms.rmT=N295.tU;sh.fragmentShader='uniform float rmNk,rmT;\n'+sh.fragmentShader.replace(' 
-
-
+function n295Wall(sh){sh.uniforms.rmNk=N295.nkU;sh.uniforms.rmT=N295.tU;sh.fragmentShader='uniform float rmNk,rmT;\n'+sh.fragmentShader.replace('/* v172 (glass',N295W+'/* v172 (glass');}
+function n295Roof(sh){sh.uniforms.rmNk=N295.nkU;sh.fragmentShader='uniform float rmNk;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rmNk*diffuseColor.rgb*vec3(.55,.68,1.)*(.035+.17*max(dot(normalize(vRq),vec3(-.51,.62,.60)),0.));');}
+/* ---------- points and pools ---------- */
 const n295Pull=k=>'vec4 cp=projectionMatrix*vec4(mv.xyz*'+k+',1.);gl_Position.z=cp.z/cp.w*gl_Position.w;';
 function n295Mat(){
   N295.U={uT:{value:0},uPx:{value:500},uK:{value:0},uMin:{value:1.6}};
