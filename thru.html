@@ -2107,19 +2107,29 @@ function atcUpdate(){
     const has=pat<lim-0.01,near=vk>pat-1.5||pat<=tgt+.5;if(G.sigShown==null||A.latT==null)A.latT=-1;
     if(!has)A.latT=-1;else if(near)A.latT=tgt;else if(A.latT>=0&&tgt>A.latT)A.latT=-1;
     A.sig=has&&A.latT>=0?Math.min(lim,Math.max(A.latT,tgt)):lim;}
-  else A.sig=pat<lim?Math.max(sig30?30:0,Math.floor(pat)):lim;   // 東北(DS-ATC)の表示は目標の速度へ一気に変わる(320→70)。東海道は   // 現示は1km/h単位(パターンに沿って連続して下がる)
+  else{    
+
+    const has=pat<lim-0.01;if(G.sigShown==null||A.latT==null){A.latT=-1;A.veT=null;A.shown=null;}
+    if(!has){A.latT=-1;A.veT=null;}
+    else{
+      if(A.latT>=0&&(tgt>A.latT||pat>A.latP+5)){A.latT=-1;A.veT=null;}   // the end of the pattern moved away
+      if(A.veT!==tgt){A.veT=tgt;A.ve=vk;}else A.ve=Math.max(A.ve,vk);
+      if(tgt!==A.latT&&(!A.dyn||pat<=A.ve+1.5||pat<=tgt+.5)){A.latT=tgt;A.latP=pat;}
+      if(A.latT>=0)A.latP=Math.min(A.latP,pat);}
+    const v=has&&A.latT>=0?Math.min(lim,A.latT):lim,ahead=A.dyn&&A.latT===0&&v===0;
+    if(A.shown==null||v<A.shown){A.shown=v;A.shownPre=ahead;A.upT=null;}
+    else if(v===A.shown){A.shownPre=A.shownPre||ahead;A.upT=null;}
+    else{if(A.upT==null||G.time<A.upT)A.upT=G.time;if(!A.shownPre||G.time-A.upT>=5){A.shown=v;A.shownPre=false;A.upT=null;}}
+    A.sig=A.shown;}
   // パターン接近(ブザー3回)
   // パターン接近灯
-  A.tgS=A.target&&(TOHOKU||A.sig>A.target)?A.target:0;{const yk=TOHOKU?pat<lim-0.5&&vk>tgt+1&&vk>pat-12&&!(sig30&&G.confirmed)&&G.v>0:pat<lim-.01&&A.sig>tgt&&G.v>0;if(TOHOKU&&yk&&!A.yokoku&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}A.yokoku=yk;}   // 東北: パターンに近づいたときに接近音
+  A.tgS=A.target&&(TOHOKU||A.latT>=0&&A.sig===A.target)?A.target:0;{const yk=TOHOKU?pat<lim-0.5&&vk>tgt+1&&vk>pat-12&&!(sig30&&G.confirmed)&&G.v>0:A.latT>=0&&pat<lim-.01&&pat>tgt+.01&&G.v>0;if(TOHOKU&&yk&&!A.yokoku&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}A.yokoku=yk;}   // 東北: パターンに近づいたときに接近音
   // 現示の変化: 下がり始め(新しい低い目標のパターンが出た/制限が急に下がった)はベルとブザー。パターンで下がり切って制限に入るときと、上がるときはベルだけ
   {const tg=pat<lim-0.01?tgt:-1;
     if(G.sigShown==null){G.sigShown=lim;G.sigTg=tg;G.sigDisp=null;}
     if(TOHOKU){const sg=Math.round(A.sig);if(G.sigDisp==null)G.sigDisp=sg;if(sg<G.sigDisp)FX.bell++;else if(sg>G.sigDisp)FX.bellUp++;G.sigDisp=sg;G.sigShown=lim;G.sigTg=tg;}   // 東北: 表示の数字が変わったときだけ鳴らす(減速し終えて制限区間に入るときは鳴らさない)
-    let bell=0,buzz=false;if(TOHOKU)G.sigShown=lim;
-    const was=TOHOKU||G.sigWas==null?null:G.sigWas;if(lim<G.sigShown){if(was==null||was>lim+.01){bell=-1;if(G.sigTg!==lim)buzz=true;}}else if(lim>G.sigShown&&(was==null||A.sig>was+.01))bell=1;
-    if(tg!==G.sigTg){if(tg>=0&&(G.sigTg<0||tg<G.sigTg)){bell=-1;buzz=true;}else if(tg<0&&G.sigTg>=0&&lim>=G.sigShown&&G.sigTg<lim)bell=1;}
-    
-    if(bell>0)FX.bellUp++;else if(bell<0){if(TOHOKU)FX.bell++;else if(buzz){if(!G.atStation&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}else FX.bell++;}}
+    if(!TOHOKU){const sg=Math.round(A.sig);if(G.sigDisp==null)G.sigDisp=sg;   /* v314: down = the approach buzzer (a bell at a station or within 4.6 s of a buzzer), up = the bell */
+      if(sg<G.sigDisp){if(!G.atStation&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}else FX.bell++;}else if(sg>G.sigDisp)FX.bellUp++;G.sigDisp=sg;}
     G.sigShown=lim;G.sigTg=tg;G.sigLim=lim;G.sigWas=A.sig;}
   if(sig30&&!A.was30)A.t30=G.time;A.was30=sig30;
   if(eb&&!G.atcEB){G.atcEB=true;G.atcCount++;G.cruise=false;}
@@ -2335,7 +2345,7 @@ function atoDrive(canGo,dt){
   if(G.needBack||G.rev!=='F'){atoOff();return;}
   const hold=()=>{ATO.c=0;ATO.rd=0;ATO.ff=0;ATO.pp=null;ATO.sm=false;ATO.nt=-9;ATO.tr=0;ATO.bk=brakeOf(5,0);G.pn=0;G.bn=5;};
   if(G.ato===2||!canGo||(G.atStation&&G.time<G.depTime)){hold();return;}
-  if(!G.confirmed&&(A.sig30||(A.stopPat&&A.target===30&&A.sig<=45)))G.confirmed=true;   /* the confirm at 30 is part of the automatic stop */
+  if(!G.confirmed&&(A.sig30||(A.stopPat&&A.target===30&&Math.floor(A.pat)<=45)))G.confirmed=true;   /* the confirm at 30 is part of the automatic stop */
   if(v<.05&&A.pat<3){hold();return;}   /* the way ahead is not set */
   const d=st?st.stopPos-G.s:1e9;
   /* 1. speed to keep: under the ATC pattern, slower when ahead of the timetable */
@@ -4439,7 +4449,7 @@ function wait(w){if(!G.ooi)return w;const ox=ST[0].cfg.ox||0,o=[],t=[];w.forEach
 function atc(){const inw=G.ooi.ph==='in',d=inw?STOPIN()-G.s:G.s-ST[0].stopPos,vk=G.v*3.6,sb=inw?G.s:G.s-REAR();let lim=Math.min(limitAt(G.s),limitAt(Math.max(0,sb)),110);
   if(!inw&&sb>jS+W.uFan)lim=Math.min(lim,25);
   const vEnd=inw?15:30,pat=Math.min(lim,d>150?3.6*Math.sqrt(Math.pow(vEnd/3.6,2)+2*.45*(d-150)):clamp(3.6*Math.sqrt(2*.24*Math.max(0,d)),inw?6:10,vEnd));
-  const A=G.atc;Object.assign(A,{lim:Math.round(lim),pat,nextLim:0,nextDist:0,sig30:false,target:0,stopPat:false,stopBrk:false,dyn:false,pre:null,yokoku:false,tgS:0,sig:Math.floor(pat)});G.sigLim=G.sigShown=A.lim;
+  const A=G.atc;Object.assign(A,{lim:Math.round(lim),pat,nextLim:0,nextDist:0,sig30:false,target:0,stopPat:false,stopBrk:false,dyn:false,pre:null,yokoku:false,tgS:0});const has=pat<lim-.5;A.latT=has&&(vk>pat-1.5||pat<=vEnd+.5||A.latT===vEnd)?vEnd:-1;A.sig=A.latT>=0?vEnd:A.lim;   /* v314: one step here too */G.sigLim=G.sigShown=A.lim;
   if(!G.atcBrake){if(vk>pat+1.5){G.atcBrake=true;G.cruise=false;}}else if(vk<=Math.max(0,pat-4))G.atcBrake=false;
   if(d<(inw?-1.5:-8)&&vk>0&&G.rev!=='R'&&!G.atcEB){G.atcEB=true;G.cruise=false;}}/* stopped: at the mark, short of it, or past it */
 function stopCheck(v0){if(G.v!==0||!(v0>0))return;const st=ST[0],err=G.s-st.stopPos;
@@ -5659,9 +5669,8 @@ function cab4Spd(g,title){const A=G.atc,vk=G.v*3.6,sig=title?70:Math.round(A.sig
   g.setTransform(1,0,0,1,0,0);cm4Bg(g,1200,896,'#1d1918','#171620');
   const bx=(x,c,a,b)=>{cm4R(g,x,52,94,86,14,c,6);if(b){cm4P(g,a,x+26,79,33,c,42);cm4P(g,b,x+26,113,33,c,42);}else cm4P(g,a,x+26,96,40,c,42,null,700);};
   bx(80,'#3fe02e','空線');bx(183,'#aebbe6','一斉','呼出');bx(286,'#aebbe6','個別','呼出');
-  if(PH312&&G.slip){cm4R(g,682,400,202,70,14,'#ffb13d',6);cm4T(g,G.slip===1?'空転':'滑走',785,437,44,'#ffb13d','center',null,700);}
   if(G.atcShow||stop){const c=stop?red:'#f3f6e8';cm4R(g,682,247,202,136,16,c,7);cm4P(g,'ATC',722,288,46,c,61,C.nu,600);cm4P(g,'ブレーキ',717,346,44,c,44,null,700);}
-  {const c=stop?red:'#5fe37a';g.strokeStyle=c;g.lineWidth=7;g.beginPath();g.arc(1020,315,108,0,7);g.stroke();if(sig===0){g.lineWidth=19;g.beginPath();g.moveTo(962,256);g.lineTo(1080,376);g.moveTo(1082,256);g.lineTo(960,376);g.stroke();}else cm4T(g,String(sig),1020,324,124,c,'center',C.nu,400,188);}   /* v205: three figures are as tall as two and only narrower (recording of a run, looked at only) */
+  {const c=stop?red:'#5fe37a';g.strokeStyle=c;g.lineWidth=7;g.beginPath();g.arc(1020,293,108,0,7);g.stroke();if(sig===0){g.lineWidth=19;g.beginPath();g.moveTo(962,234);g.lineTo(1080,354);g.moveTo(1082,234);g.lineTo(960,354);g.stroke();}else cm4T(g,String(sig),1020,302,124,c,'center',C.nu,400,188);}   /* v205: three figures are as tall as two and only narrower (recording of a run, looked at only) */
   /* scale 0-300 */
   g.fillStyle='#8ea6dc';g.fillRect(105,515,1033,40);g.fillStyle='#ff9a3e';g.fillRect(105,521,X(vk)-105,28);g.fillStyle='#e2ebff';g.fillRect(105,513,1033,7);g.fillRect(105,549,1033,7);
   g.fillStyle='#33436e';for(let v=10;v<300;v+=10)g.fillRect(X(v)-1.5,v%50?536:520,3,v%50?13:29);
@@ -5721,6 +5730,7 @@ function cab4MonC(g,L,ns){const C=CM4,w=C.w,x0=412,x1=1241,y0=606,Y=v=>y0-clamp(
     const P=q.p,e=P[P.length-1];if(e&&(G.s<e[0]-60||G.s>e[0]+3000))P.length=0;if(!P.length||G.s-P[P.length-1][0]>=(vk<120?15:80))P.push([G.s,vk]);while(P.length&&P[0][0]<a-(pv.stop?2:100))P.shift();
     g.strokeStyle=C.lb;g.lineWidth=4;g.lineJoin='round';g.beginPath();let lx=-9;for(const r of P){const x=X(r[0]);if(lx<0)g.moveTo(x,pv.stop&&r[0]-a<60?y0:Y(r[1]));else if(x-lx<.7)continue;g.lineTo(x,Y(r[1]));lx=x;}g.lineTo(xn,Y(vk));g.lineTo(xn,y0-2);g.stroke();g.lineJoin='miter';}
   cm4T(g,KP219(G.s).toFixed(1)+'km',xk,675,36,C.y,'center',C.nu,700);
+  if(G.slip){g.fillStyle='#ffb13d';g.fillRect(1052,186,176,62);cm4T(g,G.slip===1?'空転':'滑走',1140,219,44,'#1b0d02','center',C.kj,700);}
   cm4Bt(g,'行路票',408,858,160,70,'#0a2ff2',38);cm4Bt(g,'時刻表',568,858,160,70,'#0a2ff2',38);cm4Bt(g,'モニタ切替',1104,862,166,70,'#0a2ff2',34);}
 /* right: running state */
 function cab4MonR(g){const C=CM4,w=C.w,y=C.y,J=C.kj,N=C.nu,d=new Date(),vk=G.v*3.6;
@@ -5746,6 +5756,7 @@ function cab4MonR(g){const C=CM4,w=C.w,y=C.y,J=C.kj,N=C.nu,d=new Date(),vk=G.v*3
     const px=a0+pf[0]*cw,qx=a0+pf[1]*cw;cm4L(g,w,4,px+16,590,px,604,px+16,618);cm4L(g,w,4,qx-16,590,qx,604,qx-16,618);
     g.fillStyle='#35e05a';g.beginPath();g.moveTo(a0-18,610);g.lineTo(a0-4,598);g.lineTo(a0-4,604);g.lineTo(a0+10,604);g.lineTo(a0+10,616);g.lineTo(a0-4,616);g.lineTo(a0-4,622);g.closePath();g.fill();
     g.fillStyle='#22d84a';for(let i=0;i<NU/4;i++)g.fillRect(a0+i*4*cw+3,700,4*cw-6,12);}
+  if(G.slip){g.fillStyle='#ffb13d';g.fillRect(a0+3,688,NU*cw-6,48);cm4T(g,G.slip===1?'空転':'滑走',a0+NU*cw/2,713,40,'#1b0d02','center',J,700);}    
   cm4Bt(g,'確認',12,862,144,84,'#0a2ff2',36,48);}
 function cab4Mon(L,ns){const D=CAB4.d;if(D&&D.V){const q=D.mon;if(D.mr)cab4MonR(q[0]);else cab4MonC(q[0],L,ns);q[1].needsUpdate=true;if(D.monL){cab4MonR(D.monL[0]);D.monL[1].needsUpdate=true;}return;}    if(!D||!D.monC)return;cab4MonC(D.monC[0],L,ns);D.monC[1].needsUpdate=true;cab4MonR(D.monR[0]);D.monR[1].needsUpdate=true;}
  
@@ -7068,7 +7079,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=313;
+const VER236=314;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -14324,7 +14335,7 @@ function drawCab(W,H){
     const row=(lab,val,yy,col)=>{g.textAlign='left';g.fillStyle='#e8ecef';g.font=F(10,500);T(lab,x+8,yy);g.fillStyle=col||'#ffe14a';g.font=F(11.5,600);T(val,x+58,yy);};
     row('列番',trainNo(),y+70);row('ATC',atc,y+94);if(!title&&A.target){row('目標',A.target,y+112);}g.fillStyle='#e8ecef';g.font=F(10,500);T('信号（一段）',x+92,y+94);
     row('回送モード','切',y+132);g.fillStyle='#ffe14a';g.font=F(11.5,600);g.fillStyle='#e8ecef';g.font=F(10,500);T('戸閉め',x+8,y+150);g.fillStyle='#ffe14a';T(G.door==='closed'?'':'開',x+58,y+150);
-    g.fillStyle='#e8ecef';T('力行/回生',x+8,y+176);T('ユニット',x+8,y+192);T('空転/滑走',x+8,y+210);
+    g.fillStyle='#e8ecef';T('力行/回生',x+8,y+176);T('ユニット',x+8,y+192);T('空転/滑走',x+8,y+210);if(G.slip){g.fillStyle='#ffb13d';T(G.slip===1?'空転':'滑走',x+62,y+210);g.fillStyle='#e8ecef';}
     const ux=x+62,uw=w-70,cw=uw/NCAR,uy=y+176;
     for(let i=0;i<NCAR;i++){g.fillStyle=(i===0||i===NCAR-1)?'#f2f4f5':pwr?'#63e06f':rgn?'#e8e23a':'#f2f4f5';const xx=ux+i*cw;
       if(i===0||i===NCAR-1){const d=i===0?1:-1,x0=i===0?xx+cw-.5:xx+.5;g.beginPath();g.moveTo(x0*u,(uy-6)*u);g.lineTo(x0*u,(uy+6)*u);g.lineTo((x0-d*(cw-.5))*u,(uy+6)*u);g.quadraticCurveTo((x0-d*(cw-1))*u,(uy-4)*u,(x0-d*cw*.35)*u,(uy-6)*u);g.closePath();g.fill();}
@@ -14384,7 +14395,7 @@ function drawSpeedo(force){
     if(g.roundRect)g.roundRect(150*u,23*u,50*u,30*u,3*u);else g.rect(150*u,23*u,50*u,30*u);g.stroke();
     g.fillStyle=c;g.textAlign='center';g.font=F(10,600);g.fillText('A  T  C',175*u,32*u);g.fillText('ブレーキ',175*u,45*u);}   // かかった時だけ表示
   // ATC信号(丸囲み数字)
-  if(PH312)PH312.lamp(g,u,158,57,F);
+  
   if(TOHOKU&&A.yokoku&&!title){g.lineWidth=1.6*u;g.strokeStyle='#f3f6e8';g.beginPath();if(g.roundRect)g.roundRect(97*u,23*u,47*u,30*u,3*u);else g.rect(97*u,23*u,47*u,30*u);g.stroke();g.fillStyle='#f3f6e8';g.textAlign='center';g.font=F(9.5,600);g.fillText('パターン',120.5*u,32*u);g.font=F(11,600);g.fillText('接近',120.5*u,45*u);}
   const cx=TOHOKU?238*u:252*u,cy=TOHOKU?40*u:58*u;g.beginPath();g.arc(cx,cy,24*u,0,7);g.lineWidth=2*u;g.strokeStyle=G.atcEB?'#ff4d3d':'#5fe37a';g.stroke();
   g.fillStyle=G.atcEB?'#ff4d3d':'#5fe37a';g.font=F(atc>=100?22:26,500);g.textAlign='center';g.fillText(atc,cx,cy+1*u);
@@ -14511,7 +14522,7 @@ function updateHUD(now){
   syncHandles();drawSpeedo(false);pSpd218();
   if(paxG&&paxG.visible){ledDraw(now);if(TOHOKU||!i7Upd()){paxSeats();paxDeck();paxWalls();paxCeil();}}
   if(now<hudT)return;hudT=now+110;
-  if(cabG&&cabG.visible){cabTexDraw();if(now>auxT){auxT=now+500;try{cabAuxDraw();}catch(e){}}}
+  if(cabG&&cabG.visible){cabTexDraw();if(now>auxT||(G.slip|0)!==cabAuxDraw.sl){cabAuxDraw.sl=G.slip|0;auxT=now+500;try{cabAuxDraw();}catch(e){}}}
   if(toastT&&now>toastT){$('toast').classList.remove('on');toastT=0;}
   if(cardHide&&now>cardHide){cardHide=0;$('card').style.display='none';}
   if(G.mode==='title')return;
@@ -14530,7 +14541,7 @@ function updateHUD(now){
   $('cKm').textContent=KP219(G.s-FO220()).toFixed(1)+'km';$('cSpd').textContent=Math.round(G.v*3.6)+'km/h';const gr=gradeAt(G.s);$('cGr').textContent=(gr>0?'+':gr<0?'−':'')+Math.abs(gr).toFixed(1)+'‰';
   const A=G.atc;$('cLim').textContent=A.dyn&&A.pre?'先行 '+A.pre.tr.name+(A.pre.gap>0?'　'+distText(A.pre.gap):''):A.nextLim?A.nextLim+'km/h　あと'+distText(A.nextDist):'なし';$('cLimBox').classList.toggle('hot',(!!A.nextLim&&A.yokoku)||A.dyn);
   // 灯
-  $('lAtc').classList.toggle('on',!!G.atcShow);$('lConfirm').classList.toggle('need',!G.confirmed&&G.door==='closed'&&!G.atStation&&(A.sig30||(!TOHOKU&&A.stopPat&&A.target===30&&A.sig<=45))&&(!TOHOKU||G.v*3.6<=30.5));if(TOHOKU){const b=$('lConfirm'),tx='レバーサ '+(G.rev==='N'?'切':'前');if(b.textContent!==tx)b.textContent=tx;b.classList.toggle('need',G.rev==='N'&&G.door==='closed'&&!!G.atStation);}if(!TOHOKU){const rb=$('lRev'),sh=!!(G.needBack||G.rev!=='F'||G.atStation&&G.v<.01);if(rb.hidden===sh)rb.hidden=!sh;const tx='レバーサ\n'+REVT[G.rev];   /* v296: two lines, one line ran into the horn button */if(rb.textContent!==tx)rb.textContent=tx;rb.classList.toggle('need',!!G.needBack&&G.rev!=='R');const cb=$('lConfirm'),hc=curView()==='cab'||!cb.classList.contains('need');if(cb.hidden!==hc)cb.hidden=hc;if(CFM)CFM.need=cb.classList.contains('need');}$('lEb').classList.toggle('on',G.atcEB);$('lYk').classList.toggle('on',TOHOKU&&A.yokoku);$('lYk').hidden=!TOHOKU;
+  $('lAtc').classList.toggle('on',!!G.atcShow);$('lConfirm').classList.toggle('need',!G.confirmed&&G.door==='closed'&&!G.atStation&&(A.sig30||(!TOHOKU&&A.stopPat&&A.target===30&&Math.floor(A.pat)<=45))&&(!TOHOKU||G.v*3.6<=30.5));if(TOHOKU){const b=$('lConfirm'),tx='レバーサ '+(G.rev==='N'?'切':'前');if(b.textContent!==tx)b.textContent=tx;b.classList.toggle('need',G.rev==='N'&&G.door==='closed'&&!!G.atStation);}if(!TOHOKU){const rb=$('lRev'),sh=!!(G.needBack||G.rev!=='F'||G.atStation&&G.v<.01);if(rb.hidden===sh)rb.hidden=!sh;const tx='レバーサ\n'+REVT[G.rev];   /* v296: two lines, one line ran into the horn button */if(rb.textContent!==tx)rb.textContent=tx;rb.classList.toggle('need',!!G.needBack&&G.rev!=='R');const cb=$('lConfirm'),hc=curView()==='cab'||!cb.classList.contains('need');if(cb.hidden!==hc)cb.hidden=hc;if(CFM)CFM.need=cb.classList.contains('need');}$('lEb').classList.toggle('on',G.atcEB);$('lYk').classList.toggle('on',TOHOKU&&A.yokoku);$('lYk').hidden=!TOHOKU;
   $('lDoor').classList.toggle('on',G.door==='closed');$('lCruise').classList.toggle('on',G.cruise);if(!TOHOKU){const b=$('lAto'),h=curView()==='cab'&&CAB4.st==='ok'&&!!CAB4.d.atoVis&&G.ato!==1&&!atoReady();if(b.hidden!==h)b.hidden=h;b.classList.toggle('on',G.ato===1);b.classList.toggle('need',atoReady());const cr=$('lCruise'),hr=curView()==='cab'&&CAB4.st==='ok'&&!!CAB4.d.crVis&&!G.cruise;if(cr.hidden!==hr)cr.hidden=hr;}
   const canGo=G.door==='closed'&&G.atStation,ld=$('lDoor');ld.classList.toggle('go',!!canGo&&(now%700<450));
   if(ld.dataset.t!==(canGo?'1':'0')){ld.dataset.t=canGo?'1':'0';ld.textContent=canGo?'発車':'戸じめ';}
