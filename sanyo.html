@@ -5901,7 +5901,7 @@ async function i8Tables(e,D,C,day,g){const h=e.h,T=[],L=[];let key=null,cl,me,ro
     for(let i=0;i<q.pos.length/3;i++){const x=q.pos[i*3],y=q.pos[i*3+1],z=q.pos[i*3+2];O.push([a*x+b*y+c*z+tx,d*x+ee*y+f*z+ty,gg*x+hh*y+k*z+tz]);}
     if(M.n==='table'&&!key){key=i8Key(D,pid);me=Math.round(M.m*255);ro=Math.round(M.r*255);cl=[0,0,0];for(let i=0;i<q.col.length;i+=4)for(let s=0;s<3;s++)cl[s]=Math.max(cl[s],q.col[i+s]);}}
   if(!key)return;const w=.40,y0=.66,y1=1.045,r=.035,S=new THREE.Shape();S.moveTo(-w/2+r,y0);S.lineTo(w/2-r,y0);S.quadraticCurveTo(w/2,y0,w/2,y0+r);S.lineTo(w/2-.006,y1-r);S.quadraticCurveTo(w/2-.006,y1,w/2-.006-r,y1);S.lineTo(-w/2+.006+r,y1);S.quadraticCurveTo(-w/2+.006,y1,-w/2+.006,y1-r);S.lineTo(-w/2,y0+r);S.quadraticCurveTo(-w/2,y0,-w/2+r,y0);
-  const tm=await i8Mat(D,key);e.wallT=[];const pos=[],nr=[],col=[],ap=[],flush=()=>{if(!pos.length)return null;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(nr),3,true));G.setAttribute('aC',new THREE.BufferAttribute(new Uint8Array(col),4,true));G.setAttribute('aP',new THREE.BufferAttribute(new Uint8Array(ap),4,true));G.computeBoundingSphere();const mesh=new THREE.Mesh(G,tm);mesh.frustumCulled=false;g.add(mesh);pos.length=nr.length=col.length=ap.length=0;return mesh;},add=(G,cx,z,turn,f)=>{const N=G.index?G.toNonIndexed():G.clone();if(turn)N.rotateY(Math.PI);N.translate(cx,0,z);const P=N.attributes.position,Q=N.attributes.normal;
+  const plain=!h.green&&I7.ty==='S',turns=h.green||plain;const tm=await i8Mat(D,key);e.wallT=[];const pos=[],nr=[],col=[],ap=[],flush=()=>{if(!pos.length)return null;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(nr),3,true));G.setAttribute('aC',new THREE.BufferAttribute(new Uint8Array(col),4,true));G.setAttribute('aP',new THREE.BufferAttribute(new Uint8Array(ap),4,true));G.computeBoundingSphere();const mesh=new THREE.Mesh(G,tm);mesh.frustumCulled=false;g.add(mesh);pos.length=nr.length=col.length=ap.length=0;return mesh;},add=(G,cx,z,turn,f)=>{const N=G.index?G.toNonIndexed():G.clone();if(turn)N.rotateY(Math.PI);N.translate(cx,0,z);const P=N.attributes.position,Q=N.attributes.normal;
     for(let i=0;i<P.count;i++){const X=P.getX(i),Y=P.getY(i),Z=P.getZ(i);pos.push(X,Y,Z);nr.push(Math.round(Q.getX(i)*127),Math.round(Q.getY(i)*127),Math.round(Q.getZ(i)*127));col.push(cl[0]*f,cl[1]*f,cl[2]*f,255);ap.push(0,me,ro,255*day(X,Y,Z));}};
   const panel=new THREE.ExtrudeGeometry(S,{depth:.016,bevelThickness:.005,bevelSize:.005,bevelOffset:-.005,bevelSegments:2,curveSegments:5}),hinge=new THREE.BoxGeometry(.04,.072,.042),rim=new THREE.ShapeGeometry(S,5);
   for(const end of [0,1]){const zc=h.ze[end],V=T.filter(p=>Math.abs(p[2]-zc)<.15);if(!V.length)continue;const sg=end?-1:1,zs=V.map(p=>p[2]),back=sg>0?Math.min(...zs):Math.max(...zs),X=L.filter(p=>Math.abs(p[2]-zc)<.15).map(p=>p[0]).sort((a,b)=>a-b),grp=[];
@@ -5909,10 +5909,11 @@ async function i8Tables(e,D,C,day,g){const h=e.h,T=[],L=[];let key=null,cl,me,ro
     for(const [a,b] of grp){const cx=(a+b)/2;
       /* the gap to the wall, a little larger than the panel */
       const N=rim.clone();N.translate(0,-.8525,0);N.scale(1.025,1.025,1);N.translate(0,.8525,0);add(N,cx,back+sg*.0015,sg<0,.6);
-      if(h.green)flush();
+      const gap=turns?flush():null;
       add(panel.clone().translate(0,0,.007),cx,back,sg<0,1);
-      for(const s of [-1,1])add(hinge.clone().translate(s*.19,.692,.021),cx,back,sg<0,1);
-      if(h.green)e.wallT.push({x:cx,end,z:back,sg,mesh:flush()});}}
+      /* v305: ordinary N700S: the two side blocks sit outside the plate and stay on the wall when it is down */
+      const m=plain?flush():null;for(const s of [-1,1])add(hinge.clone().translate(s*(plain?.212:.19),.692,.021),cx,back,sg<0,plain?.86:1);
+      if(turns)e.wallT.push({x:cx,end,z:back,sg,plain,gap,mesh:m||flush()});if(plain)flush();}}
   flush();if(e.lazy)await i7Rest(e);}
  
 
@@ -5968,13 +5969,14 @@ function i8Load(e){const ty=I7.ty,no=e.no;e.shared=true;e.i8=true;
     day.ao=(x,y,z)=>z<z0-.05||z>z1+.05?.4:1;const soft=()=>.6;soft.ao=()=>.4;
     /* all pictures of the car at once */
     {const K=new Set();for(const L of [C.st,...C.ad.map(a=>a.p),...sd.map(d=>d.p)])for(const q of L)K.add(i8Key(D,q[0]));for(const q of C.seat)for(const p of q[0])K.add(i8Key(D,p));await Promise.all([...K].map(k=>i8Mat(D,k)));}
-    await i8Meshes(e,D,C.st.filter(q=>!/^(dispcase|table|latch)$/.test(D.head.mats[D.head.prims[q[0]].mat].n)&&!i8FootOutlet(D,q)),Object.assign((x,y,z)=>day(x,y,z),{ao:day.ao,tabUp:.03,noBar:true,deck:h.ze,wall:no===7&&I7.ty==='S'?z0-.3:null}),g);
+    const stm=await i8Meshes(e,D,C.st.filter(q=>!/^(dispcase|table|latch)$/.test(D.head.mats[D.head.prims[q[0]].mat].n)&&!i8FootOutlet(D,q)),Object.assign((x,y,z)=>day(x,y,z),{ao:day.ao,tabUp:.03,noBar:true,deck:h.ze,wall:no===7&&I7.ty==='S'?z0-.3:null}),g);
+    e.wallSt=ty==='S'?stm.find(m=>m.material.map&&/^tab\d/.test(m.material.map.userData.f)):null;/* v305: the stickers of the front-row trays */
     if(shut)await i8Shut(e,D,C,day,g);
     await i8Tables(e,D,C,day,g);i8Outlets(e,D,C,g);await i8Blinds(e,D,C,day,g);
     /* seats: one instanced mesh per set of places and material; they face +z (Osaka) as delivered: turned round for an up train */
     const S=new Map();for(const [prims,rel,at] of C.seat){const k=JSON.stringify(at);let q=S.get(k);if(!q)S.set(k,q={at,L:[]});for(const p of prims)q.L.push([p,rel]);}
-    const R=new THREE.Matrix4();e.seatM=[];e.tabM=[];e.up=UPD;for(const {at,L} of S.values()){const lit=(x,y)=>day(x+at[0][0],y,(z0+z1)/2),isT=q=>h.green&&/^tab(le|\d\d)$/.test(D.head.mats[D.head.prims[q[0]].mat].n),T=L.filter(isT),ms=await i8Meshes(e,D,L.filter(q=>!isT(q)),lit,g,at.length);/* v303: the fold-down table of Green cars can be hidden per seat (order302.js) */if(T.length){const tm=await i8Meshes(e,D,T,lit,g,at.length);e.tabM.push({ms:tm,at});ms.push(...tm);}e.seatM.push({ms,at});for(const m of ms){at.forEach(([x,z],i)=>{if(UPD)R.makeRotationY(Math.PI);else R.identity();R.setPosition(x,0,z);m.setMatrixAt(i,R);});m.instanceMatrix.needsUpdate=true;}}
-    if(h.green)ordRails(e);/* v304: the two arms of the seat-back tables */
+    const R=new THREE.Matrix4();e.seatM=[];e.tabM=[];e.up=UPD;for(const {at,L} of S.values()){const lit=(x,y)=>day(x+at[0][0],y,(z0+z1)/2),isT=q=>{const n=D.head.mats[D.head.prims[q[0]].mat].n;return h.green?/^tab(le|\d\d)$/.test(n):ty==='S'&&/^(tab(le|\d\d)|latch)$/.test(n);},T=L.filter(isT),ms=await i8Meshes(e,D,L.filter(q=>!isT(q)),lit,g,at.length);/* v303 / v305: the fold-down table can be hidden per seat (order302.js; ordinary N700S: with its knob) */if(T.length){const tm=await i8Meshes(e,D,T,lit,g,at.length);e.tabM.push({ms:tm,at});ms.push(...tm);}e.seatM.push({ms,at});for(const m of ms){at.forEach(([x,z],i)=>{if(UPD)R.makeRotationY(Math.PI);else R.identity();R.setPosition(x,0,z);m.setMatrixAt(i,R);});m.instanceMatrix.needsUpdate=true;}}
+    if(h.green||ty==='S')ordRails(e);/* v304: the two arms of the seat-back tables */
     e.seats=h.seats.map(b=>({cx:b.cx,w:b.w,n:b.n,r:b.r.slice()}));
     e.seats.forEach((b,bi)=>b.r.forEach(ri=>{if(R286.on.has(rot286Key(e,bi,ri)))rot286Place(e,bi,ri,Math.PI);}));
     e.ed=[[],[]];e.gd=[];e.sd=[];
@@ -6483,7 +6485,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=304;
+const VER236=305;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -8094,33 +8096,51 @@ function ordTabFront(e,s){const sg=i7Sg(),f=Math.cos(s.yaw||0)>0?1:-1,x=s.x*sg,z
   if(ri===undefined){const t=(e.wallT||[]).filter(t=>Math.abs(t.x-x)<.3&&Math.abs(t.z-za)<1.2).sort((p,q)=>Math.abs(p.x-x)-Math.abs(q.x-x))[0];return t?{wall:t,zs:s.z*sg,x}:null;}
   const st=rot286State(e,bi,ri);if(st===2||st!==(r0===undefined?0:rot286State(e,bi,r0)))return null;/* the seat in front is turned to face us: it has no table on this side */
   return {bi,ri,cx:b.cx,z:e.h.rows[ri],x,st};}
-function ordTabSub(geo,want){const P=geo.attributes.position,I=geo.index.array,out=[];for(let i=0;i<I.length;i+=3)if(want((P.getX(I[i])+P.getX(I[i+1])+P.getX(I[i+2]))/3))out.push(I[i],I[i+1],I[i+2]);
+function ordTabSub(geo,want){const P=geo.attributes.position,I=geo.index.array,out=[];for(let i=0;i<I.length;i+=3)if(want((P.getX(I[i])+P.getX(I[i+1])+P.getX(I[i+2]))/3,(P.getY(I[i])+P.getY(I[i+1])+P.getY(I[i+2]))/3,(P.getZ(I[i])+P.getZ(I[i+1])+P.getZ(I[i+2]))/3))out.push(I[i],I[i+1],I[i+2]);
   const G=new THREE.BufferGeometry();for(const n in geo.attributes)G.setAttribute(n,geo.attributes[n]);G.setIndex(out);G.computeBoundingSphere();return G;}
+/* v305: the table parts of one bench are cut out cell by cell, so that more than one seat of a bench can have its table down */
+function ordCutDraw(C){C.b.geometry=ordTabSub(C.m.geometry,x=>!C.cells.has(C.of(x)));}
+function ordCut(e,m,i,M,of,c){const K=e.tabCut||(e.tabCut=new Map()),key=m.uuid+'/'+i;let C=K.get(key);if(!C){const b=new THREE.Mesh(m.geometry,m.material);b.frustumCulled=false;b.matrixAutoUpdate=false;b.matrix.copy(M);e.g.add(b);K.set(key,C={m,i,M:M.clone(),b,of,cells:new Set()});m.setMatrixAt(i,new THREE.Matrix4().makeScale(0,0,0));m.instanceMatrix.needsUpdate=true;}C.cells.add(c);ordCutDraw(C);return key;}
+function ordUncut(e,key,c,restore){const C=e.tabCut&&e.tabCut.get(key);if(!C)return;C.cells.delete(c);if(restore&&C.cells.size){ordCutDraw(C);return;}if(C.b.parent)C.b.parent.remove(C.b);if(restore){C.m.setMatrixAt(C.i,C.M);C.m.instanceMatrix.needsUpdate=true;}e.tabCut.delete(key);}
+function ordStCut(st,key,f){const q=st.userData,full=q.full||(q.full=st.geometry),off=q.off||(q.off=new Map());if(f)off.set(key,f);else off.delete(key);st.geometry=off.size?ordTabSub(full,(x,y,z)=>![...off.values()].some(f=>f(x,y,z))):full;}
 const ordTabBox=(w,h,d,c,x,y,z)=>ordMesh(new THREE.BoxGeometry(w,h,d),c,x,y,z);
-function ordTabBuild(e,T){const F=ordTabFront(e,T.seat);if(!F)return false;const root=new THREE.Group(),pivot=new THREE.Group(),O={root,pivot,F,e,hid:[]};root.add(pivot);
+function ordTabBuild(e,T){const F=ordTabFront(e,T.seat);if(!F)return false;const root=new THREE.Group(),pivot=new THREE.Group(),O={root,pivot,F,e,hid:[],cuts:[]};root.add(pivot);
   if(F.wall){const t=F.wall,dir=Math.sign(F.zs-t.z)||1;pivot.position.set(0,.66,t.z);const m=new THREE.Mesh(t.mesh.geometry,t.mesh.material);m.frustumCulled=false;m.position.set(0,-.66,-t.z);pivot.add(m);t.mesh.visible=false;O.hid.push(t.mesh);
+    if(t.plain&&t.gap){t.gap.visible=false;O.hid.push(t.gap);}/* v305: the dark outline behind the stowed plate goes with it: the real wall there is plain */
     O.th=dir*Math.PI/2;O.slide=0;O.top=new THREE.Vector3(t.x,.69,t.z+dir*.21);
-    for(const s of [-1,1])root.add(ordTabBox(.022,.05,.006,'#1c1917',t.x+s*.15,.69,t.z+dir*.006));}
-  else{let M=null;const lo=new THREE.Vector3(1e9,1e9,1e9),hi=lo.clone().negate(),V=[];
-    for(const G of e.tabM){const i=G.at.findIndex(([x,z])=>Math.abs(x-F.cx)<.1&&Math.abs(z-F.z)<.1);if(i<0)continue;for(const m of G.ms){const Mi=new THREE.Matrix4();m.getMatrixAt(i,Mi);if(Mi.determinant()===0)continue;
-      const lx=new THREE.Vector3(F.x,0,F.z).applyMatrix4(Mi.clone().invert()).x,mine=x=>(x<0)===(lx<0);M=Mi;
-      const move=ordTabSub(m.geometry,mine),keep=ordTabSub(m.geometry,x=>!mine(x)),a=new THREE.Mesh(move,m.material),b=new THREE.Mesh(keep,m.material);a.frustumCulled=b.frustumCulled=false;b.matrixAutoUpdate=false;b.matrix.copy(Mi);root.add(b);pivot.add(a);
+    /* v305: the sticker of this tray turns down with it (it had stayed on the wall) */
+    const st=e.wallSt;if(st){const g0=st.geometry,mine=(x,y,z)=>Math.abs(x-t.x)<.22&&Math.abs(z-t.z)<.1,a=new THREE.Mesh(ordTabSub(st.userData.full||g0,mine),st.material),key=t.x+'/'+t.z;a.frustumCulled=false;a.position.copy(m.position);pivot.add(a);ordStCut(st,key,mine);O.hid.push({st,key});}
+    /* v305: ordinary N700S (photos of the real front row): a cream top with a rim and a cup ring at the far right; the hinge bar stays on the wall between the two side blocks */
+    if(t.plain){const top=ordPlainTop(.196,.375);top.position.set(t.x,.002,dir*.0015);top.rotation.y=dir>0?Math.PI:0;pivot.add(top);root.add(ordTabBox(.38,.03,.014,'#b9b5ac',t.x,.655,t.z+dir*.008));}
+    else for(const s of [-1,1])root.add(ordTabBox(.022,.05,.006,'#1c1917',t.x+s*.15,.69,t.z+dir*.006));}
+  else{let M=null,j=null;const plain=!e.h.green,b=e.h.seats.find(b=>Math.abs(b.cx-F.cx)<.1),lo=new THREE.Vector3(1e9,1e9,1e9),hi=lo.clone().negate(),V=[];
+    for(const G of e.tabM){const i=G.at.findIndex(([x,z])=>Math.abs(x-F.cx)<.1&&Math.abs(z-F.z)<.1);if(i<0)continue;for(const m of G.ms){const Mi=new THREE.Matrix4(),was=e.tabCut&&e.tabCut.get(m.uuid+'/'+i);/* v305: another table of the same bench may be down already */if(was)Mi.copy(was.M);else m.getMatrixAt(i,Mi);if(Mi.determinant()===0)continue;
+      /* v305: ordinary benches have 3 or 2 cells and their own knob (latch) above the plate, which stays on the seat */
+      const lx=new THREE.Vector3(F.x,0,F.z).applyMatrix4(Mi.clone().invert()).x,cell=plain?ordCell(b,lx):null,mine=plain?(x,y)=>ordCell(b,x)===cell&&y<ORD_KNOB:x=>(x<0)===(lx<0);M=Mi;j=cell;
+      if(plain){const kg=ordTabSub(m.geometry,(x,y)=>ordCell(b,x)===cell&&y>=ORD_KNOB);if(kg.index.count){const Q=kg.attributes.position,c=new THREE.Box3();for(const k of kg.index.array)c.expandByPoint(new THREE.Vector3(Q.getX(k),Q.getY(k),Q.getZ(k)));
+          const p=c.getCenter(new THREE.Vector3()),h=new THREE.Group(),q=new THREE.Mesh(kg,m.material),base=new THREE.Group();p.y=c.max.y-.014;base.matrixAutoUpdate=false;base.matrix.copy(Mi);h.position.copy(p);q.position.copy(p).negate();q.frustumCulled=false;h.add(q);base.add(h);root.add(base);O.knob=h;}}
+      const move=ordTabSub(m.geometry,mine),a=new THREE.Mesh(move,m.material);a.frustumCulled=false;pivot.add(a);
       const P=move.attributes.position;for(const k of move.index.array){const v=new THREE.Vector3(P.getX(k),P.getY(k),P.getZ(k));V.push(v);lo.min(v);hi.max(v);}
-      m.setMatrixAt(i,new THREE.Matrix4().makeScale(0,0,0));m.instanceMatrix.needsUpdate=true;O.hid.push({m,i,M:Mi});}}
+      const mc=plain?cell:lx<0?0:1,of=plain?x=>ordCell(b,x):x=>x<0?0:1;O.cuts.push([ordCut(e,m,i,Mi,of,mc),mc]);}}
     if(!M)return false;
     /* bottom and top edge of the stowed plate (it leans with the backrest) */
-    const D=ordTabDims(V),{cx,w,L,til,zb}=D,yl=D.lo,A=ordTabArm(D),base=new THREE.Group();base.matrixAutoUpdate=false;base.matrix.copy(M);root.add(base);base.add(pivot);pivot.position.set(cx,yl,zb);for(const a of pivot.children.slice())a.position.set(-cx,-yl,-zb);
+    const D=ordTabDims(V),{cx,w,L,til,zb}=D,yl=D.lo,A=plain?ordTabArm(D,.36,.38):ordTabArm(D),base=new THREE.Group();base.matrixAutoUpdate=false;base.matrix.copy(M);root.add(base);base.add(pivot);pivot.position.set(cx,yl,zb);for(const a of pivot.children.slice())a.position.set(-cx,-yl,-zb);
     /* the arms of this seat leave their stowed place */
-    for(const G of e.railM||[]){const i=G.at.findIndex(([x,z])=>Math.abs(x-F.cx)<.1&&Math.abs(z-F.z)<.1);if(i<0||Math.sign(cx)!==G.sgn)continue;const Mi=new THREE.Matrix4();G.m.getMatrixAt(i,Mi);if(Mi.determinant()===0)continue;G.m.setMatrixAt(i,new THREE.Matrix4().makeScale(0,0,0));G.m.instanceMatrix.needsUpdate=true;O.hid.push({m:G.m,i,M:Mi});}
+    for(const G of e.railM||[]){const i=G.at.findIndex(([x,z])=>Math.abs(x-F.cx)<.1&&Math.abs(z-F.z)<.1);if(i<0||(plain?G.j!==j:Math.sign(cx)!==G.sgn))continue;const Mi=new THREE.Matrix4();G.m.getMatrixAt(i,Mi);if(Mi.determinant()===0)continue;G.m.setMatrixAt(i,new THREE.Matrix4().makeScale(0,0,0));G.m.instanceMatrix.needsUpdate=true;O.hid.push({m:G.m,i,M:Mi});}
+    if(plain){const top=ordPlainTop(w/2-.001,L-.004);top.position.z=D.zin+.0015;top.rotation.x=-til;pivot.add(top);
+      const arms=[-1,1].map(s=>{const a=ordTabBox(.018,1,.022,ORD_ARM,0,0,0),k=ordMesh(new THREE.CylinderGeometry(.012,.012,.026,12).rotateZ(Math.PI/2),'#8a8882',0,0,0);base.add(a,k);return {a,k,x:cx+s*(w/2+.006)};});
+      O.pull=q=>{const P=A.at(A.max*q),an=A.a0+A.max*q;for(const m of arms){m.a.position.set(m.x,(A.y0+P.y)/2,(A.z0+P.z)/2);m.a.scale.y=A.len;m.a.rotation.x=-an;m.k.position.set(m.x,P.y,P.z);}pivot.position.set(cx,P.y-.008,P.z+.016);};
+      O.th=til-Math.PI/2;O.pull(0);}
+    else{
     pivot.add(ordTabPlate(D));
     O.arms=[-1,1].map(s=>{const a=ordTabBox(.02,1,.03,'#b6b2a8',0,0,0),k=ordMesh(new THREE.CylinderGeometry(.015,.015,.034,12).rotateZ(Math.PI/2),'#aca89e',0,0,0),dark=ordTabBox(.006,.86,.032,'#57534c',0,0,0);dark.position.x=-s*.009;a.add(dark);const lug=ordTabBox(.022,.052,.02,'#b6b2a8',0,0,0),pin=ordTabBox(.024,.01,.024,'#57534c',0,.026,0);lug.add(pin);const rail=ordTabBox(.022,.016,1,'#b6b2a8',0,0,0);base.add(a,k,lug,rail);return {a,k,lug,rail,x:cx+s*(w/2+.002)};});
     O.bar=ordMesh(new THREE.CylinderGeometry(.007,.007,w+.016,8).rotateZ(Math.PI/2),'#aca89e',cx,0,0);base.add(O.bar);
     O.th=til-Math.PI/2;O.A=A;O.cx=cx;O.L=L;const H=A.at(A.max);O.top=new THREE.Vector3(cx,H.y+.012,H.z-.034-L*.52).applyMatrix4(M);
     O.pull=q=>{const P=A.at(A.max*q),a=A.a0+A.max*q;for(const m of O.arms){m.a.position.set(m.x,(A.y0+P.y)/2,(A.z0+P.z)/2);m.a.scale.y=A.len;m.a.rotation.x=-a;m.k.position.set(m.x,P.y+.012,P.z+.004);m.lug.position.set(m.x,P.y+.022,P.z+.02);m.lug.rotation.x=-.25;m.lug.visible=q>0;const len=.02+q*.115;m.rail.position.set(m.x,P.y+.004,P.z-len/2+.01);m.rail.scale.z=len;m.rail.visible=q>0;}
-      O.bar.position.set(cx,lerp(A.y0,P.y,.84),lerp(A.z0,P.z,.84));pivot.position.set(cx,P.y-.008,P.z+.016-.05*q);};O.pull(0);}
+      O.bar.position.set(cx,lerp(A.y0,P.y,.84),lerp(A.z0,P.z,.84));pivot.position.set(cx,P.y-.008,P.z+.016-.05*q);};O.pull(0);}}
   e.g.add(root);T.o=O;return true;}
-function ordTabFree(T,restore){const O=T.o;if(!O)return;T.o=null;if(O.root.parent)O.root.parent.remove(O.root);if(!restore)return;
-  for(const h of O.hid){if(h.isMesh)h.visible=true;else{h.m.setMatrixAt(h.i,h.M);h.m.instanceMatrix.needsUpdate=true;}}}
+function ordTabFree(T,restore){const O=T.o;if(!O)return;T.o=null;if(O.root.parent)O.root.parent.remove(O.root);for(const [key,c] of O.cuts)ordUncut(O.e,key,c,restore);if(!restore)return;
+  for(const h of O.hid){if(h.st)ordStCut(h.st,h.key,null);else if(h.isMesh)h.visible=true;else{h.m.setMatrixAt(h.i,h.M);h.m.instanceMatrix.needsUpdate=true;}}}
 function ordTabSet(no,seat,open){const key=ordTabKey(no,seat);let T=ORD.tab.get(key);if(!T){if(!open)return;T={key,no,seat:{x:seat.x,z:seat.z,yaw:seat.yaw||0,row:seat.row,l:seat.l},k:0,o:null};ORD.tab.set(key,T);}T.open=open;}
 const ordTabOpen=(no,seat)=>{const T=ORD.tab.get(ordTabKey(no,seat));return !!(T&&T.open);};
 function ordTabStep(dt){for(const [key,T] of ORD.tab){const e=I7.c.get(T.no);
@@ -8128,7 +8148,8 @@ function ordTabStep(dt){for(const [key,T] of ORD.tab){const e=I7.c.get(T.no);
     if(!e||!e.g||e.st!=='ok'||!e.seats||!e.tabM)continue;
     if(T.o&&!T.o.F.wall&&rot286State(e,T.o.F.bi,T.o.F.ri)!==T.o.F.st){ordTabFree(T,false);ORD.tab.delete(key);continue;}/* that seat is being turned: it sets its own parts again */
     if(!T.o){if(!T.open&&!T.k){ORD.tab.delete(key);continue;}if(!ordTabBuild(e,T))continue;}
-    T.k=clamp(T.k+(T.open?dt:-dt)/1.2,0,1);const O=T.o,ease=q=>q*q*(3-2*q),a=ease(clamp(T.k/.6,0,1));/* the plate turns down, then it is pulled towards the passenger and the two arms swing with it */
+    T.k=clamp(T.k+(T.open?dt:-dt)/1.2,0,1);const O=T.o,ease=q=>q*q*(3-2*q),a=ease(clamp(O.knob?(T.k-.2)/.55:T.k/.6,0,1));/* the plate turns down, then it is pulled towards the passenger and the two arms swing with it; ordinary seats: first the knob is turned */
+    if(O.knob)O.knob.rotation.z=Math.PI/2*ease(clamp(T.k/.2,0,1));
     O.pivot.rotation.x=O.th*a;if(!O.F.wall)O.pull(ease(clamp((T.k-.55)/.45,0,1)));
     if(!T.open&&T.k<=0){ordTabFree(T,true);ORD.tab.delete(key);}}}
  
@@ -8138,34 +8159,50 @@ function ordTabStep(dt){for(const [key,T] of ORD.tab){const e=I7.c.get(T.no);
 function ordTabDims(V){let x0=1e9,x1=-1e9,lo=1e9,hi=-1e9;for(const v of V){x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);lo=Math.min(lo,v.y);hi=Math.max(hi,v.y);}
   const band=y=>{let a=1e9,b=-1e9;for(const v of V)if(Math.abs(v.y-y)<.045){a=Math.min(a,v.z);b=Math.max(b,v.z);}return [a,b];},B=band(lo),T=band(hi),zb=(B[0]+B[1])/2,zt=(T[0]+T[1])/2,til=Math.atan2(zb-zt,hi-lo);
   return {cx:(x0+x1)/2,w:x1-x0,lo,L:Math.hypot(hi-lo,zb-zt),til,zb,zin:B[1]-zb};}
-function ordTabArm(D){const y0=.34,z0=D.zb+(D.lo-y0)*Math.tan(D.til)-.016,y1=D.lo+.008,z1=D.zb-.016,len=Math.hypot(y1-y0,z1-z0),a0=Math.atan2(z0-z1,y1-y0);
-  return {y0,z0,len,a0,max:.42,at:f=>({y:y0+len*Math.cos(a0+f),z:z0-len*Math.sin(a0+f)})};}
+function ordTabArm(D,y0=.34,max=.42){const z0=D.zb+(D.lo-y0)*Math.tan(D.til)-.016,y1=D.lo+.008,z1=D.zb-.016,len=Math.hypot(y1-y0,z1-z0),a0=Math.atan2(z0-z1,y1-y0);
+  return {y0,z0,len,a0,max,at:f=>({y:y0+len*Math.cos(a0+f),z:z0-len*Math.sin(a0+f)})};}
 /* the top of the plate, in the frame of the hinge (stowed: it faces the seat back and can not be seen) */
 function ordTabPlate(D){const g=new THREE.Group(),W=D.w/2+.022,L=D.L+.022,n=.045,S=new THREE.Shape(),r=.022;g.position.z=D.zin+.002;g.rotation.x=-D.til;
   S.moveTo(-W+n,0);S.lineTo(W-n,0);S.lineTo(W-n,.085);S.lineTo(W,.098);S.lineTo(W,L-r);S.quadraticCurveTo(W,L,W-r,L);S.lineTo(-W+r,L);S.quadraticCurveTo(-W,L,-W,L-r);S.lineTo(-W,.098);S.lineTo(-W+n,.085);S.lineTo(-W+n,0);
   g.add(ordMesh(new THREE.ExtrudeGeometry(S,{depth:.008,bevelEnabled:false,curveSegments:5}),'#b9b09c',0,0,0));
   const rim=(w,h,x,y)=>g.add(ordTabBox(w,h,.006,'#cbc3b0',x,y,.01));rim(2*(W-n),.007,0,.004);rim(2*(W-r),.007,0,L-.004);for(const s of [-1,1]){rim(.007,L-.098-r,s*(W-.004),(.098+L-r)/2);}
   g.add(ordMesh(new THREE.CircleGeometry(.036,24),'#aaa394',-(W-.075),.08,.0085));g.add(ordMesh(new THREE.TorusGeometry(.038,.0035,8,28),'#cbc3b0',-(W-.075),.08,.009));return g;}
+ 
+
+const ORD_ARM='#918f89',ORD_KNOB=.927;/* above this height the "latch" material of the seat set is the knob */
+const ordCell=(b,x)=>clamp(Math.round(x/(b.w/b.n)+(b.n-1)/2),0,b.n-1);
+/* in its own frame: x across, y from the hinge to the near edge, the top faces +z, the passenger's right is -x */
+function ordPlainTop(W,L){const g=new THREE.Group(),S=new THREE.Shape(),r=.026,n=.016,h=.036;
+  S.moveTo(-W+n,0);S.lineTo(W-n,0);S.lineTo(W-n,h);S.lineTo(W,h+.008);S.lineTo(W,L-r);S.quadraticCurveTo(W,L,W-r,L);S.lineTo(-W+r,L);S.quadraticCurveTo(-W,L,-W,L-r);S.lineTo(-W,h+.008);S.lineTo(-W+n,h);S.lineTo(-W+n,0);
+  g.add(ordMesh(new THREE.ExtrudeGeometry(S,{depth:.003,bevelEnabled:false,curveSegments:5}),'#c9c8c3',0,0,0));
+  const rim=(w,hh,x,y)=>g.add(ordTabBox(w,hh,.004,'#dcdbd6',x,y,.0045));rim(2*(W-n),.006,0,.003);rim(2*(W-r),.006,0,L-.003);for(const s of [-1,1])rim(.006,L-h-r-.008,s*(W-.003),(h+.008+L-r)/2);
+  g.add(ordMesh(new THREE.CircleGeometry(.036,28),'#aeaca6',-(W-.062),.068,.0036));g.add(ordMesh(new THREE.CircleGeometry(.029,28),'#bdbcb6',-(W-.062),.064,.0039));g.add(ordMesh(new THREE.TorusGeometry(.037,.0028,8,32),'#dedcd7',-(W-.062),.068,.0038));return g;}
 /* the stowed arms and bar of every Green seat back: one instanced mesh per seat of the bench, turned with the seats */
 function ordRails(e){e.railM=[];for(const G of e.tabM){const tm=G.ms.find(m=>!m.material.map),seat=e.seatM.find(q=>q.at===G.at);if(!tm||!seat)continue;const P=tm.geometry.attributes.position,I=tm.geometry.index.array;
+  if(!e.h.green){const b=e.h.seats.find(b=>Math.abs(b.cx-G.at[0][0])<.1);if(!b)continue;for(let j=0;j<b.n;j++){const V=[];for(const k of I){const y=P.getY(k);if(y<ORD_KNOB&&ordCell(b,P.getX(k))===j)V.push(new THREE.Vector3(P.getX(k),y,P.getZ(k)));}if(!V.length)continue;const D=ordTabDims(V),A=ordTabArm(D,.36,.38),p=A.at(0),list=[];
+      for(const s of [-1,1]){const x=D.cx+s*(D.w/2+.006),a=ordTabBox(.018,A.len,.022,ORD_ARM,0,0,0);a.position.set(x,(A.y0+p.y)/2,(A.z0+p.z)/2);a.rotation.x=-A.a0;const k=ordMesh(new THREE.CylinderGeometry(.012,.012,.026,12).rotateZ(Math.PI/2),'#8a8882',x,p.y,p.z);list.push(a,k);}
+      const m=ordInst(list,G,tm);seat.ms.push(m);e.railM.push({j,m,at:G.at});}continue;}
   for(const sgn of [1,-1]){const V=[];for(const k of I){if(P.getX(k)*sgn>0)V.push(new THREE.Vector3(P.getX(k),P.getY(k),P.getZ(k)));}if(!V.length)continue;const D=ordTabDims(V),A=ordTabArm(D),p=A.at(0),list=[];
-    const put=(mesh,x,y,z,rx)=>{mesh.position.set(x,y,z);mesh.rotation.x=rx||0;mesh.updateMatrix();mesh.geometry.applyMatrix4(mesh.matrix);list.push(mesh);};
+    const put=(mesh,x,y,z,rx)=>{mesh.position.set(x,y,z);mesh.rotation.x=rx||0;list.push(mesh);};
     for(const s of [-1,1]){const x=D.cx+s*(D.w/2+.002);put(ordTabBox(.02,A.len,.03,'#b6b2a8',0,0,0),x,(A.y0+p.y)/2,(A.z0+p.z)/2,-A.a0);put(ordMesh(new THREE.CylinderGeometry(.015,.015,.034,12).rotateZ(Math.PI/2),'#aca89e'),x,p.y,p.z);}
     put(ordMesh(new THREE.CylinderGeometry(.007,.007,D.w+.016,8).rotateZ(Math.PI/2),'#aca89e'),D.cx,lerp(A.y0,p.y,.84),lerp(A.z0,p.z,.84));
-    /* one geometry, the colour of each part baked into its vertices */
-    const pos=[],col=[],ix=[];for(const m of list){const g=m.geometry,q=g.attributes.position,c=g.attributes.color,base=pos.length/3,h=m.material.color;for(let i=0;i<q.count;i++){pos.push(q.getX(i),q.getY(i),q.getZ(i));col.push(c.getX(i)*h.r,c.getY(i)*h.g,c.getZ(i)*h.b);}const gi=g.index.array;for(const i of gi)ix.push(base+i);g.dispose();}
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(ix);
-    const mat=ordMat('#ffffff'),mesh=new THREE.InstancedMesh(geo,mat,G.at.length),M=new THREE.Matrix4();for(let i=0;i<G.at.length;i++){tm.getMatrixAt(i,M);mesh.setMatrixAt(i,M);}mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=false;tm.parent.add(mesh);seat.ms.push(mesh);e.railM.push({sgn,m:mesh,at:G.at});}}}
+    const mesh=ordInst(list,G,tm);seat.ms.push(mesh);e.railM.push({sgn,m:mesh,at:G.at});}}}
+/* one geometry (the colour of each part baked into its vertices), instanced over the benches of the seat set G */
+function ordInst(list,G,tm){const pos=[],col=[],ix=[];for(const m of list){m.updateMatrix();m.geometry.applyMatrix4(m.matrix);const g=m.geometry,q=g.attributes.position,c=g.attributes.color,base=pos.length/3,h=m.material.color;for(let i=0;i<q.count;i++){pos.push(q.getX(i),q.getY(i),q.getZ(i));col.push(c.getX(i)*h.r,c.getY(i)*h.g,c.getZ(i)*h.b);}for(const i of g.index.array)ix.push(base+i);g.dispose();}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(ix);
+  const mesh=new THREE.InstancedMesh(geo,ordMat('#ffffff'),G.at.length),M=new THREE.Matrix4();for(let i=0;i<G.at.length;i++){tm.getMatrixAt(i,M);mesh.setMatrixAt(i,M);}mesh.instanceMatrix.needsUpdate=true;mesh.frustumCulled=false;tm.parent.add(mesh);return mesh;}
 /* the middle of the top of the table that is out, in the pax frame */
 function ordTabTop(no,seat){const T=ORD.tab.get(ordTabKey(no,seat));if(!T||!T.o)return null;const sg=i7Sg(),p=T.o.top;return {x:p.x*sg,y:PFL+p.y,z:p.z*sg,full:T.open&&T.k>.99};}
 /* the seat one sits on in a Green car, if it has a table in front */
-const ordTabSeat=()=>{if(!ordGreen())return null;const e=I7.cur,s=WK.seat;return e.tabM&&ordTabFront(e,s)?{no:carNo235(),s}:null;};
+/* v305: seated in an ordinary N700S seat: the table only, no phone order */
+const ordPlain=()=>G.mode==='run'&&!G.paused&&curView()==='pax'&&i7On()&&I7.ty==='S'&&!!WK.seat&&!WK.seat.rm&&WK.tw>=1&&!!I7.cur.h&&!I7.cur.h.green&&!SUP.r;
+const ordTabSeat=()=>{if(!ordGreen()&&!ordPlain())return null;const e=I7.cur,s=WK.seat;return e.tabM&&ordTabFront(e,s)?{no:carNo235(),s}:null;};
 function ordTabToggle(){const q=ordTabSeat();if(q)ordTabSet(q.no,q.s,!ordTabOpen(q.no,q.s));}
 /* ---- buttons and hooks ---- */
-function ordUIbtn(){const on=ordGreen();if(!on){ordPhoneClose();}else if(ORD.ph&&!ORD.ph.el.hidden&&!ORD.ph.scan&&performance.now()-(ORD.ph.drawn||0)>1000){ORD.ph.drawn=performance.now();ordPhoneDraw();}
+function ordUIbtn(){const on=ordGreen(),pl=!on&&ordPlain();if(!on){ordPhoneClose();}else if(ORD.ph&&!ORD.ph.el.hidden&&!ORD.ph.scan&&performance.now()-(ORD.ph.drawn||0)>1000){ORD.ph.drawn=performance.now();ordPhoneDraw();}
   let B=ORD.box;if(!B){const st=document.createElement('style');st.textContent='#ord302{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:150px;z-index:6}#ord302{display:flex;flex-direction:column;gap:8px;align-items:flex-end}#ord302[hidden],#ord302 button[hidden]{display:none}#ord302 button{background:#0b0d10c8;color:#fff;border:1px solid #9be8a0aa;border-radius:12px;padding:0 18px;min-height:52px;font-size:17px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
     B=ORD.box=document.createElement('div');B.id='ord302';B.hidden=true;B.innerHTML='<button>テーブルを出す</button><button>\u{1F4F1} モバイルオーダー</button>';$('view').appendChild(B);B.addEventListener('pointerdown',e=>e.stopPropagation());B.firstChild.addEventListener('click',()=>{supBeep(1318,1);ordTabToggle();ordUIbtn();});B.lastChild.addEventListener('click',()=>ordPhoneOpen());}
-  B.hidden=!on||!!(ORD.ph&&!ORD.ph.el.hidden);if(on){const q=ordTabSeat(),b=B.firstChild,t=q&&ordTabOpen(q.no,q.s)?'テーブルをしまう':'テーブルを出す';b.hidden=!q;if(b.textContent!==t)b.textContent=t;}}
+  B.hidden=!(on||pl)||!!(ORD.ph&&!ORD.ph.el.hidden);if(on||pl){B.lastChild.hidden=!on;const q=ordTabSeat(),b=B.firstChild,t=q&&ordTabOpen(q.no,q.s)?'テーブルをしまう':'テーブルを出す';b.hidden=!q;if(b.textContent!==t)b.textContent=t;}}
 const ordUI0=ui235;
 ui235=function(){ordUI0();ordUIbtn();};
 viewUpdate=(o=>function(s,pl0,dt,th,pit,rol){o(s,pl0,dt,th,pit,rol);if(TOHOKU)return;try{if(G.paused)ORD.clock=0;else ordStep();}catch(e){if(!ORD.err){ORD.err=String(e&&e.stack||e);console.warn('order',e);}}})(viewUpdate);
