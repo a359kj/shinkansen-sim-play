@@ -6399,7 +6399,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=301;
+const VER236=302;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -7456,7 +7456,7 @@ function supMarkDraw(g,x,y,s){g.fillStyle='#0c0c0e';g.beginPath();g.roundRect?g.
 const supMarkTex=()=>supTex('mark',256,256,(g,w)=>supMarkDraw(g,4,4,w-8),false);
 /* the screen beside the door */
 function supPanelDraw(r){const c=r.pc,g=c.getContext('2d'),w=c.width,h=c.height;g.fillStyle='#0b0c10';g.fillRect(0,0,w,h);supMarkDraw(g,w/2-34,18,68);g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='#d8bd7a';g.font='500 24px "Times New Roman",serif';g.fillText('Supreme Class Cabin',w/2,112);g.fillStyle='#fff';g.font='700 76px "Helvetica Neue",Arial,sans-serif';g.fillText(r.d.no,w/2,176);
+  g.fillStyle='#d8bd7a';g.font='500 24px "Times New Roman",serif';g.fillText('Supreme Class Cabin',w/2,112);if(ORD.dnd){g.fillStyle='#f4a83a';g.font='700 26px sans-serif';g.fillText('Don\u2019t disturb',w/2,214);}g.fillStyle='#fff';g.font='700 76px "Helvetica Neue",Arial,sans-serif';g.fillText(r.d.no,w/2,176);
   g.font='600 22px sans-serif';if(r.lock){g.fillStyle='#d8281c';g.fillRect(20,230,w-40,62);g.fillStyle='#fff';g.fillText('使用中  Occupied',w/2,262);}else if(r.to){g.fillStyle='#35d070';g.fillText('解錠しました  Unlocked',w/2,262);}else{g.fillStyle='#cfd4dc';g.fillText('画面をタッチしてください',w/2,246);g.font='500 18px sans-serif';g.fillText('Please tap the screen',w/2,276);}
   r.pt.needsUpdate=true;}
  
@@ -7471,10 +7471,11 @@ function supRoute(){let a=null,b=null;for(const st of ST){if(st.stopPos>G.s+5.5)
 function supTabDraw(r){const c=r.tc,g=c.getContext('2d'),H=r.hit=[],W=SUP_W,HH=SUP_HH,INK='#4a3f3a',GOLD='#b98532';
   if(r.off){g.fillStyle='#050506';g.fillRect(0,0,W,HH);H.push({x:0,y:0,w:W,h:HH,t:'wake',f:()=>{r.off=false;}});r.tt.needsUpdate=true;return;}
   const F=(s,w)=>(w||600)+' '+s+'px "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';
-  const txt=(t,x,y,s,col,al,w)=>{g.fillStyle=col||INK;g.font=F(s,w);g.textAlign=al||'left';g.textBaseline='middle';g.fillText(t,x,y);};
+  const txt=(t,x,y,s,col,al,w)=>{t=ordL(t);g.fillStyle=col||INK;g.font=F(s,w);g.textAlign=al||'left';g.textBaseline='middle';g.fillText(t,x,y);};
   const rr=(x,y,w,h,q)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,q):g.rect(x,y,w,h);};
   const box=(x,y,w,h,q,fill,line,lw)=>{rr(x,y,w,h,q);if(fill){g.fillStyle=fill;g.fill();}if(line){g.strokeStyle=line;g.lineWidth=lw||3;g.stroke();}};
   const hit=(x,y,w,h,t,f)=>H.push({x,y,w,h,t,f});
+  if(ordTab(r,g,H,W,HH)){ordPop(r,g,H,W,HH);r.tt.needsUpdate=true;return;}
   const poly=(pts,col,lw,fill)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(fill){g.closePath();g.fillStyle=fill;g.fill();}g.strokeStyle=col;g.lineWidth=lw||4;g.lineJoin=g.lineCap='round';g.stroke();};
   const fan=(x,y,off)=>{g.fillStyle=INK;for(let i=0;i<4;i++){g.save();g.translate(x,y);g.rotate(i*Math.PI/2+.4);g.beginPath();g.ellipse(13,0,13,8,0,0,7);g.fill();g.restore();}if(off)poly([[x-28,y-28],[x+28,y+28]],INK,5);};
   const bulb=(x,y,off)=>{g.fillStyle=INK;g.beginPath();g.arc(x,y-6,17,0,7);g.fill();g.fillRect(x-8,y+10,16,14);if(off)poly([[x-26,y-28],[x+26,y+28]],INK,5);};
@@ -7487,7 +7488,7 @@ function supTabDraw(r){const c=r.tc,g=c.getContext('2d'),H=r.hit=[],W=SUP_W,HH=S
   const R=supRoute();g.fillStyle='#645750';g.fillRect(0,0,W,80);txt(fmtClock(G.time).slice(0,5),34,42,34,'#fff');g.fillStyle='#fff';g.beginPath();g.arc(196,34,13,0,7);g.fill();poly([[184,40],[196,60],[208,40]],'#fff',2,'#fff');g.fillStyle='#645750';g.beginPath();g.arc(196,34,5,0,7);g.fill();txt(R.at,222,42,30,'#fff');
   box(822,36,30,26,4,'#fff');g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(837,36,10,Math.PI,0);g.stroke();txt('オートロック中',866,44,26,'#fff');for(const x of [1096,1122]){g.fillStyle='#fff';g.beginPath();g.arc(x,28,7,0,7);g.fill();g.fillRect(x-8,38,16,26);}txt('空室',1146,44,26,'#fff');g.fillStyle='#b8362c';g.beginPath();g.arc(1234,41,15,0,7);g.fill();
   /* the stops still to come */
-  g.fillStyle='#141010';g.fillRect(0,80,W,62);{let s=34;const t=R.stops.join('、');g.font=F(s,700);while(s>22&&g.measureText('停車駅：'+t).width>W-60){s-=2;g.font=F(s,700);}txt('停車駅：',30,113,s,'#fff','left',700);const x=30+g.measureText('停車駅：').width;txt(t,x,113,s,'#f4603a','left',700);}
+  g.fillStyle='#141010';g.fillRect(0,80,W,62);if(Math.floor(performance.now()/8000)%3===2)txt(ordT('お気づきの点は乗務員や駅係員へお知らせください。','Please tell the crew or station staff if you notice anything unusual.'),W/2,113,30,'#f4603a','center',700);else{let s=34;const t=R.stops.join('、'),h=ordL('停車駅：');g.font=F(s,700);while(s>22&&g.measureText(h+t).width>W-60){s-=2;g.font=F(s,700);}txt('停車駅：',30,113,s,'#fff','left',700);const x=30+g.measureText(h).width;txt(t,x,113,s,'#f4603a','left',700);}
   /* the four tabs down the left side */
   g.fillStyle='#e7e3de';g.fillRect(0,142,230,HH-142-78);
   [['シート',0],['風量・照明',1],['スピーカー',2],['その他',3]].forEach(([n,i])=>{const y=142+i*145,on=r.page===i,ink=on?INK:'#8d847d';if(on){g.fillStyle='#fdfcfa';g.fillRect(0,y,230,145);g.fillStyle=INK;g.fillRect(222,y+6,8,133);}
@@ -7522,20 +7523,23 @@ function supTabDraw(r){const c=r.tc,g=c.getContext('2d'),H=r.hit=[],W=SUP_W,HH=S
   }else if(r.page===2){
     txt('放送音量',272,205,34);spk(360,290,true);slider(450,290,680,SUP.anV/3,3,v=>{SUP.anV=Math.round(v*3);});spk(1192,290,false);
     txt('緊急時や降車駅案内の際には適切な音量でお知らせします。',450,358,24,'#6d645e');line(420);
-    txt('シートスピーカー',272,490,34);txt('お手持ちのBluetoothデバイスを接続できます。',450,548,27);box(470,600,260,76,8,'#645750');txt('ペアリング',600,639,30,'#fff','center');txt('使い方',790,639,26);
-  }else{box(360,300,780,240,16,'#fff','#d8d2ca',3);txt('専用Wi-Fiのご利用方法',750,420,36,INK,'center');}
+    txt('シートスピーカー',272,490,34);txt('お手持ちのBluetoothデバイスを接続できます。',450,548,27);box(470,600,260,76,8,'#645750');txt('ペアリング',600,639,30,'#fff','center');txt('使い方',790,639,26);hit(470,600,260,76,'pairing',()=>{r.pop='pair';});hit(760,600,140,76,'howto',()=>{r.pop='howto';});if(ORD.pair===2)txt('🎧 '+ordT('接続中','Connected'),960,639,28,'#3a7a4a');
+  }else ordOther(r,ordKit(g,H),g);
   /* bottom bar */
   g.fillStyle='#fdfcfa';g.fillRect(0,HH-78,W,78);poly([[0,HH-78],[W,HH-78]],'#d8d2ca',3);
   poly([[46,742],[58,742],[68,770],[96,770],[104,750],[62,750]],INK,4);for(const x of [72,92]){g.fillStyle=INK;g.beginPath();g.arc(x,782,5,0,7);g.fill();}txt('モバイルオーダー',120,762,28);
   g.fillStyle=INK;g.beginPath();g.arc(442,748,11,0,7);g.fill();g.fillRect(424,764,36,16);txt('サポートコール',478,762,28);
-  g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(916,762,15,0,7);g.stroke();g.beginPath();g.ellipse(916,762,7,15,0,0,7);g.stroke();poly([[901,762],[931,762]],INK,3);txt('Language',940,763,26);
-  txt('☀',1102,762,30,INK,'center');txt('画面OFF',1128,763,26);hit(1080,728,190,70,'off',()=>{r.off=true;});
+  g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(806,762,15,0,7);g.stroke();g.beginPath();g.ellipse(806,762,7,15,0,0,7);g.stroke();poly([[791,762],[821,762]],INK,3);txt('Language',830,763,26);
+  txt('☀',950+100,762,30,INK,'center');txt('画面OFF',1074,763,24);hit(1030,728,140,70,'off',()=>{r.off=true;});
+  box(1180,734,88,56,8,'#e5391f');txt('SOS',1224,763,28,'#fff','center',800);hit(1176,726,100,72,'sos',()=>{r.pop='sos';});
+  hit(20,728,380,70,'order',()=>{r.ui='order';r.pop=null;r.ou=r.ou||ordUI(true);if(r.ou.page==='done')r.ou.page='top';});hit(410,728,310,70,'support',()=>{r.pop='call';});hit(780,728,190,70,'lang',()=>{r.pop='lang';});
+  ordPop(r,g,H,W,HH);
   r.tt.needsUpdate=true;}
 /* a tap on the 3D view while inside: a button of the panel, or a window (its blind goes down / up, by hand as on a real window) */
 function supTap(e){const r=SUP.r;if(!r||SUP.a||G.mode!=='run'||G.paused||curView()!=='pax'||e.type!=='pointerup')return false;const q=renderer.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();rig.updateMatrixWorld(true);
   rc.setFromCamera(new THREE.Vector2((e.clientX-q.left)/q.width*2-1,-(e.clientY-q.top)/q.height*2+1),camera);
   const h=rc.intersectObject(r.scr,false)[0];
-  if(h&&h.uv){const x=h.uv.x*SUP_W,y=(1-h.uv.y)*SUP_HH,b=r.hit.find(b=>x>=b.x-2&&x<=b.x+b.w+2&&y>=b.y-10&&y<=b.y+b.h+10);if(b){b.f((x-b.x)/b.w);supBeep(1318,1);supTabDraw(r);}return true;}
+  if(h&&h.uv){r.touched=performance.now();const x=h.uv.x*SUP_W,y=(1-h.uv.y)*SUP_HH,b=r.hit.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||r.hit.find(b=>x>=b.x-2&&x<=b.x+b.w+2&&y>=b.y-10&&y<=b.y+b.h+10);if(b){b.f((x-b.x)/b.w);supBeep(1318,1);supTabDraw(r);}return true;}
   const w=rc.intersectObjects(r.wins,false)[0];if(w){const i=r.wins.indexOf(w.object);r.blT[i]=r.blT[i]>.3?.02:r.blT[i]<.1?.16:SUP_H;   /* drawn -> right up -> as before */return true;}return false;}
 window.SUPTAP=supTap;
 /* close up to the panel and back */
@@ -7676,7 +7680,7 @@ function supBeep(f,n){if(!AC||AC.state!=='running'||SAVE.mute)return;for(let i=0
 function supAir(){const v=SUP.r&&!SAVE.mute?SUP.airV:0;if(!v){if(SUP.air){SUP.air.s.stop();SUP.air=null;}return;}if(!AC||AC.state!=='running')return;
   if(!SUP.air){const n=AC.sampleRate*2|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);let p=0;for(let i=0;i<n;i++){p=p*.9+(Math.random()*2-1)*.1;a[i]=p*3;}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=900;s.connect(f);f.connect(g);g.connect(BUS280||AC.destination);s.start();SUP.air={s,g};}
   SUP.air.g.gain.value=.035*v*SAVE.vol;}
-function supEnter(r){const sg=i7Sg(),p=LOOK.pos,m=supMid(r);SUP.r=r;SUP.e=I7.cur;SUP.car=PAXCAR;SUP.mode='stand';supBeep(1568,2);
+function supEnter(r){r.ui='home';r.pop=null;r.touched=performance.now();const sg=i7Sg(),p=LOOK.pos,m=supMid(r);SUP.r=r;SUP.e=I7.cur;SUP.car=PAXCAR;SUP.mode='stand';supBeep(1568,2);
   const here=supP(r,-.3,1.55,m,.3,1.3,m,{dur:.6});
   supGo([here,Object.assign(supP(r,-.3,1.55,m,.3,1.3,m),{dur:.8,door:1}),supP(r,-.3,1.55,m,.3,1.2,m,{dur:.25}),supP(r,.22,1.57,m,r.d.W,1.0,m-.25,{dur:.6}),
     Object.assign(supSpot(r,'stand'),{dur:.7,door:0}),Object.assign(supSpot(r,'stand'),{dur:.5,end:()=>{r.lock=true;supPanelDraw(r);supBeep(1046,1);SUP.t=performance.now();}})]);}
@@ -7693,7 +7697,7 @@ function supReset(){const r=SUP.r;if(!r)return;r.lock=false;r.o=r.to=0;r.rec=r.r
 function supAnim(e,dt){const r=e.sup;if(!r)return;if(r.o!==r.to){r.o=r.to>r.o?Math.min(r.to,r.o+dt/.7):Math.max(r.to,r.o-dt/.7);const t=r.o;r.door.position.z=-r.w*t*t*(3-2*t);}
   const st=(a,b,s)=>b>a?Math.min(b,a+dt/s):Math.max(b,a-dt/s),lum=SUP.lum;
   if(r.rk!==r.rec||r.lk!==r.lg||r.tk!==r.tab||r.lm!==lum||r.bl.some((v,i)=>v!==r.blT[i])){r.rk=st(r.rk,r.rec,1.6);r.lk=st(r.lk,r.lg,1.6);r.tk=st(r.tk,r.tab,1.0);r.lm=st(r.lm,lum,.4);r.bl=r.bl.map((v,i)=>st(v,r.blT[i],2.2));supPose3(r);}
-  if(SUP.r===r&&(performance.now()-(r.drawn||0)>1000||r.lit&&performance.now()-r.litAt>600)){r.drawn=performance.now();if(performance.now()-r.litAt>600)r.lit='';supAir();supTabDraw(r);}
+  if(SUP.r===r&&(performance.now()-(r.drawn||0)>1000||r.lit&&performance.now()-r.litAt>600)){r.drawn=performance.now();if(performance.now()-r.litAt>600)r.lit='';if(!r.ui&&!r.pop&&performance.now()-(r.touched||0)>60000)r.ui='home';supAir();supTabDraw(r);}
   supVoice(SUP.r===r?[0,.5,1,1.5][SUP.anV]:1);}
 /* the announcement volume of the tablet: the running announcement is louder or softer while one is inside */
 function supVoice(k){const s=ANW.src;if(!s||!ANW.g||!ANW.buf||!AC)return;if(s!==SUP.vs){SUP.vs=s;SUP.vk=1;}if(k===SUP.vk||AC.currentTime-ANW.t0<.06)return;SUP.vk=k;ANW.g.gain.setTargetAtTime(ANW.buf.g*k,AC.currentTime,.05);}
@@ -7742,6 +7746,268 @@ n7Put=function(S,c,f,dn){const ok=supPut0(S,c,f,dn);if(S!==OWN)return ok;let K=O
   return ok;};
 /* test hook */
 window.__sup=()=>({SUP,I7,LOOK,PFL,sg:i7Sg(),car:PAXCAR,title:paxName235(),ok:paxOK,near:supNear,enter:supEnter,sit:supSit,stand:supStand,leave:supLeave,rec:supRec,scene:supScene,tap:supTap,view:supPanelView,cam:camera});
+
+ 
+
+
+
+const ORD={en:false,dnd:false,pair:0,pairT:0,L:[],seq:0,hist:[],run:null,done:[],ph:null,tabKey:'',grp:null,sweet:false,welcome:false,clock:0,key:''};
+const supEN={'シート':'Seat','風量・照明':'Air / Light','スピーカー':'Speaker','その他':'Other','風量':'Air flow','照明':'Light','白色':'White','暖色':'Warm','シーン':'Scene','ノーマル':'Normal','ビジネス':'Business','リラックス':'Relax','おやすみ':'Sleep',
+  '放送音量':'Announcements','緊急時や降車駅案内の際には適切な音量でお知らせします。':'Emergency and arrival notices play at a suitable volume.','シートスピーカー':'Seat speaker','お手持ちのBluetoothデバイスを接続できます。':'Connect your own Bluetooth device.','ペアリング':'Pairing','使い方':'How to use',
+  'もとに戻す':'Upright','リクライニング':'Recline','シートヒーター':'Seat heater','挟み込みには十分ご注意ください':'Mind your fingers','オートロック中':'Auto-locked','空室':'Vacant','使用中':'In use','停車駅：':'Stops: ','モバイルオーダー':'Mobile order','サポートコール':'Support call','画面OFF':'Screen off'};
+const ordL=t=>ORD.en?supEN[t]||t:t,ordT=(ja,en)=>ORD.en?en:ja;
+/* ---- goods and prices (price list of the Green car / Supreme Class service, looked up 2026-12-31) ---- */
+const ORD_CAT={welcome:['ウェルカム(無料)','Welcome (free)'],limited:['限定','Limited'],towel:['おしぼり','Towel'],coffee:['コーヒー','Coffee'],soft:['ソフトドリンク','Soft drinks'],alc:['アルコール','Alcohol'],snack:['おつまみ・菓子','Snacks'],ice:['アイス','Ice cream']};
+/* [category, Japanese, English, yen, shape, colour, who: ''=both s=Supreme only g=Green only] */
+const ORD_ITEMS=[
+  ['towel','おしぼり','Wet towel',0,'towel','#f4f2ee'],
+  ['limited','醸し人九平次 別設 300ml','Sake Kuheiji 300ml',3700,'wine','#1c1a18','s'],['limited','牧之原の雫茶プレミアム 350ml','Makinohara premium tea',790,'pet','#3f5a2a','s'],['limited','フルーツスムージー 180ml','Fruit smoothie',680,'wine','#e08a2c','s'],['limited','北海道産ほたて貝柱','Hokkaido scallops',2000,'bag','#d9c49a','s'],
+  ['coffee','レギュラーコーヒー','Coffee',480,'cup','#2a1c14','g'],['coffee','コロンビアゲイシャ','Colombia Geisha',600,'cup','#2a1c14','s'],['coffee','中南米ブレンド','Latin American blend',480,'cup','#2a1c14','s'],['coffee','カフェインレスコーヒー','Decaf coffee',460,'cup','#2a1c14','s'],['coffee','アイスコーヒー','Iced coffee',470,'iced','#3a2416'],
+  ['soft','富士ミネラルウォーター 350ml','Mineral water',220,'pet','#bfe0f0'],['soft','掛川茶 350ml','Kakegawa green tea',220,'pet','#8fae3c'],['soft','ウィルキンソン炭酸水 300ml','Sparkling water',180,'pet','#c23a34'],['soft','ルイボスグリーンティー 350ml','Rooibos green tea',190,'pet','#b9803a'],['soft','紅茶','Black tea',460,'cup','#8a3a18','s'],['soft','抹茶入り緑茶','Green tea with matcha',460,'cup','#6d8a2a','s'],['soft','静岡みかん','Shizuoka mandarin',500,'pet','#f0961e'],
+  ['alc','サッポロ エビス 350ml','Yebisu beer',390,'can','#c99a2e'],['alc','キリン一番搾り 350ml','Kirin Ichiban',370,'can','#d8d4c8'],['alc','角ハイボール 350ml','Highball',370,'can','#e3b52c'],['alc','タカラcanチューハイレモン','Lemon chuhai',350,'can','#f2e14a'],['alc','お茶割り 335ml','Shochu and tea',300,'can','#6f8a3a'],['alc','ペールエール 350ml','Pale ale',550,'can','#2f5f8a'],['alc','山崎12年 50ml','Yamazaki 12',2600,'glass','#b4691e'],
+  ['snack','おつまみ2点セット','Two snacks set',700,'box','#7a4a2a'],['snack','おつまみセレクション','Snack selection',560,'bag','#9a3a2a'],['snack','濃いめのスモークナッツ','Smoked nuts',600,'bag','#4a3020'],['snack','チップスター 焼き塩味','Potato chips',250,'can','#3a6ab0'],['snack','ごろごろりんごパイ','Apple pie',280,'box','#c4502e'],['snack','焼菓子2本セット','Baked sweets',750,'box','#d8b88a'],['snack','オランジュショコラ','Orange chocolate',650,'box','#5a2a18'],['snack','ミニタブレット2P','Mini chocolate bars',670,'box','#2a3a5a'],
+  ['ice','アイスクリーム バニラ','Vanilla ice cream',420,'ice','#f0e6c8'],['ice','アイスクリーム ラ・フランス','La France ice cream',520,'ice','#cfe08a']];
+const ORD_SWEET=['welcome','京抹茶竹バウム','Kyoto matcha baumkuchen',0,'box','#6f8a3a'];
+const ordName=i=>{const q=i<0?ORD_SWEET:ORD_ITEMS[i];return ORD.en?q[2]:q[1];};
+const ordYen=n=>n.toLocaleString('ja-JP')+(ORD.en?' yen':'円');
+/* trains without the staff on board (kodama): no service */
+const ordServed=()=>!!SV&&SV.type!=='K';
+function ordCats(sup){return sup?['welcome','limited','towel','coffee','soft','alc','snack','ice']:['towel','coffee','soft','alc','snack','ice'];}
+function ordList(sup,cat){const L=[];ORD_ITEMS.forEach((q,i)=>{if(cat==='welcome'){if((q[0]==='coffee'||q[0]==='soft'||q[0]==='alc')&&q[6]!=='g'&&q[3]<2000)L.push(i);}else if(q[0]===cat&&(!q[6]||q[6]===(sup?'s':'g')))L.push(i);});return L;}
+const ordStops=()=>{const r=supRoute();return r.stops.length?r.stops:(SV&&SV.dest?[SV.dest]:[]);};
+const ordUI=sup=>({sup,page:'top',cat:sup?'welcome':'coffee',pg:0,cart:{},free:null,info:-1,dest:null});
+const ordCount=u=>Object.values(u.cart).reduce((a,b)=>a+b,0)+(u.free!=null?1:0);
+const ordSum=u=>Object.entries(u.cart).reduce((a,[i,n])=>a+ORD_ITEMS[i][3]*n,0);
+function ordFont(s,w){return (w||600)+' '+s+'px "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';}
+/* a drawing kit for one canvas: text (shrinks to fit), rounded box, buttons */
+function ordKit(g,H){const rr=(x,y,w,h,q)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,q):g.rect(x,y,w,h);};
+  const box=(x,y,w,h,q,fill,line,lw)=>{rr(x,y,w,h,q);if(fill){g.fillStyle=fill;g.fill();}if(line){g.strokeStyle=line;g.lineWidth=lw||3;g.stroke();}};
+  const txt=(t,x,y,s,col,al,w,max)=>{g.font=ordFont(s,w);if(max)while(s>12&&g.measureText(t).width>max){s-=1;g.font=ordFont(s,w);}g.fillStyle=col||'#3a322e';g.textAlign=al||'left';g.textBaseline='middle';g.fillText(t,x,y);};
+  const hit=(x,y,w,h,t,f)=>H.push({x,y,w,h,t,f});
+  const btn=(x,y,w,h,label,f,dark,s)=>{box(x,y,w,h,h/2,dark?'#4a3f3a':'#fff',dark?null:'#8d847d');txt(label,x+w/2,y+h/2+1,s||28,dark?'#fff':'#3a322e','center',700,w-20);hit(x,y,w,h,label,f);};
+  return {box,txt,hit,btn};}
+/* small pictures of our own for the goods */
+function ordPic(g,x,y,s,i){const q=i<0?ORD_SWEET:ORD_ITEMS[i],k=q[4],c=q[5],K=ordKit(g,[]),f=(a,b,w,h,col,r)=>K.box(x+a*s,y+b*s,w*s,h*s,(r||0)*s,col);K.box(x,y,s,s,s*.1,'#f3efe9');
+  if(k==='cup'){g.fillStyle='#23201e';g.beginPath();g.moveTo(x+s*.3,y+s*.28);g.lineTo(x+s*.7,y+s*.28);g.lineTo(x+s*.64,y+s*.86);g.lineTo(x+s*.36,y+s*.86);g.fill();f(.27,.2,.46,.1,'#111',.03);f(.34,.48,.32,.2,c,.02);}
+  else if(k==='iced'){g.fillStyle=c;g.beginPath();g.moveTo(x+s*.31,y+s*.34);g.lineTo(x+s*.69,y+s*.34);g.lineTo(x+s*.63,y+s*.86);g.lineTo(x+s*.37,y+s*.86);g.fill();f(.28,.26,.44,.09,'#cfd8dc',.02);f(.52,.08,.04,.2,'#888');}
+  else if(k==='can'){f(.32,.18,.36,.68,c,.06);f(.34,.14,.32,.05,'#b8b8b8',.02);f(.32,.42,.36,.16,'rgba(255,255,255,.55)');}
+  else if(k==='pet'){f(.36,.26,.28,.62,c,.07);f(.43,.14,.14,.13,c);f(.42,.1,.16,.06,'#eee',.01);f(.36,.46,.28,.2,'#fff');f(.38,.52,.24,.06,c);}
+  else if(k==='wine'){f(.37,.34,.26,.54,c,.05);f(.45,.14,.1,.22,c);f(.44,.1,.12,.06,'#c9a85a');f(.4,.52,.2,.2,'#f1ead8');}
+  else if(k==='glass'){f(.3,.38,.4,.46,'#dfe7ea',.05);f(.33,.55,.34,.27,c,.04);}
+  else if(k==='box'){f(.18,.36,.64,.42,c,.04);f(.18,.36,.64,.1,'rgba(255,255,255,.35)',.03);f(.43,.36,.14,.42,'#e8dcc0');}
+  else if(k==='bag'){f(.25,.2,.5,.66,c,.08);f(.25,.2,.5,.08,'rgba(0,0,0,.3)');f(.33,.44,.34,.2,'#f1ead8',.03);}
+  else if(k==='ice'){f(.3,.42,.4,.4,'#2a3a6a',.06);f(.27,.32,.46,.14,c,.05);}
+  else {f(.14,.42,.72,.24,'#fff',.12);f(.3,.42,.04,.24,'#cfc8ba');f(.66,.42,.04,.24,'#cfc8ba');}}
+/* ---- the order pages, on the tablet (wide) and on the smartphone (tall) ---- */
+function ordDraw(g,W,HH,u,H,close,redraw){const K=ordKit(g,H),{box,txt,hit,btn}=K,tall=HH>W,INK='#3a322e',go=p=>{u.page=p;redraw();};
+  g.fillStyle='#faf8f5';g.fillRect(0,0,W,HH);
+  /* head: back, title, language, close */
+  g.fillStyle='#fff';g.fillRect(0,0,W,84);g.fillStyle='#e4dfd8';g.fillRect(0,84,W,2);
+  if(u.page!=='top')btn(14,14,76,56,'←',()=>go(u.page==='confirm'||u.page==='info'?'menu':'top'),false,34);
+  txt(ordT('モバイルオーダー','Mobile order'),W/2,43,32,INK,'center',700,W-380);
+  btn(W-200,18,96,48,ORD.en?'日本語':'EN',()=>{ORD.en=!ORD.en;redraw();},false,24);btn(W-88,14,74,56,'×',close,false,36);
+  if(!ordServed()){txt(ordT('この列車ではご利用いただけません','Not available on this train'),W/2,HH/2,34,INK,'center',700,W-60);return;}
+  if(u.page==='top'){const w=Math.min(W-80,620),x=(W-w)/2,y=tall?250:170;box(x,y,w,300,20,'#fff','#d8d2ca',3);ordPic(g,W/2-60,y+36,120,6);
+    txt(ordT('ご注文','Order'),W/2,y+206,44,INK,'center',700);txt(ordT('お席までお届けします','Delivered to your seat'),W/2,y+262,24,'#6d645e','center',600,w-30);hit(x,y,w,300,'order',()=>go('menu'));
+    btn(W/2-180,y+350,360,70,ordT('ご注文履歴','Order history'),()=>go('history'));return;}
+  if(u.page==='history'){if(!ORD.hist.length)txt(ordT('ご注文はまだありません','No orders yet'),W/2,HH/2,30,'#6d645e','center');
+    ORD.hist.slice(-(tall?8:5)).reverse().forEach((o,n)=>{const y=110+n*122;box(30,y,W-60,108,14,'#fff','#d8d2ca',2);txt(o.items.map(([i,c])=>ordName(i)+'×'+c).join('、'),52,y+38,26,INK,'left',600,W-110);
+      txt(o.at+'　'+(o.done?ordT('お届け済み','Delivered'):ordT('お届け準備中','On the way')),52,y+80,24,o.done?'#3a7a4a':'#c0601a');txt(ordYen(o.sum),W-52,y+80,28,INK,'right',700);});return;}
+  if(u.page==='info'){const i=u.info,q=ORD_ITEMS[i],y=tall?220:120;box(50,y,W-100,tall?600:520,20,'#fff','#d8d2ca',3);ordPic(g,W/2-130,y+40,260,i);txt(ordName(i),W/2,y+350,36,INK,'center',700,W-150);txt(ordYen(q[3])+ordT('（税込）',' (tax incl.)'),W/2,y+410,30,INK,'center');btn(W/2-110,y+440,220,64,ordT('戻る','Back'),()=>go('menu'),true);return;}
+  if(u.page==='menu'){const cats=ordCats(u.sup),per=tall?4:4,cw=(W-24)/per,ch=56;
+    cats.forEach((c,n)=>{const x=12+(n%per)*cw,y=96+Math.floor(n/per)*(ch+8),on=u.cat===c;box(x+4,y,cw-8,ch,ch/2,on?'#4a3f3a':'#fff',on?null:'#cfc8ba',2);txt(ORD_CAT[c][ORD.en?1:0],x+cw/2,y+ch/2+1,24,on?'#fff':INK,'center',700,cw-22);hit(x,y,cw,ch,c,()=>{u.cat=c;u.pg=0;redraw();});});
+    const L=ordList(u.sup,u.cat),cols=tall?1:2,y0=96+Math.ceil(cats.length/per)*(ch+8)+8,rowH=tall?142:130,rows=Math.max(1,Math.floor((HH-y0-(tall?190:100))/rowH)),n=cols*rows,pages=Math.max(1,Math.ceil(L.length/n));u.pg=Math.min(u.pg,pages-1);
+    L.slice(u.pg*n,u.pg*n+n).forEach((i,m)=>{const bw=(W-30)/cols,x=15+(m%cols)*bw,y=y0+Math.floor(m/cols)*rowH,q=ORD_ITEMS[i],free=u.cat==='welcome',have=free?(u.free===i?1:0):u.cart[i]||0;
+      box(x+5,y,bw-10,rowH-10,14,'#fff',have?'#b98532':'#e4dfd8',have?4:2);const s=rowH-34;ordPic(g,x+17,y+12,s,i);hit(x+5,y,s+24,rowH-10,'info '+i,()=>{u.info=i;go('info');});
+      const tx=x+s+34;txt(ordName(i),tx,y+38,26,INK,'left',700,bw-s-56);txt(ordYen(free?0:q[3]),tx,y+84,26,INK,'left',600);
+      const bx=x+bw-190,by=y+58,step=d=>{if(free){u.free=d>0?i:u.free===i?null:u.free;}else{const v=clamp((u.cart[i]||0)+d,0,9);if(v)u.cart[i]=v;else delete u.cart[i];}redraw();};
+      box(bx,by,58,54,10,'#efe9df');txt('−',bx+29,by+27,34,have?INK:'#bbb3aa','center');hit(bx,by-4,62,62,'- '+i,()=>step(-1));txt(''+have,bx+90,by+28,30,INK,'center',700);
+      box(bx+122,by,58,54,10,'#efe9df');txt('+',bx+151,by+27,34,free&&ORD.welcome?'#bbb3aa':INK,'center');hit(bx+120,by-4,62,62,'+ '+i,()=>{if(!(free&&ORD.welcome))step(1);});});
+    if(u.cat==='welcome'&&ORD.welcome)txt(ordT('お一人様1回まで（お受け取り済み）','One per guest (already served)'),W/2,y0+rows*rowH+4,22,'#c0601a','center');
+    if(pages>1){const y=HH-(tall?172:92),x=tall?W/2-170:20;btn(x,y,100,66,'▲',()=>{u.pg=(u.pg+pages-1)%pages;redraw();});txt((u.pg+1)+' / '+pages,x+170,y+34,26,INK,'center');btn(x+240,y,100,66,'▼',()=>{u.pg=(u.pg+1)%pages;redraw();});}
+    const c=ordCount(u),cw2=tall?W-40:620,cx=tall?20:W-cw2-20,cy=HH-92;box(cx,cy,cw2,74,37,c?'#4a3f3a':'#bdb6ae');txt(ordT(c+'点','Items '+c)+'　|　'+ordYen(ordSum(u)),cx+36,cy+38,28,'#fff','left',700);txt(ordT('注文確認へ →','Review →'),cx+cw2-34,cy+38,28,'#fff','right',700);hit(cx,cy,cw2,74,'confirm',()=>{if(ordCount(u))go('confirm');});return;}
+  if(u.page==='confirm'){const st=ordStops();if(!st.includes(u.dest))u.dest=st[st.length-1]||'';
+    const items=Object.entries(u.cart).map(([i,n])=>[+i,n]);if(u.free!=null)items.unshift([u.free,1,true],[-1,1,true]);
+    txt(ordT('ご注文内容','Your order'),30,120,30,INK,'left',700);const rowH=Math.min(62,(tall?560:300)/Math.max(1,items.length));
+    items.forEach(([i,n,free],m)=>{const y=160+m*rowH;txt(ordName(i)+' × '+n,40,y+rowH/2,Math.min(28,rowH*.6),INK,'left',600,W-240);txt(ordYen(free?0:ORD_ITEMS[i][3]*n),W-40,y+rowH/2,Math.min(28,rowH*.6),INK,'right');g.fillStyle='#e4dfd8';g.fillRect(30,y+rowH-1,W-60,1);});
+    let y=160+items.length*rowH+26;txt(ordT('合計','Total'),40,y,30,INK,'left',700);txt(ordYen(ordSum(u)),W-40,y,36,INK,'right',700);y+=50;
+    txt(ordSeatLabel(u),40,y,26,INK,'left',600,W-80);y+=30;
+    if(st.length){btn(40,y,W-80,62,ordT('降車駅　','Getting off at ')+ordEn(u.dest)+'　▼',()=>{u.dest=st[(st.indexOf(u.dest)+1)%st.length];redraw();});y+=84;}
+    txt(ordT('お支払いは、お届けの際にパーサーへ','Pay the attendant on delivery'),W/2,y,24,'#6d645e','center',600,W-60);
+    btn(tall?40:W/2+20,tall?HH-190:HH-92,tall?W-80:380,74,ordT('注文する','Order'),()=>{ordPlace(u,items);go('done');},true,32);btn(tall?40:W/2-400,HH-92,tall?W-80:380,74,ordT('前の画面へ戻る','Back'),()=>go('menu'));return;}
+  if(u.page==='done'){const y=tall?220:150;g.strokeStyle='#3a7a4a';g.lineWidth=10;g.lineCap=g.lineJoin='round';g.beginPath();g.arc(W/2,y,62,0,7);g.stroke();g.beginPath();g.moveTo(W/2-28,y+2);g.lineTo(W/2-6,y+24);g.lineTo(W/2+32,y-20);g.stroke();
+    txt(ordT('ご注文ありがとうございます','Thank you for your order'),W/2,y+130,38,INK,'center',700,W-50);txt(ordT('パーサーがお席までお届けします','An attendant will bring it to your seat'),W/2,y+188,26,'#6d645e','center',600,W-50);
+    const o=ORD.hist[ORD.hist.length-1];if(o)txt(o.items.map(([i,c])=>ordName(i)+'×'+c).join('、'),W/2,y+262,26,INK,'center',600,W-60);
+    btn(W/2-200,tall?HH-200:HH-130,400,76,ordT('この画面を閉じる','Close'),()=>{u.page='top';close();},true);}}
+function ordSeatLabel(u){const q=WK.seat;const car=ordT(carNo235()+'号車 ','Car '+carNo235()+', seat '),seat=u.sup&&SUP.r?SUP.r.d.no:q?ordT(q.row+'番'+q.l+'席',q.row+q.l):'';return car+seat+'　'+ordTrain();}
+const ordEn=n=>{const i=ORD_ST.findIndex(q=>q[0]===n);return ORD.en&&i>=0?ORD_RO[i]:n;};
+function ordTrain(){if(!SV)return '';const n=(SV.name||'').replace(/号$/,'');return ORD.en?n.replace('のぞみ','Nozomi ').replace('ひかり','Hikari ').replace('こだま','Kodama ').replace('みずほ','Mizuho ').replace('さくら','Sakura ').replace('つばめ','Tsubame '):n+'号';}
+const ORD_RO='Tokyo,Shinagawa,Shin-Yokohama,Odawara,Atami,Mishima,Shin-Fuji,Shizuoka,Kakegawa,Hamamatsu,Toyohashi,Mikawa-Anjo,Nagoya,Gifu-Hashima,Maibara,Kyoto,Shin-Osaka,Shin-Kobe,Nishi-Akashi,Himeji,Aioi,Okayama,Shin-Kurashiki,Fukuyama,Shin-Onomichi,Mihara,Higashi-Hiroshima,Hiroshima,Shin-Iwakuni,Tokuyama,Shin-Yamaguchi,Asa,Shin-Shimonoseki,Kokura,Hakata'.split(',');
+/* ---- orders and the attendant who brings them ---- */
+function ordPlace(u,items){const q=WK.seat,sup=!!(u.sup&&SUP.r),now=fmtClock(G.time).slice(0,5);
+  const o={id:++ORD.seq,kind:'goods',sup,car:PAXCAR,seat:!sup&&q?{x:q.x,z:q.z,yaw:q.yaw||0,row:q.row,l:q.l}:null,items:items.map(([i,n])=>[i,n]),sum:ordSum(u),at:now,wait:Math.min(32,14+2*items.length),done:false};
+  if(u.free!=null)ORD.welcome=true;ORD.L.push(o);ORD.hist.push(o);u.cart={};u.free=null;supBeep(1318,2);}
+function ordCall(kind){if(!SUP.r||ORD.L.some(o=>o.kind===kind&&!o.done)||ORD.run&&ORD.run.o.kind===kind)return;ORD.L.push({id:++ORD.seq,kind,sup:true,car:PAXCAR,items:[],wait:kind==='sos'?3:8,done:false});supBeep(kind==='sos'?1760:1318,kind==='sos'?3:2);}
+/* is the one who ordered at the place the order goes to? */
+const ordHere=o=>G.mode==='run'&&curView()==='pax'&&i7On()&&PAXCAR===o.car&&(o.sup?!!SUP.r&&!SUP.a:!!(WK.seat&&WK.tw>=1&&WK.seat.row===o.seat.row&&WK.seat.l===o.seat.l));
+/* her uniform: one of the delivered figures, clothes recoloured (colours are our own, not the real uniform) */
+function ordGeo(src){const g=src.clone(),P=g.attributes.position,N=g.attributes.normal,C=g.attributes.color,n=P.count,out=new Float32Array(n*3),A=C.array,m=A instanceof Uint8Array?255:A instanceof Uint16Array?65535:1,sz=C.itemSize;
+  for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let r=A[i*sz]/m,gg=A[i*sz+1]/m,b=A[i*sz+2]/m;const skin=r>.2&&r>gg*1.18&&gg>b*1.05&&gg>r*.45;
+    if(!skin){if(y>.84&&y<1.46){r=.020;gg=.028;b=.072;if(z>.02&&Math.abs(x)<.05&&y>1.22)r=gg=b=.75;if(z>.02&&Math.abs(x)<.02&&y>1.2&&y<1.36){r=.45;gg=.12;b=.02;}}else if(y>.1&&y<=.84){r=gg=b=.012;}}
+    const s=N?.66+.26*Math.max(N.getY(i),0)+.14*Math.abs(N.getX(i)):1;out[i*3]=r*s;out[i*3+1]=gg*s;out[i*3+2]=b*s;}
+  g.setAttribute('color',new THREE.BufferAttribute(out,3));return g;}
+const ORD_M=new Map(),ordMat=c=>{let m=ORD_M.get(c);if(!m)ORD_M.set(c,m=new THREE.MeshBasicMaterial({color:c,vertexColors:true,toneMapped:false,fog:false}));return m;};
+function ordMesh(G0,col,x,y,z){const N=G0.attributes.normal,a=new Float32Array(N.count*3);for(let i=0;i<N.count;i++){const s=.64+.3*Math.max(N.getY(i),0)+.2*Math.abs(N.getX(i))+.1*Math.abs(N.getZ(i));a[i*3]=a[i*3+1]=a[i*3+2]=Math.min(1,s);}G0.setAttribute('color',new THREE.BufferAttribute(a,3));const m=new THREE.Mesh(G0,ordMat(col));m.position.set(x||0,y||0,z||0);m.frustumCulled=false;return m;}
+/* one thing as a small model, bottom at y = 0 */
+function ordThing(i){const q=i<0?ORD_SWEET:ORD_ITEMS[i],k=q[4],c=q[5],g=new THREE.Group(),cyl=(r0,r1,h,col,y)=>g.add(ordMesh(new THREE.CylinderGeometry(r0,r1,h,16),col,0,y+h/2,0)),bx=(w,h,d,col,y)=>g.add(ordMesh(new THREE.BoxGeometry(w,h,d),col,0,y+h/2,0));
+  if(k==='cup'){cyl(.037,.028,.09,'#2b2724',0);cyl(.039,.039,.012,'#111111',.09);cyl(.035,.032,.028,'#8a7a62',.032);}
+  else if(k==='iced'){cyl(.04,.028,.1,c,0);cyl(.041,.041,.008,'#dfe6ea',.1);cyl(.003,.003,.07,'#222222',.1);}
+  else if(k==='can'){cyl(.033,.033,.12,c,0);cyl(.028,.03,.006,'#c9c9c9',.12);cyl(.0335,.0335,.03,'#eeeeee',.045);}
+  else if(k==='pet'){cyl(.033,.033,.13,c,0);cyl(.014,.033,.03,c,.13);cyl(.014,.014,.018,'#eeeeee',.16);cyl(.0336,.0336,.05,'#f4f4f4',.045);}
+  else if(k==='wine'){cyl(.031,.031,.12,c,0);cyl(.012,.031,.035,c,.12);cyl(.012,.012,.05,c,.155);cyl(.013,.013,.012,'#c9a85a',.205);cyl(.0316,.0316,.05,'#efe6d0',.035);}
+  else if(k==='glass'){cyl(.036,.03,.07,'#dfe9ec',0);cyl(.033,.029,.035,c,.004);}
+  else if(k==='box'){bx(.14,.04,.095,c,0);bx(.03,.042,.097,'#e8dcc0',0);}
+  else if(k==='bag'){bx(.1,.025,.14,c,0);bx(.07,.027,.05,'#f1ead8',0);}
+  else if(k==='ice'){cyl(.038,.032,.045,'#26345e',0);cyl(.04,.04,.01,c,.045);}
+  else {const m=ordMesh(new THREE.CylinderGeometry(.022,.022,.17,12),'#f6f4f0',0,.022,0);m.rotation.z=Math.PI/2;g.add(m);}
+  return g;}
+/* the basket (the goods are carried to the seat in a basket) */
+function ordBasket(){const g=new THREE.Group(),W='#6b4a2c',add=(w,h,d,x,y,z,c)=>g.add(ordMesh(new THREE.BoxGeometry(w,h,d),c||W,x,y,z));add(.34,.012,.22,0,0,0);add(.34,.11,.012,0,.055,.105);add(.34,.11,.012,0,.055,-.105);add(.012,.11,.22,.165,.055,0);add(.012,.11,.22,-.165,.055,0);
+  add(.35,.014,.02,0,.115,.105,'#4a321e');add(.35,.014,.02,0,.115,-.105,'#4a321e');add(.012,.12,.012,.165,.17,0,'#4a321e');add(.012,.12,.012,-.165,.17,0,'#4a321e');add(.34,.016,.016,0,.232,0,'#4a321e');return g;}
+function ordCrew(){c287Geos();const user=C287.user===2,set={};for(const p of ['stand','walk_a','walk_b'])set[p]=ordGeo(C287G[p][user?ORD.who%C287G[p].length:0]);
+  const root=new THREE.Group(),body=new THREE.Group(),M={},mat=ordMat('#ffffff');for(const p in set){M[p]=new THREE.Mesh(set[p],mat);M[p].frustumCulled=false;M[p].visible=p==='stand';body.add(M[p]);}
+  const bk=ordBasket();bk.position.set(-.29,.5,.03);bk.rotation.y=Math.PI/2;/* hanging from her hand */root.add(body);root.add(bk);root.userData={M,body,bk,user};return root;}
+ORD.who=1;
+function ordPose(c,p){for(const k in c.userData.M)c.userData.M[k].visible=k===p;}
+/* the way: points in the pax frame; the car's own group may be turned or moved, the attendant's group undoes it */
+function ordRoute(o){const sg=i7Sg(),e=I7.cur;
+  if(o.sup){const r=SUP.r,d=r.d,z=supZ(r),dir=d.zr<0?1:-1,X=u=>d.sx*(d.x0+u),P=(x,zc)=>[x*sg,zc*sg];return {pts:[P(X(-.36),z+dir*3.4),P(X(-.36),z),P(X(.05),z)],face:P(X(1),z)};}
+  const s=o.seat,f=Math.cos(s.yaw)>0?1:-1,za=e.h.ze[0]*sg,zb=e.h.ze[1]*sg,lo=Math.min(za,zb)+.35,hi=Math.max(za,zb)-.35,stop=clamp(s.z-f*.5,lo,hi);let z0=clamp(stop-f*6.5,lo,hi);if(Math.abs(z0-stop)<3)z0=clamp(stop+f*6.5,lo,hi);
+  const pts=[];const n=Math.max(2,Math.ceil(Math.abs(stop-z0)/.6));for(let i=0;i<=n;i++){const z=lerp(z0,stop,i/n);pts.push([i8Lane(z),z]);}return {pts,face:[s.x,s.z]};}
+/* where the things end up */
+function ordTableFor(o){if(o.sup){const r=SUP.r;return r?{key:'s'+o.car,par:r.tab?r.th:r.g,shelf:!r.tab,r}:null;}const e=I7.cur;return e&&e.g?{key:'g'+o.car+'/'+o.seat.row+o.seat.l,par:e.g,seat:o.seat}:null;}
+/* the place of thing number n, in the frame of its parent */
+function ordSpot(t,n){if(t.r){const col=n%5,row=Math.floor(n/5)%2;return t.shelf?[t.r.d.W-.09,.697,(t.r.d.L>2?1.5:1.2)+col*.085+row*.04]:[-.08-col*.1,.012,.1+row*.13];}
+  const s=t.seat,f=Math.cos(s.yaw)>0?1:-1,col=n%4,row=Math.floor(n/4)%2;return [s.x+(col-1.5)*.095,PFL+.662,s.z-f*(.4+row*.12)];}
+function ordThings(o){const L=[];for(const [i,c] of o.items)for(let k=0;k<c&&L.length<10;k++)L.push(i);return L;}
+/* the group on the table: rebuilt when the car's model is new or the table is moved */
+function ordTables(){const D=ORD.done;if(!D.length)return;const e=I7.cur,sg=i7Sg();for(const q of D){const here=G.mode==='run'&&i7On()&&e&&PAXCAR===q.o.car&&(!q.o.sup||SUP.r);const t=here?ordTableFor(q.o):null;
+    if(!t){if(q.g&&q.g.parent)q.g.parent.remove(q.g);continue;}
+    if(!q.g||q.par!==t.par||q.g.parent!==t.par){if(q.g&&q.g.parent)q.g.parent.remove(q.g);const g=new THREE.Group();q.par=t.par;q.g=g;
+      ordThings(q.o).forEach((i,k)=>{const m=ordThing(i),p=ordSpot(t,q.n0+k);m.position.set(...p);g.add(m);});
+      if(t.seat){const s=t.seat,f=Math.cos(s.yaw)>0?1:-1;const top=ordMesh(new THREE.BoxGeometry(.46,.022,.3),'#5a4636',s.x,PFL+.65,s.z-f*.46);g.add(top);g.add(ordMesh(new THREE.BoxGeometry(.05,.02,.26),'#8a8884',s.x+.2,PFL+.635,s.z-f*.68));}
+      t.par.add(g);}
+    if(t.seat){q.g.position.set(0,-e.g.position.y,0);q.g.rotation.y=-e.g.rotation.y;}}}
+function ordDrop(){const R=ORD.run;if(!R)return;if(R.g&&R.g.parent)R.g.parent.remove(R.g);if(R.o.sup&&SUP.r){SUP.r.to=0;supPanelDraw(SUP.r);}ORD.run=null;}
+function ordReset(){ordDrop();for(const q of ORD.done)if(q.g&&q.g.parent)q.g.parent.remove(q.g);ORD.L=[];ORD.hist=[];ORD.done=[];ORD.welcome=false;ORD.dnd=false;ORD.pair=0;ordPhoneClose();}
+function ordStart(o){const e=I7.cur;if(!e||!e.g)return;const R=ordRoute(o),c=ordCrew(),g=new THREE.Group();g.add(c);const p=R.pts[0];c.position.set(p[0],PFL,p[1]);
+  const things=ordThings(o).map((i,k)=>{const m=ordThing(i);m.position.set((k%4-1.5)*.075,.012,(Math.floor(k/4)%2-.5)*.09);c.userData.bk.add(m);return m;});if(o.kind!=='goods')c.userData.bk.visible=false;
+  e.g.add(g);ORD.run={o,g,c,R,e,things,st:'walk',t:0,d:0,back:false,step:0,sp:o.kind==='sos'?2.2:1.05};}
+function ordMove(R,dt){const P=R.back?R.R.pts.slice().reverse():R.R.pts;let L=0;const seg=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(l);L+=l;}
+  R.d=Math.min(L,R.d+R.sp*dt);let d=R.d,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++;}const a=P[i],b=P[i+1],k=seg[i]?Math.min(1,d/seg[i]):1;
+  R.c.position.set(lerp(a[0],b[0],k),PFL,lerp(a[1],b[1],k));R.c.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);R.step+=dt;ordPose(R.c,Math.floor(R.step/.42)%2?'walk_b':'walk_a');R.c.position.y+=Math.abs(Math.sin(R.step/.42*Math.PI))*.015;return R.d>=L-1e-4;}
+function ordFace(R){const f=R.R.face,p=R.c.position;R.c.rotation.y=Math.atan2(f[0]-p.x,f[1]-p.z);ordPose(R.c,'stand');p.y=PFL;}
+function ordStep(){const now=performance.now(),dt=Math.min(.2,(now-(ORD.clock||now))/1000);ORD.clock=now;if(G.mode==='title'){if(ORD.L.length||ORD.done.length||ORD.hist.length)ordReset();return;}
+  if(ORD.pair===1&&performance.now()-ORD.pairT>3500){ORD.pair=2;supBeep(1568,2);}
+  let R=ORD.run;
+  if(!R){const o=ORD.L.find(o=>!o.done);if(o){if(o.wait>0)o.wait-=dt;else if(ordHere(o))ordStart(o);}ordTables();return;}
+  const o=R.o,e=I7.cur;
+  /* one left the seat or the car: she comes again */
+  if(!e||e!==R.e||!i7On()||PAXCAR!==o.car||o.sup&&!SUP.r||!o.sup&&!o.done&&!ordHere(o)&&R.st!=='bow'){ordDrop();o.wait=Math.max(o.wait,4);return;}
+  R.g.position.set(0,-e.g.position.y,0);R.g.rotation.y=-e.g.rotation.y;R.t+=dt;
+  const next=s=>{R.st=s;R.t=0;},c=R.c,u=c.userData;
+  if(R.st==='walk'){if(ordMove(R,dt)){ordFace(R);next(o.sup?'knock':'greet');supBeep(o.sup?880:1046,o.sup?2:1);}}
+  else if(R.st==='knock'){if(R.t>1.6){SUP.r.to=1;supPanelDraw(SUP.r);next('open');}}
+  else if(R.st==='open'){if(R.t>1){next('greet');showToast(ordT(o.kind==='goods'?'お待たせいたしました':o.kind==='sos'?'どうされましたか':'お呼びでしょうか',o.kind==='goods'?'Sorry to keep you waiting':'May I help you?'));}}
+  else if(R.st==='greet'){if(!o.sup&&R.t<dt*1.5)showToast(ordT('お待たせいたしました','Sorry to keep you waiting'));u.body.rotation.x=R.t<1.2?Math.sin(R.t/1.2*Math.PI)*.16:0;if(R.t>1.4){if(o.kind==='goods'){if(o.sup){SUP.r.tab=1;}next('hand');}else next('wait');}}
+  else if(R.st==='wait'){if(R.t>5){next('bow');}}
+  else if(R.st==='hand'){/* one by one from the basket to the table */
+    if(!R.fly){const t=ordTableFor(o),n0=ORD.done.filter(q=>q.o.car===o.car).reduce((a,q)=>a+ordThings(q.o).length,0),row={o,n0,g:null,par:null};R.row=row;R.tbl=t;R.g.updateWorldMatrix(true,true);if(t.seat){const s=t.seat,f=Math.cos(s.yaw)>0?1:-1;R.g.add(ordMesh(new THREE.BoxGeometry(.46,.022,.3),'#5a4636',s.x,PFL+.65,s.z-f*.46));}
+      R.fly=R.things.map((m,k)=>{const w=new THREE.Vector3();m.getWorldPosition(w);R.g.worldToLocal(w);R.g.add(m);m.position.copy(w);
+        return {m,a:w.clone(),n:n0+k,d:.25+k*.45};});}
+    let all=true;for(const f of R.fly){const k=clamp((R.t-f.d)/.9,0,1),s=k*k*(3-2*k);/* target in the frame of R.g */const t=R.tbl,b=new THREE.Vector3(...ordSpot(t,f.n));if(t.r){t.par.updateWorldMatrix(true,false);t.par.localToWorld(b);R.g.updateWorldMatrix(true,false);R.g.worldToLocal(b);}f.m.position.lerpVectors(f.a,b,s);f.m.position.y+=Math.sin(s*Math.PI)*.18;if(k<1)all=false;}
+    if(all){for(const f of R.fly)R.g.remove(f.m);o.done=true;ORD.done.push(R.row);supBeep(1318,1);next('bow');}}
+  else if(R.st==='bow'){u.body.rotation.x=Math.sin(Math.min(1,R.t/1.4)*Math.PI)*.3;if(R.t>1.6){u.body.rotation.x=0;o.done=true;R.back=true;R.d=0;R.step=0;next('leave');}}
+  else if(R.st==='leave'){if(o.sup&&R.d>.9&&SUP.r&&SUP.r.to){SUP.r.to=0;supPanelDraw(SUP.r);}if(ordMove(R,dt)){ordDrop();}}
+  ordTables();}
+/* ---- the smartphone in the Green cars ---- */
+const ordGreen=()=>G.mode==='run'&&!G.paused&&curView()==='pax'&&i7On()&&I7.ty==='S'&&!!WK.seat&&!WK.seat.rm&&WK.tw>=1&&!!I7.cur.h.green&&[8,9,10].includes(carNo235())&&!SUP.r;
+function ordPhoneClose(){const P=ORD.ph;if(P&&!P.el.hidden){P.el.hidden=true;}}
+function ordPhoneDraw(){const P=ORD.ph;if(!P||P.el.hidden)return;const g=P.cv.getContext('2d'),H=P.hit=[];g.setTransform(1,0,0,1,0,0);
+  g.fillStyle='#111216';g.fillRect(0,0,760,1360);g.save();g.translate(20,20);g.beginPath();g.roundRect?g.roundRect(0,0,720,1320,48):g.rect(0,0,720,1320);g.clip();
+  g.fillStyle='#fff';g.fillRect(0,0,720,1320);const K=ordKit(g,H);K.txt(fmtClock(G.time).slice(0,5),46,32,28,'#111','left',700);g.fillStyle='#111';g.fillRect(640,22,38,18);g.fillRect(679,27,4,8);g.beginPath();g.roundRect?g.roundRect(290,12,140,36,18):g.rect(290,12,140,36);g.fill();
+  g.translate(0,56);
+  if(P.scan){const t=performance.now()-P.scan;g.fillStyle='#2a2c31';g.fillRect(0,0,720,1264);K.txt(ordT('座席のQRコード','QR code at your seat'),360,240,36,'#fff','center',700);K.box(200,330,320,320,12,'#fff');let s=11;g.fillStyle='#111';for(let y=0;y<21;y++)for(let x=0;x<21;x++){s=(s*16807)%2147483647;const corner=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);const on=corner?(Math.max(Math.abs((x>13?x-14:x)-3),Math.abs((y>13?y-14:y)-3))!==2):s%2;if(on)g.fillRect(213+x*14,343+y*14,14,14);}
+    g.strokeStyle='#ffd21c';g.lineWidth=8;g.strokeRect(180,310,360,360);if(t>1300){P.scan=0;setTimeout(ordPhoneDraw,0);}else setTimeout(ordPhoneDraw,200);g.restore();return;}
+  ordDraw(g,720,1264,P.u,H,()=>{ordPhoneClose();ORD.key='';},ordPhoneDraw);g.restore();for(const b of H){b.x+=20;b.y+=76;}}
+function ordPhoneOpen(){let P=ORD.ph;if(!P){const st=document.createElement('style');st.textContent='#ph302{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);height:min(92%,760px);max-width:94%;aspect-ratio:760/1360;z-index:30;border-radius:36px;box-shadow:0 8px 30px #000a;touch-action:manipulation}#ph302[hidden]{display:none}#ph302 canvas{display:block;width:100%;height:100%;border-radius:36px;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
+    const el=document.createElement('div'),cv=document.createElement('canvas');el.id='ph302';el.hidden=true;cv.width=760;cv.height=1360;el.appendChild(cv);$('view').appendChild(el);P=ORD.ph={el,cv,hit:[],u:ordUI(false),scan:0};
+    for(const n of ['pointerdown','pointerup','click','wheel'])el.addEventListener(n,e=>e.stopPropagation());
+    cv.addEventListener('click',e=>{const q=cv.getBoundingClientRect(),x=(e.clientX-q.left)/q.width*760,y=(e.clientY-q.top)/q.height*1360;for(let i=P.hit.length-1;i>=0;i--){const b=P.hit[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){supBeep(1318,1);b.f();return;}}});}
+  P.el.hidden=false;if(P.u.page==='done')P.u.page='top';P.scan=ORD.hist.length||P.seen?0:performance.now();P.seen=true;ordPhoneDraw();}
+/* ---- the tablet's pages of the cabin ---- */
+function ordHome(g,r,K,W,HH){const R=supRoute(),km=G.s/1000,t=G.time/3600%24,night=t<5.5||t>=18,dusk=!night&&(t<7||t>=16.5);
+  const sky=g.createLinearGradient(0,0,0,HH);sky.addColorStop(0,night?'#0a1330':dusk?'#3a4a86':'#3f86d0');sky.addColorStop(.7,night?'#223058':dusk?'#e89a6a':'#bfe0f4');g.fillStyle=sky;g.fillRect(0,0,W,HH);
+  /* a view of the region, drawn by ourselves: Fuji near Shin-Fuji, towns at the big cities, hills elsewhere */
+  const hill=(col,y,a,p,ph)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,HH);for(let x=0;x<=W;x+=40)g.lineTo(x,y+Math.sin(x/p+ph)*a+Math.sin(x/p*2.3+ph*3)*a*.4);g.lineTo(W,HH);g.fill();};
+  const at=R.at.split(' ')[0],city=['東京','品川','新横浜','名古屋','京都','新大阪','新神戸','岡山','広島','小倉','博多'].includes(at);
+  if(['熱海','三島','新富士'].includes(at)){g.fillStyle=night?'#1a2444':'#5a74a8';g.beginPath();g.moveTo(20,560);g.quadraticCurveTo(250,420,370,230);g.lineTo(470,230);g.quadraticCurveTo(600,420,860,560);g.fill();g.fillStyle=night?'#8c96b0':'#fff';g.beginPath();g.moveTo(314,320);g.lineTo(370,230);g.lineTo(470,230);g.lineTo(530,322);g.lineTo(490,300);g.lineTo(455,340);g.lineTo(420,296);g.lineTo(385,338);g.lineTo(350,296);g.fill();}
+  else if(!city)hill(night?'#16213c':'#4f7a78',430,45,150,km/7);
+  hill(night?'#101a2a':'#3c6a4a',540,26,110,km/3);
+  if(city){let s=5;for(let x=0;x<W;x+=52){s=(s*16807)%2147483647;const h=70+s%170;g.fillStyle=night?'#0d1222':'#6d7f92';g.fillRect(x,590-h,44,h);g.fillStyle=night?'#ffd98a':'#e8f2fa';for(let y=600-h;y<575;y+=22)for(let k=8;k<36;k+=14)if((x+y+k)%3)g.fillRect(x+k,y,6,9);}}
+  g.fillStyle=night?'#0b1020':'#2c5a7a';g.fillRect(0,590,W,HH-590);
+  g.fillStyle='rgba(8,8,12,.72)';g.fillRect(0,78,W,76);K.txt(ordTrain()+'　'+(SV&&SV.dest?ordT(SV.dest+'行き','for '+ordEn(SV.dest)):''),40,118,44,'#fff','left',700,W-80);
+  /* the line on a simple map, the train as a dot */
+  g.fillStyle='rgba(6,20,46,.55)';K.box(615,170,645,375,18,'rgba(6,20,46,.55)');const names=ORD_ST.map(q=>q[0]),px=q=>640+(q[2]-130.3)*64,py=q=>500-(q[1]-33.4)*100;g.strokeStyle='#fff';g.lineWidth=6;g.lineJoin='round';g.beginPath();ORD_ST.forEach((q,i)=>i?g.lineTo(px(q),py(q)):g.moveTo(px(q),py(q)));g.stroke();
+  for(const q of ORD_ST){g.fillStyle='#fff';g.beginPath();g.arc(px(q),py(q),6,0,7);g.fill();}for(const n of ['東京','名古屋','新大阪','博多']){const q=ORD_ST[names.indexOf(n)];K.txt(n,px(q),py(q)-26,24,'#fff','center',700);}
+  {let a=null,b=null;for(const st of ST){if(st.stopPos>G.s+5.5){b=st;break;}a=st;}const i=a?names.indexOf(a.name):-1,j=b?names.indexOf(b.name):-1,A=ORD_ST[i<0?Math.max(0,j):i],B=ORD_ST[j<0?Math.max(0,i):j],k=a&&b&&!G.atStation?clamp((G.s-a.stopPos)/(b.stopPos-a.stopPos),0,1):0,x=lerp(px(A),px(B),k),y=lerp(py(A),py(B),k);
+    const gl=g.createRadialGradient(x,y,2,x,y,44);gl.addColorStop(0,'rgba(255,150,40,.95)');gl.addColorStop(1,'rgba(255,150,40,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,44,0,7);g.fill();g.fillStyle='#ff7a12';g.beginPath();g.arc(x,y,11,0,7);g.fill();}
+  K.txt(fmtClock(G.time).slice(0,5),44,625,120,'#fff','left',600);const at2=R.at.split(' → ');K.txt(at2.length>1?ordT('ただいま '+at2[0]+' → '+at2[1]+' を走行中です','Now between '+ordEn(at2[0])+' and '+ordEn(at2[1])):ordT('ただいま '+R.at+' に停車中です','Stopped at '+ordEn(R.at)),W-40,628,32,'#fff','right',700,800);
+  K.txt(ordT('画面をタップしてください','Tap the screen'),W/2,706,28,'#fff','center');}
+const ORD_ST=[['東京',35.681,139.767],['品川',35.628,139.739],['新横浜',35.507,139.617],['小田原',35.256,139.155],['熱海',35.104,139.078],['三島',35.127,138.911],['新富士',35.142,138.663],['静岡',34.972,138.389],['掛川',34.769,138.015],['浜松',34.704,137.735],['豊橋',34.763,137.382],['三河安城',34.969,137.060],['名古屋',35.171,136.882],['岐阜羽島',35.316,136.686],['米原',35.314,136.290],['京都',34.985,135.758],['新大阪',34.733,135.500],
+  ['新神戸',34.706,135.196],['西明石',34.667,134.960],['姫路',34.827,134.691],['相生',34.818,134.474],['岡山',34.666,133.918],['新倉敷',34.557,133.675],['福山',34.489,133.362],['新尾道',34.433,133.198],['三原',34.401,133.083],['東広島',34.387,132.759],['広島',34.397,132.475],['新岩国',34.166,132.151],['徳山',34.051,131.803],['新山口',34.094,131.397],['厚狭',34.054,131.159],['新下関',34.006,130.950],['小倉',33.887,130.883],['博多',33.590,130.421]];
+/* popups and the order pages over the tablet; true = the whole screen has been drawn here */
+function ordTab(r,g,H,W,HH){const K=ordKit(g,H),redraw=()=>{r.drawn=performance.now();supTabDraw(r);};
+  if(r.ui==='order'){ordDraw(g,W,HH,r.ou,H,()=>{r.ui=null;redraw();},redraw);return true;}
+  if(r.ui==='home'){ordHome(g,r,K,W,HH);K.box(850,672,200,68,10,'rgba(255,255,255,.16)','#fff',2);K.txt('☀ '+ordT('画面OFF','Screen off'),950,706,26,'#fff','center');K.hit(850,672,200,68,'off',()=>{r.off=true;});
+    K.box(1080,672,170,68,10,'#e5391f');K.txt('SOS',1165,707,32,'#fff','center',800);K.hit(1080,672,170,68,'sos',()=>{r.ui=null;r.pop='sos';});
+    g.fillStyle='#645750';g.fillRect(0,0,W,78);K.txt(ordT('オートロック中','Auto-locked'),960,40,26,'#fff','right');K.txt(ordT('空室','Vacant'),1190,40,26,'#fff','right');K.hit(0,78,W,HH-78,'home',()=>{r.ui=null;r.pop=null;});return true;}
+  return false;}
+/* drawn over the ordinary pages: the notice line, the popups */
+function ordPop(r,g,H,W,HH){const K=ordKit(g,H),p=r.pop;if(!p)return;const redraw=()=>{r.drawn=performance.now();supTabDraw(r);},shut=()=>{r.pop=null;};
+  H.length=0;g.fillStyle='rgba(10,8,8,.6)';g.fillRect(0,0,W,HH);K.box(170,100,940,600,20,'#fff');K.hit(1040,110,60,60,'close',shut);K.txt('×',1070,142,44,'#3a322e','center');
+  const head=t=>K.txt(t,640,160,36,'#3a322e','center',700,780),line=(t,y,s,c)=>K.txt(t,640,y,s||28,c||'#3a322e','center',600,860),ok=(label,f,x,dark)=>K.btn(x==null?490:x,590,300,76,label,f,dark);
+  if(p==='luggage'){head(ordT('専用荷物置き場のご案内','Your luggage space'));g.fillStyle='#8a6a48';g.fillRect(540,230,200,210);K.box(575,270,130,160,14,'#2a2c31');K.box(615,245,50,30,8,null,'#2a2c31',8);line(ordT('座席の横に、機内持ち込みサイズの荷物を置けます','Beside the seat: one cabin-size case'),500);line('55 × 40 × 25 cm',550,32);}
+  else if(p==='wifi'){head(ordT('専用Wi-Fiのご案内','Dedicated Wi-Fi'));line('SSID　SupremeClass_Cabin（'+ordT('ゲーム内の例','example')+'）',290,32);line(ordT('パスワード　この端末に表示','Password shown on this screen'),360);line('••••••••',420,40);ok(ordT('閉じる','Close'),shut);}
+  else if(p==='equip'){head(ordT('設備案内','Facilities'));K.box(230,250,820,180,30,'#efe9df','#8d847d');const seven=r.d.L>2;[[260,300,ordT('客席','Seats')],[500,110,ordT('デッキ','Deck')],[628,200,ordT('個室','Cabin')],[846,90,'WC'],[952,80,ordT('洗面','Sink')]].forEach(([x,w,n],i)=>{K.box(x,280,w,120,8,i===2?'#d8bd7a':'#fff','#8d847d',2);K.txt(n,x+w/2,340,24,'#3a322e','center',700,w-8);});line((seven?7:10)+ordT('号車 ',' car ')+r.d.no,470,34);line(ordT('非常の場合はSOSボタンを押してください','In an emergency press SOS'),525,24,'#b8362c');ok(ordT('閉じる','Close'),shut);}
+  else if(p==='mag'){head(ordT('車内誌・雑誌','Magazines'));line(ordT('お手持ちのスマートフォンで読めます','Read them on your own phone'),250);for(const [x,c,n] of [[300,'#2a5a8a',ordT('旅','TRAVEL')],[540,'#a8442e',ordT('食','FOOD')],[780,'#3f7a4a',ordT('くるま','CARS')]]){K.box(x,300,200,260,10,c);K.txt(n,x+100,400,40,'#fff','center',800,180);}ok(ordT('閉じる','Close'),shut);}
+  else if(p==='lic'){head(ordT('権利・ライセンス','Licences'));line(ordT('ゲーム内の画面です（実物の画面ではありません）','A game screen, not the real one'),320);line(ordT('商品・価格：JR東海リテイリング・プラスの公開情報','Goods and prices: public pages of JR Central Retailing Plus'),390,24);ok(ordT('閉じる','Close'),shut);}
+  else if(p==='howto'){head(ordT('使い方','How to use'));[ordT('1. 「ペアリング」を押す','1. Press Pairing'),ordT('2. お手持ちの端末でBluetoothをON','2. Turn on Bluetooth on your device'),ordT('3. 端末の一覧から座席を選ぶ','3. Pick this seat from the list')].forEach((t,i)=>line(t,270+i*80,32));ok(ordT('閉じる','Close'),shut);}
+  else if(p==='pair'){head(ordT('ペアリング','Pairing'));line(ORD.pair===2?ordT('接続しました','Connected'):ORD.pair===1?ordT('接続を待っています…','Waiting for your device…'):ordT('接続していません','Not connected'),300,40,ORD.pair===2?'#3a7a4a':'#3a322e');line(ordT('端末の一覧で「Seat-'+r.d.no+'」を選んでください','Choose "Seat-'+r.d.no+'" on your device'),380,26);ok(ORD.pair?ordT('切断','Disconnect'):ordT('ペアリング開始','Start'),()=>{if(ORD.pair)ORD.pair=0;else{ORD.pair=1;ORD.pairT=performance.now();}},null,true);}
+  else if(p==='call'){head(ordT('サポートコール','Support call'));line(ordT('パーサーを呼びますか','Call an attendant?'),340,34);ok(ordT('戻る','Back'),shut,300);ok(ordT('呼ぶ','Call'),()=>{ordCall('call');r.pop='called';},680,true);}
+  else if(p==='sos'){head('SOS');line(ordT('非常の場合に乗務員へ通報します','Report an emergency to the crew'),340,34,'#b8362c');ok(ordT('戻る','Back'),shut,300);K.box(680,590,300,76,38,'#e5391f');K.txt(ordT('通報する','Report'),830,630,30,'#fff','center',800);K.hit(680,590,300,76,'report',()=>{ordCall('sos');r.pop='called';});}
+  else if(p==='called'){head(ordT('お呼びしました','Called'));line(ordT('そのままお待ちください','Please wait'),340,34);ok(ordT('閉じる','Close'),shut);}
+  else if(p==='lang'){head('Language');K.btn(340,300,600,90,'日本語',()=>{ORD.en=false;r.pop=null;supPanelDraw(r);},!ORD.en,34);K.btn(340,430,600,90,'English',()=>{ORD.en=true;r.pop=null;supPanelDraw(r);},ORD.en,34);}}
+/* the sixth tab page "other" */
+function ordOther(r,K,g){const T=[['pin','現在地表示','Current location',()=>{r.ui='home';}],['bag','専用荷物置き場','Luggage space',()=>{r.pop='luggage';}],['wifi','専用Wi-Fi','Wi-Fi',()=>{r.pop='wifi';}],['info','設備案内','Facilities',()=>{r.pop='equip';}],['phone','車内誌・雑誌','Magazines',()=>{r.pop='mag';}],['bell','Don\u2019t disturb',"Don\u2019t disturb",()=>{ORD.dnd=!ORD.dnd;supPanelDraw(r);}]];
+  T.forEach(([ic,ja,en,f],i)=>{const x=262+(i%3)*330,y=176+Math.floor(i/3)*230,on=ic==='bell'&&ORD.dnd,col=on?'#fff':'#4a3f3a';K.box(x,y,310,206,10,on?'#b98532':'#fff','#4a3f3a',3);const cx=x+155,cy=y+74;g.strokeStyle=g.fillStyle=col;g.lineWidth=6;g.lineCap=g.lineJoin='round';g.beginPath();
+    if(ic==='pin'){g.arc(cx,cy-10,24,Math.PI*.8,Math.PI*.2);g.lineTo(cx,cy+34);g.closePath();g.stroke();g.beginPath();g.arc(cx,cy-12,8,0,7);g.fill();}
+    else if(ic==='bag'){g.rect(cx-34,cy-14,68,48);g.rect(cx-14,cy-30,28,16);g.stroke();}
+    else if(ic==='wifi'){for(const q of [18,34,50]){g.beginPath();g.arc(cx,cy+22,q,-Math.PI*.78,-Math.PI*.22);g.stroke();}g.beginPath();g.arc(cx,cy+22,6,0,7);g.fill();}
+    else if(ic==='info'){g.arc(cx,cy,34,0,7);g.fill();g.fillStyle=on?'#b98532':'#fff';g.fillRect(cx-5,cy-6,10,28);g.fillRect(cx-5,cy-22,10,10);}
+    else if(ic==='phone'){g.rect(cx-22,cy-36,44,72);g.stroke();g.fillRect(cx-6,cy+22,12,5);}
+    else{g.moveTo(cx-30,cy+18);g.quadraticCurveTo(cx-18,cy+10,cx-18,cy-12);g.quadraticCurveTo(cx,cy-44,cx+18,cy-12);g.quadraticCurveTo(cx+18,cy+10,cx+30,cy+18);g.closePath();g.moveTo(cx-30,cy-30);g.lineTo(cx+30,cy+30);g.stroke();}
+    K.txt(ORD.en?en:ja,x+155,y+162,28,col,'center',700,290);K.hit(x,y,310,206,ja,f);});
+  K.txt(ordT('権利・ライセンス','Licences'),1230,648,22,'#6d645e','right');K.hit(1010,626,240,46,'lic',()=>{r.pop='lic';});}
+/* ---- buttons and hooks ---- */
+function ordUIbtn(){const on=ordGreen();if(!on){ordPhoneClose();}else if(ORD.ph&&!ORD.ph.el.hidden&&!ORD.ph.scan&&performance.now()-(ORD.ph.drawn||0)>1000){ORD.ph.drawn=performance.now();ordPhoneDraw();}
+  let B=ORD.box;if(!B){const st=document.createElement('style');st.textContent='#ord302{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:150px;z-index:6}#ord302[hidden]{display:none}#ord302 button{background:#0b0d10c8;color:#fff;border:1px solid #9be8a0aa;border-radius:12px;padding:0 18px;min-height:52px;font-size:17px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
+    B=ORD.box=document.createElement('div');B.id='ord302';B.hidden=true;B.innerHTML='<button>\u{1F4F1} モバイルオーダー</button>';$('view').appendChild(B);B.addEventListener('pointerdown',e=>e.stopPropagation());B.addEventListener('click',()=>ordPhoneOpen());}
+  B.hidden=!on||!!(ORD.ph&&!ORD.ph.el.hidden);}
+const ordUI0=ui235;
+ui235=function(){ordUI0();ordUIbtn();};
+viewUpdate=(o=>function(s,pl0,dt,th,pit,rol){o(s,pl0,dt,th,pit,rol);if(TOHOKU)return;try{if(G.paused)ORD.clock=0;else ordStep();}catch(e){if(!ORD.err){ORD.err=String(e&&e.stack||e);console.warn('order',e);}}})(viewUpdate);
+window.__ord=()=>({ORD,ORD_ITEMS,WK,SUP,I7,LOOK,green:ordGreen,open:ordPhoneOpen,close:ordPhoneClose,call:ordCall,sit:()=>sit235(near235()),stand:stand235,go:pax235Go,seatAt:seatAt235,sit2:sit235});
 
  
 
