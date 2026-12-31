@@ -5901,7 +5901,7 @@ async function i8Tables(e,D,C,day,g){const h=e.h,T=[],L=[];let key=null,cl,me,ro
     for(let i=0;i<q.pos.length/3;i++){const x=q.pos[i*3],y=q.pos[i*3+1],z=q.pos[i*3+2];O.push([a*x+b*y+c*z+tx,d*x+ee*y+f*z+ty,gg*x+hh*y+k*z+tz]);}
     if(M.n==='table'&&!key){key=i8Key(D,pid);me=Math.round(M.m*255);ro=Math.round(M.r*255);cl=[0,0,0];for(let i=0;i<q.col.length;i+=4)for(let s=0;s<3;s++)cl[s]=Math.max(cl[s],q.col[i+s]);}}
   if(!key)return;const w=.40,y0=.66,y1=1.045,r=.035,S=new THREE.Shape();S.moveTo(-w/2+r,y0);S.lineTo(w/2-r,y0);S.quadraticCurveTo(w/2,y0,w/2,y0+r);S.lineTo(w/2-.006,y1-r);S.quadraticCurveTo(w/2-.006,y1,w/2-.006-r,y1);S.lineTo(-w/2+.006+r,y1);S.quadraticCurveTo(-w/2+.006,y1,-w/2+.006,y1-r);S.lineTo(-w/2,y0+r);S.quadraticCurveTo(-w/2,y0,-w/2+r,y0);
-  const pos=[],nr=[],col=[],ap=[],add=(G,cx,z,turn,f)=>{const N=G.index?G.toNonIndexed():G.clone();if(turn)N.rotateY(Math.PI);N.translate(cx,0,z);const P=N.attributes.position,Q=N.attributes.normal;
+  const tm=await i8Mat(D,key);e.wallT=[];const pos=[],nr=[],col=[],ap=[],flush=()=>{if(!pos.length)return null;const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(nr),3,true));G.setAttribute('aC',new THREE.BufferAttribute(new Uint8Array(col),4,true));G.setAttribute('aP',new THREE.BufferAttribute(new Uint8Array(ap),4,true));G.computeBoundingSphere();const mesh=new THREE.Mesh(G,tm);mesh.frustumCulled=false;g.add(mesh);pos.length=nr.length=col.length=ap.length=0;return mesh;},add=(G,cx,z,turn,f)=>{const N=G.index?G.toNonIndexed():G.clone();if(turn)N.rotateY(Math.PI);N.translate(cx,0,z);const P=N.attributes.position,Q=N.attributes.normal;
     for(let i=0;i<P.count;i++){const X=P.getX(i),Y=P.getY(i),Z=P.getZ(i);pos.push(X,Y,Z);nr.push(Math.round(Q.getX(i)*127),Math.round(Q.getY(i)*127),Math.round(Q.getZ(i)*127));col.push(cl[0]*f,cl[1]*f,cl[2]*f,255);ap.push(0,me,ro,255*day(X,Y,Z));}};
   const panel=new THREE.ExtrudeGeometry(S,{depth:.016,bevelThickness:.005,bevelSize:.005,bevelOffset:-.005,bevelSegments:2,curveSegments:5}),hinge=new THREE.BoxGeometry(.04,.072,.042),rim=new THREE.ShapeGeometry(S,5);
   for(const end of [0,1]){const zc=h.ze[end],V=T.filter(p=>Math.abs(p[2]-zc)<.15);if(!V.length)continue;const sg=end?-1:1,zs=V.map(p=>p[2]),back=sg>0?Math.min(...zs):Math.max(...zs),X=L.filter(p=>Math.abs(p[2]-zc)<.15).map(p=>p[0]).sort((a,b)=>a-b),grp=[];
@@ -5909,10 +5909,11 @@ async function i8Tables(e,D,C,day,g){const h=e.h,T=[],L=[];let key=null,cl,me,ro
     for(const [a,b] of grp){const cx=(a+b)/2;
       /* the gap to the wall, a little larger than the panel */
       const N=rim.clone();N.translate(0,-.8525,0);N.scale(1.025,1.025,1);N.translate(0,.8525,0);add(N,cx,back+sg*.0015,sg<0,.6);
+      if(h.green)flush();
       add(panel.clone().translate(0,0,.007),cx,back,sg<0,1);
-      for(const s of [-1,1])add(hinge.clone().translate(s*.19,.692,.021),cx,back,sg<0,1);}}
-  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(nr),3,true));G.setAttribute('aC',new THREE.BufferAttribute(new Uint8Array(col),4,true));G.setAttribute('aP',new THREE.BufferAttribute(new Uint8Array(ap),4,true));G.computeBoundingSphere();
-  const mesh=new THREE.Mesh(G,await i8Mat(D,key));mesh.frustumCulled=false;g.add(mesh);if(e.lazy)await i7Rest(e);}
+      for(const s of [-1,1])add(hinge.clone().translate(s*.19,.692,.021),cx,back,sg<0,1);
+      if(h.green)e.wallT.push({x:cx,end,z:back,sg,mesh:flush()});}}
+  flush();if(e.lazy)await i7Rest(e);}
  
 
 
@@ -5972,7 +5973,7 @@ function i8Load(e){const ty=I7.ty,no=e.no;e.shared=true;e.i8=true;
     await i8Tables(e,D,C,day,g);i8Outlets(e,D,C,g);await i8Blinds(e,D,C,day,g);
     /* seats: one instanced mesh per set of places and material; they face +z (Osaka) as delivered: turned round for an up train */
     const S=new Map();for(const [prims,rel,at] of C.seat){const k=JSON.stringify(at);let q=S.get(k);if(!q)S.set(k,q={at,L:[]});for(const p of prims)q.L.push([p,rel]);}
-    const R=new THREE.Matrix4();e.seatM=[];e.up=UPD;for(const {at,L} of S.values()){const ms=await i8Meshes(e,D,L,(x,y)=>day(x+at[0][0],y,(z0+z1)/2),g,at.length);e.seatM.push({ms,at});for(const m of ms){at.forEach(([x,z],i)=>{if(UPD)R.makeRotationY(Math.PI);else R.identity();R.setPosition(x,0,z);m.setMatrixAt(i,R);});m.instanceMatrix.needsUpdate=true;}}
+    const R=new THREE.Matrix4();e.seatM=[];e.tabM=[];e.up=UPD;for(const {at,L} of S.values()){const lit=(x,y)=>day(x+at[0][0],y,(z0+z1)/2),isT=q=>h.green&&/^tab(le|\d\d)$/.test(D.head.mats[D.head.prims[q[0]].mat].n),T=L.filter(isT),ms=await i8Meshes(e,D,L.filter(q=>!isT(q)),lit,g,at.length);/* v303: the fold-down table of Green cars can be hidden per seat (order302.js) */if(T.length){const tm=await i8Meshes(e,D,T,lit,g,at.length);e.tabM.push({ms:tm,at});ms.push(...tm);}e.seatM.push({ms,at});for(const m of ms){at.forEach(([x,z],i)=>{if(UPD)R.makeRotationY(Math.PI);else R.identity();R.setPosition(x,0,z);m.setMatrixAt(i,R);});m.instanceMatrix.needsUpdate=true;}}
     e.seats=h.seats.map(b=>({cx:b.cx,w:b.w,n:b.n,r:b.r.slice()}));
     e.seats.forEach((b,bi)=>b.r.forEach(ri=>{if(R286.on.has(rot286Key(e,bi,ri)))rot286Place(e,bi,ri,Math.PI);}));
     e.ed=[[],[]];e.gd=[];e.sd=[];
@@ -6481,7 +6482,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=302;
+const VER236=303;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -7968,21 +7969,21 @@ function ordRoute(o){const sg=i7Sg(),e=I7.cur;
   const s=o.seat,f=Math.cos(s.yaw)>0?1:-1,za=e.h.ze[0]*sg,zb=e.h.ze[1]*sg,lo=Math.min(za,zb)+.35,hi=Math.max(za,zb)-.35,stop=clamp(s.z-f*.5,lo,hi);let z0=clamp(stop-f*6.5,lo,hi);if(Math.abs(z0-stop)<3)z0=clamp(stop+f*6.5,lo,hi);
   const pts=[];const n=Math.max(2,Math.ceil(Math.abs(stop-z0)/.6));for(let i=0;i<=n;i++){const z=lerp(z0,stop,i/n);pts.push([i8Lane(z),z]);}return {pts,face:[s.x,s.z]};}
 /* where the things end up */
-function ordTableFor(o){if(o.sup){const r=SUP.r;return r?{key:'s'+o.car,par:r.tab?r.th:r.g,shelf:!r.tab,r}:null;}const e=I7.cur;return e&&e.g?{key:'g'+o.car+'/'+o.seat.row+o.seat.l,par:e.g,seat:o.seat}:null;}
+function ordTableFor(o){if(o.sup){const r=SUP.r;return r?{key:'s'+o.car,par:r.tab?r.th:r.g,shelf:!r.tab,r}:null;}const e=I7.cur;return e&&e.g?{key:'g'+o.car+'/'+o.seat.row+o.seat.l,par:e.g,seat:o.seat,car:e.no}:null;}
 /* the place of thing number n, in the frame of its parent */
 function ordSpot(t,n){if(t.r){const col=n%5,row=Math.floor(n/5)%2;return t.shelf?[t.r.d.W-.09,.697,(t.r.d.L>2?1.5:1.2)+col*.085+row*.04]:[-.08-col*.1,.012,.1+row*.13];}
-  const s=t.seat,f=Math.cos(s.yaw)>0?1:-1,col=n%4,row=Math.floor(n/4)%2;return [s.x+(col-1.5)*.095,PFL+.662,s.z-f*(.4+row*.12)];}
+  const s=t.seat,f=Math.cos(s.yaw)>0?1:-1,col=n%4,row=Math.floor(n/4)%2,c=ordTabTop(t.car,s)||{x:s.x,y:PFL+.66,z:s.z-f*.46};return [c.x+(col-1.5)*.085,c.y,c.z+f*(.045-row*.09)];}
 function ordThings(o){const L=[];for(const [i,c] of o.items)for(let k=0;k<c&&L.length<10;k++)L.push(i);return L;}
 /* the group on the table: rebuilt when the car's model is new or the table is moved */
 function ordTables(){const D=ORD.done;if(!D.length)return;const e=I7.cur,sg=i7Sg();for(const q of D){const here=G.mode==='run'&&i7On()&&e&&PAXCAR===q.o.car&&(!q.o.sup||SUP.r);const t=here?ordTableFor(q.o):null;
     if(!t){if(q.g&&q.g.parent)q.g.parent.remove(q.g);continue;}
     if(!q.g||q.par!==t.par||q.g.parent!==t.par){if(q.g&&q.g.parent)q.g.parent.remove(q.g);const g=new THREE.Group();q.par=t.par;q.g=g;
       ordThings(q.o).forEach((i,k)=>{const m=ordThing(i),p=ordSpot(t,q.n0+k);m.position.set(...p);g.add(m);});
-      if(t.seat){const s=t.seat,f=Math.cos(s.yaw)>0?1:-1;const top=ordMesh(new THREE.BoxGeometry(.46,.022,.3),'#5a4636',s.x,PFL+.65,s.z-f*.46);g.add(top);g.add(ordMesh(new THREE.BoxGeometry(.05,.02,.26),'#8a8884',s.x+.2,PFL+.635,s.z-f*.68));}
-      t.par.add(g);}
+      t.par.add(g);q.full=!!t.seat&&!!(ordTabTop(t.car,t.seat)||{}).full;}
+    if(t.seat){const c=ordTabTop(t.car,t.seat);if(c&&c.full&&!q.full){q.par=null;}q.g.visible=!!(c&&c.full);/* the table is in: the things are put away */}
     if(t.seat){q.g.position.set(0,-e.g.position.y,0);q.g.rotation.y=-e.g.rotation.y;}}}
 function ordDrop(){const R=ORD.run;if(!R)return;if(R.g&&R.g.parent)R.g.parent.remove(R.g);if(R.o.sup&&SUP.r){SUP.r.to=0;supPanelDraw(SUP.r);}ORD.run=null;}
-function ordReset(){ordDrop();for(const q of ORD.done)if(q.g&&q.g.parent)q.g.parent.remove(q.g);ORD.L=[];ORD.hist=[];ORD.done=[];ORD.welcome=false;ORD.dnd=false;ORD.pair=0;ordPhoneClose();}
+function ordReset(){ordDrop();for(const T of ORD.tab.values())ordTabFree(T,true);ORD.tab.clear();for(const q of ORD.done)if(q.g&&q.g.parent)q.g.parent.remove(q.g);ORD.L=[];ORD.hist=[];ORD.done=[];ORD.welcome=false;ORD.dnd=false;ORD.pair=0;ordPhoneClose();}
 function ordStart(o){const e=I7.cur;if(!e||!e.g)return;const R=ordRoute(o),c=ordCrew(),g=new THREE.Group();g.add(c);const p=R.pts[0];c.position.set(p[0],PFL,p[1]);
   const things=ordThings(o).map((i,k)=>{const m=ordThing(i);m.position.set((k%4-1.5)*.075,.012,(Math.floor(k/4)%2-.5)*.09);c.userData.bk.add(m);return m;});if(o.kind!=='goods')c.userData.bk.visible=false;
   e.g.add(g);ORD.run={o,g,c,R,e,things,st:'walk',t:0,d:0,back:false,step:0,sp:o.kind==='sos'?2.2:1.05};}
@@ -7992,7 +7993,7 @@ function ordMove(R,dt){const P=R.back?R.R.pts.slice().reverse():R.R.pts;let L=0;
 function ordFace(R){const f=R.R.face,p=R.c.position;R.c.rotation.y=Math.atan2(f[0]-p.x,f[1]-p.z);ordPose(R.c,'stand');p.y=PFL;}
 function ordStep(){const now=performance.now(),dt=Math.min(.2,(now-(ORD.clock||now))/1000);ORD.clock=now;if(G.mode==='title'){if(ORD.L.length||ORD.done.length||ORD.hist.length)ordReset();return;}
   if(ORD.pair===1&&performance.now()-ORD.pairT>3500){ORD.pair=2;supBeep(1568,2);}
-  let R=ORD.run;
+  ordTabStep(dt);let R=ORD.run;
   if(!R){const o=ORD.L.find(o=>!o.done);if(o){if(o.wait>0)o.wait-=dt;else if(ordHere(o))ordStart(o);}ordTables();return;}
   const o=R.o,e=I7.cur;
   /* one left the seat or the car: she comes again */
@@ -8005,9 +8006,9 @@ function ordStep(){const now=performance.now(),dt=Math.min(.2,(now-(ORD.clock||n
   else if(R.st==='greet'){if(!o.sup&&R.t<dt*1.5)showToast(ordT('お待たせいたしました','Sorry to keep you waiting'));u.body.rotation.x=R.t<1.2?Math.sin(R.t/1.2*Math.PI)*.16:0;if(R.t>1.4){if(o.kind==='goods'){if(o.sup){SUP.r.tab=1;}next('hand');}else next('wait');}}
   else if(R.st==='wait'){if(R.t>5){next('bow');}}
   else if(R.st==='hand'){/* one by one from the basket to the table */
-    if(!R.fly){const t=ordTableFor(o),n0=ORD.done.filter(q=>q.o.car===o.car).reduce((a,q)=>a+ordThings(q.o).length,0),row={o,n0,g:null,par:null};R.row=row;R.tbl=t;R.g.updateWorldMatrix(true,true);if(t.seat){const s=t.seat,f=Math.cos(s.yaw)>0?1:-1;R.g.add(ordMesh(new THREE.BoxGeometry(.46,.022,.3),'#5a4636',s.x,PFL+.65,s.z-f*.46));}
+    if(!R.fly){const t=ordTableFor(o),n0=ORD.done.filter(q=>q.o.car===o.car).reduce((a,q)=>a+ordThings(q.o).length,0),row={o,n0,g:null,par:null};R.row=row;R.tbl=t;R.g.updateWorldMatrix(true,true);if(t.seat)ordTabSet(I7.cur.no,t.seat,true);/* the table comes out first */
       R.fly=R.things.map((m,k)=>{const w=new THREE.Vector3();m.getWorldPosition(w);R.g.worldToLocal(w);R.g.add(m);m.position.copy(w);
-        return {m,a:w.clone(),n:n0+k,d:.25+k*.45};});}
+        return {m,a:w.clone(),n:n0+k,d:(o.sup?.25:1.2)+k*.45};});}
     let all=true;for(const f of R.fly){const k=clamp((R.t-f.d)/.9,0,1),s=k*k*(3-2*k);/* target in the frame of R.g */const t=R.tbl,b=new THREE.Vector3(...ordSpot(t,f.n));if(t.r){t.par.updateWorldMatrix(true,false);t.par.localToWorld(b);R.g.updateWorldMatrix(true,false);R.g.worldToLocal(b);}f.m.position.lerpVectors(f.a,b,s);f.m.position.y+=Math.sin(s*Math.PI)*.18;if(k<1)all=false;}
     if(all){for(const f of R.fly)R.g.remove(f.m);o.done=true;ORD.done.push(R.row);supBeep(1318,1);next('bow');}}
   else if(R.st==='bow'){u.body.rotation.x=Math.sin(Math.min(1,R.t/1.4)*Math.PI)*.3;if(R.t>1.6){u.body.rotation.x=0;o.done=true;R.back=true;R.d=0;R.step=0;next('leave');}}
@@ -8082,15 +8083,66 @@ function ordOther(r,K,g){const T=[['pin','現在地表示','Current location',()
     else{g.moveTo(cx-30,cy+18);g.quadraticCurveTo(cx-18,cy+10,cx-18,cy-12);g.quadraticCurveTo(cx,cy-44,cx+18,cy-12);g.quadraticCurveTo(cx+18,cy+10,cx+30,cy+18);g.closePath();g.moveTo(cx-30,cy-30);g.lineTo(cx+30,cy+30);g.stroke();}
     K.txt(ORD.en?en:ja,x+155,y+162,28,col,'center',700,290);K.hit(x,y,310,206,ja,f);});
   K.txt(ordT('権利・ライセンス','Licences'),1230,648,22,'#6d645e','right');K.hit(1010,626,240,46,'lic',()=>{r.pop='lic';});}
+ 
+
+
+ORD.tab=new Map();
+const ordTabKey=(no,s)=>no+'/'+s.row+s.l;
+/* what is in front of the seat s (pax frame) */
+function ordTabFront(e,s){const sg=i7Sg(),f=Math.cos(s.yaw||0)>0?1:-1,x=s.x*sg,za=(s.z-f*1.04)*sg,bi=e.seats.findIndex(b=>Math.abs(x-b.cx)<b.w/2);if(bi<0)return null;const b=e.seats[bi],at=z=>b.r.find(ri=>Math.abs(e.h.rows[ri]-z)<.35),ri=at(za),r0=at(s.z*sg);
+  if(ri===undefined){const t=(e.wallT||[]).filter(t=>Math.abs(t.x-x)<.3&&Math.abs(t.z-za)<1.2).sort((p,q)=>Math.abs(p.x-x)-Math.abs(q.x-x))[0];return t?{wall:t,zs:s.z*sg,x}:null;}
+  const st=rot286State(e,bi,ri);if(st===2||st!==(r0===undefined?0:rot286State(e,bi,r0)))return null;/* the seat in front is turned to face us: it has no table on this side */
+  return {bi,ri,cx:b.cx,z:e.h.rows[ri],x,st};}
+function ordTabSub(geo,want){const P=geo.attributes.position,I=geo.index.array,out=[];for(let i=0;i<I.length;i+=3)if(want((P.getX(I[i])+P.getX(I[i+1])+P.getX(I[i+2]))/3))out.push(I[i],I[i+1],I[i+2]);
+  const G=new THREE.BufferGeometry();for(const n in geo.attributes)G.setAttribute(n,geo.attributes[n]);G.setIndex(out);G.computeBoundingSphere();return G;}
+const ordTabBox=(w,h,d,c,x,y,z)=>ordMesh(new THREE.BoxGeometry(w,h,d),c,x,y,z);
+function ordTabBuild(e,T){const F=ordTabFront(e,T.seat);if(!F)return false;const root=new THREE.Group(),pivot=new THREE.Group(),O={root,pivot,F,e,hid:[]};root.add(pivot);
+  if(F.wall){const t=F.wall,dir=Math.sign(F.zs-t.z)||1;pivot.position.set(0,.66,t.z);const m=new THREE.Mesh(t.mesh.geometry,t.mesh.material);m.frustumCulled=false;m.position.set(0,-.66,-t.z);pivot.add(m);t.mesh.visible=false;O.hid.push(t.mesh);
+    O.th=dir*Math.PI/2;O.slide=0;O.top=new THREE.Vector3(t.x,.69,t.z+dir*.21);
+    for(const s of [-1,1])root.add(ordTabBox(.022,.05,.006,'#1c1917',t.x+s*.15,.69,t.z+dir*.006));}
+  else{let M=null;const lo=new THREE.Vector3(1e9,1e9,1e9),hi=lo.clone().negate(),V=[];
+    for(const G of e.tabM){const i=G.at.findIndex(([x,z])=>Math.abs(x-F.cx)<.1&&Math.abs(z-F.z)<.1);if(i<0)continue;for(const m of G.ms){const Mi=new THREE.Matrix4();m.getMatrixAt(i,Mi);if(Mi.determinant()===0)continue;
+      const lx=new THREE.Vector3(F.x,0,F.z).applyMatrix4(Mi.clone().invert()).x,mine=x=>(x<0)===(lx<0);M=Mi;
+      const move=ordTabSub(m.geometry,mine),keep=ordTabSub(m.geometry,x=>!mine(x)),a=new THREE.Mesh(move,m.material),b=new THREE.Mesh(keep,m.material);a.frustumCulled=b.frustumCulled=false;b.matrixAutoUpdate=false;b.matrix.copy(Mi);root.add(b);pivot.add(a);
+      const P=move.attributes.position;for(const k of move.index.array){const v=new THREE.Vector3(P.getX(k),P.getY(k),P.getZ(k));V.push(v);lo.min(v);hi.max(v);}
+      m.setMatrixAt(i,new THREE.Matrix4().makeScale(0,0,0));m.instanceMatrix.needsUpdate=true;O.hid.push({m,i,M:Mi});}}
+    if(!M)return false;
+    /* bottom and top edge of the stowed plate (it leans with the backrest) */
+    const band=y=>{const q=V.filter(v=>Math.abs(v.y-y)<.045);let a=1e9,b=-1e9;for(const v of q){a=Math.min(a,v.z);b=Math.max(b,v.z);}return [a,b];},B=band(lo.y),Tp=band(hi.y),H=hi.y-lo.y,zb=(B[0]+B[1])/2,zt=(Tp[0]+Tp[1])/2,til=Math.atan2(zb-zt,H),cx=(lo.x+hi.x)/2,w=hi.x-lo.x,L=Math.hypot(H,zb-zt);
+    const base=new THREE.Group();base.matrixAutoUpdate=false;base.matrix.copy(M);root.add(base);base.add(pivot);pivot.position.set(cx,lo.y,zb);for(const a of pivot.children.slice())a.position.set(-cx,-lo.y,-zb);
+    /* the recess where the table was: frame, shallow dark hollow, the two hinge slots */
+    const rec=new THREE.Group();rec.position.set(cx,(lo.y+hi.y)/2,(B[1]+Tp[1])/2-.004);rec.rotation.x=-til;base.add(rec);
+    rec.add(ordTabBox(w*.99,L*.96,.003,'#6d6257',0,0,0),ordTabBox(w*.9,L*.82,.003,'#2b2520',0,0,-.0025),ordTabBox(w*.9,.008,.004,'#14110f',0,L*.41-.004,-.004));
+    for(const s of [-1,1])rec.add(ordTabBox(.026,.075,.008,'#121010',s*w*.36,-L*.33,-.006));
+    O.arms=[-1,1].map(s=>{const a=ordTabBox(.02,.018,1,'#8a8884',cx+s*w*.36,lo.y-.012,zb);base.add(a);return a;});
+    O.th=til-Math.PI/2;O.slide=.07;O.zb=zb;O.L=L;O.top=new THREE.Vector3(cx,lo.y+.026,zb-L/2-.07).applyMatrix4(M);}
+  e.g.add(root);T.o=O;return true;}
+function ordTabFree(T,restore){const O=T.o;if(!O)return;T.o=null;if(O.root.parent)O.root.parent.remove(O.root);if(!restore)return;
+  for(const h of O.hid){if(h.isMesh)h.visible=true;else{h.m.setMatrixAt(h.i,h.M);h.m.instanceMatrix.needsUpdate=true;}}}
+function ordTabSet(no,seat,open){const key=ordTabKey(no,seat);let T=ORD.tab.get(key);if(!T){if(!open)return;T={key,no,seat:{x:seat.x,z:seat.z,yaw:seat.yaw||0,row:seat.row,l:seat.l},k:0,o:null};ORD.tab.set(key,T);}T.open=open;}
+const ordTabOpen=(no,seat)=>{const T=ORD.tab.get(ordTabKey(no,seat));return !!(T&&T.open);};
+function ordTabStep(dt){for(const [key,T] of ORD.tab){const e=I7.c.get(T.no);
+    if(T.o&&(T.o.e!==e||!e.g)){ordTabFree(T,false);}
+    if(!e||!e.g||e.st!=='ok'||!e.seats||!e.tabM)continue;
+    if(T.o&&!T.o.F.wall&&rot286State(e,T.o.F.bi,T.o.F.ri)!==T.o.F.st){ordTabFree(T,false);ORD.tab.delete(key);continue;}/* that seat is being turned: it sets its own parts again */
+    if(!T.o){if(!T.open&&!T.k){ORD.tab.delete(key);continue;}if(!ordTabBuild(e,T))continue;}
+    T.k=clamp(T.k+(T.open?dt:-dt)/.9,0,1);const O=T.o,a=clamp(T.k/.75,0,1),s=a*a*(3-2*a),sl=clamp((T.k-.7)/.3,0,1)*O.slide;
+    O.pivot.rotation.x=O.th*s;if(!O.F.wall){O.pivot.position.z=O.zb-sl;const len=.03+s*(O.L*.45)+sl;for(const m of O.arms){m.scale.z=len;m.position.z=O.zb-len/2;m.visible=s>.3;}}
+    if(!T.open&&T.k<=0){ordTabFree(T,true);ORD.tab.delete(key);}}}
+/* the middle of the top of the table that is out, in the pax frame */
+function ordTabTop(no,seat){const T=ORD.tab.get(ordTabKey(no,seat));if(!T||!T.o)return null;const sg=i7Sg(),p=T.o.top;return {x:p.x*sg,y:PFL+p.y,z:p.z*sg,full:T.open&&T.k>.99};}
+/* the seat one sits on in a Green car, if it has a table in front */
+const ordTabSeat=()=>{if(!ordGreen())return null;const e=I7.cur,s=WK.seat;return e.tabM&&ordTabFront(e,s)?{no:carNo235(),s}:null;};
+function ordTabToggle(){const q=ordTabSeat();if(q)ordTabSet(q.no,q.s,!ordTabOpen(q.no,q.s));}
 /* ---- buttons and hooks ---- */
 function ordUIbtn(){const on=ordGreen();if(!on){ordPhoneClose();}else if(ORD.ph&&!ORD.ph.el.hidden&&!ORD.ph.scan&&performance.now()-(ORD.ph.drawn||0)>1000){ORD.ph.drawn=performance.now();ordPhoneDraw();}
-  let B=ORD.box;if(!B){const st=document.createElement('style');st.textContent='#ord302{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:150px;z-index:6}#ord302[hidden]{display:none}#ord302 button{background:#0b0d10c8;color:#fff;border:1px solid #9be8a0aa;border-radius:12px;padding:0 18px;min-height:52px;font-size:17px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
-    B=ORD.box=document.createElement('div');B.id='ord302';B.hidden=true;B.innerHTML='<button>\u{1F4F1} モバイルオーダー</button>';$('view').appendChild(B);B.addEventListener('pointerdown',e=>e.stopPropagation());B.addEventListener('click',()=>ordPhoneOpen());}
-  B.hidden=!on||!!(ORD.ph&&!ORD.ph.el.hidden);}
+  let B=ORD.box;if(!B){const st=document.createElement('style');st.textContent='#ord302{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:150px;z-index:6}#ord302{display:flex;flex-direction:column;gap:8px;align-items:flex-end}#ord302[hidden],#ord302 button[hidden]{display:none}#ord302 button{background:#0b0d10c8;color:#fff;border:1px solid #9be8a0aa;border-radius:12px;padding:0 18px;min-height:52px;font-size:17px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
+    B=ORD.box=document.createElement('div');B.id='ord302';B.hidden=true;B.innerHTML='<button>テーブルを出す</button><button>\u{1F4F1} モバイルオーダー</button>';$('view').appendChild(B);B.addEventListener('pointerdown',e=>e.stopPropagation());B.firstChild.addEventListener('click',()=>{supBeep(1318,1);ordTabToggle();ordUIbtn();});B.lastChild.addEventListener('click',()=>ordPhoneOpen());}
+  B.hidden=!on||!!(ORD.ph&&!ORD.ph.el.hidden);if(on){const q=ordTabSeat(),b=B.firstChild,t=q&&ordTabOpen(q.no,q.s)?'テーブルをしまう':'テーブルを出す';b.hidden=!q;if(b.textContent!==t)b.textContent=t;}}
 const ordUI0=ui235;
 ui235=function(){ordUI0();ordUIbtn();};
 viewUpdate=(o=>function(s,pl0,dt,th,pit,rol){o(s,pl0,dt,th,pit,rol);if(TOHOKU)return;try{if(G.paused)ORD.clock=0;else ordStep();}catch(e){if(!ORD.err){ORD.err=String(e&&e.stack||e);console.warn('order',e);}}})(viewUpdate);
-window.__ord=()=>({ORD,ORD_ITEMS,WK,SUP,I7,LOOK,green:ordGreen,open:ordPhoneOpen,close:ordPhoneClose,call:ordCall,sit:()=>sit235(near235()),stand:stand235,go:pax235Go,seatAt:seatAt235,sit2:sit235});
+window.__ord=()=>({ORD,table:ordTabToggle,tabSeat:ordTabSeat,ORD_ITEMS,WK,SUP,I7,LOOK,green:ordGreen,open:ordPhoneOpen,close:ordPhoneClose,call:ordCall,sit:()=>sit235(near235()),stand:stand235,go:pax235Go,seatAt:seatAt235,sit2:sit235});
 
  
 
