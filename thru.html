@@ -2599,6 +2599,69 @@ function opp271(s){const t=G.time-DAY270(),sa=stationAhead(s);
     UP.on=true;UP.q=l;UP.tt=t;UP.s=p;UP.v=pos271(l,t-.5)-pos271(l,t+.5);UP.cons=pickCons(p);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.whoosh=false;if(UPS){const y=n7Ty(l.tr);UPS.ty=N7TY[y]||!n7Is8(y)?y:n7Pick();UPS.lab=l.tr.lab;}return true;}
   return false;}
 function run271(dt){const l=UP.q,h=G.time-DAY270();UP.tt+=dt;if(Math.abs(UP.tt-h)>1)UP.tt=h;if(UP.tt>=l.arr||atS271(l,UP.tt,stationAhead(G.s))){UP.on=false;return;}UP.s=pos271(l,UP.tt);UP.v=pos271(l,UP.tt-.5)-pos271(l,UP.tt+.5);}
+ 
+
+
+
+
+
+const K313=['東京','品川','新横浜','小田原','熱海','三島','新富士','静岡','掛川','浜松','豊橋','三河安城','名古屋','岐阜羽島','米原','京都','新大阪'];
+const C313={};
+const sec313=t=>{const q=t.split(':');return +q[0]*3600+ +q[1]*60;};
+/* all trains of one direction as {type,num,dest,st:[[station,arr|null,dep|null]],tk:{station:track}} */
+function base313(up){const k='b'+up;if(C313[k])return C313[k];const out=[];
+  if(!up)for(const r of dn277()){const st=[],tk={};r[3].split(',').forEach((f,i)=>{if(!f||f==='-')return;const q=f.split('/');st.push(q.length>1?[K313[i],sec313(q[0]),q[1]?sec313(q[1]):null]:[K313[i],null,sec313(q[0])]);});
+      const L=st[st.length-1];if(L[1]==null)L[1]=L[2];L[2]=null;[['東京',r[4]],['名古屋',r[5]],['新大阪',r[6]]].forEach(q=>{if(q[1])tk[q[0]]=+q[1];});out.push({type:r[0],num:r[1],dest:r[2],st,tk});}
+  else{const M=new Map();for(const n of K313.slice().reverse())for(const r of UPTT[n]||[]){const key=r[1]+r[2];if(!M.has(key))M.set(key,{type:r[1],num:r[2],dest:r[3],st:[],tk:{}});const t=M.get(key);t.st.push([n,null,r[0]*60]);if(r[4])t.tk[n]=+r[4];}
+    for(const t of M.values()){const L=t.st[t.st.length-1],d=K313.indexOf(t.dest),i=K313.indexOf(L[0]);if(d<0||d>=i)continue;
+      t.st.push([t.dest,L[2]+(L[0]==='品川'&&d===0?420:Math.round((i-d)*420+240)),null]);out.push(t);}}
+  return C313[k]=out;}
+/* temporary trains of the busy season */
+function extra313(up){const k='x'+up;if(C313[k])return C313[k];const B=base313(up),O=up?'新大阪':'東京',out=[];
+  const P=up?{14:'0,6,9,15,21,24,30,33,39,42,45,51,57',15:'0,6,9,15,21,24,30,33,36,39,45,51,57',16:'0,6,9,15,21,24,30,33,39,42,45,51,57',17:'0,6,9,15,21,24,30,33,36,39,45,51,57'}
+           :{7:'0,9,12,18,21,24,30,33,39,45,48,51,54',8:'0,9,12,18,21,24,30,39,42,45,48,51,54',9:'0,9,12,18,21,24,30,33,39,45,48,51,54',10:'0,9,12,18,21,24,30,39,42,45,48,51,54'};
+  const TPL=B.filter(t=>t.type==='N'&&t.st[0][0]===O&&t.st.every(q=>['東京','品川','新横浜','名古屋','京都','新大阪'].includes(q[0]))&&t.st.some(q=>q[0]===(up?'東京':'新大阪')));
+  const deps=B.filter(t=>t.st[0][0]===O).map(t=>t.st[0][2]);if(!TPL.length)return C313[k]=out;let num=up?602:601;
+  for(let h=7;h<=19;h++){const cap=P[h]?13:11,L=(P[h]||P[up?15:9]).split(',').map(Number);
+    let n=B.filter(t=>t.type==='N'&&t.st[0][0]===O&&Math.floor(t.st[0][2]/3600)===h).length;
+    for(const mm of L){if(n>=cap)break;const d=h*3600+mm*60;if(deps.some(x=>Math.abs(x-d)<160))continue;
+      let T=TPL[0];for(const t of TPL)if(Math.abs(t.st[0][2]-d)<Math.abs(T.st[0][2]-d))T=t;const o=d-T.st[0][2];
+      out.push({type:'N',num,dest:up?'東京':'新大阪',st:T.st.map(q=>[q[0],q[1]==null?null:q[1]+o,q[2]==null?null:q[2]+o]),tk:{},x:1});num+=2;deps.push(d);n++;}}
+  return C313[k]=out;}
+const own313=()=>!TOHOKU&&!SANYO&&!!SV&&!SV.k270&&SV.ser!=='W';
+const nm313=t=>TYN[t.type]+t.num;
+const G313=[];   /* through page: Sanyo halves joined to their Tokaido part for this run */
+function strip313(){for(let i=SVCS.length-1;i>=0;i--)if(SVCS[i].x313)SVCS.splice(i,1);if(G313.length){SVCS.push(...G313);G313.length=0;SVCS.sort((a,b)=>a.dep-b.dep);}}
+/* put the other trains of our direction into the timetable list (boards, platforms and traffic read it) */
+function add313(){strip313();if(!own313())return;const have=new Set(SVCS.filter(v=>v.stops.some(q=>ST[q.i].name!=='新大阪'&&K313.includes(ST[q.i].name))).map(v=>v.name.replace(/号$/,'')).concat(SV.name.replace(/号$/,''))),busy=BUSY&&BUSY.on,h=SV.sh||0,add=[];
+  for(const t of base313(UPD).concat(busy?extra313(UPD):[])){const n=nm313(t);if(have.has(n))continue;
+    const stops=[];for(const q of t.st){const i=ST.findIndex(s=>s.name===q[0]);if(i>=0)stops.push({i,arr:q[1]==null?null:q[1]+h,dep:q[2]==null?null:q[2]+h});}
+    if(stops.length<2)continue;const L=stops[stops.length-1],dep=stops[0].dep;if(dep==null||dep<SV.dep-6000||dep>SV.arr+600)continue;if(L.arr==null)L.arr=L.dep;L.dep=null;
+    const v={id:'x'+t.num,no:t.num+'A',type:t.type,name:n+'号',dest:t.dest,stops,dep,arr:L.arr,last:L.i,tk:[],x313:t.x?2:1,trk:t.tk};
+    const j=SVCS.findIndex(q=>q.name===v.name&&q.stops[0].i===L.i);if(j>=0){const y=SVCS[j];v.stops=stops.slice(0,-1).concat({i:L.i,arr:L.arr,dep:y.stops[0].dep},y.stops.slice(1));v.arr=y.arr;v.last=y.last;v.dest=y.dest;G313.push(y);SVCS.splice(j,1);}
+    add.push(v);}
+  add.sort((a,b)=>a.dep-b.dep);
+  /* tracks: the ones the timetable gives, else at each station the track (of those the regular trains use) that is left alone the longest */
+  for(const st of ST){const T=STRK[st.name];if(!T)continue;const C=[...new Set(Object.values(T))];if(!C.length)continue;const used=[];
+    const at=v=>{const q=v.stops.find(z=>ST[z.i]===st);return q?q.dep!=null?q.dep:q.arr:null;};
+    for(const v of SVCS){const t=at(v),tk=T[v.name.replace(/号$/,'')];if(t!=null&&tk!=null)used.push([tk,t]);}
+    for(const v of add){const n=v.name.replace(/号$/,''),t=at(v);if(t==null)continue;let tk=v.trk[st.name];
+      if(tk==null){let best=-1;for(const c of C){let g=1e9;for(const u of used)if(u[0]===c)g=Math.min(g,Math.abs(u[1]-t));if(g>best){best=g;tk=c;}}}
+      T[n]=tk;used.push([tk,t]);}}
+  SVCS.push(...add);SVCS.sort((a,b)=>a.dep-b.dep);}
+/* oncoming: the temporary trains of the other direction, in the row form of UPTT [minute, type, number, to, track, , minute of arrival] */
+let R313=null;
+opB213=(o=>function(n){const A=o(n);if(!(BUSY&&BUSY.on&&own313()))return A;if(!R313||R313.sv!==SV){R313={sv:SV,m:{}};}
+  if(!R313.m[n]){const X=[];for(const t of extra313(!UPD)){const q=t.st.find(z=>z[0]===n);if(q&&q[2]!=null)X.push([q[2]/60,t.type,t.num,t.dest,null,undefined,q[1]==null?null:q[1]/60]);}
+    R313.m[n]=(A||[]).concat(X).sort((a,b)=>a[0]-b[0]);}
+  return R313.m[n].length?R313.m[n]:A;})(opB213);
+let K313on=null;
+trafficInit=(o=>function(){add313();const key=(SV&&SV.id)+'/'+(BUSY&&BUSY.on?1:0);if(key!==K313on){K313on=key;R313=null;O271.sv=null;for(const st of ST)delete st.upw;}G.h313=0;o();})(trafficInit);
+applyService=(o=>function(id){strip313();K313on=null;o(id);})(applyService);
+/* time lost behind the train ahead costs no points (the busy season has its own count in busy295) */
+tick=(o=>function(dt){o(dt);if(TOHOKU||G.mode!=='run'||BUSY&&BUSY.on)return;const B=TRF.block,st=G.atStation;if(!B)return;
+  if(st){if(st.dep!=null&&G.time>st.dep&&B.d<0)G.h313=(G.h313||0)+dt;}else if(G.atc.dyn&&G.atc.lim>0)G.h313=(G.h313||0)+dt*clamp(1-G.v*3.6/G.atc.lim,0,1);})(tick);
+arrive=(o=>function(st,err){const h=TOHOKU||BUSY&&BUSY.on?0:G.h313||0;G.h313=0;if(h<3)return o(st,err);const e=G.evLoss||0,add=e+h+10;G.evLoss=add;o(st,err);if(G.evLoss===add)G.evLoss=e;})(arrive);
 
 /* ================= 3D ================= */
 const view=$('view'),canvas=$('gl');
@@ -7005,7 +7068,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=312;
+const VER236=313;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
