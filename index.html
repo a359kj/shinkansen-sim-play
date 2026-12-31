@@ -6403,7 +6403,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=306;
+const VER236=307;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -7861,7 +7861,7 @@ function ordGeo(src){const g=src.clone(),P=g.attributes.position,N=g.attributes.
     const s=N?.66+.26*Math.max(N.getY(i),0)+.14*Math.abs(N.getX(i)):1;out[i*3]=r*s;out[i*3+1]=gg*s;out[i*3+2]=b*s;}
   g.setAttribute('color',new THREE.BufferAttribute(out,3));return g;}
 const ORD_M=new Map(),ordMat=c=>{let m=ORD_M.get(c);if(!m)ORD_M.set(c,m=new THREE.MeshBasicMaterial({color:c,vertexColors:true,toneMapped:false,fog:false}));return m;};
-function ordMesh(G0,col,x,y,z){const N=G0.attributes.normal,a=new Float32Array(N.count*3);for(let i=0;i<N.count;i++){const s=.64+.3*Math.max(N.getY(i),0)+.2*Math.abs(N.getX(i))+.1*Math.abs(N.getZ(i));a[i*3]=a[i*3+1]=a[i*3+2]=Math.min(1,s);}G0.setAttribute('color',new THREE.BufferAttribute(a,3));const m=new THREE.Mesh(G0,ordMat(col));m.position.set(x||0,y||0,z||0);m.frustumCulled=false;return m;}
+function ordMesh(G0,col,x,y,z){const N=G0.attributes.normal,a=new Float32Array(N.count*3);for(let i=0;i<N.count;i++){const s=.64+.3*Math.max(N.getY(i),0)+.2*Math.abs(N.getX(i))+.1*Math.abs(N.getZ(i));a[i*3]=a[i*3+1]=a[i*3+2]=Math.min(1,s);}G0.userData.own=1;G0.setAttribute('color',new THREE.BufferAttribute(a,3));const m=new THREE.Mesh(G0,ordMat(col));m.position.set(x||0,y||0,z||0);m.frustumCulled=false;return m;}
 /* one thing as a small model, bottom at y = 0 */
 function ordThing(i){const q=i<0?ORD_SWEET:ORD_ITEMS[i],k=q[4],c=q[5],g=new THREE.Group(),cyl=(r0,r1,h,col,y)=>g.add(ordMesh(new THREE.CylinderGeometry(r0,r1,h,16),col,0,y+h/2,0)),bx=(w,h,d,col,y)=>g.add(ordMesh(new THREE.BoxGeometry(w,h,d),col,0,y+h/2,0));
   if(k==='cup'){cyl(.037,.028,.09,'#2b2724',0);cyl(.039,.039,.012,'#111111',.09);cyl(.035,.032,.028,'#8a7a62',.032);}
@@ -8014,12 +8014,14 @@ function ordTabFront(e,s){const sg=i7Sg(),f=Math.cos(s.yaw||0)>0?1:-1,x=s.x*sg,z
   const st=rot286State(e,bi,ri);if(st===2||st!==(r0===undefined?0:rot286State(e,bi,r0)))return null;/* the seat in front is turned to face us: it has no table on this side */
   return {bi,ri,cx:b.cx,z:e.h.rows[ri],x,st};}
 function ordTabSub(geo,want){const P=geo.attributes.position,I=geo.index.array,out=[];for(let i=0;i<I.length;i+=3)if(want((P.getX(I[i])+P.getX(I[i+1])+P.getX(I[i+2]))/3,(P.getY(I[i])+P.getY(I[i+1])+P.getY(I[i+2]))/3,(P.getZ(I[i])+P.getZ(I[i+1])+P.getZ(I[i+2]))/3))out.push(I[i],I[i+1],I[i+2]);
-  const G=new THREE.BufferGeometry();for(const n in geo.attributes)G.setAttribute(n,geo.attributes[n]);G.setIndex(out);G.computeBoundingSphere();return G;}
+  const G=new THREE.BufferGeometry();for(const n in geo.attributes)G.setAttribute(n,geo.attributes[n]);G.setIndex(out);G.computeBoundingSphere();G.userData.sub=1;return G;}
+/* v307: give the graphics memory back. Only what was made here: our own shapes, and the cut-outs (their attributes belong to the car's model, so only the index goes). */
+function ordGeoDrop(g){const u=g.userData;if(u.sub){for(const n of Object.keys(g.attributes))g.deleteAttribute(n);g.dispose();}else if(u.own)g.dispose();}
 /* v305: the table parts of one bench are cut out cell by cell, so that more than one seat of a bench can have its table down */
-function ordCutDraw(C){C.b.geometry=ordTabSub(C.m.geometry,x=>!C.cells.has(C.of(x)));}
+function ordCutDraw(C){const old=C.b.geometry;C.b.geometry=ordTabSub(C.m.geometry,x=>!C.cells.has(C.of(x)));ordGeoDrop(old);}
 function ordCut(e,m,i,M,of,c){const K=e.tabCut||(e.tabCut=new Map()),key=m.uuid+'/'+i;let C=K.get(key);if(!C){const b=new THREE.Mesh(m.geometry,m.material);b.frustumCulled=false;b.matrixAutoUpdate=false;b.matrix.copy(M);e.g.add(b);K.set(key,C={m,i,M:M.clone(),b,of,cells:new Set()});m.setMatrixAt(i,new THREE.Matrix4().makeScale(0,0,0));m.instanceMatrix.needsUpdate=true;}C.cells.add(c);ordCutDraw(C);return key;}
-function ordUncut(e,key,c,restore){const C=e.tabCut&&e.tabCut.get(key);if(!C)return;C.cells.delete(c);if(restore&&C.cells.size){ordCutDraw(C);return;}if(C.b.parent)C.b.parent.remove(C.b);if(restore){C.m.setMatrixAt(C.i,C.M);C.m.instanceMatrix.needsUpdate=true;}e.tabCut.delete(key);}
-function ordStCut(st,key,f){const q=st.userData,full=q.full||(q.full=st.geometry),off=q.off||(q.off=new Map());if(f)off.set(key,f);else off.delete(key);st.geometry=off.size?ordTabSub(full,(x,y,z)=>![...off.values()].some(f=>f(x,y,z))):full;}
+function ordUncut(e,key,c,restore){const C=e.tabCut&&e.tabCut.get(key);if(!C)return;C.cells.delete(c);if(restore&&C.cells.size){ordCutDraw(C);return;}if(C.b.parent)C.b.parent.remove(C.b);ordGeoDrop(C.b.geometry);if(restore){C.m.setMatrixAt(C.i,C.M);C.m.instanceMatrix.needsUpdate=true;}e.tabCut.delete(key);}
+function ordStCut(st,key,f){const q=st.userData,full=q.full||(q.full=st.geometry),off=q.off||(q.off=new Map());if(f)off.set(key,f);else off.delete(key);const old=st.geometry;st.geometry=off.size?ordTabSub(full,(x,y,z)=>![...off.values()].some(f=>f(x,y,z))):full;if(old!==full)ordGeoDrop(old);}
 const ordTabBox=(w,h,d,c,x,y,z)=>ordMesh(new THREE.BoxGeometry(w,h,d),c,x,y,z);
 function ordTabBuild(e,T){const F=ordTabFront(e,T.seat);if(!F)return false;const root=new THREE.Group(),pivot=new THREE.Group(),O={root,pivot,F,e,hid:[],cuts:[]};root.add(pivot);
   if(F.wall){const t=F.wall,dir=Math.sign(F.zs-t.z)||1;pivot.position.set(0,.66,t.z);const m=new THREE.Mesh(t.mesh.geometry,t.mesh.material);m.frustumCulled=false;m.position.set(0,-.66,-t.z);pivot.add(m);t.mesh.visible=false;O.hid.push(t.mesh);
@@ -8056,7 +8058,7 @@ function ordTabBuild(e,T){const F=ordTabFront(e,T.seat);if(!F)return false;const
     O.pull=q=>{const P=A.at(A.max*q),a=A.a0+A.max*q;for(const m of O.arms){m.a.position.set(m.x,(A.y0+P.y)/2,(A.z0+P.z)/2);m.a.scale.y=A.len;m.a.rotation.x=-a;m.k.position.set(m.x,P.y+.012,P.z+.004);m.lug.position.set(m.x,P.y+.022,P.z+.02);m.lug.rotation.x=-.25;m.lug.visible=q>0;const len=.02+q*.115;m.rail.position.set(m.x,P.y+.004,P.z-len/2+.01);m.rail.scale.z=len;m.rail.visible=q>0;}
       O.bar.position.set(cx,lerp(A.y0,P.y,.84),lerp(A.z0,P.z,.84));pivot.position.set(cx,P.y-.008,P.z+.016-.05*q);};O.pull(0);}}
   e.g.add(root);T.o=O;return true;}
-function ordTabFree(T,restore){const O=T.o;if(!O)return;T.o=null;if(O.root.parent)O.root.parent.remove(O.root);for(const [key,c] of O.cuts)ordUncut(O.e,key,c,restore);if(!restore)return;
+function ordTabFree(T,restore){const O=T.o;if(!O)return;T.o=null;if(O.root.parent)O.root.parent.remove(O.root);O.root.traverse(m=>{if(m.geometry)ordGeoDrop(m.geometry);});for(const [key,c] of O.cuts)ordUncut(O.e,key,c,restore);if(!restore)return;
   for(const h of O.hid){if(h.st)ordStCut(h.st,h.key,null);else if(h.isMesh)h.visible=true;else{h.m.setMatrixAt(h.i,h.M);h.m.instanceMatrix.needsUpdate=true;}}}
 function ordTabSet(no,seat,open){const key=ordTabKey(no,seat);let T=ORD.tab.get(key);if(!T){if(!open)return;T={key,no,seat:{x:seat.x,z:seat.z,yaw:seat.yaw||0,row:seat.row,l:seat.l},k:0,o:null};ORD.tab.set(key,T);}T.open=open;}
 const ordTabOpen=(no,seat)=>{const T=ORD.tab.get(ordTabKey(no,seat));return !!(T&&T.open);};
@@ -8233,7 +8235,7 @@ const p306Green=()=>{const e=I7.cur;return NCAR===16&&!!e&&!!e.h&&!!e.h.green&&[
 function p306Mine(){if(G.mode!=='run'||curView()!=='pax'||!i7On()||!I7.cur)return null;if(SUP.r&&!SUP.a)return {sup:true};const q=WK.seat;return p306Green()&&q&&!q.rm&&WK.tw>=1?{sup:false,seat:{x:q.x,z:q.z,yaw:q.yaw||0,row:q.row,l:q.l}}:null;}
 function p306Own(){const sec=P306.sec,k=ORD.L.findIndex(o=>o.towel&&!o.done),m=p306Mine();
   if(k>=0){const o=ORD.L[k];/* one left the seat before she came: asked again at the new one */if(!(ORD.run&&ORD.run.o===o)&&(!m||o.sec!==sec||m.sup!==o.sup||!m.sup&&(o.car!==PAXCAR||m.seat.row!==o.seat.row||m.seat.l!==o.seat.l)))ORD.L.splice(k,1);return;}
-  if(!m||P306.served[sec]||G.atStation||!ordServed())return;
+  if(!m||P306.served[sec]||G.atStation||!ordServed()||G.stopSt&&Math.abs(G.stopSt.stopPos-G.s)<300)return;/* v307: the last metres into Shin-Osaka already count as the next part: not before the departure */
   ORD.L.push({id:++ORD.seq,kind:'goods',towel:true,sec,sup:m.sup,car:PAXCAR,seat:m.sup?null:m.seat,items:[[0,1]],sum:0,wait:12,done:false});}
 /* a departure: who got on there gets one; in a new part of the line everybody does */
 function p306Depart(){const st=G.atStation,was=P306.last;P306.last=st;if(st||!was||G.mode!=='run')return;const sec=p306Sec(),all=sec!==P306.jobSec,total=Math.max(1,ld299Total()),frac=all?1:clamp((G.boardN||0)/total,0,1);P306.jobSec=sec;
@@ -8277,6 +8279,9 @@ ordStep=(o=>function(){const t=performance.now(),dt=Math.min(.2,(t-(P306.clock||
   for(const q of ORD.done.slice())if(q.o.towel&&!q.counted){q.counted=true;P306.served[q.o.sec]=true;/* the used one of the part before is taken away */for(const p of ORD.done.slice())if(p!==q&&p.o.towel){if(p.g&&p.g.parent)p.g.parent.remove(p.g);ORD.done.splice(ORD.done.indexOf(p),1);}}
   p306Round(dt);})(ordStep);
 function p306Reset(){p306End();for(const C of P306.cars.values())if(C.g.parent)C.g.parent.remove(C.g);P306.cars.clear();P306.served={};P306.job=null;P306.jobSec=null;P306.last=null;P306.clock=0;}
+/* v307: one shape per thing, shared by every copy (a new one per basket and per towel on a lap was never freed: the graphics memory grew with every delivery) */
+ordThing=(o=>{const M=new Map();return i=>{let g=M.get(i);if(!g)M.set(i,g=o(i));return g.clone();};})(ordThing);
+ordBasket=(o=>{let g;return()=>(g||(g=o())).clone();})(ordBasket);
 window.__p306=()=>({P306,make:p306Make,pose:p306Pose,sec:p306Sec,thing:ordThing,seats:p306Seats,THREE,scene,camera,paxG,renderer});
 
  
