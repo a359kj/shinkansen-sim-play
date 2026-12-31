@@ -1698,7 +1698,7 @@ const sm=v=>{v=v<0?0:v>1?1:v;return v*v*(3-2*v);},r2=v=>Math.round(v*100)/100,CA
 function info(st){
   let I=CACHE.get(st);if(I)return I;const c=st.cfg,d=D[st.key]||{},T={};
   for(const q of c.tr||[]){const X=UPD?r2(c.up-q[0]):q[0],ty=UPD?(q[1]==='d'?'u':'d'):q[1],k=String(Math.round(X*10)/10),def=[215,415,ty==='u'?'U':0],p=(d.t&&d.t[k])||def;T[k]={X,side:Array.isArray(p[0])?p:[p,p]};}
-  I={c,T,u:d.u||[[215,415],[215,415]],x:(d.x||[]).slice(),reach:0,dead:st.key==='tokyo'};CACHE.set(st,I);   /* v308: dead = no points on the Tokyo side of Tokyo, the tracks run straight into their buffer stops */
+  I={c,T,u:d.u||[[215,415],[215,415]],x:(d.x||[]).slice(),reach:0,dead:st.key==='tokyo'?-1:st.key==='hakata'?1:0};CACHE.set(st,I);   /* v308: dead = no points on the Tokyo side of Tokyo, the tracks run straight into their buffer stops */
   /* every track that hangs on the other main must have a crossover to ours, except towards the dead end of the line */
   const M=UPD?'U':0;
   for(const side of [0,1]){const sg=side?1:-1;if(st.key==='tokyo'&&sg<0||st.key==='hakata'&&sg>0)continue;
@@ -1708,12 +1708,12 @@ function info(st){
 }
 const spec=(I,X)=>I.T[String(Math.round(X*10)/10)];
 const isU=(I,X)=>Math.abs(X-I.c.up)<.05;
-function U(I,d){const c=I.c;if(c.up===4.2)return 4.2;if(I.dead&&d<0)return c.up;const m=I.u[d<0?0:1];return 4.2+(c.up-4.2)*(1-sm((Math.abs(d)-m[0])/(m[1]-m[0])));}
+function U(I,d){const c=I.c;if(c.up===4.2)return 4.2;if(d*I.dead>0)return c.up;const m=I.u[d<0?0:1];return 4.2+(c.up-4.2)*(1-sm((Math.abs(d)-m[0])/(m[1]-m[0])));}
 /* which main a track hangs on at one side, and how far out its points reach */
 function chain(I,X,side){if(Math.abs(X)<.05)return 0;if(isU(I,X))return 'U';const t=spec(I,X);if(!t)return 0;const F=t.side[side][2];return F===0||F==='U'?F:chain(I,F,side);}
 function chainEnd(I,X,side){const t=spec(I,X);if(!t||isU(I,X))return 0;const p=t.side[side];return typeof p[2]==='number'&&p[2]!==0?Math.max(p[1],chainEnd(I,p[2],side)):p[1];}
 const feed=(I,F,d)=>F===0?0:F==='U'?U(I,d):trk(I,F,d);
-function trk(I,X,d){if(Math.abs(X)<.05)return 0;if(isU(I,X))return U(I,d);const t=spec(I,X);if(!t||I.dead&&d<0)return X;const a=Math.abs(d),p=t.side[d<0?0:1];if(a<=p[0])return X;const F=feed(I,p[2],d);return a>=p[1]?F:X+(F-X)*sm((a-p[0])/(p[1]-p[0]));}
+function trk(I,X,d){if(Math.abs(X)<.05)return 0;if(isU(I,X))return U(I,d);const t=spec(I,X);if(!t||d*I.dead>0)return X;const a=Math.abs(d),p=t.side[d<0?0:1];if(a<=p[0])return X;const F=feed(I,p[2],d);return a>=p[1]?F:X+(F-X)*sm((a-p[0])/(p[1]-p[0]));}
 /* the way from the main M (0 or 'U') to the track X */
 function way(I,X,d,M){
   const side=d<0?0:1,L=trk(I,X,d);if(chain(I,X,side)===M)return L;const a=Math.abs(d),sg=side?1:-1,k=M===0?'0':'U',e=chainEnd(I,X,side);let best=null;
@@ -2136,6 +2136,7 @@ function tick(dt){
     if(!G.atcBrake&&!G.atcEB&&!(G.atcCmd>0.02)&&G.stopSt&&!G.atStation&&G.stopSt.stopPos-G.s<2000&&G.v>0){if(G.jk>(G.jkPk||0))G.jkPk=G.jk;const e=G.jk-0.8;if(e>0)G.jkD=(G.jkD||0)+e*e*dt;}}
   if(G.s>R.end-(UPD?150:200)){G.s=R.end-(UPD?150:200);G.v=0;}
   if(DEAD308){const rr=OOI&&OOI.driving()?OOI.REAR():0,q=FL213(G.s-rr);if(q<HIT308){G.s=FL213(HIT308)+rr;if(G.v>0){G.v=0;FX.toast='車止めに当たりました';}}}   /* v308 */
+  if(HKB&&!UPD&&FL213(G.s)>HKB-6){G.s=FL213(HKB-6);if(G.v>0){G.v=0;FX.toast='\u8ECA\u6B62\u3081\u306B\u5F53\u305F\u308A\u307E\u3057\u305F';}}   /* v315 */
   // 発車の記録
   if(G.atStation&&G.v>0.3&&G.door==='closed'){const st=G.atStation;(G.record[st.key]=G.record[st.key]||{}).dep=G.time-st.dep;G.atStation=null;FX.card='hide';}
   // 通過
@@ -2852,14 +2853,16 @@ function head223(P,quad,C,f,d,dark){{const W=MOU223.w,k=-d;(W[k]=W[k]||[]).index
   Q([x0-.2,T],[x1+.2,T],[x1+.2,T+.45],[x0-.2,T+.45],z2,TP,1);q(P(f,x0-.2,T,z),P(f,x1+.2,T,z),P(f,x1+.2,T,z2),P(f,x0-.2,T,z2),TP,.6);q(P(f,x0-.2,T+.45,-d*.6),P(f,x1+.2,T+.45,-d*.6),P(f,x1+.2,T+.45,z2),P(f,x0-.2,T+.45,z2),TP,1);}
  
 const DEAD308=!TOHOKU&&!SANYO,BUF308=-233,WALL308=-243,HIT308=-227;
+ 
+const HKB=SANYO||JN?LKM-578+250:0,past314=(s,m)=>!!HKB&&FL213(s)>HKB+m;
 function stDiv(s){ // 駅構内: [駅, 広がり係数0..1]
-  const st=stationNear(s,430);if(!st)return null;const d=Math.abs(s-st.km*1000);let t=d<215||DEAD308&&st.key==='tokyo'&&d<260&&FL213(s)<0?1:clamp(1-(d-215)/200,0,1);t=t*t*(3-2*t);return [st,t];}
+  const st=stationNear(s,430);if(!st)return null;const d=Math.abs(s-st.km*1000);let t=d<215||DEAD308&&st.key==='tokyo'&&d<260&&FL213(s)<0||HKB&&st.key==='hakata'&&d<280&&FL213(s)>LKM-578?1:clamp(1-(d-215)/200,0,1);t=t*t*(3-2*t);return [st,t];}
 /* v308: buffer stops and the end wall of Tokyo, after two photos of the ends of tracks 14-19 (looked at only): a grey hydraulic buffer head with dark pads on every track, a post in front of it with the orange-and-black buffer-stop sign, a grey wall with two rows of windows behind. Sizes by eye */
-function end308(a,b,ox,oy,oz){const ra=FL213(a.s),rb=FL213(b.s),has=v=>Math.min(ra,rb)<=v&&v<Math.max(ra,rb),st=ST.find(q=>q.key==='tokyo');if(!st||!st.cfg)return;const c=st.cfg,h=UPD?-1:1;
+function end308(a,b,ox,oy,oz,BF,sd,key,wall){const ra=FL213(a.s),rb=FL213(b.s),has=v=>Math.min(ra,rb)<=v&&v<Math.max(ra,rb),st=ST.find(q=>q.key===key);if(!st||!st.cfg)return;const c=st.cfg,h=(UPD?-1:1)*sd;
   const make=v=>{const f=mkFrame(FL213(v),ox,oy,oz),face=(p,q,r,t,col,k)=>{quad(p,q,r,t,col,k);quad(t,r,q,p,col,k);};return {f,face};};
   const box=(F,X,x0,x1,y0,y1,z0,z1,col)=>{const p=(x,y,z)=>P(F.f,X+h*x,y,h*z),V=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];F.face(p(x0,y0,z1),p(x1,y0,z1),p(x1,y1,z1),p(x0,y1,z1),col,1.05);F.face(p(x0,y0,z0),p(x1,y0,z0),p(x1,y1,z0),p(x0,y1,z0),col,.8);for(let i=0;i<4;i++){const m=V[i],n=V[(i+1)%4];F.face(p(m[0],m[1],z0),p(n[0],n[1],z0),p(n[0],n[1],z1),p(m[0],m[1],z1),col,i===2?1.1:.75);}};
   SUNF=1;
-  if(has(BUF308)){const F=make(BUF308),s=F.f.s,L=[0,LAY295?upLatAt(s):c.up];for(const t of LAY295?LAY295.seg(s,s).map(q=>q[0]):c.tr.map(q=>q[0]))if(L.every(v=>Math.abs(v-t)>1.5))L.push(t);
+  if(has(BF)){const F=make(BF),s=F.f.s,L=[0,LAY295?upLatAt(s):c.up];for(const t of LAY295?LAY295.seg(s,s).map(q=>q[0]):c.tr.map(q=>q[0]))if(L.every(v=>Math.abs(v-t)>1.5))L.push(t);
     const ST2=C(0x8d9296),DK=C(0x55595e),PAD=C(0x232528),BK=C(0x121315),OR=C(0xee7a14),PO=C(0xb9bdc1);
     for(const X of L){for(const x of [-.72,.72])box(F,X,x-.11,x+.11,.17,.45,-6,-.1,DK);
       for(const x of [-1.05,1.05])box(F,X,x-.14,x+.14,.17,2.2,-5.8,-5.2,ST2);box(F,X,-1.3,1.3,1.85,2.25,-5.8,-5.2,ST2);
@@ -2867,7 +2870,7 @@ function end308(a,b,ox,oy,oz){const ra=FL213(a.s),rb=FL213(b.s),has=v=>Math.min(
       box(F,X,-1.32,1.32,.8,1.48,-.9,0,ST2);for(const [x,y] of [[-1.22,1.16],[-.6,1.16],[.02,1.16],[.64,1.16],[-.6,.85],[.02,.85]])box(F,X,x,x+.56,y,y+.27,0,.03,PAD);
       box(F,X,-.035,.035,.17,1.85,1.57,1.63,PO);box(F,X,-.29,.29,1.85,2.43,1.6,1.62,BK);
       const p=(x,y)=>P(F.f,X+h*x,2.14+y,h*1.628),r=.265,g=.05;for(const [u,v] of [[0,1],[1,0],[0,-1],[-1,0]]){const q=(m,n)=>p(u*m-v*n,v*m+u*n);F.face(q(g,0),q(r,-r+g),q(r,r-g),q(g,0),OR,1.2);}}}
-  if(has(WALL308)){const F=make(WALL308),W=C(0xaeb2b4),LN=C(0x80858a),GL=C(0x2c343c),FR=C(0xd6d8d8),p=(x,y,z)=>P(F.f,x,y,h*z),q=(x0,x1,y0,y1,z,col,k)=>F.face(p(x0,y0,z),p(x1,y0,z),p(x1,y1,z),p(x0,y1,z),col,k);
+  if(wall!=null&&has(wall)){const F=make(wall),W=C(0xaeb2b4),LN=C(0x80858a),GL=C(0x2c343c),FR=C(0xd6d8d8),p=(x,y,z)=>P(F.f,x,y,h*z),q=(x0,x1,y0,y1,z,col,k)=>F.face(p(x0,y0,z),p(x1,y0,z),p(x1,y1,z),p(x0,y1,z),col,k);
     const L=c.left-1,R=c.right+1;q(L,R,-.3,9,0,W,.95);for(let x=L+1.2;x<R;x+=1.2)q(x,x+.04,-.3,9,.02,LN,.9);for(const y of [1.3,3.6,6.4])q(L,R,y,y+.07,.03,LN,.9);
     for(const y of [2,4.4])for(let x=L+1.4;x<R-2.2;x+=3.6){q(x,x+1.9,y,y+1.2,.05,FR,1);q(x+.09,x+.91,y+.1,y+1.1,.07,GL,1);q(x+.99,x+1.81,y+.1,y+1.1,.07,GL,1);}}}
  
@@ -2895,17 +2898,20 @@ const isDeck=s=>!!(inR(BRG,s)||inR(VIA,s));
 /* does the page draw slab here? (same rule as buildChunk) */
 const isSlab=s=>{if(!isDeck(s))return false;const br=inR(BRG,s),run=RM.on?(inR(VIA,s)||br):null;if(run&&!br&&run[1]-run[0]<150)return false;return slab219(s);};
 const atPoints=s=>{if(LAY295)return LAY295.busy(s);for(const q of ST){if(q.i!==0&&q.i!==ST.length-1)continue;const d=(s-q.km*1000)*(q.i===0?1:-1);if(d>XO0-30&&d<XO1+30)return true;}return false;};
+/* v315: near a station, but the two tracks still where they are on the open line */
+const plain=s=>!!LAY295&&stDiv(s)[1]<.999&&Math.abs(upLatAt(s)-4.2)<.05&&!LAY295.seg(s,s).length;
+const inT=s=>!!inR(TUN,s);
 /* 0 = the page's own track, 1 = all of this (gravel), 2 = rails and wires only, on the page's own bed. Decided per 25 m block of the chunk grid,
    so buildChunk (which skips its own parts) and the pieces here always agree */
 function mode(sm){
-  if(!on()||!M.bed||DEAD308&&FL213(sm)<WALL308)return 0;const b0=Math.floor((sm-G0)/BLK)*BLK+G0;let gravel=true;
-  for(const s of [b0+.5,b0+BLK/2,b0+BLK-.5]){if(inR(TUN,s)||stDiv(s)||atPoints(s))return 0;
+  if(!on()||!M.bed||DEAD308&&FL213(sm)<WALL308||past314(sm,0))return 0;const b0=Math.floor((sm-G0)/BLK)*BLK+G0;let gravel=true;
+  for(const s of [b0+.5,b0+BLK/2,b0+BLK-.5]){if(atPoints(s)||stDiv(s)&&!plain(s))return 0;if(inR(TUN,s)&&SYA(s)&&slab219(s))gravel=false;   /* v315: tunnels too; only the western Sanyo tunnels are slab */
     if(inR(BRG,s)||(isSlab(s)&&!(DECK_GRAVEL&&!SYA(s))))gravel=false;}
   return gravel?1:2;
 }
 const mast=sp=>mode(sp+.01)>0;const U={uZ:{value:1},uBlur:{value:0},uK3:{value:1},uSkyC:{value:new THREE.Color(.6,.7,.8)},uRes:{value:new THREE.Vector2(1280,720)},uLight:{value:1}};
 const lin=(r,g,b)=>[G22(r/255),G22(g/255),G22(b/255)];
-const M={},pieces=new Map(),pool=[],stats={texBytes:0,pieces:0,liveBytes:0,peakBytes:0,builds:0,disposed:0,maxMs:0,sumMs:0};let litP=null,GN=null,GF=null,GS=null,sig='',nb=0;
+const M={},pieces=new Map(),pool=[],stats={texBytes:0,pieces:0,liveBytes:0,peakBytes:0,builds:0,disposed:0,maxMs:0,sumMs:0};let litP=null,GN=null,GF=null,GS=null,GNd=null,GFd=null,GSd=null,sig='',nb=0;
 
 /* ---------- ballast picture: stones as small faceted rocks on a height field (2 m x 2 m, repeats) ---------- */
 function ballastTex(){
@@ -2939,7 +2945,7 @@ function ballastTex(){
 function patch(mat,key,extra){
   mat.onBeforeCompile=sh=>{litP(sh);
     sh.vertexShader=sh.vertexShader.replace('vWp=(modelMatrix*vec4(position,1.)).xyz;','\n#ifdef USE_INSTANCING\nvWp=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#else\nvWp=(modelMatrix*vec4(position,1.)).xyz;\n#endif\n');
-    sh.fragmentShader=sh.fragmentShader.replace('diffuseColor.rgb*=1.+mix(w,n,up);','');
+    sh.fragmentShader=sh.fragmentShader.replace('diffuseColor.rgb*=1.+mix(w,n,up);','').replace('reflectedLight.indirectDiffuse=mix(diffuseColor.rgb,reflectedLight.indirectDiffuse,vSun);','reflectedLight.indirectDiffuse=mix(diffuseColor.rgb*.42,reflectedLight.indirectDiffuse,vSun);reflectedLight.directSpecular*=vSun;');
     if(extra)extra(sh);};
   mat.customProgramCacheKey=()=>'trk291'+key;return mat;
 }
@@ -2977,7 +2983,7 @@ function materials(){
   M.rail=patch(new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,specular:0x9aa2ac,shininess:30}),'rail',sh=>{sh.uniforms.uSkyC=U.uSkyC;sh.uniforms.uRes=U.uRes;
     /* a rail head is 7 cm wide: further off it is under a pixel and broke into dashes, so it is never drawn narrower than about 1.5 pixels */
     sh.vertexShader='attribute float pol;attribute vec3 lat;uniform vec2 uRes;varying float vPol;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPol=pol;{float px=-(modelViewMatrix*vec4(position,1.)).z*2./(projectionMatrix[1][1]*uRes.y);transformed+=lat*(clamp(px*2.2/.069,1.3,4.5)-1.);}');
-    sh.fragmentShader='uniform vec3 uSkyC;varying float vPol;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','{float fr=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);gl_FragColor.rgb+=uSkyC*vPol*(.75+1.3*fr);}\n#include <tonemapping_fragment>');});
+    sh.fragmentShader='uniform vec3 uSkyC;varying float vPol;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','{float fr=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);gl_FragColor.rgb+=uSkyC*vPol*(.75+1.3*fr)*(.1+.9*vSun);}\n#include <tonemapping_fragment>');});
   M.steel=patch(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),'st');
   /* thin things (wires, droppers, lattice bars): never thinner than a pixel on screen, fading by their true width instead, so they neither break into dashes nor flicker */
   M.wire=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:true,uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{uRes:U.uRes,uLight:U.uLight}),
@@ -2992,7 +2998,7 @@ const quad=(g,a,b,c,d,col)=>{tri(g,a,b,c,col);tri(g,a,c,d,col);};
 const attr=(o,nm,arr,k)=>{o.setAttribute(nm,new THREE.Float32BufferAttribute(arr,k));o.userData.b=(o.userData.b||0)+arr.length*4;};
 function geo(g,extra){const o=new THREE.BufferGeometry(),n=g.p.length/3;
   attr(o,'position',g.p,3);if(g.c.length)attr(o,'color',g.c,3);if(g.u&&g.u.length)attr(o,'uv',g.u,2);if(extra==='pol'){attr(o,'pol',g.q,1);attr(o,'lat',g.l,3);}
-  attr(o,'sun',new Float32Array(n).fill(1),1);if(g.idx){o.setIndex(g.idx);o.userData.b+=g.idx.length*(n>65535?4:2);}o.computeVertexNormals();o.userData.b+=n*12;o.computeBoundingSphere();return o;}
+  attr(o,'sun',g.sn&&g.sn.length===n?g.sn:new Float32Array(n).fill(1),1);if(g.idx){o.setIndex(g.idx);o.userData.b+=g.idx.length*(n>65535?4:2);}o.computeVertexNormals();o.userData.b+=n*12;o.computeBoundingSphere();return o;}
 /* a prism in local coordinates: x0..x1 long, width wb at the foot and wt at the top (along z), y0..y1 */
 function prism(g,x0,x1,wb,wt,y0,y1,col,z){z=z||0;const b=wb/2,t=wt/2,side=[col[0]*.7,col[1]*.7,col[2]*.7];
   const p=(x,y,w)=>[x,y,z+w];
@@ -3018,21 +3024,21 @@ const RPOL=[0,0,0,0,0,0,.25,.7,1,.7,.25,0,0,0,0,0,0];
 const BEDP=[[-2.95,-.246,0],[-2.35,-.03,0],[-1.85,.042,0],[-1.42,.012,0],[1.42,.012,0],[1.85,.024,0],[2.1,.004,-1],[2.35,.024,1],[2.78,.012,1],[5.62,.012,1],[6.05,.042,1],[6.55,-.03,1],[7.15,-.246,1]];
 function buildPiece(i){
   const t0=performance.now(),p0=G0+i*PIECE,piece={i,p0,p1:p0+PIECE,grp:null,sl:[],det:null,bytes:0};pieces.set(i,piece);
-  const md=[0,1,2,3].map(j=>mode(p0+j*BLK+BLK/2));
+  const md=[0,1,2,3].map(j=>mode(p0+j*BLK+BLK/2)),tb=[0,1,2,3].map(j=>inT(p0+j*BLK+BLK/2));
   if(md.some(m=>m)){
     const o=mkFrame(p0,0,0,0),grp=new THREE.Group(),bed=GB(),st=GB(),W={p:[],o:[],s:[],w:[],c:[],i:[]},D={p:[],o:[],s:[],w:[],c:[],i:[]},rnd=mulberry(5000+i);bed.u=[];
-    const rail={p:[],c:[],q:[],l:[],idx:[]},F=s=>mkFrame(s,o.x,o.y,o.z);piece.o=o;
+    const rail={p:[],c:[],q:[],l:[],idx:[]},F=s=>mkFrame(s,o.x,o.y,o.z);piece.o=o;bed.sn=[];rail.sn=[];st.sn=[];const lit=(g,j)=>{const n=g.p.length/3;while(g.sn.length<n)g.sn.push(tb[j]?0:1);};
     const BP=(f,q)=>q[2]<0?P(f,q[0],q[1]):PC(f,TRK[q[2]],q[0],q[1]);
     /* texture v: metres from a base that keeps the sleeper pitch and the noise period across pieces */
     const vbase=((p0%1200)+1200)%1200;
     for(let j=0;j<4;j++){if(!md[j])continue;const s0=p0+j*BLK,curve=Math.abs(cantAt(s0))>.001||Math.abs(cantAt(s0+BLK))>.001,n=curve?4:2,fr=[];for(let k=0;k<=n;k++)fr.push(F(s0+k*BLK/n));
       if(md[j]===1)for(let k=0;k<n;k++){const a=fr[k],b=fr[k+1],va=(vbase+a.s-p0)/2,vb=(vbase+b.s-p0)/2;
         for(let e=0;e+1<BEDP.length;e++){const q=BEDP[e],r=BEDP[e+1],p=[BP(a,q),BP(a,r),BP(b,r),BP(b,q)],uv=[[q[0]/2,va],[r[0]/2,va],[r[0]/2,vb],[q[0]/2,vb]];
-          for(const x of [0,1,2,0,2,3]){bed.p.push(...p[x]);bed.u.push(...uv[x]);}}}
+          for(const x of [0,1,2,0,2,3]){bed.p.push(...p[x]);bed.u.push(...uv[x]);}}}lit(bed,j);
       const sh=.9+.18*rnd();
       for(const t of TRK)for(const r of [-.7175,.7175])for(let e=0;e+1<RAILP.length;e++){const q=RAILP[e],w=RAILP[e+1],c=lin(...RC[e]).map(x=>RPOL[e]>.5?x:x*sh),base=rail.p.length/3;
         for(const f of fr){for(const v of [q,w]){rail.p.push(...PC(f,t,t+r+v[0],v[1]));rail.c.push(...c);rail.q.push(RPOL[e]);rail.l.push(f.nx*v[0],0,f.nz*v[0]);}}
-        for(let k=0;k<n;k++){const a=base+k*2;rail.idx.push(a,a+1,a+3,a,a+3,a+2);}}
+        for(let k=0;k<n;k++){const a=base+k*2;rail.idx.push(a,a+1,a+3,a,a+3,a+2);}}lit(rail,j);
     }
     const box=(f,l0,l1,h0,h1,a0,a1,col)=>{const V=(l,h,a)=>P(f,l,h,a),d=col.map(x=>x*.62),m=col.map(x=>x*.8);
       quad(st,V(l0,h1,a0),V(l1,h1,a0),V(l1,h1,a1),V(l0,h1,a1),col);
@@ -3047,7 +3053,7 @@ function buildPiece(i){
     /* catenary supports every 50 m, where the page's own masts and boards stand. Round steel poles; on viaducts and bridges, and on the whole
        Sanyo line, each pole carries its own swivel bracket; the Tokaido embankment and ground sections have a truss beam across both tracks */
     const zig=s=>(Math.round(s/50)%2?.17:-.17),mz=s=>{const k=Math.floor(s/50),u=s/50-k;return lerp(zig(k*50),zig(k*50+50),u);},mh=s=>{const u=2*(s/50-Math.floor(s/50))-1;return 5.45+.95*u*u;};
-    for(let s=Math.ceil(p0/50)*50;s<p0+PIECE;s+=50){if(!mode(s+.01))continue;const br=inR(BRG,s);if(br&&br[1]-br[0]>=300&&(SYA(s)||trs292(s,br)))continue;
+    for(let s=Math.ceil(p0/50)*50;s<p0+PIECE;s+=50){if(!mode(s+.01)||inT(s))continue;const br=inR(BRG,s);if(br&&br[1]-br[0]>=300&&(SYA(s)||trs292(s,br)))continue;
       const f=F(s),l0=-3.0,l1=7.2,portal=!SYA(s)&&!isDeck(s);
       for(const l of [l0,l1]){pole(f,l,-.5,8.1,.17,.11,POLE);box(f,l-.24,l+.24,-.5,-.14,-.24,.24,CONC);
         const o2=l<0?-.32:.32;box(f,Math.min(l,l+o2),Math.max(l,l+o2),7.76,7.82,-.04,.04,STEEL2);box(f,l+o2-.07,l+o2+.07,7.82,7.92,-.07,.07,BRN);}
@@ -3067,7 +3073,7 @@ function buildPiece(i){
         for(const [fa,fb,ya,yb,x,y] of [[a,m,za,zm,s0,s0+BLK/2],[m,b,zm,zb,s0+BLK/2,s0+BLK]]){
           wire(W,W2(fa,4.965,ya),W2(fb,4.965,yb),.02,WC);wire(W,W2(fa,5.13,ya),W2(fb,5.13,yb),.015,WM);wire(W,W2(fa,mh(x),ya*.5),W2(fb,mh(y-.001),yb*.5),.019,WM);}
         for(let k=0;k<5;k++){const x=s0+k*5,f=F(x),z=mz(x);wire(D,W2(f,5.13,z),W2(f,mh(x),z*.5),.009,WD);const f2=F(x+2.5),z2=mz(x+2.5);wire(D,W2(f2,4.965,z2),W2(f2,5.13,z2),.009,WD);}}
-      const a=F(s0),m=F(s0+BLK/2),b=F(s0+BLK);
+      if(tb[j])continue;const a=F(s0),m=F(s0+BLK/2),b=F(s0+BLK);
       for(const [l,h] of [[-3.32,7.93],[7.52,7.93],[-3.05,7.45],[7.25,7.45]]){const sg=s=>{const u=2*(s/50-Math.floor(s/50))-1;return h-.28*(1-u*u);};
         wire(W,P(a,l,sg(s0)),P(m,l,sg(s0+BLK/2)),.02,WM);wire(W,P(m,l,sg(s0+BLK/2)),P(b,l,sg(s0+BLK-.001)),.02,WM);}}
     const mesh=(g,m,cast,recv)=>{const x=new THREE.Mesh(g,m);x.castShadow=cast;x.receiveShadow=recv;grp.add(x);piece.bytes+=g.userData.b||0;return x;};
@@ -3079,12 +3085,12 @@ function buildPiece(i){
     /* sleepers (gravel blocks only), in two halves: near ones with fasteners, far ones plain; both share one set of places */
     const m4=new THREE.Matrix4(),col=new THREE.Color(),rs=mulberry(17+i*31);
     for(let h=0;h<2;h++){const s0=p0+h*50,oh=mkFrame(s0,0,0,0),list=[];
-      for(let s=Math.ceil(s0/PIT-1e-6)*PIT;s<s0+50-1e-6;s+=PIT){if(md[Math.min(3,Math.floor((s-p0)/BLK+1e-6))]!==1)continue;const f=mkFrame(s,oh.x,oh.y,oh.z);for(const t of TRK)list.push([f,t,.86+.2*rs()]);}
-      if(!list.length)continue;
-      const a=new THREE.InstancedMesh(GN,M.sleep,list.length);list.forEach(([f,t,k],n)=>{a.setMatrixAt(n,frameMatrix(m4,f,t));a.setColorAt(n,col.setRGB(k,k,k*.98));});
-      const b=new THREE.InstancedMesh(GF,M.sleep,list.length);b.instanceMatrix=a.instanceMatrix;b.instanceColor=a.instanceColor;
+      for(let s=Math.ceil(s0/PIT-1e-6)*PIT;s<s0+50-1e-6;s+=PIT){const jb=Math.min(3,Math.floor((s-p0)/BLK+1e-6));if(md[jb]!==1)continue;const f=mkFrame(s,oh.x,oh.y,oh.z);for(const t of TRK)list.push([f,t,.86+.2*rs(),tb[jb]]);}
+      for(const dk of [false,true]){const part=list.filter(q=>q[3]===dk);if(!part.length)continue;
+      const a=new THREE.InstancedMesh(dk?GNd:GN,M.sleep,part.length);part.forEach(([f,t,k],n)=>{a.setMatrixAt(n,frameMatrix(m4,f,t));a.setColorAt(n,col.setRGB(k,k,k*.98));});
+      const b=new THREE.InstancedMesh(dk?GFd:GF,M.sleep,part.length);b.instanceMatrix=a.instanceMatrix;b.instanceColor=a.instanceColor;
       for(const im of [a,b]){im.receiveShadow=true;im.castShadow=false;im.computeBoundingSphere();im.visible=false;scene.add(im);}
-      piece.bytes+=list.length*76;piece.sl.push({s0,o:oh,near:a,far:b});}
+      piece.bytes+=part.length*76;piece.sl.push({s0,o:oh,near:a,far:b});}}
   }
   const ms=performance.now()-t0;stats.builds++;stats.sumMs+=ms;stats.maxMs=Math.max(stats.maxMs,ms);stats.liveBytes+=piece.bytes;stats.peakBytes=Math.max(stats.peakBytes,stats.liveBytes);stats.pieces=pieces.size;
 }
@@ -3098,7 +3104,7 @@ function dropPiece(p){
 function frameMatrix(m,f,t){const c=Math.cos(f.ca),sn=Math.sin(f.ca),p=PC(f,t,t,0);
   m.set(f.nx*c, f.nx*sn, -f.dx, p[0], -sn, c, 0, p[1], f.nz*c, f.nz*sn, -f.dz, p[2], 0,0,0,1);return m;}
 const NT=18;   /* tiles of 12 m: the nearest 72 m or so are shown, more when the view is zoomed in (v295) */
-function shared(){if(GS)return;GN=sleeperGeo(true);GF=sleeperGeo(false);
+function shared(){if(GS)return;GN=sleeperGeo(true);GF=sleeperGeo(false);const dark=g=>{const d=g.clone();d.setAttribute('sun',new THREE.Float32BufferAttribute(new Float32Array(d.attributes.position.count),1));return d;};GNd=dark(GN);GFd=dark(GF);
   const rnd=mulberry(31),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3(),col=new THREE.Color();
   GS=[101,202].map(seed=>{const list=[];while(list.length<1100){const x=(rnd()-.5)*3.9,z=rnd()*TILE,ax=Math.abs(x);
       if(Math.abs(ax-.7175)<.11)continue;const zm=z%PIT;if(ax<1.24&&(zm<.165||zm>PIT-.165))continue;
@@ -3106,7 +3112,7 @@ function shared(){if(GS)return;GN=sleeperGeo(true);GF=sleeperGeo(false);
     const im=new THREE.InstancedMesh(stoneGeo(seed),M.stone,list.length);
     list.forEach(([x,y,z,r],n)=>{e.set(rnd()*.9-.45,rnd()*6.283,rnd()*.9-.45);q.setFromEuler(e);v.set(x,y,TILE/2-z);sc.set(r*(.8+rnd()*.6),r*(.45+rnd()*.3),r*(.8+rnd()*.6));
       im.setMatrixAt(n,m.compose(v,q,sc));const k=rnd(),b=(78+rnd()*92),w=k>.82?16:4;im.setColorAt(n,col.setRGB(G22((b+w)/255),G22(b/255),G22((b-w-3)/255)));});
-    im.computeBoundingSphere();return im;});
+    im.computeBoundingSphere();return im;});GSd=GS.map(q=>dark(q.geometry));
   for(let k=0;k<NT;k++)TRK.forEach((t,ti)=>{const src=GS[(k+ti)%2],im=new THREE.InstancedMesh(src.geometry,M.stone,src.count);im.instanceMatrix=src.instanceMatrix;im.instanceColor=src.instanceColor;im.boundingSphere=src.boundingSphere.clone();
     im.receiveShadow=true;im.visible=false;scene.add(im);pool.push({k:null,slot:k,t,ok:false,o:null,base:new THREE.Vector3(),im});});
 }
@@ -3140,7 +3146,7 @@ function frame(s,v){
   const k0=Math.floor((s-20)/TILE);
   for(let k2=k0;k2<k0+NT;k2++){const slot=((k2%NT)+NT)%NT;for(let ti=0;ti<2;ti++){const t=pool[slot*2+ti];
     if(t.k!==k2){t.k=k2;const a=k2*TILE;t.ok=mode(a+.5)===1&&mode(a+TILE-.5)===1;
-      if(t.ok){const o=mkFrame(a+TILE/2,0,0,0),f=mkFrame(a+TILE/2,o.x,o.y,o.z);frameMatrix(t.im.matrix,f,t.t);t.im.matrix.decompose(t.im.position,t.im.quaternion,t.im.scale);t.base.copy(t.im.position);t.o=o;}}
+      if(t.ok){t.im.geometry=inT(a+TILE/2)?GSd[(t.slot+(t.t?1:0))%2]:GS[(t.slot+(t.t?1:0))%2].geometry;const o=mkFrame(a+TILE/2,0,0,0),f=mkFrame(a+TILE/2,o.x,o.y,o.z);frameMatrix(t.im.matrix,f,t.t);t.im.matrix.decompose(t.im.position,t.im.quaternion,t.im.scale);t.base.copy(t.im.position);t.o=o;}}
     const show=sl&&t.ok&&(k2*TILE-s)<58*zs;t.im.visible=show;if(show)t.im.position.set(t.o.x+t.base.x-cam.x,t.o.y+t.base.y-cam.y,t.o.z+t.base.z-cam.z);}}
 }
 window.__trk291={stats,mode,frame,pieces};
@@ -3638,7 +3644,7 @@ function locate(){
     for(const e of ld){const pts=[];let d=0,last=null;for(const [la,lo] of dense(e.t,8)){if(last)d+=Math.hypot((la-last[0])*D*E,(lo-last[1])*D*E*Math.cos(la*D));last=[la,lo];const p=proj(idx,la,lo);if(!p||p.d>400)continue;pts.push([p.s,p.l,d]);note(p.s,p.l);markLL(la,lo);}
       if(pts.length>1)q.leads.push({d0:e.d0,d1:e.d1,pts});}
     for(const t of tr){let run=[];const end=()=>{if(run.length>1)q.tracks.push(run);run=[];};
-      for(const [la,lo] of dense(t,16)){const p=proj(idx,la,lo);if(!p||p.d>400||onMain(p.l)||stDiv(p.s)){end();continue;}run.push([p.s,p.l]);note(p.s,p.l);markLL(la,lo);}end();}
+      let k=0;const D=dense(t,16);for(const [la,lo] of D){const p=proj(idx,la,lo);k++;if(!p||p.d>400||onMain(p.l)||stDiv(p.s)){end();continue;}if(!run.length)run.a=k===1;run.b=k===D.length;run.push([p.s,p.l]);note(p.s,p.l);markLL(la,lo);}end();}
     for(const [cars,t] of rk){const pts=[];let ok=true;for(const [la,lo] of dense(t,16)){const p=proj(idx,la,lo);if(!p||p.d>400||onMain(p.l)||stDiv(p.s)){ok=false;break;}pts.push([p.s,p.l]);}
       if(ok&&pts.length>1)q.trains.push({cars,pts});}
     if(q.tracks.length||q.leads.length)sites.push(q);}
@@ -3754,6 +3760,15 @@ function build(q){
       line(at(i,0,RAIL+5.1),at(j,0,RAIL+5.1));line(at(i,0,RAIL+5.95),at(j,0,RAIL+5.95));}}
   const box=(B,c,ax,bx,h0,h1,k)=>{const p=(u,v,h)=>[c[0]+ax[0]*u+bx[0]*v,c[1]+h,c[2]+ax[1]*u+bx[1]*v],A=p(-1,-1,h0),Bb=p(1,-1,h0),C=p(1,1,h0),Dd=p(-1,1,h0),E2=p(-1,-1,h1),Fp=p(1,-1,h1),Gg=p(1,1,h1),Hh=p(-1,1,h1);
     B.quad(A,Bb,Fp,E2,k,[-bx[0],0,-bx[1]]);B.quad(Dd,C,Gg,Hh,k,[bx[0],0,bx[1]]);B.quad(A,Dd,Hh,E2,k,[-ax[0],0,-ax[1]]);B.quad(Bb,C,Gg,Fp,k,[ax[0],0,ax[1]]);B.quad(E2,Fp,Gg,Hh,k,UP);};
+   
+  {const RED=lin(196,40,32),WH=lin(232,232,228),lines=q.tracks.concat(q.leads.map(L=>L.pts));
+    const near=(p,t)=>{for(let i=1;i<t.length;i++){const a=t[i-1],b=t[i],ds=b[0]-a[0],dl=b[1]-a[1],k=clamp(((p[0]-a[0])*ds+(p[1]-a[1])*dl)/(ds*ds+dl*dl||1),0,1);if(Math.hypot(p[0]-a[0]-ds*k,p[1]-a[1]-dl*k)<1.8)return true;}return false;};
+    for(const t of q.tracks)for(const [end,e,p1] of [[t.a,t[0],t[1]],[t.b,t[t.length-1],t[t.length-2]]]){
+      if(!end||Math.abs(e[1])<15||lines.some(o=>o!==t&&near(e,o)))continue;
+      const c=G(e[0],e[1],0),c1=G(p1[0],p1[1],0),m=Math.hypot(c1[0]-c[0],c1[2]-c[2])||1,al=[(c1[0]-c[0])/m,(c1[2]-c[2])/m],ac=[al[1],-al[0]];
+      for(const r of [-.85,.85])box(steel,[c[0]+ac[0]*r,c[1],c[2]+ac[1]*r],[ac[0]*.1,ac[1]*.1],[al[0]*.1,al[1]*.1],.1,1.15,POST);
+      box(steel,c,[ac[0]*1.15,ac[1]*1.15],[al[0]*.1,al[1]*.1],.7,1.12,RED);box(steel,[c[0]+al[0]*.11,c[1],c[2]+al[1]*.11],[ac[0]*.35,ac[1]*.35],[al[0]*.02,al[1]*.02],.82,1.0,WH);
+      stats.buffers=(stats.buffers||0)+1;}}
   /* lead tracks (the turnout off the main line, the climb or drop on a viaduct, rails and wires): there in every timetable */
   const DECK=lin(170,168,162),DECK2=lin(150,148,143),sm=a=>{a=clamp(a,0,1);return a*a*(3-2*a);},byMain=l=>Math.min(Math.abs(l),Math.abs(l-4.2)),yardRuns=[];
   for(const L of q.leads){
@@ -4459,7 +4474,7 @@ function buildChunk(ch,ci){
     const rmX=RM.on&&!TOHOKU&&!tun,ga=rmX?deck?rmPierG(a.s+.5):groundOff(a.s+.5):GO[k],gb=rmX?deck?rmPierG(b.s-.5):groundOff(b.s-.5):GO[k+1],run=rmX&&deck?(via||brg):null,shortD=!!run&&!brg&&run[1]-run[0]<150,sl219=slab219(sm),slabD=deck&&!shortD&&sl219&&!(!TOHOKU&&!SYA(sm)&&!brg),/* v292: the Tokaido viaducts are ballasted; the open-deck steel bridges stay as they are */tS=tun&&sl219,bla=BL[k],blb=BL[k+1],bra=BR[k],brb=BR[k+1];
     const inSt=sd&&sd[1]>=0.999,sea=inR(SEA,sm),lake=inR(LAKE,sm),tn223=!TOHOKU&&tun&&sd&&!inSt&&!sd[0].cfg.tr.length&&Math.abs(sd[0].cfg.up-4.2)<.3;    
     SUNF=tun?0:1;   // トンネルの中は太陽が当たらない(照明の明るさを焼き込む)
-    if(DEAD308)end308(a,b,ox,oy,oz);const off308=DEAD308&&FL213(sm)<WALL308-13;   /* v308: no track beyond the end of the line */
+    if(DEAD308)end308(a,b,ox,oy,oz,BUF308,1,'tokyo',WALL308);if(HKB&&Math.min(FL213(a.s),FL213(b.s))<=HKB&&HKB<Math.max(FL213(a.s),FL213(b.s)))stX289(()=>end308(a,b,ox,oy,oz,HKB,-1,'hakata',null));const off308=DEAD308&&FL213(sm)<WALL308-13||past314(sm,8);   /* v308: no track beyond the end of the line */
     // 道床・軌道
     const t291=TRK291?TRK291.mode(sm):0;if(tn223)strip(a,b,-3.6,-.25,7.8,-.25,-3.6,-.25,7.8,-.25,tS?SLAB:BALL,.45);else strip(a,b,bla,-.25,bra,-.25,blb,-.25,brb,-.25,slabD||tS?SLAB:BALL,tun?.45:1,!TOHOKU&&slabD?bla-512:undefined,a.s-s0,bra-512,b.s-s0);
     const tda=DV[k]?DV[k][1]:0,tdb=DV[k+1]?DV[k+1][1]:0,cf=sd?sd[0].cfg:null,upA=LAY295?upLatAt(a.s):cf?4.2+(cf.up-4.2)*tda:4.2,upB=LAY295?upLatAt(b.s):cf?4.2+(cf.up-4.2)*tdb:4.2;
@@ -4664,10 +4679,15 @@ function buildChunk(ch,ci){
       else if(!TOHOKU&&st.name==='新大阪')stg218(st,a.s,b.s,ox,oy,oz,C);
       if(OWNW()&&st.stop)stg218(st,a.s,b.s,ox,oy,oz,C,c.ox,[1],[['W',195.1]]);   /* v225: abeam of its driver at the stop position; only while the W set is driven (the real ones were taken away after 2010) */
        
-      const P0=P,SM308=[[st.stopPos+STOPM,1]];if(st.key==='tokyo'&&!UPD&&G.ooi&&OOI)SM308.push([st.stopPos-OOI.REAR()-FO220()-STOPM,-1]);
-      for(const [sm8,dr8] of SM308)if(st.stop&&!(typeof wl228==='function'&&wl228(st,c.ox))&&a.s<=sm8&&sm8<b.s){ // 停止位置目標(停目): 停止位置の少し先のホーム上。運転台の窓枠の線に重なったところが停止位置
-        const P=(g,l,y,z)=>{const e=c.pedge,x=e+(e<c.ox?-1:1)*STOPL;return P0(g,x+dr8*(l-x),y,dr8*(z||0));};
-        const f=mkFrame(sm8,ox,oy,oz),OR=C(0xff8a00),WH=C(0xffffff),px=c.ox,E=c.pedge,sg=E<px?-1:1,cx=E+sg*STOPL;   // ホームの柵の位置(車体のすぐ横)
+      const P0=P,SM308=[];if(st.stop)SM308.push([st.stopPos+STOPM,1,c.ox,c.pedge]);
+         
+        if(st.key==='tokyo'||st.key==='shinosaka'||st.key==='hakata'){const dp=st.key==='tokyo'&&!UPD&&G.ooi&&OOI,far=st.km*1000-(UPD?200:191.91)-STOPM;
+          for(const X of [0,c.up].concat(c.tr.map(q=>q[0]))){const E=c.pl.flat().find(v=>Math.abs(Math.abs(v-X)-1.75)<.6);if(E==null)continue;const own=Math.abs(X-c.ox)<.05;
+            if(!(st.stop&&own))SM308.push([st.stopPos+STOPM,1,X,E]);
+            SM308.push([dp&&own?st.stopPos-OOI.REAR()-FO220()-STOPM:far,-1,X,E]);}}
+      for(const [sm8,dr8,X8,E8] of SM308)if(!(typeof wl228==='function'&&wl228(st,X8))&&a.s<=sm8&&sm8<b.s){ // 停止位置目標(停目): 停止位置の少し先のホーム上。運転台の窓枠の線に重なったところが停止位置
+        const P=(g,l,y,z)=>{const e=E8,x=e+(e<X8?-1:1)*STOPL;return P0(g,x+dr8*(l-x),y,dr8*(z||0));};
+        const f=mkFrame(sm8,ox,oy,oz),OR=C(0xff8a00),WH=C(0xffffff),px=X8,E=E8,sg=E<px?-1:1,cx=E+sg*STOPL;   // ホームの柵の位置(車体のすぐ横)
         const dia=(r,col,z)=>quad(P(f,cx-r,STOPH,z),P(f,cx,STOPH-r,z),P(f,cx+r,STOPH,z),P(f,cx,STOPH+r,z),col,1.2);
         if(TOHOKU)quad(P(f,cx-.05,1.25),P(f,cx+.05,1.25),P(f,cx+.05,STOPH-.44,0),P(f,cx-.05,STOPH-.44,0),C(0x555a60),1);
         if(TOHOKU){dia(.46,WH,.02);dia(.37,OR,0);dia(.12,WH,-.02);}else{const O2=C(0xee6a1a),BK=C(0x16171a),r=.27,Q=(z,a,b,c,d,col)=>quad(P(f,cx+a[0],a[1],z),P(f,cx+b[0],b[1],z),P(f,cx+c[0],c[1],z),P(f,cx+d[0],d[1],z),col,1.2),xs=[-.03,.03];        
@@ -4690,7 +4710,7 @@ function buildChunk(ch,ci){
         if(k===5){const fe=dir<0?fa:fb;for(let i=0;i<8;i++){const p=ARCH[i],q=ARCH[i+1];quad(P(fe,2.1+p[0]*K,p[1]*K),P(fe,2.1+q[0]*K,q[1]*K),P(fe,2.1+q[0]*1.16,q[1]*1.12),P(fe,2.1+p[0]*1.16,p[1]*1.12),C(0xd0d2cd),1);}}}}}   // thicker rim at the open end
   // 架線柱
   for(let sp=Math.ceil(s0/50)*50;sp<s0+CH;sp+=50){
-    if(inR(TUN,sp)||DEAD308&&FL213(sp)<WALL308||TRK291&&TRK291.mast(sp))continue;const sd=stDiv(sp);if(sd&&sd[1]>.6)continue;const b=inR(BRG,sp);if(b&&b[1]-b[0]>=300&&(TOHOKU||SYA(sp)||trs292(sp,b)))continue;   /* v291: girder bridges keep their masts */
+    if(inR(TUN,sp)||DEAD308&&FL213(sp)<WALL308||past314(sp,8)||TRK291&&TRK291.mast(sp))continue;const sd=stDiv(sp);if(sd&&sd[1]>.6)continue;const b=inR(BRG,sp);if(b&&b[1]-b[0]>=300&&(TOHOKU||SYA(sp)||trs292(sp,b)))continue;   /* v291: girder bridges keep their masts */
     const ev=LAY295&&LAY295.env(sp),f=mkFrame(sp,ox,oy,oz),l0=Math.min(-3.0-(sd?sd[0].cfg.extL*sd[1]:0),ev?ev[0]-3.0:0),l1=Math.max(7.2+(sd?sd[0].cfg.extR*sd[1]:0),ev?ev[1]+3.0:0),PO=C(0x9aa3a8),upx=LAY295?upLatAt(sp):sd?4.2+(sd[0].cfg.up-4.2)*sd[1]:4.2;
     for(const l of [l0,l1]){quad(P(f,l-.15,-.2),P(f,l+.15,-.2),P(f,l+.15,7.6),P(f,l-.15,7.6),PO,.95);quad(P(f,l+(l<0?.15:-.15),-.2),P(f,l+(l<0?.15:-.15),-.2,.3),P(f,l+(l<0?.15:-.15),7.6,.3),P(f,l+(l<0?.15:-.15),7.6),PO,.7);}
     quad(P(f,l0,7.1),P(f,l1,7.1),P(f,l1,7.6),P(f,l0,7.6),PO,.85);quad(P(f,l0,7.1),P(f,l1,7.1),P(f,l1,7.1,.3),P(f,l0,7.1,.3),PO,.6);
@@ -4857,9 +4877,9 @@ const SH295={q:[]};window.__SH295=SH295;
 const near299=lat=>{const k=clamp((8-(lat==null?4.2:lat))/3.4,0,1);return k*k;},amp299=(rel,lat)=>rel>22?clamp(Math.pow(rel/150,2),.02,1)*near299(lat):0,om299=rel=>clamp(rel*.25,7,42);
 function bump295(d,side,rel,lat){const A=amp299(rel,lat);if(!(A>.005))return;SH295.q.push({t:-clamp(d||0,0,20),a:A*side,w:om299(rel)});if(SH295.q.length>8)SH295.q.shift();}
 /* a train going past the listener: one shudder when its nose and one when its tail goes by (o keeps the last places) */
-function cross299(o,lo,hi,vs,rel,dl){const a=lo-vs,b=hi-vs,sd=dl>=0?1:-1;if(o._a!=null&&(a>=0)!==(o._a>=0)&&Math.abs(a-o._a)<60)bump295(0,a<o._a?sd:-.55*sd,rel,Math.abs(dl));if(o._b!=null&&(b>=0)!==(o._b>=0)&&Math.abs(b-o._b)<60)bump295(0,b<o._b?-.55*sd:sd,rel,Math.abs(dl));o._a=a;o._b=b;}
+function cross299(o,lo,hi,vs,rel,dl){const a=lo-vs,b=hi-vs,sd=dl>=0?1:-1;if(o._a!=null&&(a>=0)!==(o._a>=0)&&Math.abs(a-o._a)<60)bump295(0,a<o._a?sd:-.55*sd,rel,Math.abs(dl));if(o._b!=null&&(b>=0)!==(o._b>=0)&&Math.abs(b-o._b)<60){bump295(0,b<o._b?-.55*sd:sd,rel,Math.abs(dl));const A=amp299(rel,Math.abs(dl));if(A>.05&&typeof AE!=='undefined'&&AE&&AE.boom)AE.boom(.22*A);}if(a<0&&b>0)SH295.in=Math.max(SH295.in||0,amp299(rel,Math.abs(dl))*.1);o._a=a;o._b=b;}
 window.__shake299={amp:amp299,om:om299,near:near299,bump:bump295,cross:cross299};
-function shake295(dt,vm){const h=G.paused?0:Math.min(dt||0,.05);let x=0;for(let i=SH295.q.length-1;i>=0;i--){const b=SH295.q[i];b.t+=h;const k=b.w*.118;if(b.t>5/k){SH295.q.splice(i,1);continue;}if(b.t>0)x-=b.a*Math.sin(b.t*b.w)*Math.exp(-b.t*k);}if(x&&(vm==='cab'||vm==='front'||vm==='pax')){camera.position.x+=x*.04;camera.rotation.z+=x*.008;camera.rotation.y+=x*.003;}}
+function shake295(dt,vm){const h=G.paused?0:Math.min(dt||0,.1);let x=0;if(SH295.in){SH295.ph=(SH295.ph||0)+h;x=SH295.in*(.6*Math.sin(SH295.ph*19)+.4*Math.sin(SH295.ph*31));SH295.in=0;}for(let i=SH295.q.length-1;i>=0;i--){const b=SH295.q[i];b.t+=h;const k=b.w*.3;if(b.t>5/k){SH295.q.splice(i,1);continue;}if(b.t>0)x-=b.a*Math.sin(b.t*b.w)*Math.exp(-b.t*k);}if(x&&(vm==='cab'||vm==='front'||vm==='pax')){camera.position.x+=x*.04;camera.rotation.z+=x*.008;camera.rotation.y+=x*.003;}}
 function surge295(dt,vm){const run=G.mode==='run'&&!G.paused,h=Math.min(dt||0,.05),a=run?clamp(G.acc||0,-4.5,3.5):0;if(run){const m=PH312?PH312.heavy():1;SG295.v+=((a-SG295.x)*16*m-SG295.v*4.6*Math.sqrt(m))*h;SG295.x+=SG295.v*h;}const x=clamp(SG295.x,-5,4)*(vm==='cab'||vm==='front'?1:.5);camera.position.z+=x*.02;camera.rotation.x+=x*.0048;}
 function init3D(){
   renderer=new THREE.WebGLRenderer({canvas,antialias:TOHOKU||!GFX.hi,powerPreference:'high-performance'});
@@ -6997,7 +7017,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=314;
+const VER236=315;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -8909,7 +8929,7 @@ function thru295Panes(h,X){const pn=thru295Pane(X.T7);for(const l of [0,1,2]){co
     if(!p){const g=thru295Glass(src,pn.ids);if(!g)continue;p=h.pane[l]=new THREE.InstancedMesh(g,pn.q,1);p.instanceMatrix=src.instanceMatrix;p.userData.src=src;p.frustumCulled=false;p.renderOrder=8;OWN.cars.add(p);}
     p.visible=src.visible&&src.count>0;p.count=1;}}
 /* ---- fewer triangles (the saloon of one car is about 500,000, mostly seats): points closer than cell and facing alike become one; what lies wholly below cut (legs, pedestals) is not seen from outside */
-function thru295Lo(G,cell,cut){let q=THRU295.lo.get(G);if(q)return q;const P=G.attributes.position.array,N=G.attributes.normal.array,n=P.length/3,c=1/cell,K=new Map(),rep=new Uint32Array(n);
+function thru295Lo(G,cell,cut){if(!G.index||!G.attributes.position||!G.attributes.normal)return G;let q=THRU295.lo.get(G);if(q)return q;const P=G.attributes.position.array,N=G.attributes.normal.array,n=P.length/3,c=1/cell,K=new Map(),rep=new Uint32Array(n);
   for(let i=0;i<n;i++){const a=N[i*3],b=N[i*3+1],d=N[i*3+2],x=Math.abs(a),y=Math.abs(b),z=Math.abs(d),f=x>=y&&x>=z?(a<0?0:1):y>=z?(b<0?2:3):(d<0?4:5),
       key=((Math.round(P[i*3]*c)+512)*1024+(Math.round(P[i*3+1]*c)+512))*1024*8+(Math.round(P[i*3+2]*c)+512)*8+f;let r=K.get(key);if(r===undefined)K.set(key,r=i);rep[i]=r;}
   const I=G.index.array,at=new Int32Array(n).fill(-1),V=[],out=[],seen=new Set();
@@ -8926,7 +8946,7 @@ function thru295Holder(e,no){const h={e,no,up:UPD,g:new THREE.Group(),lo:[],pane
   for(const c of e.g.children){if(seats.has(c)||skip.has(c)||c.isMesh&&(c.material===I8.back||c.material===olm||c.material===I8.pl))continue;let k;if(c.isMesh&&!c.isInstancedMesh&&c.geometry.index&&c.geometry.index.count>60000){const G=thru295Lo(c.geometry,.03,.2);h.lo.push(G);k=new THREE.Mesh(G,c.material);k.frustumCulled=false;k.renderOrder=c.renderOrder;}else k=c.clone(true);k.visible=true;inner.add(k);}
   h.g.traverse(o=>{o.layers.set(0);});return h;}
 function thru295Drop(no){const h=THRU295.C.get(no);if(!h)return;THRU295.C.delete(no);if(h.g.parent)h.g.parent.remove(h.g);for(const p of h.pane)if(p&&p.parent)p.parent.remove(p);
-  for(const G of h.lo){G.dispose();}if(h.pp)c287Drop(h.pp);if(h.lug)for(const m of h.lug.children)m.dispose();}
+  for(const G of h.lo){if(G.attributes.normal&&G.index)G.dispose();}if(h.pp)c287Drop(h.pp);if(h.lug)for(const m of h.lug.children)m.dispose();}
 /* ---- the people: the same seats and the same number as in the passenger view (crowd287.js c287Saloon) */
 function thru295People(h,cam){const e=h.e;if(!e.seats||!e.seats.length||!e.h.rows||C287.off)return;
   const S=c287Seats(e);if(!S.L.length)return;c287Geos();
@@ -13604,7 +13624,7 @@ function render(dt){
   // 上り列車
   if(G.mode==='run'&&!G.paused){const gdt=dt*SAVE.accel;
     if(!UP.on&&!TOHOKU&&SV)opp271(s);else if(!UP.on){UP.next-=gdt;if(UP.next<=0&&!upAllowed(s))UP.next=4;if(UP.next<=0){UP.on=true;UP.q=null;if(!TOHOKU)UPS.ty=n7Any();UP.s=s+2300;UP.cons=pickCons(UP.s);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.v=Math.min(limitAt(UP.s),TOHOKU?(UP.cons.length>1||UP.cons[0][0]==='E5'?320:UP.cons[0][0]==='E6'?320:275):SYA(G.s)?UPS.ty==='V'||UPS.ty==='E'?285:300:270)/3.6*.97;if(!TOHOKU)UP.v=opp268(UPS.ty,UP.s);UP.next=35+Math.random()*80;UP.whoosh=false;}}
-    else{if(TOHOKU)UP.s-=UP.v*gdt;else if(gdt>0){if(UP.q)run271(gdt);else oppT268(gdt);}{const LS=ls288(),pv=!!LS,vs=TOHOKU?s:pv?LS.s:(VS||s),rv=(pv?0:G.v)+UP.v;if(!UP.whoosh&&UP.s+n7H8(UPS.ty)<vs+90){UP.whoosh=true;sfxWhoosh(rv,TOHOKU?0:(UP.s+404.7-n7H8(UPS.ty)-vs)/rv/SAVE.accel);if(!TOHOKU){const w9=Math.max(0,UP.s+n7H8(UPS.ty)-vs)/rv/SAVE.accel;const dl=upLatAt(vs)-plat(vs),sd=dl>=0?1:-1;bump295(w9,sd,rv,Math.abs(dl));bump295(w9+404.7/rv/SAVE.accel,-.55*sd,rv,Math.abs(dl));}}}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}    
+    else{if(TOHOKU)UP.s-=UP.v*gdt;else if(gdt>0){if(UP.q)run271(gdt);else oppT268(gdt);}{const LS=ls288(),pv=!!LS,vs=TOHOKU?s:pv?LS.s:(VS||s),rv=(pv?0:G.v)+UP.v;if(!UP.whoosh&&UP.s+n7H8(UPS.ty)<vs+(TOHOKU?90:rv*.1)){UP.whoosh=true;sfxWhoosh(rv,TOHOKU?0:(UP.s+404.7-n7H8(UPS.ty)-vs)/rv/SAVE.accel);if(!TOHOKU){const w9=Math.max(0,UP.s+n7H8(UPS.ty)-vs)/rv/SAVE.accel;const dl=upLatAt(vs)-plat(vs),sd=dl>=0?1:-1;}}if(!TOHOKU&&!pv)cross299(UP.ck||(UP.ck={}),UP.s+n7H8(UPS.ty),UP.s+404.7-n7H8(UPS.ty),vs,rv,upLatAt(vs)-plat(vs));}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}    
   updateParked(rv?Math.min(s,0):s);   /* v296: the cab looking back sees Tokyo from far off */
   if(!TOHOKU)sanUpd(s);
   if(SKL&&skCars)skUpdate(s,G.mode==='run'&&!G.paused?dt*SAVE.accel:0);
@@ -13628,7 +13648,7 @@ function render(dt){
       if(AE&&AE.own){pw=1/(1+Math.pow(Math.hypot(dx,tc?2:3)/(tc?18:13),1.7));AE.own(pw,pw*(1-clamp((G.v*3.6-70)/60,0,1)));}}else if(AE&&AE.own)AE.own(1,1);
     /* v299: the trains of our direction that pass or are passed, and the up trains in the stations, shake too (not for a listener on the platform) */
     if(run&&!TOHOKU&&!pv){const me=plat(sv9);for(const tr of TRF.vis){const h8=SANYO||JN?n7H8(n7Ty(tr)):0;cross299(tr,tr.s-398+h8,tr.s+6-h8,sv9,Math.abs(ov-tr.v),trfLat(tr,sv9)-me);}for(const w of UPW.on)if(w.q)cross299(w.q,w.lo,w.hi,sv9,ov+Math.max(0,w.v),w.x-me);}
-    if(run&&!TOHOKU)for(const w of UPW.on){if(w.v<.5)continue;const rel=ov+w.v;if(!w.q.wh&&rel>40&&w.lo<sv9+90&&w.hi>sv9){w.q.wh=1;sfxWhoosh(rel,(w.hi-sv9)/rel/SAVE.accel);}
+    if(run&&!TOHOKU)for(const w of UPW.on){if(w.v<.5)continue;const rel=ov+w.v;if(!w.q.wh&&rel>40&&w.lo<sv9+rel*.1&&w.hi>sv9){w.q.wh=1;sfxWhoosh(rel,(w.hi-sv9)/rel/SAVE.accel);}
       if(w.lo<sv9&&w.hi>sv9){const k=clamp(rel/90,0,1),l2=Math.max(Math.min(.25,.013*rel),k*(.4+.6*k));if(l2>lv){lv=l2;pan=.7;hz=rel/25;}}}
     if(run&&UP.on&&UP.s+n7H8(UPS.ty)<sv9&&UP.s+(TOHOKU?UP.len||TLEN:404.7-n7H8(UPS.ty))>sv9){const rel=ov+UP.v;lv=clamp(rel/150,.1,1);lv=lv*(.35+.65*lv);pan=.7;hz=rel/25;}
     if(run)for(const tr of TRF.vis){const rel=Math.abs(ov-tr.v),dl=pv?trfLat(tr,sv9)-LS.lat:trfLat(tr,s)-pl0,h8=SANYO||JN?n7H8(n7Ty(tr)):0;if(tr.s-(TOHOKU?TLEN:398-h8)<sv9&&tr.s+(TOHOKU?0:6-h8)>sv9&&rel>6&&Math.abs(dl)<16&&(TOHOKU||tr.v>=2||ov<2)){const l2=clamp(rel/90,.1,1)*(.4+.6*clamp(rel/90,0,1));if(Math.min(1.3,l2*bo)>lv){lv=Math.min(1.3,l2*bo);pan=(dl>=0?.7:-.7)*fp;hz=rel/25;}}}
@@ -13996,7 +14016,7 @@ function buildAudio(ctx){
     const H=T>0?clamp(T,1.2*X,30):0,t=ctx.currentTime+.02,s=burst(pink,t,Math.max(3.4*X,H?H+1.4:0)),bp=filt('bandpass',500*FQ,.7);
     if(NW){const p0=pan||.6;let o=xb;if(ctx.createStereoPanner){const pn=ctx.createStereoPanner();pn.pan.setValueAtTime(p0*.15,t);pn.pan.linearRampToValueAtTime(p0,t+.5*X);pn.pan.linearRampToValueAtTime(p0*.4,t+2.4*X);pn.connect(xb);o=pn;}   // v38: pressure thud + a band that drops in pitch (Doppler), swinging across the stereo field
       const s2=burst(pink,t,2.8*X),d=filt('bandpass',1500*FQ,4);d.frequency.setValueAtTime(1500*FQ,t);d.frequency.setValueAtTime(1500*FQ,t+.4*X);d.frequency.exponentialRampToValueAtTime(500*FQ,t+.85*X);s2.connect(d);shot(d,t,.5*LV,.3*X,.3*X,.4*X).connect(o);
-      if(K>.3){const s3=burst(brown,t+.28,1.4),f3=filt('lowpass',95,.7);s3.connect(f3);shot(f3,t+.28,1.5*LV,.025,.05,.18).connect(xb);tone(52,t+.3,.7*LV,.012,.11,xb);tone(34,t+.3,.5*LV,.02,.17,xb);}}   // v56: heavier pressure pulse
+      if(K>.3){const s3=burst(brown,t+.08,1.4),f3=filt('lowpass',95,.7);s3.connect(f3);shot(f3,t+.08,1.5*LV,.025,.05,.18).connect(xb);tone(52,t+.1,.7*LV,.012,.11,xb);tone(34,t+.1,.5*LV,.02,.17,xb);}}   // v56: heavier pressure pulse
     bp.frequency.setValueAtTime(500*FQ,t);bp.frequency.linearRampToValueAtTime(1300*FQ,t+.9*X);if(H){bp.frequency.linearRampToValueAtTime(950*FQ,t+H);bp.frequency.linearRampToValueAtTime(560*FQ,t+H+.5);}else bp.frequency.linearRampToValueAtTime(600*FQ,t+3*X);
     const g=gain(0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55*LV,t+.45*X);g.gain.setTargetAtTime(.4*LV,t+.5*X,.4*X);g.gain.setTargetAtTime(0,t+(H||1.9*X),H?.16:.3*X);
     s.connect(bp);bp.connect(g);
