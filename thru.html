@@ -1090,7 +1090,7 @@ function* b2Build(c,q,pt,sR){const H=L.H,wl=wallOf(q),AW=new Uint8Array(q.nv*4),
   const I=nv>65535?new Uint32Array(q.ni):new Uint16Array(q.ni);for(let b=0;b<q.nb;b++){const o=32+b*36,v0=d.getUint32(o+20,true),i0=d.getUint32(o+28,true),ni=d.getUint32(o+32,true);for(let i=0;i<ni;i++)I[i0+i]=v0+d.getUint16(q.o2+(i0+i)*2,true);}
   for(let b=0;b<q.nb;b++){const o=32+b*36;if(b2OnTrk(H,P,N,I,d.getUint32(o+28,true),d.getUint32(o+32,true),d.getUint32(o+20,true),d.getUint32(o+24,true),c)||window.__c298B2&&window.__c298B2(P,I,d.getUint32(o+28,true),d.getUint32(o+20,true),d.getUint32(o+24,true),c)||window.__c290B2&&window.__c290B2(P,N,I,d.getUint32(o+28,true),d.getUint32(o+32,true),d.getUint32(o+20,true),d.getUint32(o+24,true),c,d.getFloat32(o+12,true))){const i0=d.getUint32(o+28,true),ni=d.getUint32(o+32,true);for(let i=0;i<ni;i++)I[i0+i]=0;const k=BI.findIndex(v=>v[0]===b);if(k>=0)BI.splice(k,1);(B2.off=B2.off||[]).push([q.fn,b,+d.getFloat32(o+12,true).toFixed(1)]);}}
   for(const [b,tx,tz,y,h,st,fh,r1,dm,col] of BI){if(performance.now()>H.RM.due)yield;if(dm>500&&h<8||dm>900&&h<14)continue;const o=32+b*36;b2Walls(D,I,d.getUint32(o+28,true),d.getUint32(o+32,true),P,N,AF,tx,tz,y,h,st,fh,r1,dm,col);}
-  if(performance.now()>H.RM.due)yield;let deco=null;if(D.i.length){const g=new THREE.BufferGeometry(),n=D.p.length/3;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(D.p),3));g.setAttribute('normal',new THREE.BufferAttribute(Int8Array.from(D.n,v=>Math.round(v*127)),3,true));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(D.c),3));g.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(D.i):new Uint16Array(D.i),1));const me=new THREE.Mesh(g,decoMat());me.castShadow=me.receiveShadow=true;me.userData.deco=1;me.userData.wait=1;me.visible=false;deco=me;/* v290: the relief showed alone, as floating dots, until the picture of the walls had come */me.geometry.computeBoundingSphere();(B2.deco=B2.deco||new Set()).add(me);g.addEventListener('dispose',()=>B2.deco.delete(me));me.position.set(c.ox-H.cam.x,0,c.oz-H.cam.z);H.RM.grp.add(me);c.meshes.push(me);}
+  if(performance.now()>H.RM.due)yield;let deco=null;if(D.i.length){const g=new THREE.BufferGeometry(),n=D.p.length/3;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(D.p),3));g.setAttribute('normal',new THREE.BufferAttribute(Int8Array.from(D.n,v=>Math.round(v*127)),3,true));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(D.c),3));g.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(D.i):new Uint16Array(D.i),1));if(typeof cut316==='function')cut316(g,c.ox,c.oz);const me=new THREE.Mesh(g,decoMat());me.castShadow=me.receiveShadow=true;me.userData.deco=1;me.userData.wait=1;me.visible=false;deco=me;/* v290: the relief showed alone, as floating dots, until the picture of the walls had come */me.geometry.computeBoundingSphere();(B2.deco=B2.deco||new Set()).add(me);g.addEventListener('dispose',()=>B2.deco.delete(me));me.position.set(c.ox-H.cam.x,0,c.oz-H.cam.z);H.RM.grp.add(me);c.meshes.push(me);}
   const g=new THREE.BufferGeometry();g.setAttribute('aW',new THREE.BufferAttribute(AW,4,true));g.setAttribute('aF',new THREE.BufferAttribute(AF,4));g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('color',new THREE.BufferAttribute(C,3,true));g.setAttribute('uv',new THREE.BufferAttribute(UV,2,true));g.setAttribute('aE',new THREE.BufferAttribute(E,3));{ 
     const J=new I.constructor(q.ni);let m=0,ns=0;for(let pass=0;pass<2;pass++){for(let b=0;b<q.nb;b++){const o=32+b*36,h=d.getFloat32(o+12,true),dm=d.getFloat32(o+16,true);if((dm<300+2*h?0:1)!==pass||dm>500&&h<8||dm>900&&h<14)continue;const i0=d.getUint32(o+28,true),ni=d.getUint32(o+32,true);for(let i=i0;i<i0+ni;i+=3){const a=I[i],e=I[i+1],f=I[i+2];if(a===e&&e===f)continue;J[m++]=a;J[m++]=e;J[m++]=f;}}if(!pass)ns=m;}
     g.userData.sh287=ns;g.setIndex(new THREE.BufferAttribute(J.slice(0,m),1));}g.computeBoundingSphere();
@@ -1105,7 +1105,7 @@ function b2Frame(){if(B2.q.length>1)B2.q.sort((a,b)=>dCell(a)-dCell(b));for(cons
   const k=B2.q.findIndex(j=>j.st==='im'||j.st==='err'||j.dead);if(k<0)return;if(L.H.RM.jobMs>2){L.H.RM.jobSkip=1;return;}/* v239: a picture goes to the GPU (up to 13 ms) in a frame without building work: the jobs wait one frame */const j=B2.q.splice(k,1)[0],bad=j.dead||j.st==='err'||j.c.meshes!==j.ms;j.st='';if(bad){if(j.im&&j.im.close)j.im.close();j.im=null;return;}
   const H=L.H,t=new THREE.Texture(j.im),im=j.im;j.im=null;t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,H.renderer.capabilities.getMaxAnisotropy());t.minFilter=THREE.LinearMipmapLinearFilter;t.onUpdate=()=>{t.onUpdate=null;if(im.close)im.close();};t.needsUpdate=true;const px=im.width*im.height;
   if(j.mat){const o=j.mat.map;H.renderer.initTexture(t);j.mat.map=t;o.dispose();B2.px+=px-j.px;j.px=px;return;}
-  const m=b2Mat();m.map=t;j.mat=m;j.px=px;const me=new THREE.Mesh(j.g,m);me.castShadow=me.receiveShadow=true;me.userData.lk2=true;if(j.deco)j.deco.userData.wait=0;{const n=j.g.userData.sh287;if(n===0)me.castShadow=false;else if(n>0){me.onBeforeShadow=()=>{j.g.drawRange.count=n;};me.onAfterShadow=()=>{j.g.drawRange.count=Infinity;};}}me.position.set(j.c.ox-H.cam.x,0,j.c.oz-H.cam.z);H.RM.grp.add(me);j.c.meshes.push(me);B2.live.add(j);B2.n+=j.q.nb;B2.px+=px;}
+  const m=b2Mat();m.map=t;j.mat=m;j.px=px;if(typeof cut316==='function')cut316(j.g,j.c.ox,j.c.oz);const me=new THREE.Mesh(j.g,m);me.castShadow=me.receiveShadow=true;me.userData.lk2=true;if(j.deco)j.deco.userData.wait=0;{const n=j.g.userData.sh287;if(n===0)me.castShadow=false;else if(n>0){me.onBeforeShadow=()=>{j.g.drawRange.count=n;};me.onAfterShadow=()=>{j.g.drawRange.count=Infinity;};}}me.position.set(j.c.ox-H.cam.x,0,j.c.oz-H.cam.z);H.RM.grp.add(me);j.c.meshes.push(me);B2.live.add(j);B2.n+=j.q.nb;B2.px+=px;}
 /* the roof-height map (reflections, far shadows) gets the textured buildings too */
 L.tops=add=>{for(const c of L.H.HD.cells.values())if(c.lk&&c.meshes)for(const t of c.lk)add(t);};
 /* ---------- roads ---------- */
@@ -4798,6 +4798,8 @@ function buildChunk(ch,ci){
     quad(P(f,l0,7.1),P(f,l1,7.1),P(f,l1,7.6),P(f,l0,7.6),PO,.85);quad(P(f,l0,7.1),P(f,l1,7.1),P(f,l1,7.1,.3),P(f,l0,7.1,.3),PO,.6);
     for(const t of [0,upx]){const hy=TOHOKU?5.1:4.98;const hw=TOHOKU?.06:.032;quad(PC(f,t,t-hw,hy),PC(f,t,t+hw,hy),P(f,t+hw+Math.sin(f.ca)*hy,7.1),P(f,t-hw+Math.sin(f.ca)*hy,7.1),PO,TOHOKU?.8:.55);}
   }
+   
+  const cut316=(sp,w,x0,x1,left)=>{let lo=0,hi=TOHOKU?4.2:upLatAt(sp);for(let i=0,n=Math.ceil((w+8)/8);i<=n;i++){const q=sp-4+(w+8)*i/n,ev=!TOHOKU&&LAY295&&LAY295.env(q);if(ev){lo=Math.min(lo,ev[0]);hi=Math.max(hi,ev[1]);}}return left?[x0,Math.min(x1,lo-3.4)]:[Math.max(x0,hi+3.4),x1];};
   // 建物・木・畑
    
 
@@ -4822,7 +4824,7 @@ function buildChunk(ch,ci){
       /* kind: 0 house with a gable roof, 1 factory or warehouse, 2 mid-rise block with a penthouse and a water tank, 3 glass tower with red aircraft warning lights */
       let kind=hs||U0<.3||(U0<.5&&hgt<11)?0:(core&&hgt>55)?3:2;if(ind&&!hs&&!sd&&U0<.75&&r5<.42&&near>36)kind=1;
       if(kind===0){w=7+r2*4;dep=6.5+r3*3;hgt=5.4+r4*1.6;}else if(kind===1){w=45+r2*50;dep=24+r3*26;hgt=8+r4*6;}
-      const f=mkFrame(sp,ox,oy,oz),ln=side<0?-3.6-near:7.8+near,lf=ln+side*dep,x0=Math.min(ln,lf),x1=Math.max(ln,lf),ga2=gAt(sp,ln),gb2=gAt(sp,lf),g=Math.min(ga2,gb2)-.4,h1=Math.max(ga2,gb2)+hgt,xm=(x0+x1)/2;
+      const f=mkFrame(sp,ox,oy,oz),ln=side<0?-3.6-near:7.8+near,lf=ln+side*dep,[x0,x1]=cut316(sp,w,Math.min(ln,lf),Math.max(ln,lf),side<0),ga2=gAt(sp,ln),gb2=gAt(sp,lf),g=Math.min(ga2,gb2)-.4,h1=Math.max(ga2,gb2)+hgt,xm=(x0+x1)/2;if(x1-x0<3)continue;
       if(PWR292&&PWR292.hit(sp,sp+w,x0,x1)||DPT295&&DPT295.hit(sp,sp+w,x0,x1))continue;
       if(kind===0){const wc=C(WC[(r5*5)|0]),rc=C(RC[(r1*5)|0]),yr=h1+1.9+r2;BOX(f,x0,x1,g,h1,0,w,wc,1,false,null);
         quad(P(f,x0-.5,h1-.25,-.5),P(f,x0-.5,h1-.25,w+.5),P(f,xm,yr,w+.5),P(f,xm,yr,-.5),rc,1);quad(P(f,x1+.5,h1-.25,-.5),P(f,x1+.5,h1-.25,w+.5),P(f,xm,yr,w+.5),P(f,xm,yr,-.5),rc,.82);
@@ -7099,7 +7101,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=315;
+const VER236=316;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -12481,6 +12483,31 @@ function* rmFadeG205(){   /* v205: worked out again for every new section of 6 k
   while(q.length){const k=q.shift(),d=m.get(k);for(const [b,l] of adj.get(k)||[]){const v=d+l;if(v<RFADE&&v<(m.has(b)?m.get(b):1e9)){m.set(b,v);q.push(b);}}}
   HD.fade182={n:nW,m,br};return m;
 }
+ 
+const G316=new Map();let N316=0;
+function grid316(){if(N316)return;N316=1;for(let i=0;i<NP-1;i++){const dx=PX[i+1]-PX[i],dz=PZ[i+1]-PZ[i],len=Math.hypot(dx,dz);if(len<.001)continue;const s=S0+(i+.5)*DS;let lo=0,hi=upLatAt(s);const ev=LAY295&&LAY295.env(s);if(ev){lo=Math.min(lo,ev[0]);hi=Math.max(hi,ev[1]);}
+  const e={x:(PX[i]+PX[i+1])/2,z:(PZ[i]+PZ[i+1])/2,u:dx/len,v:dz/len,l:len*.5+.3,lo:lo-2.6,hi:hi+2.6,y0:Math.min(PY[i],PY[i+1])-.3,y1:Math.max(PY[i],PY[i+1])+(inR(TUN,s)?6:80)},r=e.l+Math.max(-e.lo,e.hi);
+  for(let a=Math.floor((e.x-r)/64);a<=Math.floor((e.x+r)/64);a++)for(let b=Math.floor((e.z-r)/64);b<=Math.floor((e.z+r)/64);b++){const k=a*65536+b;let L=G316.get(k);if(!L)G316.set(k,L=[]);L.push(e);}}}
+function cut316(g,ox,oz){if(TOHOKU||!g.index)return;grid316();const P=g.attributes.position,I=g.index.array,up=+SAVE.rmH||0,names=Object.keys(g.attributes),extra={};for(const n of names)extra[n]=[];
+  const out=[],nOld=P.count;let nv=nOld,changed=false,shIn=g.userData.sh287,shOut=0;
+  const get=(n,i,c)=>i<nOld?g.attributes[n].array[i*g.attributes[n].itemSize+c]:extra[n][(i-nOld)*g.attributes[n].itemSize+c];
+  const mid=(i,j)=>{for(const n of names)for(let c=0,m=g.attributes[n].itemSize;c<m;c++)extra[n].push((get(n,i,c)+get(n,j,c))/2);return nv++;};
+  const xyz=i=>[get('position',i,0)+ox,get('position',i,1)+up,get('position',i,2)+oz];
+  const apart=(e,A)=>{let a0=1,a1=1,q0=1,q1=1,h0=1,h1=1;for(const p of A){const X=p[0]-e.x,Z=p[2]-e.z,a=X*e.u+Z*e.v,q=-X*e.v+Z*e.u;a0&=a<-e.l;a1&=a>e.l;q0&=q<e.lo;q1&=q>e.hi;h0&=p[1]<e.y0;h1&=p[1]>e.y1;}return a0|a1|q0|q1|h0|h1;};
+  const near=(A,L)=>L.filter(e=>!apart(e,A));
+  const inside=(p,L)=>{for(const e of L){const X=p[0]-e.x,Z=p[2]-e.z,a=X*e.u+Z*e.v,q=-X*e.v+Z*e.u;if(a>=-e.l&&a<=e.l&&q>e.lo&&q<e.hi&&p[1]>e.y0&&p[1]<e.y1)return true;}return false;};
+  const cut=(a,b,c,A,L,d)=>{const H=near(A,L);if(!H.length){out.push(a,b,c);return;}changed=true;
+    const l=[0,1,2].map(k=>{const p=A[k],q=A[(k+1)%3];return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);}),k=l[0]>=l[1]&&l[0]>=l[2]?0:l[1]>=l[2]?1:2;
+    if(l[k]<.8||d>14){if(!inside([(A[0][0]+A[1][0]+A[2][0])/3,(A[0][1]+A[1][1]+A[2][1])/3,(A[0][2]+A[1][2]+A[2][2])/3],H))out.push(a,b,c);return;}
+    const v=[a,b,c],i=v[k],j=v[(k+1)%3],o=v[(k+2)%3],m=mid(i,j),pm=xyz(m);cut(i,m,o,[A[k],pm,A[(k+2)%3]],H,d+1);cut(m,j,o,[pm,A[(k+1)%3],A[(k+2)%3]],H,d+1);};
+  for(let f=0;f+2<I.length;f+=3){if(f===shIn)shOut=out.length;const a=I[f],b=I[f+1],c=I[f+2],A=[xyz(a),xyz(b),xyz(c)];
+    const x0=Math.min(A[0][0],A[1][0],A[2][0]),x1=Math.max(A[0][0],A[1][0],A[2][0]),z0=Math.min(A[0][2],A[1][2],A[2][2]),z1=Math.max(A[0][2],A[1][2],A[2][2]),S=new Set();
+    for(let i=Math.floor(x0/64);i<=Math.floor(x1/64);i++)for(let j=Math.floor(z0/64);j<=Math.floor(z1/64);j++){const L=G316.get(i*65536+j);if(L)for(const e of L)S.add(e);}
+    if(S.size)cut(a,b,c,A,[...S],0);else out.push(a,b,c);}
+  if(!changed)return;if(shIn>=I.length)shOut=out.length;
+  for(const n of names){const o=g.attributes[n],arr=new o.array.constructor(nv*o.itemSize);arr.set(o.array.subarray(0,nOld*o.itemSize));arr.set(extra[n],nOld*o.itemSize);g.setAttribute(n,new THREE.BufferAttribute(arr,o.itemSize,o.normalized));}
+  g.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(out):new Uint16Array(out),1));if(shIn>0)g.userData.sh287=shOut;if(g.drawRange.count!==Infinity)g.setDrawRange(0,out.length);}
+window.cut316=cut316;   /* look183.js is another script */
 function hdRailSpace(ox,oz,local=null){
   if(TOHOKU)return ()=>false;
   if(!HD.railGrid){
