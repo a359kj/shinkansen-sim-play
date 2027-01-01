@@ -2728,7 +2728,7 @@ const SGG189=(()=>{const ar=(cx,cy,rx,ry,a,b,n)=>{const o=[];for(let i=0;i<=n;i+
 const SGF295=.22;
 function sgBuild189(s0,s1,ox,oy,oz){
   const OR=C(0xe2511b),BK=C(0x141517),WH=C(0xf0f1ea),GB9=C(0x8d9295),PG=C(0xa3a8aa),sv=SUNF;
-  const put=(s,x,y,w,h,draw,mast)=>{const tun=!!inR(TUN,s),f=mkFrame(tun?(mast?s-.04:s):s-SGF295,ox,oy,oz);SUNF=tun?0:1;    const k=tun?.62:1.12,
+  const put=(s,x,y,w,h,draw,mast)=>{const ev=LAY295&&LAY295.env(s);if(ev)x+=x<0?Math.min(0,ev[0]):Math.max(0,ev[1]-upLatAt(s));   /* v316: outside the outermost track */const tun=!!inR(TUN,s),f=mkFrame(tun?(mast?s-.04:s):s-SGF295,ox,oy,oz);SUNF=tun?0:1;    const k=tun?.62:1.12,
       Q=(z,a,b,c,d,col,sh)=>quad(P(f,x+a[0],y+a[1],z),P(f,x+b[0],y+b[1],z),P(f,x+c[0],y+c[1],z),P(f,x+d[0],y+d[1],z),col,sh),
       both=(z,a,b,c,d,col,sh)=>{Q(z,a,b,c,d,col,sh);Q(z,d,c,b,a,col,sh);},rc=(z,x0,y0,x1,y1,col,sh)=>both(z,[x0,y0],[x1,y0],[x1,y1],[x0,y1],col,sh),th=.012;
     rc(th,-w,-h,w,h,GB9,tun?.3:.9);   /* back */
@@ -4187,7 +4187,7 @@ function build(q){
   /* the line itself, every 5 m, relative to the origin */
   const lp=W.P.map(p=>[p.x-o.x,p.y-o.y,p.z-o.z,p.u]);
   const cells=new Map(),key=(x,z)=>Math.floor(x/8)*100003+Math.floor(z/8),put=(x,z,v)=>{const k=key(x,z);let l=cells.get(k);if(!l)cells.set(k,l=[]);l.push(v);},near=(x,z)=>{const r=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=cells.get(key(x+8*i,z+8*j));if(l)r.push(...l);}return r;};
-  for(const p of lp)if(p[3]>W.uYard)put(p[0],p[2],p);
+  for(const p of lp)if(p[3]>W.uDown-20)put(p[0],p[2],p);   /* v316: the ramp down too - yard tracks under the driven line take its height (the train ran in the air there, wires through it) */
   /* yard tracks: warped, a point every 6 m; where one runs along the driven line it takes that line's place */
   const tracks=T309.map(t=>{const d=unpack(t),out=[];for(let i=0;i<d.length;i++){const w=LL2(d[i][0],d[i][1]);if(i){const a=out[out.length-1],n=Math.ceil(Math.hypot(w[0]-a[0],w[1]-a[2])/6);for(let k=1;k<n;k++)out.push([a[0]+(w[0]-a[0])*k/n,.38,a[2]+(w[1]-a[2])*k/n]);}out.push([w[0],.38,w[1]]);}return out;});
   for(const t of tracks)for(const p of t){let best=1.5,b=null;for(const r of near(p[0],p[2])){const i=Math.round(r[3]/5);for(const a of [lp[i-1],r]){const q=a===r?lp[i+1]:r;if(!a||!q)continue;const dx=q[0]-a[0],dz=q[2]-a[2],L=dx*dx+dz*dz||1,f=clamp(((p[0]-a[0])*dx+(p[2]-a[2])*dz)/L,0,1),x=a[0]+dx*f,z=a[2]+dz*f,d=Math.hypot(x-p[0],z-p[2]);if(d<best){best=d;b=[x,a[1]+(q[1]-a[1])*f,z];}}}if(b){p[0]=b[0];p[1]=b[1]-.004;p[2]=b[2];}}
@@ -4197,7 +4197,7 @@ function build(q){
     for(let i=0;i<n-1;i++){const j=i+1,L=Math.hypot(P[j][0]-P[i][0],P[j][2]-P[i][2]);
       for(const r of [-.7175,.7175]){quad(p(i,r-.036,0),p(i,r+.036,0),p(j,r+.036,0),p(j,r-.036,0),TOP);for(const e of [-.05,.05])quad(p(i,r+e,-.17),p(j,r+e,-.17),p(j,r+e*.7,-.005),p(i,r+e*.7,-.005),SIDE);}
       if(bed){const h=-.18-((i%7)*.0015),A=p(i,-1.35,h),B=p(i,1.35,h),C=p(j,1.35,h),D=p(j,-1.35,h),v1=v+L/.625;bpos.push(...A,...B,...C,...A,...C,...D);buv.push(0,v,1,v,1,v1,0,v,1,v1,0,v1);v=v1;}
-      if(wire){line(p(i,0,5.1),p(j,0,5.1));line(p(i,0,5.95),p(j,0,5.95));}
+      if(wire&&Math.abs(P[j][1]-P[i][1])<.8){line(p(i,0,5.1),p(j,0,5.1));line(p(i,0,5.95),p(j,0,5.95));}
       stats.len+=L;}};
   for(const t of tracks){rails(t,true,true);stats.tracks++;}
   /* the lead: the double track on its viaduct from the junction into the yard */
@@ -4229,16 +4229,18 @@ function build(q){
     const c=[[s[0],s[2]],[s[0],s[3]],[s[1],s[3]],[s[1],s[2]]].map(p=>LL2(p[0],p[1])),n=[(c[0][0]+c[1][0])/2,(c[0][1]+c[1][1])/2],e=[(c[3][0]+c[2][0])/2,(c[3][1]+c[2][1])/2];
     const dx=e[0]-n[0],dz=e[1]-n[1],L=Math.hypot(dx,dz);return {x:(n[0]+e[0])/2,z:(n[1]+e[1])/2,ax:dx/L,az:dz/L,hl:L/2,hw:(Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1])+Math.hypot(c[2][0]-c[3][0],c[2][1]-c[3][1]))/4,h:s[4],open:s[5]};});
   const inShed=(x,z,m)=>sheds.some(s=>{const dx=x-s.x,dz=z-s.z;return Math.abs(dx*s.ax+dz*s.az)<s.hl+m&&Math.abs(dx*s.az-dz*s.ax)<s.hw+m;});
+  /* v316: where the driven line is still coming down the ramp, a gantry over it stands higher by that height */
+  const LT=lp.map(p=>[tu(p),p[1]-.38]),liftAt=(t,v0,v1)=>{let m=0;for(const [q,h] of LT)if(Math.abs(q[0]-t)<4&&q[1]>v0&&q[1]<v1)m=Math.max(m,h);return m>.3?m:0;};
   /* catenary gantries every 45 m, none inside the sheds */
   for(let t=Math.ceil(tMin/45)*45+20;t<tMax;t+=45){const xs=cross(t);if(!xs.length)continue;
     const groups=[[xs[0]]];for(let i=1;i<xs.length;i++){if(xs[i]-xs[i-1]>13)groups.push([]);groups[groups.length-1].push(xs[i]);}
     for(const g of groups){const posts=[g[0]-2.4];for(let i=1;i<g.length;i++)if(g[i]-g[i-1]>=4.2&&(g[i-1]+g[i])/2-posts[posts.length-1]>20)posts.push((g[i-1]+g[i])/2);posts.push(g[g.length-1]+2.4);
-      const P=(v,h)=>{const b=back(t,v);return [b[0],h,b[1]];};
-      for(const v of posts){const b=back(t,v);if(!inShed(b[0],b[1],2)){box(b[0],b[1],AX[0],AX[1],.13,.13,0,7.6,POST);stats.masts++;}}
+      const up=liftAt(t,posts[0]-3,posts[posts.length-1]+3),P=(v,h)=>{const b=back(t,v);return [b[0],h+up,b[1]];};
+      for(const v of posts){const b=back(t,v);if(!inShed(b[0],b[1],2)){box(b[0],b[1],AX[0],AX[1],.13,.13,0,7.6+up,POST);stats.masts++;}}
       const lo=posts[0],hi=posts[posts.length-1],m=back(t,(lo+hi)/2);if(inShed(m[0],m[1],2))continue;
-      for(const h of [6.75,7.4])box(m[0],m[1],AX[1],-AX[0],.05,(hi-lo)/2,h,h+.09,STEEL);
+      for(const h of [6.75,7.4])box(m[0],m[1],AX[1],-AX[0],.05,(hi-lo)/2,h+up,h+up+.09,STEEL);
       const k=Math.max(1,Math.round((hi-lo)/1.8));for(let i=0;i<k;i++){const a=lo+(hi-lo)*i/k,b=lo+(hi-lo)*(i+1)/k;line(P(a,6.8),P((a+b)/2,7.45));line(P((a+b)/2,7.45),P(b,6.8));}
-      for(const v of g)line(P(v,6.75),P(v,5.48));}}
+      for(const v of g)line(P(v,6.75),P(v,5.48-up+liftAt(t,v-2.5,v+2.5)));}}
   /* storage tracks: narrow concrete walks between every second pair, a shunting signal and a numbered stop board at the north end, a lamp post at the south */
   {const xs=cross(150);
     for(let i=0;i<xs.length-1;i++){if(i%2||xs[i+1]-xs[i]<3.8||xs[i+1]-xs[i]>8)continue;const v=(xs[i]+xs[i+1])/2,a=back(-20,v),b=back(390,v),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];box(m[0],m[1],AX[0],AX[1],.45,205,.12,.26,CONC);}
@@ -7019,7 +7021,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=316;
+const VER236=317;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -12401,10 +12403,10 @@ function* rmFadeG205(){   /* v205: worked out again for every new section of 6 k
   HD.fade182={n:nW,m,br};return m;
 }
  
-const G316=new Map();let N316=0;
-function grid316(){if(N316)return;N316=1;for(let i=0;i<NP-1;i++){const dx=PX[i+1]-PX[i],dz=PZ[i+1]-PZ[i],len=Math.hypot(dx,dz);if(len<.001)continue;const s=S0+(i+.5)*DS;let lo=0,hi=upLatAt(s);const ev=LAY295&&LAY295.env(s);if(ev){lo=Math.min(lo,ev[0]);hi=Math.max(hi,ev[1]);}
-  const e={x:(PX[i]+PX[i+1])/2,z:(PZ[i]+PZ[i+1])/2,u:dx/len,v:dz/len,l:len*.5+.3,lo:lo-2.6,hi:hi+2.6,y0:Math.min(PY[i],PY[i+1])-.3,y1:Math.max(PY[i],PY[i+1])+(inR(TUN,s)?6:80)},r=e.l+Math.max(-e.lo,e.hi);
-  for(let a=Math.floor((e.x-r)/64);a<=Math.floor((e.x+r)/64);a++)for(let b=Math.floor((e.z-r)/64);b<=Math.floor((e.z+r)/64);b++){const k=a*65536+b;let L=G316.get(k);if(!L)G316.set(k,L=[]);L.push(e);}}}
+const G316=new Map();let N316=0,D316=0;const add316=e=>{const r=e.l+Math.max(-e.lo,e.hi);for(let a=Math.floor((e.x-r)/64);a<=Math.floor((e.x+r)/64);a++)for(let b=Math.floor((e.z-r)/64);b<=Math.floor((e.z+r)/64);b++){const k=a*65536+b;let L=G316.get(k);if(!L)G316.set(k,L=[]);L.push(e);}};
+function grid316(){const O=!D316&&window.__ooi&&__ooi.line();if(O){D316=1;for(let d=0;d+5<=O.U;d+=5){const a=__ooi.at(d),b=__ooi.at(d+5),dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len>.001)add316({x:(a.x+b.x)/2,z:(a.z+b.z)/2,u:dx/len,v:dz/len,l:len*.5+.3,lo:-2.6,hi:2.6,y0:Math.min(a.y,b.y)-.3,y1:Math.max(a.y,b.y)+6});}}   /* the Oi depot line */
+  if(N316)return;N316=1;for(let i=0;i<NP-1;i++){const dx=PX[i+1]-PX[i],dz=PZ[i+1]-PZ[i],len=Math.hypot(dx,dz);if(len<.001)continue;const s=S0+(i+.5)*DS;let lo=0,hi=upLatAt(s);const ev=LAY295&&LAY295.env(s);if(ev){lo=Math.min(lo,ev[0]);hi=Math.max(hi,ev[1]);}
+  const e={x:(PX[i]+PX[i+1])/2,z:(PZ[i]+PZ[i+1])/2,u:dx/len,v:dz/len,l:len*.5+.3,lo:lo-2.6,hi:hi+2.6,y0:Math.min(PY[i],PY[i+1])-.3,y1:Math.max(PY[i],PY[i+1])+(inR(TUN,s)?6:80)};add316(e);}}
 function cut316(g,ox,oz){if(TOHOKU||!g.index)return;grid316();const P=g.attributes.position,I=g.index.array,up=+SAVE.rmH||0,names=Object.keys(g.attributes),extra={};for(const n of names)extra[n]=[];
   const out=[],nOld=P.count;let nv=nOld,changed=false,shIn=g.userData.sh287,shOut=0;
   const get=(n,i,c)=>i<nOld?g.attributes[n].array[i*g.attributes[n].itemSize+c]:extra[n][(i-nOld)*g.attributes[n].itemSize+c];
