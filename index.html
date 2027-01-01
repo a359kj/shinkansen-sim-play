@@ -1949,6 +1949,9 @@ function trfLat(tr,x){const S=tr.S;let q;if(tr.dw>=0)q=S[tr.dw];else{const a=S[t
 /* where a train has to stop behind the tail bt of the one ahead: the block boundary behind it (the same for our train and all others, v268) */
 function bnd268(bt){const SEC=R.atcSections;let lo=0,hi=SEC.length;while(lo<hi){const m=(lo+hi)>>1;if(SEC[m]<=bt)lo=m+1;else hi=m;}
   let bnd=lo>0?SEC[lo-1]:bt;const qs=stationNear(bt-400,TOHOKU?1100:3000);if(qs){for(const c of [qs.stopPos+80,qs.stopPos+650])if(c<=bt&&c>bnd)bnd=c;}return bnd;}
+ 
+function lim323(bt){if(TOHOKU||typeof TEQ==='undefined'||!TEQ)return bt;const st=ST.find(x=>x.cfg&&bt<x.stopPos+80);if(!st)return bt;
+  const key=UPD?1:0;if(!st.e323||st.e323[0]!==key){let e=null;for(const p of TEQ.points(st).list)if(p.side&&p.s<st.km*1000&&(e===null||p.s<e))e=p.s;st.e323=[key,e];}const e=st.e323[1];return e!==null&&bt>e&&G.s<e-50?e:bt;}
 function trafficTick(dt){
   const t=G.time,L=TRF.list,pst=G.atStation;
   const act=[];let gate=null;
@@ -1988,9 +1991,9 @@ function trafficTick(dt){
       continue;}
     if(!trfOnMain(tr))continue;
     const tail=tr.s-TLEN;if(tail<bt){bt=tail;best=tr;}}
-  if(best){const bnd=bnd268(bt);
+  if(best){
     const a0=best.S[best.k],ex=best.dw<0&&best.s>=G.s-1&&latAt(best,a0.st)!==myLat(a0.st)&&best.s<a0.s+1500;   // 隣のホーム線から発車した列車: 合流するのはホームの先なので、駅の出口までは進める
-    TRF.block={tr:best,d:(ex?Math.max(bnd,a0.s+60):Math.min(bnd,bt))-50-G.s,gap:bt-G.s};
+    TRF.block={tr:best,d:(ex?Math.max(bt,a0.s+60):lim323(bt))-50-G.s,gap:bt-G.s};
     if(sxSt&&bt<G.s+3000){const x=foul322(sxSt);if(x==null)TRF.block.d=-1;else{TRF.block.d=x-G.s;TRF.block.hold=true;TRF.hs={st:sxSt,tr:best,x};}}    
     }   // 通過列車が3km先へ進むまで、副本線の出発信号は開かない
   else TRF.block=null;
@@ -2032,38 +2035,24 @@ function atcUpdate(){
     A.sig=has&&A.latT>=0?Math.min(lim,Math.max(A.latT,tgt)):lim;}
   else{    
 
-    const has=pat<lim-0.01;if(G.sigShown==null||A.latT==null){A.latT=-1;A.veT=null;A.shown=null;}
-    if(!has){A.latT=-1;A.veT=null;}
-    else{
-      if(A.latT>=0&&(tgt>A.latT||pat>A.latP+5)){A.latT=-1;A.veT=null;}   // the end of the pattern moved away
-      if(A.veT!==tgt){A.veT=tgt;A.ve=vk;}else A.ve=Math.max(A.ve,vk);
-      if(tgt!==A.latT&&(!A.dyn||pat<=A.ve+1.5||pat<=tgt+.5)){A.latT=tgt;A.latP=pat;}
-      if(A.latT>=0)A.latP=Math.min(A.latP,pat);}
-    const v=has&&A.latT>=0?Math.min(lim,A.latT):lim,ahead=A.dyn&&A.latT===0&&v===0;
-    if(A.shown==null||v<A.shown){A.shown=v;A.shownPre=ahead;A.upT=null;}
-    else if(v===A.shown){A.shownPre=A.shownPre||ahead;A.upT=null;}
-    else{if(A.upT==null||G.time<A.upT)A.upT=G.time;if(!A.shownPre||G.time-A.upT>=5){A.shown=v;A.shownPre=false;A.upT=null;}}
-    A.sig=A.shown;
-       
-
-      if(G.sigShown==null)A.fol=false;else if(A.dyn&&A.latT===0&&v===0){A.fol=true;A.folT=null;}
-      if(A.fol){const clr=d=>!A.pre||patV(0,Math.max(0,A.pre.d-d))>=lim-.01;
-        if(!A.dyn&&A.latT>0){A.fol=false;A.shown=v;A.shownPre=false;}   /* a station or limit pattern nearer than the train ahead is the one that counts: no 0 left standing over it */
-        else if(!clr(0))A.folT=null;else{if(A.folT==null||G.time<A.folT)A.folT=G.time;if(G.time-A.folT>=(G.v<1.5||!A.pre||clr(3000)?5:30)){A.fol=false;A.shown=v;A.shownPre=false;}}
-        A.sig=A.fol?0:v;}
-      if(A.pre&&A.pre.hold&&A.sig>30)A.sig=30;   /* v322: held on the side track: 30 stays, then 0 near the points */
-       
-
-      {const p=pat<lim?Math.max(sig30?30:0,Math.floor(pat)):lim;A.arr=G.sigShown!=null&&A.fol&&A.arr!=null?Math.min(A.arr,p):p;}}
+    const p=pat<lim?Math.max(sig30&&(!A.dyn||!!G.atStation)?30:0,Math.floor(pat)):lim;
+    A.sig=p;
+    if(A.pre&&A.pre.hold&&A.sig>30)A.sig=30;   /* v322: held on the side track: 30 stays */
+    if(A.dyn&&p<=15&&!G.atStation)A.sig=0;   /* the cross: close to the stop point behind the train ahead / before the points while the way is not set */
+    A.arr=A.sig;}
   // パターン接近(ブザー3回)
   // パターン接近灯
-  A.tgS=A.target&&(TOHOKU||A.latT>=0&&A.sig===A.target)?A.target:0;{const yk=TOHOKU?pat<lim-0.5&&vk>tgt+1&&vk>pat-12&&!(sig30&&G.confirmed)&&G.v>0:A.latT>=0&&pat<lim-.01&&pat>tgt+.01&&G.v>0;if(TOHOKU&&yk&&!A.yokoku&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}A.yokoku=yk;}   // 東北: パターンに近づいたときに接近音
+  A.tgS=A.target&&(TOHOKU||A.sig>A.target)?A.target:0;{const yk=TOHOKU?pat<lim-0.5&&vk>tgt+1&&vk>pat-12&&!(sig30&&G.confirmed)&&G.v>0:pat<lim-.01&&A.sig>tgt&&G.v>0;if(TOHOKU&&yk&&!A.yokoku&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}A.yokoku=yk;}   // 東北: パターンに近づいたときに接近音
   // 現示の変化: 下がり始め(新しい低い目標のパターンが出た/制限が急に下がった)はベルとブザー。パターンで下がり切って制限に入るときと、上がるときはベルだけ
   {const tg=pat<lim-0.01?tgt:-1;
     if(G.sigShown==null){G.sigShown=lim;G.sigTg=tg;G.sigDisp=null;}
     if(TOHOKU){const sg=Math.round(A.sig);if(G.sigDisp==null)G.sigDisp=sg;if(sg<G.sigDisp)FX.bell++;else if(sg>G.sigDisp)FX.bellUp++;G.sigDisp=sg;G.sigShown=lim;G.sigTg=tg;}   // 東北: 表示の数字が変わったときだけ鳴らす(減速し終えて制限区間に入るときは鳴らさない)
-    if(!TOHOKU){const sg=Math.round(A.sig);if(G.sigDisp==null)G.sigDisp=sg;   /* v314: down = the approach buzzer (a bell at a station or within 4.6 s of a buzzer), up = the bell */
-      if(sg<G.sigDisp){if(!G.atStation&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}else FX.bell++;}else if(sg>G.sigDisp)FX.bellUp++;G.sigDisp=sg;}
+    if(!TOHOKU){   /* v323: the bells of v313 again (the figure changes all the time now) */
+    let bell=0,buzz=false;if(TOHOKU)G.sigShown=lim;
+    const was=TOHOKU||G.sigWas==null?null:G.sigWas;if(lim<G.sigShown){if(was==null||was>lim+.01){bell=-1;if(G.sigTg!==lim)buzz=true;}}else if(lim>G.sigShown&&(was==null||A.sig>was+.01))bell=1;
+    if(tg!==G.sigTg){if(tg>=0&&(G.sigTg<0||tg<G.sigTg)){bell=-1;buzz=true;}else if(tg<0&&G.sigTg>=0&&lim>=G.sigShown&&G.sigTg<lim)bell=1;}
+
+    if(bell>0)FX.bellUp++;else if(bell<0){if(TOHOKU)FX.bell++;else if(buzz){if(!G.atStation&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}else FX.bell++;}}}
     G.sigShown=lim;G.sigTg=tg;G.sigLim=lim;G.sigWas=A.sig;}
   if(sig30&&!A.was30)A.t30=G.time;A.was30=sig30;
   if(eb&&!G.atcEB){G.atcEB=true;G.atcCount++;G.cruise=false;}
@@ -7044,7 +7033,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=322;
+const VER236=323;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -10017,7 +10006,7 @@ function stpPlan(st,c,k,rp){const out=[],sp=st.stopPos,lay=STLAY[st.name],D=[0];
       colOK=(a,b)=>{for(let cc=Math.ceil((a-.5)/25)*25;cc<b+.5;cc+=25)return false;return true;},
       sgOK=(a,b)=>{for(let q=Math.floor((a-9)/50)*50+37.5;q<b+9;q+=50)if(q>a-7&&q<b+7)return false;return true;},   /* tall parts keep clear of the station name boards (50 m multiples + 37.5), they hid them from the window seats */
       dpOK=(a,b)=>{for(let q=Math.floor((a-3)/50)*50+12.5;q<b+3;q+=50)if(q>a-1.5&&q<b+1.5)return false;for(let q=Math.floor((a-3)/100)*100+18.75;q<b+3;q+=100)if(q>a-1&&q<b+1)return false;return true;},   /* v322: waiting rooms and kiosks went through the departure boards (50 m multiples + 12.5): tall parts go between them where there is room */
-      fit=(s0,Lh,arr,col,tall)=>{for(const dc of tall?[1,0]:[0])for(let d=0;d<=40;d+=.5)for(const sg of [1,-1]){const s=s0+sg*d;if(free(s-Lh,s+Lh,arr)&&(!col||colOK(s-Lh,s+Lh))&&((!tall&&stRoofAt(st,s))||sgOK(s-Lh,s+Lh))&&(!dc||dpOK(s-Lh,s+Lh)))return s;if(!d)break;}return null;};
+      fit=(s0,Lh,arr,col,tall)=>{for(const dc of tall?[1,0]:[0])for(let d=0;d<=(dc?90:40);d+=.5)for(const sg of [1,-1]){const s=s0+sg*d;if(free(s-Lh,s+Lh,arr)&&(!col||colOK(s-Lh,s+Lh))&&((!tall&&stRoofAt(st,s))||sgOK(s-Lh,s+Lh))&&(!dc||dpOK(s-Lh,s+Lh)))return s;if(!d)break;}return null;};
     const put=(nm,s,side)=>{const p=STP.P[nm];if(!p)return;const Dp=p.size[2],cen=!!p.hole||nm==='lift';let l,dir;
       if(isl){dir=side||1;l=cen?mid:mid+dir*(Dp<1.2?Dp+.03:Dp/2);}   /* v148: small parts (bench, bins, VMs) stand back to back on the centre line; Dp/2 put each one' back at the other's front (both sides showed backs) */else{dir=tA?-1:1;l=tA?(cen?B-.3-Dp/2:B-.3-Dp):(cen?A+.3+Dp/2:A+.3+Dp);}
       out.push({n:nm,s,l,dir});};
@@ -15191,6 +15180,194 @@ let key='';function check(){const k=[UPD?1:0,JN?1:0,+SAVE.rmH||0,TUN.length].joi
 return Object.assign(O,{frame:()=>{if(O.G)check();frame();},car290,inMark,b2,MARK,STAND,RUN,load});})();
 function conv298(){C298.frame();}
 window.__c298=C298;window.__c298B2=C298.b2;
+
+ 
+
+
+
+
+const MONOFIX=(()=>{
+const NEAR=16,LAT0=35.6534,LAT1=35.6400,CLEAR=10.8;
+const st={shifted:0,built:0,piers:0,noPier:0,pierPos:[]};
+const _a={};
+/* lateral (page frame) and rail height of a world point at s */
+function rel(x,z,s){const p=pathAt(s,_a);return {o:(x-p.x)*Math.cos(p.th)+(z-p.z)*Math.sin(p.th),r:p.y-(+SAVE.rmH||0),th:p.th};}
+/* (1) sideways: both directions keep their 3.7 m between them */
+function shift(R){
+  const e=UPD?1:-1,dist=(P,i)=>e*(P.o[i]-(UPD?upLatAt(P.s[i]):0));
+  const mean=P=>{let a=0,n=0;for(let i=0;i<P.n;i++)if(P.lat[i]<35.6515&&P.lat[i]>35.6505){a+=dist(P,i);n++;}return n?a/n:0;};
+  const outer=mean(R.P[0])>mean(R.P[1])?0:1;
+  R.P.forEach((P,k)=>{const lim=NEAR+(k===outer?3.7:0);let moved=0;
+    for(let i=0;i<P.n;i++){if(!(P.lat[i]<LAT0&&P.lat[i]>LAT1))continue;const d=dist(P,i);if(d>=lim||d<-60)continue;
+      const dd=e*(lim-d),th=pathAt(P.s[i],_a).th;P.x[i]+=Math.cos(th)*dd;P.z[i]+=Math.sin(th)*dd;P.o[i]+=dd;moved++;}
+    P.m=[0];for(let i=1;i<P.n;i++)P.m.push(P.m[i-1]+Math.hypot(P.x[i]-P.x[i-1],P.z[i]-P.z[i-1]));P.len=P.m[P.n-1];
+    if(P.beam)unbeam(R.o,P);P.raw=null;P.y=null;P.built=undefined;P.mfVer=undefined;P.mf=1;st.shifted+=moved;});}
+/* (2) over our tracks and their masts: at least CLEAR above the rail, 6 % ramps */
+function lift(P){const need=[];
+  for(let i=0;i<P.n;i++){if(P.y[i]!==P.y[i])continue;const q=rel(P.x[i],P.z[i],P.s[i]);if(q.o>-8&&q.o<upLatAt(P.s[i])+8)need.push([P.m[i],q.r+CLEAR]);}
+  for(let i=0;i<P.n;i++)for(const q of need){const h=q[1]-Math.max(0,Math.abs(P.m[i]-q[0])-8)*.06;if(h>P.y[i])P.y[i]=h;}}
+/* (3) may a pier (1.2 m square) stand at (x, z)? */
+function free(x,z,s){const q=rel(x,z,s),up=upLatAt(s);
+  if(q.o>-5.5&&q.o<up+5.5)return false;
+  if(typeof LAY295!=='undefined'&&LAY295)for(const t of LAY295.seg(s,s))if(Math.abs(q.o-t[0])<3.4)return false;
+  let on=false;if(typeof c290Each==='function')c290Each(x,z,3.2,()=>{on=true;});return !on;}
+function unbeam(O,P){P.beam.geometry.dispose();P.beam.removeFromParent();const i=O.beams.indexOf(P.beam);if(i>=0)O.beams.splice(i,1);P.beam=null;}
+function beam(O,P){if(P.beam)unbeam(O,P);
+  const pos=[],idx=[],ox=P.x[0],oz=P.z[0];let v=0;const quad=(a,b,c,d)=>{pos.push(...a,...b,...c,...d);idx.push(v,v+1,v+2,v,v+2,v+3);v+=4;};
+  for(let i=0;i+1<P.n;i++){if(P.y[i]!==P.y[i]||P.y[i+1]!==P.y[i+1])continue;const ax=P.x[i]-ox,az=P.z[i]-oz,bx=P.x[i+1]-ox,bz=P.z[i+1]-oz,l=Math.hypot(bx-ax,bz-az)||1,ux=-(bz-az)/l,uz=(bx-ax)/l,nx=ux*.4,nz=uz*.4,y0=P.y[i],y1=P.y[i+1];
+    for(const s of [-1,1])quad([ax+nx*s,y0-1.5,az+nz*s],[bx+nx*s,y1-1.5,bz+nz*s],[bx+nx*s,y1,bz+nz*s],[ax+nx*s,y0,az+nz*s]);
+    quad([ax+nx,y0,az+nz],[bx+nx,y1,bz+nz],[bx-nx,y1,bz-nz],[ax-nx,y0,az-nz]);quad([ax+nx,y0-1.5,az+nz],[ax-nx,y0-1.5,az-nz],[bx-nx,y1-1.5,bz-nz],[bx+nx,y1-1.5,bz+nz]);
+    if(Math.floor(P.m[i]/28)===Math.floor(P.m[i+1]/28))continue;
+    const g=P.g[i]===P.g[i]?P.g[i]-9.5:y0-11,h=Math.min(y0-11,g-.5),c=[[-.6,-.6],[.6,-.6],[.6,.6],[-.6,.6]],s=P.s[i];
+    const col=(cx,cz,top)=>{st.piers++;st.pierPos.push([cx+ox,cz+oz,s]);for(let q=0;q<4;q++){const a=c[q],b=c[(q+1)%4];quad([cx+a[0],h,cz+a[1]],[cx+b[0],h,cz+b[1]],[cx+b[0],top,cz+b[1]],[cx+a[0],top,cz+a[1]]);}};
+    if(free(ax+ox,az+oz,s)){col(ax,az,y0-1.5);continue;}
+    /* a portal: a pier each side outside every track, and a beam across, above the masts */
+    const side=e=>{for(let d=2.5;d<=24;d+=.5)if(free(ax+ox+ux*d*e,az+oz+uz*d*e,s))return d*e;return null;},L=side(-1),R=side(1),yb=y0-2.3;
+    if(L===null||R===null||yb<rel(ax+ox,az+oz,s).r+8.2){st.noPier++;continue;}
+    col(ax+ux*L,az+uz*L,y0-1.5);col(ax+ux*R,az+uz*R,y0-1.5);
+    const A=[ax+ux*L,az+uz*L],B=[ax+ux*R,az+uz*R],tx=-uz*.6,tz=ux*.6,yt=y0-1.5;
+    for(const k of [-1,1])quad([A[0]+tx*k,yb,A[1]+tz*k],[B[0]+tx*k,yb,B[1]+tz*k],[B[0]+tx*k,yt,B[1]+tz*k],[A[0]+tx*k,yt,A[1]+tz*k]);
+    quad([A[0]+tx,yb,A[1]+tz],[B[0]+tx,yb,B[1]+tz],[B[0]-tx,yb,B[1]-tz],[A[0]-tx,yb,A[1]-tz]);}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,O.beamMat||(O.beamMat=new THREE.MeshLambertMaterial({color:0x8a8a84,side:THREE.DoubleSide})));m.userData.o=[ox,oz];m.position.set(ox-cam.x,0,oz-cam.z);m.receiveShadow=true;O.G.add(m);P.beam=m;O.beams.push(m);st.built++;}
+if(typeof C298!=='undefined'&&C298){const f0=C298.frame;
+  C298.frame=function(){f0.apply(this,arguments);const O=C298;if(!O.runs||!O.G)return;
+    for(const R of O.runs){if(!R.r.mono||!R.P)continue;
+      if(!R.P[0].mf){R.o=O;shift(R);continue;}
+      for(const P of R.P){if(!P.ver||P.mfVer===P.ver)continue;lift(P);st.piers=0;st.noPier=0;beam(O,P);P.mfVer=P.built=P.ver;}}};}
+return {st,free,rel};})();
+window.__monofix=MONOFIX;
+
+ 
+
+
+
+
+
+const TEQ=(()=>{
+if(TOHOKU)return null;
+const GAP=1.75,BEHIND=900,AHEAD=2400,sm=v=>{v=v<0?0:v>1?1:v;return v*v*(3-2*v);};
+const built=new Map(),stats={stations:{},maxMs:0};let mats=null,sig='';
+const lin=h=>[G22((h>>16&255)/255),G22((h>>8&255)/255),G22((h&255)/255)];
+const CASE=lin(0x34363a),YEL=lin(0xd9a80c),BLK=lin(0x17181a),STEEL=lin(0x8b9096),ROD=lin(0x4a4640),TIE=lin(0x5a4636),BOX=lin(0xa9adaa),LID=lin(0x8f928f),CONC=lin(0xaaa89f),WALK=lin(0x7e7d77),ORANGE=lin(0xe8541c),WHITE=lin(0xe4e4dc),HUT=lin(0xbdbcb2),ROOF=lin(0x686b6d),PIPE=lin(0x55605a);
+const tracksAt=s=>{const a=[0,upLatAt(s)];for(const p of LAY295.seg(s,s))a.push(p[0]);return a;};
+/* may a thing of lateral half width hw and length half hl stand at (s, l)? */
+const clear=(s,l,hw,hl)=>{for(let q=-hl;q<=hl+.01;q+=Math.max(.5,hl/3)){for(const t of tracksAt(s+q))if(Math.abs(l-t)-hw<GAP)return false;}return true;};
+
+/* every turnout of a station: toe (s), direction from toe to crossing (+1 / -1 in s), lateral of the straight-on and of the diverging track */
+function points(st){
+  const I=LAY295.info(st),k=st.km*1000,S=d=>k+(UPD?-d:d),D=s=>(s-k)*(UPD?-1:1),out=[];
+  const pageX=X=>UPD?Math.round((I.c.up-X)*100)/100:X,isMain=X=>Math.abs(X)<.05||Math.abs(X-I.c.up)<.05;
+  const trk=X=>s=>LAY295.trk(st,pageX(X),s);
+  const main=m=>s=>((m==='U')!==!!UPD)?upLatAt(s):0;
+  for(const key in I.T){const t=I.T[key];if(isMain(t.X))continue;
+    for(const side of [0,1]){const sg=side?1:-1;if(sg*I.dead>0)continue;const [p0,p1,F]=t.side[side];
+      const stem=F===0||F==='U'?main(F):trk(F);
+      out.push({s:S(sg*p1),dir:(UPD?-1:1)*-sg,stem,br:trk(t.X),len:p1-p0,side:true});}}
+  for(const x of I.x){const [sd,x0,x1,kind]=x;for(const m of kind==='S'?['0','U']:[kind]){
+      const far=main(m==='0'?0:'U'),nr=main(m==='0'?'U':0),br=s=>{const a=nr(s),b=far(s);return a+(b-a)*sm((Math.abs(D(s))-x0)/(x1-x0));};
+      const dir=(UPD?-1:1)*sd;
+      out.push({s:S(sd*x0),dir,stem:nr,br,len:x1-x0});out.push({s:S(sd*x1),dir:-dir,stem:far,br,len:x1-x0});}}
+  return {I,list:out,k,D};
+}
+/* distance from the toe at which the two centres are g apart */
+const apart=(p,g)=>{for(let u=1;u<=p.len;u+=1){const s=p.s+p.dir*u;if(Math.abs(p.br(s)-p.stem(s))>=g)return u;}return null;};
+
+function build(st){
+  const t0=performance.now(),{list,k,D}=points(st),o=mkFrame(k,0,0,0);
+  const pos=[],col=[],glow=[],gcol=[],cnt={turnout:list.length,machine:0,cabinet:0,hut:0,sign:0,stake:0,sprinkler:0,skipped:0},items=[];
+  /* a point: s, the track it belongs to (for the cant), lateral, height over the track base */
+  const V=(s,t,l,h)=>PC(mkFrame(s,o.x,o.y,o.z),t,l,h);
+  const tri=(P,C,a,b,c,k2)=>{P.push(...a,...b,...c);C.push(...k2,...k2,...k2);};
+  const quad=(a,b,c,d,k2,P=pos,C=col)=>{tri(P,C,a,b,c,k2);tri(P,C,a,c,d,k2);};
+  const mul=(c,m)=>[c[0]*m,c[1]*m,c[2]*m];
+  /* box between s0..s1, l0..l1, h0..h1 in the frame of the track at lateral tr(s) */
+  const box=(s0,s1,t,l0,l1,h0,h1,c)=>{const A=V(s0,t,l0,h0),B=V(s1,t,l0,h0),C=V(s1,t,l1,h0),Dd=V(s0,t,l1,h0),E=V(s0,t,l0,h1),F=V(s1,t,l0,h1),G2=V(s1,t,l1,h1),H=V(s0,t,l1,h1);
+    quad(E,F,G2,H,c);quad(A,B,F,E,mul(c,.72));quad(Dd,C,G2,H,mul(c,.82));quad(A,Dd,H,E,mul(c,.62));quad(B,C,G2,F,mul(c,.62));};
+  /* standing thing: refused where it would foul a track; remembered for the test */
+  const stand=(s,l,hw,hl,top)=>{if(Math.abs(D(s))<214||!clear(s,l,hw,hl)){cnt.skipped++;return false;}items.push([s,l,hw,hl,top]);return true;};
+  const noMast=s=>{const m=((s%50)+50)%50;return m>4&&m<46;};
+  const cabinet=(s,t,l)=>{if(!stand(s,l,.28,.5,1.35))return false;
+    box(s-.55,s+.55,t,l-.32,l+.32,-.05,.18,CONC);box(s-.45,s+.45,t,l-.25,l+.25,.18,1.3,BOX);box(s-.5,s+.5,t,l-.28,l+.28,1.3,1.36,ROOF);
+    box(s-.01,s+.01,t,l-.262,l+.262,.25,1.24,mul(BOX,.6));cnt.cabinet++;return true;};
+  /* the electric point machine beside the rails, on two long timbers, its rods across the track under the rail tops */
+  const machine=(s,stem,br,small)=>{const t=stem(s),b=br(s),away=b>=t?-1:1;
+    for(const sd of [away,-away]){const base=sd>0?Math.max(t,b):Math.min(t,b),l=base+sd*(GAP+.34);
+      if(!stand(s,l,.31,small?.35:.62,.48))continue;
+      for(const q of [-.34,.34])box(s+q-.13,s+q+.13,t,Math.min(t-sd*1.3,l+sd*.3),Math.max(t-sd*1.3,l+sd*.3),-.08,-.005,TIE);
+      for(const q of [-.34,.34]){box(s+q-.025,s+q+.025,t,Math.min(t-sd*.66,l),Math.max(t-sd*.66,l),.01,.055,ROD);
+        /* striped rod covers, outside the rail and under its top */
+        for(let i=0;i<5;i++){const a=t+sd*(.86+i*.17);box(s+q-.07,s+q+.07,t,Math.min(a,a+sd*.17),Math.max(a,a+sd*.17),.02,.14,i%2?BLK:YEL);}}
+      const hl=small?.3:.55;box(s-hl,s+hl,t,l-.28,l+.28,0,.3,CASE);box(s-hl*.7,s+hl*.7,t,l-.2,l+.2,.3,.42,mul(CASE,1.25));box(s-.09,s+.09,t,l-.09,l+.09,.42,.47,STEEL);
+      cnt.machine++;return sd;}
+    return away;};
+  for(const p of list){
+    const frog=apart(p,1.435),out=apart(p,3.8),at=u=>p.s+p.dir*u;
+    /* point blades: machine at the toe, a smaller one further along the long Shinkansen blade */
+    machine(at(1.2),p.stem,p.br);machine(at(11),p.stem,p.br,true);
+    /* movable nose crossing: its own machine */
+    if(frog)machine(at(frog+4),p.stem,p.br);
+    /* cabinets outside the outermost track at the toe and at the crossing */
+    for(const u of frog?[-5,-6.4,frog+9]:[-5,-6.4]){const s=at(u),T=tracksAt(s),t=p.stem(s),b=p.br(at(Math.max(u,8))),sd=b>=t?-1:1,edge=sd>0?Math.max(...T):Math.min(...T);
+      cabinet(s,edge,edge+sd*2.5);}
+    /* stop-limit sign, its lamp unit and the fouling-point stake where the two tracks are clear of each other */
+    if(out&&p.side){
+      const s=at(out+4),b=p.br(s),away=b>=p.stem(s)?1:-1;
+      for(const sd of [away,-away]){const l=b+sd*2.1;if(!stand(s,l,.31,.1,2.1))continue;
+        box(s-.04,s+.04,b,l-.04,l+.04,0,1.75,STEEL);
+        /* diamond 0.62 m across, faces both ways along the line; black cross */
+        for(const q of [-.06,.06]){quad(V(s+q,b,l,1.52),V(s+q,b,l+.31,1.83),V(s+q,b,l,2.14),V(s+q,b,l-.31,1.83),ORANGE);
+          const e=q*1.25;quad(V(s+e,b,l-.27,1.80),V(s+e,b,l+.27,1.80),V(s+e,b,l+.27,1.86),V(s+e,b,l-.27,1.86),BLK);quad(V(s+e,b,l-.03,1.56),V(s+e,b,l+.03,1.56),V(s+e,b,l+.03,2.10),V(s+e,b,l-.03,2.10),BLK);}
+        cnt.sign++;
+        const s2=s+p.dir*1.4,l2=p.br(s2)+sd*2.05;if(stand(s2,l2,.22,.12,.85)){const t2=p.br(s2);box(s2-.03,s2+.03,t2,l2-.03,l2+.03,0,.55,STEEL);box(s2-.08,s2+.08,t2,l2-.2,l2+.2,.55,.82,BLK);
+          for(const q of [-.085,.085])for(const dx of [-.09,.09])quad(V(s2+q,t2,l2+dx-.05,.64),V(s2+q,t2,l2+dx+.05,.64),V(s2+q,t2,l2+dx+.05,.74),V(s2+q,t2,l2+dx-.05,.74),[1,.42,.03],glow,gcol);}
+        break;}
+      const s3=at(out),m=(p.stem(s3)+p.br(s3))/2;
+      if(stand(s3,m,.07,.07,.45)){const t=p.stem(s3);box(s3-.06,s3+.06,t,m-.06,m+.06,-.05,.2,WHITE);box(s3-.062,s3+.062,t,m-.062,m+.062,.2,.3,BLK);box(s3-.06,s3+.06,t,m-.06,m+.06,.3,.42,WHITE);cnt.stake++;}}
+  }
+  /* along both ends of the station, as far as the points reach: cable trough, walkway, a relay hut; sprinklers at Maibara */
+  for(const end of [-1,1]){
+    const toes=list.map(p=>D(p.s)*end).filter(d=>d>0);if(!toes.length)continue;const far=Math.max(...toes)+25;
+    const S=d=>k+(UPD?-1:1)*end*d,edge=(s,sd)=>{const T=tracksAt(s);return sd>0?Math.max(...T):Math.min(...T);};
+    for(const sd of [-1,1]){
+      for(let d=215;d<far;d+=5){const a=S(d),b=S(Math.min(far,d+5)),ea=edge(a,sd),eb=edge(b,sd);
+        /* strips follow the outermost track; lids with a joint every 5 m */
+        const strip=(l0,l1,h,c)=>quad(V(a,ea,ea+sd*l0,h),V(b,eb,eb+sd*l0,h),V(b,eb,eb+sd*l1,h),V(a,ea,ea+sd*l1,h),c);
+        const side=(l0,h0,h1,c)=>quad(V(a,ea,ea+sd*l0,h0),V(b,eb,eb+sd*l0,h0),V(b,eb,eb+sd*l0,h1),V(a,ea,ea+sd*l0,h1),c);
+        if(Math.abs(ea-eb)>2.5)continue;
+        strip(1.95,2.3,.07,(d/5|0)%2?LID:mul(LID,.9));side(1.95,-.25,.07,mul(LID,.7));side(2.3,-.25,.07,mul(LID,.7));
+        strip(2.45,3.15,-.035,WALK);
+        if(st.key==='maibara'&&clear((a+b)/2,ea+sd*1.84,.07,2.5)){for(const h of [.05,.11])side(1.8,h-.03,h,PIPE);strip(1.8,1.86,.11,PIPE);
+          box(a-.04,a+.04,ea,ea+sd*1.79,ea+sd*1.87,0,.3,STEEL);box(a-.07,a+.07,ea,ea+sd*1.77,ea+sd*1.89,.3,.36,BLK);cnt.sprinkler++;}}
+    }
+    /* one relay hut beside the furthest points */
+    for(let d=far-8,done=false;d>230&&!done;d-=12){const s=S(d);if(!noMast(s))continue;
+      for(const sd of end>0?[-1,1]:[1,-1]){const e=edge(s,sd),l=e+sd*2.65;if(!stand(s,l,.75,2.1,2.75))continue;
+        box(s-2.1,s+2.1,e,l-.72,l+.72,-.1,.15,CONC);box(s-1.95,s+1.95,e,l-.65,l+.65,.15,2.6,HUT);box(s-2.08,s+2.08,e,l-.75,l+.75,2.6,2.74,ROOF);
+        const f=l-sd*.66;for(const q of [-1.2,.5])quad(V(s+q,e,f,.2),V(s+q+.8,e,f,.2),V(s+q+.8,e,f,2.1),V(s+q,e,f,2.1),mul(HUT,.66));
+        cnt.hut++;done=true;break;}}
+  }
+  const mesh=(P,C,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();g.computeBoundingSphere();const x=new THREE.Mesh(g,m);x.receiveShadow=true;return x;};
+  const grp=new THREE.Group();grp.add(mesh(pos,col,mats.solid));if(glow.length)grp.add(mesh(glow,gcol,mats.lamp));
+  grp.visible=false;scene.add(grp);
+  cnt.tris=(pos.length+glow.length)/9;stats.stations[st.key]=cnt;stats.maxMs=Math.max(stats.maxMs,performance.now()-t0);
+  return {grp,o,items,st};
+}
+function drop(q){scene.remove(q.grp);q.grp.traverse(x=>{if(x.geometry)x.geometry.dispose();});}
+function frame(){
+  if(!LAY295)return;
+  const on=G.mode==='run';if(!on){for(const q of built.values())q.grp.visible=false;return;}
+  const now=UPD+'|'+ST.length+'|'+!!(typeof RM!=='undefined'&&RM.on)+'|'+(+SAVE.rmH||0);if(now!==sig){sig=now;for(const q of built.values())drop(q);built.clear();}
+  if(!mats)mats={solid:new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),lamp:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})};
+  let made=false;
+  for(const st of ST){if(!st.cfg)continue;const k=st.km*1000,r=LAY295.reach(st),near=k+r>G.s-BEHIND&&k-r<G.s+AHEAD;let q=built.get(st.key);
+    if(!near){if(q){drop(q);built.delete(st.key);}continue;}
+    if(!q){if(made)continue;q=build(st);built.set(st.key,q);made=true;}
+    q.grp.visible=true;q.grp.position.set(q.o.x-cam.x,q.o.y-cam.y,q.o.z-cam.z);}
+}
+if(typeof C298!=='undefined'&&C298){const f0=C298.frame;C298.frame=function(){f0.apply(this,arguments);frame();};}
+return {stats,built,points,build,clear,tracksAt,materials:()=>{if(!mats)mats={solid:new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),lamp:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})};return mats;}};})();
+window.__teq=TEQ;
 
 lineSec219();
 function buildOpts(){if(TOHOKU){$('dirSec').style.display='none';document.querySelectorAll('.real247').forEach(e=>e.style.display='none');}else{chOpts247();const o=$('optDir');o.innerHTML='';for(const [d,a,b] of SANYO?[['d','下り','新大阪 → 博多'],['u','上り','博多 → 新大阪']]:[['d','下り','東京 → 新大阪'],['u','上り','新大阪 → 東京']]){const q=document.createElement('button');q.className='opt'+(((UPD?'u':'d')===d)?' sel':'');q.innerHTML='<span>'+a+'<small>'+b+'</small></span>';q.addEventListener('click',()=>setDir213(d));o.appendChild(q);}}
