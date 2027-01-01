@@ -374,7 +374,7 @@ html.thru #title{display:none!important}html.thru #thruOv{display:grid;opacity:1
 #sp273 b{font-size:16px;font-weight:600}#sp273 em{font:500 16px var(--num);color:#d5dde5}
 #sp273 .bf{opacity:.45}#sp273 [aria-pressed]{background:#ffffff1c}#sp273 [aria-pressed] b{font-weight:800}#sp273 [aria-pressed] i{width:20px;height:20px;border-width:5px}
 #dt273e{flex:none}
-#dt273e .sec{margin:0}#dt273e .sec h2{display:none}#dt273e .seg{grid-template-columns:repeat(4,1fr)}#dt273e .opt{min-height:46px;padding:4px;background:#1a222c;border-color:#ffffff1c;font-size:16px}#dt273e .opt.sel{background:#fff;color:#10161d;border-color:#fff}#title.n273 .opt small{display:none}
+#dt273e .sec{margin:0}#dt273e .sec h2{display:none}#dt273e #swSec2 h2,#dt273e #bzSec2 h2,#dt273e .sec:has(#optAccel) h2{display:block;font-size:12.5px;margin:0 0 4px;color:#aab6c3}body:has(#title.on) #gAttr{display:none!important}#dt273e .seg{grid-template-columns:repeat(4,1fr)}#dt273e .opt{min-height:46px;padding:4px;background:#1a222c;border-color:#ffffff1c;font-size:16px}#dt273e .opt.sel{background:#fff;color:#10161d;border-color:#fff}#title.n273 .opt small{display:none}
 #dt273e #best{margin-top:6px}#best:empty{display:none}
 #dt273e .big{margin-top:8px;min-height:58px;border-radius:10px;background:var(--ln);color:var(--lk);font-size:20px}
 /* drawer: settings, controls */
@@ -4491,15 +4491,16 @@ function place(){if(!G.ooi||!G.ooi.put||curView()!=='pax'||!LOOK.T||(i7Want()&&!
 /* at the front end of car 1, or on the platform beside the nose */
 function atFront(){const v=curView();if(v==='pax'){const p=LOOK.pos;return PAXCAR===0&&p.z<OOI.front&&!paxOK(0,p.z-.7)&&!paxOK(p.x,p.z-.7);}   /* the end wall of car 1, the cab is behind it */
   if(v==='ext'&&LOOK.T&&LOOK.T.stn&&STW.st===ST[0])return Math.abs(STW.s-(G.s-8))<9&&Math.abs(STW.lat-ST[0].cfg.pedge)<2.5;return false;}
-let btn=null;
+let btn=null,askAt=-1e9;   /* v319: with passengers aboard the depot button asks once */
 const canIn=()=>!!(W&&!G.ooi&&!UPD&&!SANYO&&!JN&&SV&&SV.stops[0].i===0&&G.atStation&&G.atStation.i===0&&G.v===0&&curView()==='cab');
 function ui(){let what='';if(G.mode==='run'&&!G.paused&&G.ooi&&G.ooi.ph==='turn'){if(curView()==='cab')what='席を立つ';else if(atFront())what='運転台に座る';}
-  else if(G.mode==='run'&&!G.paused&&canIn())what='回送で大井車両基地へ';
+  else if(G.mode==='run'&&!G.paused&&canIn())what=performance.now()-askAt<5000?'乗客がいます。回送にするなら、もう一度押す':'回送で大井車両基地へ';
   if(!btn){if(!what)return;btn=document.createElement('button');btn.id='ooiBtn';btn.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:6;background:#0b0d10d8;color:#fff;border:1px solid #ffffff66;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:700';
-    btn.addEventListener('pointerdown',e=>e.stopPropagation());btn.addEventListener('click',()=>{if(G.mode!=='run'||G.paused)return;if(canIn())beginIn();else if(curView()==='cab')stand();else if(atFront())sit();});$('view').appendChild(btn);}
+    btn.addEventListener('pointerdown',e=>e.stopPropagation());btn.addEventListener('click',()=>{if(G.mode!=='run'||G.paused)return;if(canIn()){const t=performance.now();if(G.boardN>0&&!(t-askAt<5000)){askAt=t;return;}if(t-askAt<600)return;askAt=-1e9;beginIn();}else if(curView()==='cab')stand();else if(atFront())sit();});$('view').appendChild(btn);}
   if(btn.textContent!==what)btn.textContent=what;const h=!what;if(btn.hidden!==h)btn.hidden=h;}
 /* the line under the screen while the empty train runs to Tokyo */
-function hud(dp){if(G.ooi&&(G.ooi.ph==='in'||G.ooi.ph==='done')){const d=STOPIN()-G.s;dp.style.display='block';dp.className='';dp.textContent=G.ooi.ph==='done'?'大井車両基地　入区完了':'回送　大井車両基地　停止位置まで '+(d<200?d.toFixed(1)+' m':(d/1000).toFixed(1)+' km');return;}
+function hud(dp){if(G.ooi&&G.ooi.ph==='turn'&&G.depTime-G.time<=0){dp.style.display='block';dp.className='';dp.textContent=G.ooi.walk?'反対側の運転台（1号車の先頭）まで歩いてください':G.rev!=='N'?'レバーサを「中立」にして、反対側の運転台へ':'「席を立つ」を押して、反対側の運転台へ';return;}   /* v319 */
+  if(G.ooi&&(G.ooi.ph==='in'||G.ooi.ph==='done')){const d=STOPIN()-G.s;dp.style.display='block';dp.className='';dp.textContent=G.ooi.ph==='done'?'大井車両基地　入区完了':'回送　大井車両基地　停止位置まで '+(d<200?d.toFixed(1)+' m':(d/1000).toFixed(1)+' km');return;}
   if(!driving())return;const d=G.s-ST[0].stopPos;dp.style.display='block';dp.className=G.v===0&&G.rev!=='F'&&!G.needBack?'go':'';
   dp.textContent=Math.abs(d)<200?'回送　停止位置まで '+d.toFixed(1)+' m':'回送　東京まで '+(d/1000).toFixed(1)+' km　'+hm(ST[0].dep)+' 発';}
 /* v318 (QA: after "in the depot" the train could be driven on through the yard and over the sea): the end of the depot line is a wall, and once in the depot the train does not move */
@@ -7108,7 +7109,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=318;
+const VER236=319;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -7436,7 +7437,7 @@ function ld295Make(){let d=document.getElementById('ld295');if(d)return d;
   d=document.createElement('div');d.id='ld295';d.style.backgroundImage='url('+LD295_IMG+')';d.innerHTML='<h2><b></b><small></small></h2><div><span>読み込み中</span><i><b></b></i><button type="button" hidden>このまま始める</button></div>';document.body.appendChild(d);d.querySelector('button').onclick=ld295Hide;return d;}
 function ld295Show(){const d=ld295Make();d.hidden=false;d.classList.remove('out');d.style.backgroundImage='url('+ld295Pic()+')';d.querySelector('button').hidden=true;d.querySelector('i b').style.width='0';ld295Title(d);LD295.t0=performance.now();LD295.ok=0;LD295.p=0;clearInterval(LD295.h);LD295.h=setInterval(ld295Tick,400);}
  
-function ld295Title(d){const h=d.querySelector('h2');h.hidden=!SV;if(!SV)return;const st=ST.find(q=>q.key===G.startKey);h.querySelector('b').textContent=SV.name+'　'+SV.dest+'行';h.querySelector('small').textContent=st?st.name+' から':'';h.style.borderLeftColor=(typeof DP263==='object'&&DP263.COL[SV.type])||'#ffd400';}
+function ld295Title(d){const h=d.querySelector('h2');h.hidden=!SV;if(!SV)return;const st=ST.find(q=>q.key===G.startKey);h.querySelector('b').textContent=SV.name+'　'+SV.dest+'行';h.querySelector('small').textContent=(G.ooi&&G.ooi.ph==='drive')||(SAVE.start==='ooi'&&OOI&&OOI.available())?'大井車両基地 から':st?st.name+' から':'';h.style.borderLeftColor=(typeof DP263==='object'&&DP263.COL[SV.type])||'#ffd400';}
 function ld295Hide(){clearInterval(LD295.h);const d=document.getElementById('ld295');if(!d)return;d.querySelector('i b').style.width='100%';d.classList.add('out');setTimeout(()=>{if(d.classList.contains('out'))d.hidden=true;},600);}
 function ld295Tick(){const t=(performance.now()-LD295.t0)/1000,d=document.getElementById('ld295');if(!d||G.mode!=='run'){ld295Hide();return;}
   const map=typeof RM==='object'&&RM.on,busy=(map&&(RM.loading>0||!!RM.busy))||(typeof CARB==='object'&&CARB.st==='load');
@@ -14245,7 +14246,7 @@ function dutyList268(){const key=ST[SV.last].key,now=THR.at/60%1440,R=[];
   for(const g of SANYO?['sd','su','tu','td']:['tu','td','sd','su']){const other=JN||(g[0]==='s')!==SANYO,a=(DUTY268[g]||{})[key];if(!a||other&&!THR.ok)continue;const by={};
     for(const x of a.split(';')){const p=x.split('|'),v={g,other,id:p[0],t:p[1],dest:p[2],dep:+p[3],arr:+p[4]};if(v.id===SV.id)continue;v.j=v.dep>=now+3?v.dep-now:1e4+now-v.dep;const c=v.t==='M'?'S':v.t;if(!by[c]||v.j<by[c].j)by[c]=v;}   /* of each type the next one; if none is left today the last one before (the clock is set back) */
     R.push(...Object.values(by).sort((p,q)=>p.j-q.j).slice(0,3));}
-  return R;}
+  const F=R.filter(v=>v.j<1e4);return (F.length?F:R).sort((p,q)=>p.dep-q.dep);}   /* v319: by departure time, earlier ones only when nothing is left today */
 function dutyGo268(v){if(THR.go)return;const key=ST[SV.last].key,nm=ST[SV.last].name,pg=v.g[0],d=v.g[1],J=THR.j&&(pg==='t')===(d==='d')&&THR.IDS[d].includes(v.id);
   try{persist();const k=J?'thruSim.v1':pg==='s'?'sanyoSim.v1':'tokaidoSim.v1',o=v.other||J?JSON.parse(localStorage.getItem(k)||'null')||{}:SAVE;if(v.other||J)thruSet(o);
     if((o.dir||'d')!==d&&o.svc)o.svcO=[o.svc,o.start];o.dir=d;o.svc=v.id;o.svcType=v.t;o.start=key;localStorage.setItem(k,JSON.stringify(o));
