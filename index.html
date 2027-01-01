@@ -2457,7 +2457,7 @@ function place268(t){const L=TRF.list,E=[],J=!G.atStation;T268.t=t;T268.po=null;
       if(m.s<=a.s){m.s=a.s;tr.m=null;if(tr.k>0){tr.dw=tr.k;tr.k--;tr.ta=t-60;tr.td=tr.t0=t+5;}else{tr.on=false;tr.delay=Math.max(tr.delay||0,t-a.dep+2);}}}
     else m.v=Math.min(m.v,fi268(m.C.F,r)*.98/3.6);tr.s=tr.on?m.s:null;tr.v=m.v;}
   if(J)for(const tr of E)if(!tr.own&&tr.on&&tr.dw>=0&&tr.td!=null&&tr.td<t+14){const w=wait268(tr,tr.S[tr.dw],t,E,()=>false);if(w>0)tr.td=t+Math.max(w+1,14);}}
-const own268=()=>{const st=G.atStation;let a0=null;if(!st)for(const q of ST)if(q.stop&&q.stopPos<=G.s&&q.stopPos>G.s-1500)a0=q;return {own:1,in:st?null:G.stopSt,s:G.s,v:G.v,st,lat:st?myLat(st):0,a0,ax:a0?myLat(a0):0};};
+const own268=()=>{/* v321 (audit 1): on the Oi depot line, all of the train past the junction, it is not in the way of anything on our line */if(G.ooi&&window.__ooi&&G.s-TLEN>__ooi.info().jS)return {own:1,in:null,s:-1e12,v:0,st:null,lat:0,a0:null,ax:0};const st=G.atStation;let a0=null;if(!st)for(const q of ST)if(q.stop&&q.stopPos<=G.s&&q.stopPos>G.s-1500)a0=q;return {own:1,in:st?null:G.stopSt,s:G.s,v:G.v,st,lat:st?myLat(st):0,a0,ax:a0?myLat(a0):0};};
 function pre268(t,dt){if(T268.t==null||Math.abs(t-T268.t)>dt+1||Math.abs(G.s-T268.s)>G.v*dt+200)place268(t);T268.t=t;T268.s=G.s;}
 function step268(act,t,dt,stays){
   const E=act.concat(own268()).sort((a,b)=>b.s-a.s);
@@ -4301,7 +4301,7 @@ function build(q){
     const n=cum[cum.length-1]>300?16:8;forms.push({n,want:MIX[i],P,cum,cars:{}});nM+=n-2;});
   stats.trains=forms.length;stats.verts=pos.length/3;stats.real=W.real;
   grp.visible=false;scene.add(grp);q.nT=forms.length||1;q.nM=nM||1;q.retry=0;q.obj={grp,o,forms,mine:true};W.stats=stats;}
-function drop(q){if(!q.obj)return;scene.remove(q.obj.grp);for(const x of q.obj.grp.children.slice()){if(x.userData.pool)q.obj.grp.remove(x);else if(x.geometry)x.geometry.dispose();}q.obj=null;}
+function drop(q){if(!q.obj)return;scene.remove(q.obj.grp);for(const x of q.obj.grp.children.slice()){if(x.userData.pool)q.obj.grp.remove(x);else{if(x.isInstancedMesh)x.dispose();if(x.geometry)x.geometry.dispose();}}q.obj=null;}
 let tries=0,ywait=0;
 function yardFrame(){if(!site)return;const s=G.mode==='title'?0:G.s,d=s<site.s0?site.s0-s:s>site.s1?s-site.s1:0;
   if(d<2900){if(site.obj&&!site.obj.mine)drop(site);
@@ -4454,7 +4454,7 @@ function frame(){branch();if(G.mode!=='run'&&G.ooi)G.ooi=null;
   if(G.ooi&&(G.ooi.ph==='drive'||G.ooi.ph==='in'||G.ooi.ph==='done'))on();else off();
   if(G.ooi&&G.ooi.ph==='in'&&G.v===0&&G.s>STOPIN()-8){G.ooi.ph='done';G.ooi.err=G.s-STOPIN();FX.toast='大井車両基地に入区しました';}
   turnoutFrame();yardFrame();ui();place();if(G.mode==='run'&&!G.paused)wheels(G.s);}
-return window.__ooi={beginIn,line:()=>W&&{U:W.U,uFan:W.uFan,uYard:W.uYard,uDown:W.uDown,g:W.g,real:W.real,stats:W.stats},at:u=>W&&{x:at(u,'x'),y:at(u,'y'),z:at(u,'z'),th:at(u,'th'),lat:at(u,'lat'),lon:at(u,'lon')},front:-3,REAR,driving,rearView,available,begin,wait,atc,auto,wall,stopCheck,arrive,stand,sit,hud,frame,down,move,up,
+return window.__ooi={leave:()=>off(),beginIn,line:()=>W&&{U:W.U,uFan:W.uFan,uYard:W.uYard,uDown:W.uDown,g:W.g,real:W.real,stats:W.stats},at:u=>W&&{x:at(u,'x'),y:at(u,'y'),z:at(u,'z'),th:at(u,'th'),lat:at(u,'lat'),lon:at(u,'lon')},front:-3,REAR,driving,rearView,available,begin,wait,atc,auto,wall,stopCheck,arrive,stand,sit,hud,frame,down,move,up,
   lever:()=>{const o=lever();return o&&{p:[0,1,2].map(k=>screenAt(o,k)),base:screenBase(o)};},info:()=>({jS,on:ON,pts:site&&site.leads[0].pts.length,s0:site&&site.s0,s1:site&&site.s1,obj:!!(site&&site.obj)})};
 })();
    /* v296: the Oi depot line, the start from the depot, walking to the other cab, the reverser in the hand (ooi295.js) */
@@ -7027,7 +7027,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=320;
+const VER236=321;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -8305,7 +8305,7 @@ function supStart(){const a=SUP.a=SUP.q.shift()||null;if(!a)return;const p=LOOK.
 function supGo(L){SUP.q=L;LOOK.anim=0;WK.vx=WK.vz=0;supStart();}
 function supBeep(f,n){if(!AC||AC.state!=='running'||SAVE.mute)return;for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.12*SAVE.vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g);g.connect(BUS280||AC.destination);o.start(t);o.stop(t+.12);}}
 /* the air from the outlet: a soft noise loop while one is inside */
-function supAir(){const v=SUP.r&&!SAVE.mute?SUP.airV:0;if(!v){if(SUP.air){SUP.air.s.stop();SUP.air=null;}return;}if(!AC||AC.state!=='running')return;
+function supAir(){const v=SUP.r&&!SAVE.mute&&G.mode==='run'&&curView()==='pax'?SUP.airV:0;   /* v321 (audit 3): silent outside the room's view and on the title screen */if(!v){if(SUP.air){SUP.air.s.stop();SUP.air=null;}return;}if(!AC||AC.state!=='running')return;
   if(!SUP.air){const n=AC.sampleRate*2|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);let p=0;for(let i=0;i<n;i++){p=p*.9+(Math.random()*2-1)*.1;a[i]=p*3;}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=900;s.connect(f);f.connect(g);g.connect(BUS280||AC.destination);s.start();SUP.air={s,g};}
   SUP.air.g.gain.value=.035*v*SAVE.vol;}
 function supEnter(r){r.ui='home';r.pop=null;r.touched=performance.now();const sg=i7Sg(),p=LOOK.pos,m=supMid(r);SUP.r=r;SUP.e=I7.cur;SUP.car=PAXCAR;SUP.mode='stand';supBeep(1568,2);
@@ -8352,7 +8352,7 @@ const supApply0=seatApply;
 seatApply=function(vm,snap){if(SUP.r&&vm==='pax'&&(snap||!LOOK.T))supReset();return supApply0(vm,snap);};
 function supUI(){let B=SUP.box;if(!B){const st=document.createElement('style');st.textContent='#sup295{position:absolute;left:calc(var(--hcw,0px) + 172px);right:8px;bottom:150px;z-index:5;display:flex;flex-wrap:wrap-reverse;gap:8px;pointer-events:none}#sup295[hidden]{display:none}#sup295 button{pointer-events:auto;background:#0b0d10c8;color:#fff;border:1px solid #d8bd7aaa;border-radius:12px;padding:0 14px;min-height:52px;font-size:16px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none}';document.head.appendChild(st);
     B=SUP.box=document.createElement('div');B.id='sup295';B.hidden=true;$('view').appendChild(B);B.addEventListener('pointerdown',e=>e.stopPropagation());B.addEventListener('click',e=>{const b=e.target.closest('button'),f=b&&SUP.act&&SUP.act[b.dataset.i];if(f){SUP.key='';B.hidden=true;f[1]();}});}
-  const on=G.mode==='run'&&!G.paused&&curView()==='pax'&&i7On(),r=SUP.r;let L=[];
+  if(SUP.r||SUP.air)supAir();const on=G.mode==='run'&&!G.paused&&curView()==='pax'&&i7On(),r=SUP.r;let L=[];
   if(on&&r&&!SUP.a){const sit=SUP.mode!=='stand';
     if(sit)L.push(['立つ',supStand]);else if(!SUP.pv){L.push(['リクライニングに座る',()=>supSit('rec')]);if(r.d.L>2)L.push(['ソファに座る',()=>supSit('sofa')]);L.push(['ドア開閉ボタン（出る）',supLeave]);}
     L.push([SUP.pv?'戻る':'タッチパネル',supPanelView],[r.tab?'テーブルをしまう':'テーブルを出す',()=>{r.tab=r.tab?0:1;}]);}
@@ -14990,8 +14990,8 @@ const DATA={"routes":{"nagoya":[[35170814,136881648,1483,-767,641,-300,301,-106,
 const O={models:{},meshes:new Map(),U:{n:{value:0},thr:{value:.024}},runs:null,marks:null,G:null,log:[],st:{}};
 /* night windows: model height range of the painted (dark) window glass */
 const WIN={monorail10000:[1.2,2.6],s285:[1.0,3.8],e233_3000:[1.6,3.9],e231_1000:[1.3,3.9],e531:[1.3,3.9],e261:[1.6,3.4]};
-function load(k){let m=O.models[k];if(m){m.t=performance.now();return m.ok?m:null;}m=O.models[k]={ok:false,nodes:{},list:[],t:performance.now()};
-  fetch('conv/z/'+k+'.glb').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(ab=>parse(k,ab,m)).catch(e=>{O.log.push(k+' '+(e&&e.message||e));console.warn('c298',k,e);});return null;}
+function load(k){let m=O.models[k];if(m&&m.bad&&performance.now()-m.bad>30000)m=null;   /* v321 (audit 5): try again after a failed load */if(m){m.t=performance.now();return m.ok?m:null;}m=O.models[k]={ok:false,nodes:{},list:[],t:performance.now()};
+  fetch('conv/z/'+k+'.glb').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(ab=>parse(k,ab,m)).catch(e=>{m.bad=performance.now();O.log.push(k+' '+(e&&e.message||e));console.warn('c298',k,e);});return null;}
 async function parse(k,ab,M){const dv=new DataView(ab),n=dv.getUint32(12,true),g=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,20,n))),b0=28+n;
   const read=i=>{const a=g.accessors[i],v=g.bufferViews[a.bufferView],c={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],T={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType],w=c*T.BYTES_PER_ELEMENT,st=v.byteStride||w,o=b0+(v.byteOffset||0)+(a.byteOffset||0),raw=new T(a.count*c),B=new Uint8Array(raw.buffer),S=new Uint8Array(ab);
     for(let j=0;j<a.count;j++)B.set(S.subarray(o+j*st,o+j*st+w),j*w);const d=a.normalized?(T===Uint8Array?255:65535):1;return {a:d===1?raw:Float32Array.from(raw,x=>x/d),c,n:a.count};};
@@ -15214,7 +15214,7 @@ function go(){setTimeout(()=>{tilesSync();rmSync();},0);ANN.played={};ANN.queue.
 const WARP=TOHOKU?[]:ST.map(s=>[s.name,Math.max(400,s.km*1000-2500)]).concat((SANYO?SYD.warp:(JN?x=>x.concat(SYD.warp):x=>x)([['多摩川橋梁',12300,14700],['相模川橋梁',51300,53500],['相模湾',78800,88800],['新丹那トンネル',95700,106300],['富士山',127000,133500],['富士川橋梁',136100,139500],['大井川橋梁',189300,192500],['天竜川橋梁',229200,232500],['浜名湖・鳥居',250800,257500],['木曽川橋梁',360100,363500],['関ヶ原・伊吹山',387200,405000],['京都・東寺',474300,477800],['鳥飼車両基地',503500,508000]])).map(q=>[q[0],UPD?FL213(q[2]):q[1]])).sort((a,b)=>a[1]-b[1]);
  
 function annWarp203(){if(TOHOKU)return;ANN.queue.length=0;annStop();ANW.tts=0;try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}const nx=G.stopSt,pv=nx?ST.slice(0,nx.i).reverse().find(t=>t.stop):null;ANN.played={};ANN.played['pre:'+(G.startKey||'tokyo')]=1;if(pv)ANN.played['dep:'+pv.key]=1;if(nx&&nx.stopPos-G.s<annLead(nx))ANN.played['arr:'+nx.key]=1;/* v251: only when the train is put down inside the stretch of that announcement; further away it comes as usual */}
-function warpTo(s,name){if(G.mode!=='run'||THR.go)return;if(!TOHOKU)drop280();s=clamp(s,UPD?Math.max(1400,FST213().stopPos+600):400,ST[SV.last].stopPos-1500);G.s=s;G.time=planAt(s);G.atStation=null;G.door='closed';G.ooi=null;G.passIdx=ST.findIndex(q=>q.stopPos>s);if(G.passIdx<0)G.passIdx=ST.length;
+function warpTo(s,name){if(G.mode!=='run'||THR.go)return;if(!TOHOKU)drop280();s=clamp(s,UPD?Math.max(1400,FST213().stopPos+600):400,ST[SV.last].stopPos-1500);G.s=s;G.time=planAt(s);G.atStation=null;G.door='closed';G.ooi=null;if(!TOHOKU&&window.__ooi)__ooi.leave();   /* v321 (audit 2): the depot line off before limits and track are asked for */G.passIdx=ST.findIndex(q=>q.stopPos>s);if(G.passIdx<0)G.passIdx=ST.length;
   let nx=null;for(const q of SV.stops)if(ST[q.i].stopPos>s+200){nx=ST[q.i];break;}G.stopSt=nx||ST[SV.last];if(!G.stopSt.stop)G.stopSt=null;G.v=Math.min(limitAt(s),285)*.85/3.6;G.pn=0;G.bn=0;G.cruise=false;G.atcBrake=false;G.atcEB=false;G.confirmed=false;G.warped=true;G.ato=0;if(!TOHOKU){/* timers of the place left (the clock can go back) */G.drvT=G.drvP=G.buzzAt=-99;G.aPrev=G.sigWas=null;G.jkPk=G.jkD=0;G.rev="F";G.needBack=false;G.atc.stopBrk=false;G.atc.t30=0;}annWarp203();
   trafficInit();trafficTick(0);G.sigLim=limitAt(G.s);G.sigShown=null;atcUpdate();if(!TOHOKU&&G.v*3.6>G.atc.pat-4){G.v=Math.max(20,G.atc.pat-4)/3.6;G.atc.stopBrk=false;G.atcBrake=G.atcEB=false;atcUpdate();}UP.on=false;   /* v203: 2.5 km before a stop the train was put on the line at 242 km/h, 70 over the pattern: it ran 540 m past Kyoto however hard one braked */UP.next=20;for(const ch of chunks){ch.ci=-999;ch.mesh.visible=false;}ensureChunks(G.s,true);pause(false);showToast((name||'')+' へ移動しました');}
  
@@ -15222,14 +15222,14 @@ const WAK270={l:null,b:0};function wake270(){if(TOHOKU||!navigator.wakeLock)retu
   if(WAK270.l||WAK270.b)return;WAK270.b=1;navigator.wakeLock.request('screen').then(l=>{WAK270.l=l;l.addEventListener('release',()=>{if(WAK270.l===l)WAK270.l=null;});}).catch(()=>{}).then(()=>{WAK270.b=0;});}
 if(!TOHOKU){setInterval(wake270,5000);addEventListener('pointerup',()=>setTimeout(wake270,50));}
 function pause(on){if(G.mode!=='run'||THR.hold)return;G.paused=on;$('menu').classList.toggle('on',on);if(on){fillFullTT();buildOpts();}if(!TOHOKU)pause274(on);}
-function toTitle(){if(!TOHOKU){thruPut(null);if(EMB||THR.still||JN){persist();nav280(JN?home281():location.pathname);return;}drop280();}annWStop();if(ANN.el){try{ANN.el.pause();}catch(e){}ANN.cur=-1;ANN.queue.length=0;}G.mode='title';G.paused=false;G.v=0;$('menu').classList.remove('on');$('final').classList.remove('on');$('card').style.display='none';$('depart').style.display='none';buildOpts();$('title').classList.add('on');if(!TOHOKU)show273();}
+function toTitle(){if(!TOHOKU){thruPut(null);if(EMB||THR.still||JN){persist();nav280(JN?home281():location.pathname);return;}drop280();}annWStop();if(ANN.el){try{ANN.el.pause();}catch(e){}ANN.cur=-1;ANN.queue.length=0;}G.mode='title';G.paused=false;G.v=0;if(typeof supAir==='function')supAir();$('menu').classList.remove('on');$('final').classList.remove('on');$('card').style.display='none';$('depart').style.display='none';buildOpts();$('title').classList.add('on');if(!TOHOKU)show273();}
 $('btnView').addEventListener('click',()=>{if(G.mode==='run')viewPick();});$('btnSeat').addEventListener('click',()=>{if(G.mode==='run')nextSeat();});
 {const pts=new Map();let pd=0,moved=0,lastTap=0;   // 視点の操作: ドラッグ=見回す、2本指=拡大、ダブルタップ=元に戻す
   view.addEventListener('pointerdown',e=>{if(G.mode!=='run'||e.target.closest('button,#card'))return;if(OOI&&OOI.down(e)){try{view.setPointerCapture(e.pointerId);}catch(_){ }e.preventDefault();return;}pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
     if(pts.size===2){const a=[...pts.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}try{view.setPointerCapture(e.pointerId);}catch(_){ }});
   view.addEventListener('pointermove',e=>{if(OOI&&OOI.move(e))return;const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
     if(pts.size===1){if(moved>4)lookBy(dx,dy);}else if(pts.size===2){const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd>0&&d>0)zoomBy(d/pd);pd=d;}});
-  const up=e=>{if(OOI&&OOI.up(e))return;if(!pts.delete(e.pointerId))return;if(moved<8&&pts.size===0&&window.SUPTAP&&SUPTAP(e)){lastTap=0;return;}if(moved<8&&pts.size===0&&cfmHit(e)){CFM.t=performance.now();atcConfirm();if(AE&&AE.sw)AE.sw(true);return;}if(moved<8&&pts.size===0&&!TOHOKU&&CAB4.st==='ok'&&curView()==='cab'&&(cabVTap(e)||e.type==='pointerup'&&near280(e,document)||cab4VisTap(e))){lastTap=0;return;}if(moved<8&&pts.size===0){if(e.type==='pointerup'&&near280(e,document)){lastTap=0;return;}const n=performance.now();if(n-lastTap<340){seatApply(curView(),false);lastTap=0;}else lastTap=n;}};
+  const up=e=>{if(OOI&&OOI.up(e))return;if(!pts.delete(e.pointerId))return;if(e.type==='pointercancel'){lastTap=0;return;}   /* v321 (audit 4): a cancelled touch is not a tap */if(moved<8&&pts.size===0&&window.SUPTAP&&SUPTAP(e)){lastTap=0;return;}if(moved<8&&pts.size===0&&cfmHit(e)){CFM.t=performance.now();atcConfirm();if(AE&&AE.sw)AE.sw(true);return;}if(moved<8&&pts.size===0&&!TOHOKU&&CAB4.st==='ok'&&curView()==='cab'&&(cabVTap(e)||e.type==='pointerup'&&near280(e,document)||cab4VisTap(e))){lastTap=0;return;}if(moved<8&&pts.size===0){if(e.type==='pointerup'&&near280(e,document)){lastTap=0;return;}const n=performance.now();if(n-lastTap<340){seatApply(curView(),false);lastTap=0;}else lastTap=n;}};
   view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
   view.addEventListener('wheel',e=>{if(G.mode!=='run')return;e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0012));},{passive:false});}$('cPatBtn').addEventListener('click',()=>{SAVE.pat=SAVE.pat===false;persist();});
 $('card').addEventListener('click',()=>{cardHide=0;$('card').style.display='none';});$('btnGo').addEventListener('click',()=>{if(TOHOKU||!go281())go();});$('btnPause').addEventListener('click',()=>pause(true));$('btnResume').addEventListener('click',()=>{initAudio();pause(false);});
