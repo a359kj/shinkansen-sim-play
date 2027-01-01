@@ -2137,6 +2137,7 @@ function tick(dt){
   if(G.s>R.end-(UPD?150:200)){G.s=R.end-(UPD?150:200);G.v=0;}
   if(DEAD308){const rr=OOI&&OOI.driving()?OOI.REAR():0,q=FL213(G.s-rr);if(q<HIT308){G.s=FL213(HIT308)+rr;if(G.v>0){G.v=0;FX.toast='車止めに当たりました';}}}   /* v308 */
   if(HKB&&!UPD&&FL213(G.s)>HKB-6){G.s=FL213(HKB-6);if(G.v>0){G.v=0;FX.toast='\u8ECA\u6B62\u3081\u306B\u5F53\u305F\u308A\u307E\u3057\u305F';}}   /* v315 */
+  if(OOI)OOI.wall();   /* v318 */
   // 発車の記録
   if(G.atStation&&G.v>0.3&&G.door==='closed'){const st=G.atStation;(G.record[st.key]=G.record[st.key]||{}).dep=G.time-st.dep;G.atStation=null;FX.card='hide';}
   // 通過
@@ -4419,6 +4420,10 @@ function ui(){let what='';if(G.mode==='run'&&!G.paused&&G.ooi&&G.ooi.ph==='turn'
 function hud(dp){if(G.ooi&&(G.ooi.ph==='in'||G.ooi.ph==='done')){const d=STOPIN()-G.s;dp.style.display='block';dp.className='';dp.textContent=G.ooi.ph==='done'?'大井車両基地　入区完了':'回送　大井車両基地　停止位置まで '+(d<200?d.toFixed(1)+' m':(d/1000).toFixed(1)+' km');return;}
   if(!driving())return;const d=G.s-ST[0].stopPos;dp.style.display='block';dp.className=G.v===0&&G.rev!=='F'&&!G.needBack?'go':'';
   dp.textContent=Math.abs(d)<200?'回送　停止位置まで '+d.toFixed(1)+' m':'回送　東京まで '+(d/1000).toFixed(1)+' km　'+hm(ST[0].dep)+' 発';}
+/* v318 (QA: after "in the depot" the train could be driven on through the yard and over the sea): the end of the depot line is a wall, and once in the depot the train does not move */
+function wall(){const o=G.ooi;if(!o||!ON||!W)return;
+  if(o.ph==='done'){if(o.hold==null)o.hold=G.s;G.s=o.hold;G.v=0;G.acc=0;if(G.pn>0&&!o.told){o.told=true;FX.toast='入区しました。これ以上は動きません';}return;}
+  const end=jS+W.U-1;if(G.s>end){G.s=end;if(G.v>0){G.v=0;FX.toast='車止めに当たりました';}}}
 /* a simple driver for the empty run (tests and the demo) */
 function auto(){const inw=G.ooi.ph!=='drive',d=inw?STOPIN()-G.s:G.s-ST[0].stopPos,vk=G.v*3.6,want=Math.min(G.atc.pat-3,3.6*Math.sqrt(2*.3*Math.max(0,d-3))+1.5);
   if(d<=1.1||G.ooi.ph==='done'){drv(-7);return;}if(vk>want+1)drv(-clamp(Math.round((vk-want)/2)+2,1,7));else if(vk<want-.8)drv(d<6?0:1);else drv(0);}
@@ -4448,7 +4453,7 @@ function frame(){branch();if(G.mode!=='run'&&G.ooi)G.ooi=null;
   if(G.ooi&&(G.ooi.ph==='drive'||G.ooi.ph==='in'||G.ooi.ph==='done'))on();else off();
   if(G.ooi&&G.ooi.ph==='in'&&G.v===0&&G.s>STOPIN()-8){G.ooi.ph='done';G.ooi.err=G.s-STOPIN();FX.toast='大井車両基地に入区しました';}
   turnoutFrame();yardFrame();ui();place();if(G.mode==='run'&&!G.paused)wheels(G.s);}
-return window.__ooi={beginIn,line:()=>W&&{U:W.U,uFan:W.uFan,uYard:W.uYard,uDown:W.uDown,g:W.g,real:W.real,stats:W.stats},at:u=>W&&{x:at(u,'x'),y:at(u,'y'),z:at(u,'z'),th:at(u,'th'),lat:at(u,'lat'),lon:at(u,'lon')},front:-3,REAR,driving,rearView,available,begin,wait,atc,auto,stopCheck,arrive,stand,sit,hud,frame,down,move,up,
+return window.__ooi={beginIn,line:()=>W&&{U:W.U,uFan:W.uFan,uYard:W.uYard,uDown:W.uDown,g:W.g,real:W.real,stats:W.stats},at:u=>W&&{x:at(u,'x'),y:at(u,'y'),z:at(u,'z'),th:at(u,'th'),lat:at(u,'lat'),lon:at(u,'lon')},front:-3,REAR,driving,rearView,available,begin,wait,atc,auto,wall,stopCheck,arrive,stand,sit,hud,frame,down,move,up,
   lever:()=>{const o=lever();return o&&{p:[0,1,2].map(k=>screenAt(o,k)),base:screenBase(o)};},info:()=>({jS,on:ON,pts:site&&site.leads[0].pts.length,s0:site&&site.s0,s1:site&&site.s1,obj:!!(site&&site.obj)})};
 })();
    /* v296: the Oi depot line, the start from the depot, walking to the other cab, the reverser in the hand (ooi295.js) */
@@ -7021,7 +7026,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=317;
+const VER236=318;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
