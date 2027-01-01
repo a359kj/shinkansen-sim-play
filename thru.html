@@ -2042,7 +2042,7 @@ function trafficTick(dt){
   const sxSt=pst&&pst.cfg.sx?pst:null;
   // 追い抜きの順序: 次の停車駅に自列車より後に着く列車と、この駅の発車時刻の75秒前までに通過できない列車は、後ろで待つ(次の駅で追い抜く)
   const P=pst?nextStopAfter(pst.i):null;
-  const stays=tr=>{if(!TOHOKU&&sxSt&&tr.s<G.s-1&&act.some(X=>X!==tr&&X.dw<0&&X.s<G.s-1&&X.s>tr.s&&(X.stay===pst||X.S[X.k+1].st===pst&&lane268(X,pst)===myLat(pst)))){if(tr.ev&&tr.ev.Q===pst)tr.ev.done=true;tr.go=null;tr.stay=pst;return true;}   /* v324: a train that ends up behind one waiting for our track can never pass us first: we go, it follows (the late Nozomi behind the Hikari at Shizuoka: nobody moved) */
+  const stays=tr=>{if(!TOHOKU&&sxSt&&tr.s<G.s-1&&act.some(X=>X!==tr&&X.dw<0&&X.s<G.s-1&&X.s>tr.s&&(X.stay===pst||X.S[X.k+1].st===pst&&lane268(X,pst)===myLat(pst)||!!P&&X.S[X.k+1].st===P&&X.S[X.k+1].arr+X.delay>P.arr&&X.go!==pst&&!(X.wp&&X.wp.P===pst)&&!(X.ev&&X.ev.kind==='B'&&X.ev.Q===pst&&!X.ev.done)))){   /* v325: ... or one that stays behind us by the next-stop rule below (late Nozomi 84 held behind the Kodama at Odawara, the one we waited for behind it: nobody moved) */if(tr.ev&&tr.ev.Q===pst)tr.ev.done=true;tr.go=null;tr.stay=pst;return true;}   /* v324: a train that ends up behind one waiting for our track can never pass us first: we go, it follows (the late Nozomi behind the Hikari at Shizuoka: nobody moved) */
     if(tr.ev&&tr.ev.kind==='B'&&tr.ev.Q===pst&&!tr.ev.done&&tr.s<G.s-1){tr.go=pst;tr.must=true;return false;}if(tr.stay===pst)return true;const pl=!TOHOKU&&!!pst&&!!tr.wp&&tr.wp.P===pst;if(pl&&tr.go!==pst&&tr.s<G.s-1&&tr.dw<0){tr.go=pst;tr.must=false;}if(tr.go===pst){if(!tr.must&&sxSt&&pst.dep!=null&&(G.door!=='open'||!TOHOKU&&t>G.doorCloseAt-14)&&G.door!=='opening'&&tr.s<G.s-TLEN-1500&&t+(G.s-tr.s)/Math.max(tr.v,30)>Math.max(pst.dep,G.depTime||0)+(pl?90:10)){tr.go=null;tr.stay=pst;return true;}return false;}   /* v77: it fell behind (held earlier): let it wait instead of keeping the kodama */const X=tr.S[tr.k+1];if(!!P&&X.st===P&&X.arr+tr.delay>P.arr)return true;
     if(sxSt&&pst.dep!=null&&tr.s<G.s-1&&tr.dw<0&&X.st!==pst&&G.s-tr.s<16000){
       // この先、次に追い抜ける駅(Q)より手前で停まる列車で、時刻表ではそこへ自列車より先に着く列車は、必ずここで先に通す
@@ -2483,6 +2483,7 @@ const offMain268=(tr,b,ly)=>b.x!==ly&&tr.s>b.s-600&&open268(tr,tr.s,tr.v,b.st,b.
 /* where the way ahead of a train standing / running at s ends: 50 m before the block boundary behind the nearest train that is on its way (the rule of TRF.block). E = all trains incl. the own one, the foremost first */
 function ahead268(tr,s,E,stays){T268.X=null;T268.bt=1e12;
   for(let j=E.length-1;j>=0;j--){const X=E[j];if(X===tr||X.s<s-.5)continue;let st=null,lx=0,a0=null,ax=0;
+    if(!X.own&&X.dw>=0&&Math.abs(X.s-s)<.5&&(tr.dw<0?tr.on:X.S[X.dw].dep==null||tr.t0<X.t0||tr.t0===X.t0&&TRF.list.indexOf(tr)<TRF.list.indexOf(X)))continue;   /* v325: a start / jump can put two standing trains on one stop (Kyoto, up): each waited for the other for ever. The one due out first leaves */
     if(X.own){const b=X.in;if(b&&X.s>b.stopPos-600&&(stops268(tr,b)||tr.wp&&tr.wp.P===b)){const ly=lane268(tr,b);if(ly!==myLat(b)&&open268(T268,X.s,X.v,b,myLat(b),ly))continue;}st=X.st;lx=X.lat;a0=X.a0;ax=X.ax;}else if(X.dw>=0){const q=X.S[X.dw];st=q.st;lx=q.x;}else{const a=X.S[X.k],b=X.S[X.k+1];if(offMain268(X,b,lane268(tr,b.st)))continue;if(X.s<a.s+1500){a0=a.st;ax=a.x;}}
     if(st&&lane268(tr,st)!==lx&&!(X.own&&!stops268(tr,st)&&(G.route||stays(tr))))continue;
     const bt=X.s-TLEN,bnd=bnd268(bt),ex=a0&&!st&&s<=a0.stopPos+1&&lane268(tr,a0)!==ax;T268.X=X;T268.bt=bt;return (ex?Math.max(bnd,a0.stopPos+60):Math.min(bnd,bt))-50;}
@@ -4974,12 +4975,12 @@ const SG295={x:0,v:0};
 const SH295={q:[]};window.__SH295=SH295;
  
 
-const near299=lat=>{const k=clamp((8-(lat==null?4.2:lat))/3.4,0,1);return k*k;},amp299=(rel,lat)=>rel>22?clamp(Math.pow(rel/150,2),.02,1)*near299(lat):0,om299=rel=>clamp(rel*.25,7,42);
+const near299=lat=>{const k=clamp((8-(lat==null?4.2:lat))/3.4,0,1);return k*k;},amp299=(rel,lat)=>rel>22?clamp(Math.pow(rel/150,2),.02,1)*near299(lat):0,om299=rel=>clamp(rel*.08,7,12.6);   /* v325: the car body on its air springs answers at 1-2 Hz, whatever the pulse */
 function bump295(d,side,rel,lat){const A=amp299(rel,lat);if(!(A>.005))return;SH295.q.push({t:-clamp(d||0,0,20),a:A*side,w:om299(rel)});if(SH295.q.length>8)SH295.q.shift();}
 /* a train going past the listener: one shudder when its nose and one when its tail goes by (o keeps the last places) */
 function cross299(o,lo,hi,vs,rel,dl){const a=lo-vs,b=hi-vs,sd=dl>=0?1:-1;if(o._a!=null&&(a>=0)!==(o._a>=0)&&Math.abs(a-o._a)<60)bump295(0,a<o._a?sd:-.55*sd,rel,Math.abs(dl));if(o._b!=null&&(b>=0)!==(o._b>=0)&&Math.abs(b-o._b)<60){bump295(0,b<o._b?-.55*sd:sd,rel,Math.abs(dl));const A=amp299(rel,Math.abs(dl));if(A>.05&&typeof AE!=='undefined'&&AE&&AE.boom)AE.boom(.22*A);}if(a<0&&b>0)SH295.in=Math.max(SH295.in||0,amp299(rel,Math.abs(dl))*.1);o._a=a;o._b=b;}
 window.__shake299={amp:amp299,om:om299,near:near299,bump:bump295,cross:cross299};
-function shake295(dt,vm){const h=G.paused?0:Math.min(dt||0,.1);let x=0;if(SH295.in){SH295.ph=(SH295.ph||0)+h;x=SH295.in*(.6*Math.sin(SH295.ph*19)+.4*Math.sin(SH295.ph*31));SH295.in=0;}for(let i=SH295.q.length-1;i>=0;i--){const b=SH295.q[i];b.t+=h;const k=b.w*.3;if(b.t>5/k){SH295.q.splice(i,1);continue;}if(b.t>0)x-=b.a*Math.sin(b.t*b.w)*Math.exp(-b.t*k);}if(x&&(vm==='cab'||vm==='front'||vm==='pax')){camera.position.x+=x*.04;camera.rotation.z+=x*.008;camera.rotation.y+=x*.003;}}
+function shake295(dt,vm){const h=G.paused?0:Math.min(dt||0,.1);let x=0;if(SH295.in){SH295.ph=(SH295.ph||0)+h;x=SH295.in*(.6*Math.sin(SH295.ph*19)+.4*Math.sin(SH295.ph*31));SH295.in=0;}for(let i=SH295.q.length-1;i>=0;i--){const b=SH295.q[i];b.t+=h;const k=b.w*.3;if(b.t>5/k){SH295.q.splice(i,1);continue;}if(b.t>0)x-=b.a*Math.sin(b.t*b.w)*Math.exp(-b.t*k);}if(x&&(vm==='cab'||vm==='front'||vm==='pax')){camera.position.x+=x*.0085;camera.rotation.z+=x*.0017;camera.rotation.y+=x*.00064;}}   /* v325: the 2 Hz sway is about 1 m/s2 sideways (was 20 and more) */
 function surge295(dt,vm){const run=G.mode==='run'&&!G.paused,h=Math.min(dt||0,.05),a=run?clamp(G.acc||0,-4.5,3.5):0;if(run){const m=PH312?PH312.heavy():1;SG295.v+=((a-SG295.x)*16*m-SG295.v*4.6*Math.sqrt(m))*h;SG295.x+=SG295.v*h;}const x=clamp(SG295.x,-5,4)*(vm==='cab'||vm==='front'?1:.5);camera.position.z+=x*.02;camera.rotation.x+=x*.0048;}
 function init3D(){
   renderer=new THREE.WebGLRenderer({canvas,antialias:TOHOKU||!GFX.hi,powerPreference:'high-performance'});
@@ -7116,7 +7117,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=324;
+const VER236=325;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -13720,7 +13721,7 @@ function render(dt){
   if(OOI)OOI.frame();
   ensureChunks(s,false);
   pathAt(s);const th0=_p.th,pl0=plat(s);cam.x=_p.x+Math.cos(th0)*pl0;cam.y=_p.y+2.95;cam.z=_p.z+Math.sin(th0)*pl0;
-  const vk=G.v*3.6;shakeT+=dt*(8+vk*.1);cam.y+=(Math.sin(shakeT)*0.009*Math.min(1,vk/120)+Math.sin(shakeT*3.7)*0.006*Math.min(1,vk/200))*(PH312?PH312.level()*PH312.series():1);   // v75: a little more vibration at speed
+  const vk=G.v*3.6;shakeT+=dt*(TOHOKU?8+vk*.1:7.5);cam.y+=(Math.sin(shakeT)*(TOHOKU?0.009:0.0055)*Math.min(1,vk/120)+Math.sin(shakeT*(TOHOKU?3.7:1.37))*(TOHOKU?0.006:0.002)*Math.min(1,vk/200))*(PH312?PH312.level()*PH312.series():1);   // v75: a little more vibration at speed. v325 (Tokaido/Sanyo): the car body moves on its air springs at about 1.2 Hz, not 6 and 21 Hz; half the old size, about .4 m/s2 peak
   
   {const sf=(SAVE.view==='front'||(!TOHOKU&&SAVE.view==='pax'))&&G.mode==='run'?.14*clamp((vk-30)/255,0,1):0;  if(Math.abs(sf-spdF)>.003){spdF=sf;applyFov();}}
   const fw=rv?-1:1;   /* v296: the look-ahead and the heading of the cab that faces back */
@@ -15054,7 +15055,7 @@ PH312={
   points(h,car,bg,F){const q=this.q,P=camera.position,R=camera.rotation,g=G.s,p0=q.ps;q.ps=g;const H=q.hit||(q.hit=[]);
     if(h&&LAY295&&p0!=null&&g>p0&&g-p0<40){const amp=Math.min(1,G.v/15);for(const st of ST){if(Math.abs(st.km*1000-g)>1900)continue;
         for(const pt of LAY295.sw(st,st.stop?st.cfg.ox||0:0,1))bg.forEach((b,i)=>{const now=b,was=b-(g-p0);if(was<pt.s&&pt.s<=now){const turn=Math.abs(plat(pt.s+3)-plat(pt.s-3))/6>.002;H.push({t:0,a:amp*pt.k*(turn?1:.55),dir:(H.n=(H.n||0)+1)&1?1:-1});}});}}
-    for(let i=H.length-1;i>=0;i--){const k=H[i];k.t+=h;if(k.t>.3){H.splice(i,1);continue;}const e=k.a*F*Math.exp(-k.t*16)*Math.sin(k.t*45);P.y+=e*.005;P.x+=e*k.dir*.003;R.z+=e*k.dir*.0008;}},
+    for(let i=H.length-1;i>=0;i--){const k=H[i];k.t+=h;if(k.t>.3){H.splice(i,1);continue;}const e=k.a*F*Math.exp(-k.t*16)*Math.sin(k.t*45);P.y+=e*.0012;P.x+=e*k.dir*.00085;R.z+=e*k.dir*.00022;}},   /* v325: knock peak about 1.5 m/s2 up, 1 sideways (was 6 / 4) */
   move(dt,vm){const q=this.q,h=G.mode==='run'&&!G.paused?Math.min(dt||0,.05):0,v=G.v,vk=v*3.6,F=this.series(),m=this.heavy(),P=camera.position,R=camera.rotation,s=G.s-FO220();
     q.T=(q.T+h)%1000;const T=q.T;
     /* v322 points: the bend of the own way is felt over the two bogies of the car one sits in (front, then rear), not as one jump at the eye */
@@ -15065,10 +15066,10 @@ PH312={
     const y=clamp(q.y,-1.4,1.4)*F;P.x-=y*.028;R.z+=y*.0045;
     this.points(h,car,bg,F);
     /* fine vibration that grows with speed */
-    const b=Math.min(1,vk/250)*F*Math.sqrt(m);if(b){P.y+=b*.0014*(Math.sin(T*19.3)*.7+Math.sin(T*41.7)*.3);R.z+=b*.0005*Math.sin(T*11.3)*Math.sin(T*2.3);R.x+=b*.0003*Math.sin(T*27.1);}
+    const b=Math.min(1,vk/250)*F*Math.sqrt(m);if(b){P.y+=b*.0007*(Math.sin(T*19.3)*.7+Math.sin(T*41.7)*.3);R.z+=b*.0005*Math.sin(T*11.3)*Math.sin(T*2.3);R.x+=b*.0003*Math.sin(T*27.1);}
     /* into (and out of) a tunnel; passing trains are shake295's */
     const tn=!!inR(TUN,s);if(q.tun!==null&&tn!==q.tun&&q.s!=null&&Math.abs(s-q.s)<30&&vk>100){q.t=0;q.ta=Math.pow(vk/285,2)*(tn?1:.45)*F;}q.tun=tn;q.s=s;
-    q.t+=h;if(q.t<1.2){const e=q.ta*Math.exp(-q.t*4)*Math.sin(q.t*19);P.x+=e*.016;R.z+=e*.003;}
+    q.t+=h;if(q.t<1.2){const e=q.ta*Math.exp(-q.t*4)*Math.sin(q.t*19);P.x+=e*.0035;R.z+=e*.00066;}   /* v325: peak about 1.3 m/s2 (was 5.8) */
     /* wheels gripping again after a slip: a small knock */
     q.jt+=h;if(q.jt<.8){const e=q.j*Math.exp(-q.jt*7)*Math.sin(q.jt*24);P.z+=e*.008;R.x+=e*.0018;}},
   /* ---- the choice on the departure page and the settings page */
