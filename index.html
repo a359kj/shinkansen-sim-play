@@ -1862,7 +1862,7 @@ const TRF={list:[],block:null,vis:[]};
 const plat=s=>{const st=stationNear(s,LAY295?1900:XO1);return st&&st.stop&&st.cfg.ox?latP(st,st.cfg.ox,s):0;};      // 自列車の横位置(副本線に入る駅)
 const offLat=st=>st.cfg.sx||st.cfg.alt||0;
 function trafficInit(){
-  TRF.list=[];TRF.block=null;G.ev=null;G.evLoss=0;G.snLoss=0;
+  TRF.list=[];TRF.block=null;TRF.hs=null;G.ev=null;G.evLoss=0;G.snLoss=0;
   for(const v of SVCS){if(v===SV||v.dep<SV.dep-6000||v.dep>SV.arr)continue;
     const S=[];let prev=null;
     for(const q of v.stops){const st=ST[q.i],u=t0(st.stopPos);let arr=q.arr;
@@ -1991,12 +1991,17 @@ function trafficTick(dt){
   if(best){const bnd=bnd268(bt);
     const a0=best.S[best.k],ex=best.dw<0&&best.s>=G.s-1&&latAt(best,a0.st)!==myLat(a0.st)&&best.s<a0.s+1500;   // 隣のホーム線から発車した列車: 合流するのはホームの先なので、駅の出口までは進める
     TRF.block={tr:best,d:(ex?Math.max(bnd,a0.s+60):Math.min(bnd,bt))-50-G.s,gap:bt-G.s};
-    if(sxSt&&bt<G.s+3000)TRF.block.d=-1;}   // 通過列車が3km先へ進むまで、副本線の出発信号は開かない
+    if(sxSt&&bt<G.s+3000){const x=foul322(sxSt);if(x==null)TRF.block.d=-1;else{TRF.block.d=x-G.s;TRF.block.hold=true;TRF.hs={st:sxSt,tr:best,x};}}    
+    }   // 通過列車が3km先へ進むまで、副本線の出発信号は開かない
   else TRF.block=null;
+  /* v322: the hold stays after the train has started off without the signal (G.atStation is cleared at once): same release as at the platform, the train ahead 3 km away */
+  {const h=TRF.hs;if(h){if(pst){if(!(TRF.block&&TRF.block.hold))TRF.hs=null;}else{const t3=h.tr.s-TLEN;if(!h.tr.on||t3>=G.s+3000||G.s<h.st.stopPos-800||G.s>h.x+400)TRF.hs=null;else TRF.block={tr:h.tr,d:h.x-G.s,gap:t3-G.s,hold:true};}}}
 }
+/* where the side track gets too close to the main (3.6 m between centres): the train must stop before this while the way is not set */
+function foul322(st){if(TOHOKU||!LAY295||!st.cfg.ox)return null;const X=st.cfg.ox;if(st.f322&&st.f322[0]===X)return st.f322[1];let r=st.stopPos+215;for(let x=st.stopPos+20;x<st.stopPos+700;x+=2)if(Math.abs(LAY295.own(st,X,x))<3.6){r=Math.max(st.stopPos+30,x-15);break;}st.f322=[X,r];return r;}
  
 
-function atcSt203(){const st=G.stopSt,a=G.atStation;if(TOHOKU||!st||a!==st||a.dep==null||G.door==='opening'||(G.door==='open'&&G.time<G.doorT+3))return st;const b=TRF.block;if(b&&b.d<150)return st;if(a.cfg.sx&&!G.route&&G.depTime-G.time>60)return st;return null;}
+function atcSt203(){const st=G.stopSt,a=G.atStation;if(TOHOKU||!st||a!==st||a.dep==null||G.door==='opening'||(G.door==='open'&&G.time<G.doorT+3))return st;const b=TRF.block;if(b&&(b.d<150||b.hold))return st;if(a.cfg.sx&&!G.route&&G.depTime-G.time>60)return st;return null;}
 function atcUpdate(){
   if(OOI&&OOI.driving()){OOI.atc();return;}   /* v296: the empty run from the depot */
   if(typeof snowAtc295==='function')snowAtc295();const s=G.s,vk=G.v*3.6,A=G.atc;let lim=limitAt(s),raw=999,nl=0,nd=0,tgt=0;
@@ -2038,7 +2043,18 @@ function atcUpdate(){
     if(A.shown==null||v<A.shown){A.shown=v;A.shownPre=ahead;A.upT=null;}
     else if(v===A.shown){A.shownPre=A.shownPre||ahead;A.upT=null;}
     else{if(A.upT==null||G.time<A.upT)A.upT=G.time;if(!A.shownPre||G.time-A.upT>=5){A.shown=v;A.shownPre=false;A.upT=null;}}
-    A.sig=A.shown;}
+    A.sig=A.shown;
+       
+
+      if(G.sigShown==null)A.fol=false;else if(A.dyn&&A.latT===0&&v===0){A.fol=true;A.folT=null;}
+      if(A.fol){const clr=d=>!A.pre||patV(0,Math.max(0,A.pre.d-d))>=lim-.01;
+        if(!A.dyn&&A.latT>0){A.fol=false;A.shown=v;A.shownPre=false;}   /* a station or limit pattern nearer than the train ahead is the one that counts: no 0 left standing over it */
+        else if(!clr(0))A.folT=null;else{if(A.folT==null||G.time<A.folT)A.folT=G.time;if(G.time-A.folT>=(G.v<1.5||!A.pre||clr(3000)?5:30)){A.fol=false;A.shown=v;A.shownPre=false;}}
+        A.sig=A.fol?0:v;}
+      if(A.pre&&A.pre.hold&&A.sig>30)A.sig=30;   /* v322: held on the side track: 30 stays, then 0 near the points */
+       
+
+      {const p=pat<lim?Math.max(sig30?30:0,Math.floor(pat)):lim;A.arr=G.sigShown!=null&&A.fol&&A.arr!=null?Math.min(A.arr,p):p;}}
   // パターン接近(ブザー3回)
   // パターン接近灯
   A.tgS=A.target&&(TOHOKU||A.latT>=0&&A.sig===A.target)?A.target:0;{const yk=TOHOKU?pat<lim-0.5&&vk>tgt+1&&vk>pat-12&&!(sig30&&G.confirmed)&&G.v>0:A.latT>=0&&pat<lim-.01&&pat>tgt+.01&&G.v>0;if(TOHOKU&&yk&&!A.yokoku&&G.time-(G.buzzAt||-99)>4.6){FX.buzz++;G.buzzAt=G.time;G.buzzN=(G.buzzN||0)+1;}A.yokoku=yk;}   // 東北: パターンに近づいたときに接近音
@@ -2073,7 +2089,7 @@ function revKey(){if(TOHOKU){toggleRev();return;}setRev(G.rev==='F'?(G.needBack?
 function revN(){if(!TOHOKU)setRev(G.rev==='N'?'F':'N');}
 function toggleRev(){G.rev=G.rev==='N'?'F':'N';if(G.rev==='N')G.cruise=false;FX.toast=G.rev==='N'?'レバーサ　切':'レバーサ　前';}
  
-function clear221(){const B=TRF.block,st=G.atStation;if(!B||!st||B.d>=150)return 0;const tr=B.tr,bt=G.s+B.gap;if(st.cfg.sx&&tr.s-TLEN>=G.s-1&&tr.v>20)return Math.max(0,(G.s+3000-bt)/tr.v);return 1e9;}
+function clear221(){const B=TRF.block,st=G.atStation;if(!B||!st||!B.hold&&B.d>=150)return 0;const tr=B.tr,bt=G.s+B.gap;if(st.cfg.sx&&tr.s-TLEN>=G.s-1&&tr.v>20)return Math.max(0,(G.s+3000-bt)/tr.v);return 1e9;}
 function hold221(){if(TOHOKU||G.door!=='open'||!G.atStation||!G.depTime||G.time<G.doorCloseAt-14)return;const c=clear221();if(!c||G.time+c<=G.doorCloseAt+.5)return;
   const n=c<1e8?G.time+c+1:G.time+14.1;
   if(G.time>G.atStation.dep-5&&G.hldI!==G.atStation.i){G.hldI=G.atStation.i;FX.toast='信号が開くまで、ドアを開けたまま待ちます';}
@@ -2266,7 +2282,7 @@ function atoDrive(canGo,dt){
   const hold=()=>{ATO.c=0;ATO.rd=0;ATO.ff=0;ATO.pp=null;ATO.sm=false;ATO.nt=-9;ATO.tr=0;ATO.bk=brakeOf(5,0);G.pn=0;G.bn=5;};
   if(G.ato===2||!canGo||(G.atStation&&G.time<G.depTime)){hold();return;}
   if(!G.confirmed&&(A.sig30||(A.stopPat&&A.target===30&&Math.floor(A.pat)<=45)))G.confirmed=true;   /* the confirm at 30 is part of the automatic stop */
-  if(v<.05&&A.pat<3){hold();return;}   /* the way ahead is not set */
+  if(v<.05&&(A.pat<3||A.pre&&A.pre.hold)){hold();return;}   /* the way ahead is not set */
   const d=st?st.stopPos-G.s:1e9;
   /* 1. speed to keep: under the ATC pattern, slower when ahead of the timetable */
   const mg0=clamp(1.6+A.pat*.011,1.6,4.5),mg=A.lim<110?mg0:lerp(.4,mg0,clamp((A.lim-Math.min(A.pat,atcPatAt(G.s+v*8)[1]))/10,0,1));const dyn=A.dyn,mL=mgL269(A.lim),tgt=dyn?Math.min(A.pat,atcPatAt(G.s+v*1.7)[1]+.3)-mg:A.pat;
@@ -2590,7 +2606,7 @@ trafficInit=(o=>function(){add313();const key=(SV&&SV.id)+'/'+(BUSY&&BUSY.on?1:0
 applyService=(o=>function(id){strip313();K313on=null;o(id);})(applyService);
 /* time lost behind the train ahead costs no points (the busy season has its own count in busy295) */
 tick=(o=>function(dt){o(dt);if(TOHOKU||G.mode!=='run'||BUSY&&BUSY.on)return;const B=TRF.block,st=G.atStation;if(!B)return;
-  if(st){if(st.dep!=null&&G.time>st.dep&&B.d<0)G.h313=(G.h313||0)+dt;}else if(G.atc.dyn&&G.atc.lim>0)G.h313=(G.h313||0)+dt*clamp(1-G.v*3.6/G.atc.lim,0,1);})(tick);
+  if(st){if(st.dep!=null&&G.time>st.dep&&(B.d<0||B.hold))G.h313=(G.h313||0)+dt;}else if(G.atc.dyn&&G.atc.lim>0)G.h313=(G.h313||0)+dt*clamp(1-G.v*3.6/G.atc.lim,0,1);})(tick);
 arrive=(o=>function(st,err){const h=TOHOKU||BUSY&&BUSY.on?0:G.h313||0;G.h313=0;if(h<3)return o(st,err);const e=G.evLoss||0,add=e+h+10;G.evLoss=add;o(st,err);if(G.evLoss===add)G.evLoss=e;})(arrive);
 
 /* ================= 3D ================= */
@@ -3852,6 +3868,8 @@ var OOI=null;
 
 
 if(!TOHOKU)OOI=(()=>{
+ 
+const YARD=false;if(!YARD&&SAVE.start==='ooi')SAVE.start=FST213().key;
 const cells=new Set(),key=(a,o)=>a*1e7+o;let site=null,tried=false,jS=null;
 const R309=[35600572,139756354,54,0,54,0,54,0,54,0,55,1,54,0,54,0,54,0,54,0,54,0,54,0,54,0,54,0,54,1,54,0,54,0,54,0,55,0,54,0,54,0,54,0,54,0,54,0,54,1,54,0,54,0,54,0,54,0,54,0,55,0,54,0,54,0,54,0,54,1,54,0,54,0,54,0,54,0,54,0,54,0,54,0,54,0,55,0,54,1,54,0,54,0,54,0,54,0,54,0,54,0,54,0,54,0,54,1,54,0,54,0,55,0,54,0,54,0,54,0,54,1,54,0,54,0,54,0,54,1,54,0,54,0,54,0,54,1,55,0,54,1,54,0,54,1,54,1,54,2,54,2,54,2,54,3,54,3,54,3,54,4,54,5,54,4,54,5,54,6,54,5,53,5,54,6,54,5,54,5,54,5,54,4,54,4,54,4,54,4,54,3,54,2,54,2,54,2,54,2,54,1,54,1,54,0,54,1,55,0,54,0,54,0,54,0,54,-1,54,0,54,-1,54,-1,54,-2,54,-2,54,-2,54,-2,54,-3,54,-3,54,-4,54,-4,54,-4,54,-5,54,-5,54,-4,54,-5,54,-5,54,-4,54,-5,54,-4,54,-4,54,-4,54,-3,54,-3,54,-3,54,-2,54,-2,54,-2,54,-1,54,-1,54,-1,54,0,54,-1,54,0,54,0,54,0,55,0,54,0,54,1,54,0,54,0,54,0,54,0,54,-1,54,0,54,-1,54,-2,54,-2,54,-2,54,-3,54,-4,54,-5,54,-5,54,-7,53,-7,54,-8,54,-9,53,-10,53,-11,53,-12,53,-13,53,-14,53,-14,52,-16,53,-17,52,-18,52,-18,51,-20,52,-20,51,-21,51,-22,50,-23,51,-24,50,-23,51,-25,50,-25,50,-25,50,-25,50,-26,49,-26,50,-26,50,-26,50,-26,49,-26,50,-26,50,-26,49,-26,50,-27,50,-26,49,-26,50,-26,50,-27,49,-26,50,-27,49,-26,50,-27,49,-26,50,-27,50,-27,49,-26,50,-27,49,-26,50,-27,49,-27,50,-26,49,-27,50,-26,49,-27,50,-26,49,-27,50,-27,49,-27,50,-27,49,-28,49,-27,49,-29,49,-28,48,-29,49,-29,48,-30,49,-29,48,-29,49,-30,48,-29,49,-29,49,-29,48,-28,49,-28,50,-27,49,-27,50,-27,49,-26,50,-26,50,-25,50,-26,50,-24,50,-25,51,-24,50,-23,51,-23,51,-23,51,-22,51,-22,51,-22,51,-20,52,-21,51,-20,52,-19,52,-20,52,-18,52,-18,52,-18,52,-17,52,-17,52,-17,53,-15,53,-16,52,-15,53,-14,53,-14,53,-13,53,-13,53,-12,53,-12,53,-12,54,-11,53,-10,54,-10,53,-10,54,-9,53,-9,54,-8,54,-8,53,-7,54,-7,54,-7,54,-6,54,-5,53,-6,54,-5,54,-5,54,-5,54,-5,54,-4,54,-5,54,-4,54,-5,54,-4,54,-5,54,-4,54,-5,54,-4,54,-5,54,-4,54,-4,54,-5,54,-4,53,-5,54,-4,54,-4,54,-4,54,-4,54,-5,54,-4,54,-4,54,-3,54,-4,54,-4,54,-3,54,-3,54,-3,54,-2,54,-2,54,-2,55,-2,54,-1,54,-1,54,0,54,0,54,0,54,0,54,0,54,1,54,0,54,1,54,1,54,0,54,1,55,1,54,1,54,2,54,1,54,2,54,2,54,2,54,3,54,2,54,3,54,4,54,3,54,3,54,4,54,4,54,3,54,4,54,4,54,4,54,4,54,3,54,4,54,4,54,4,54,3,54,4,54,4,54,4,54,4,54,3,54,4,54,4,54,4,54,3,54,4,54,4,54,4,54,4,54,4,54,4,54,4,54,5,54,5,53,5,54,5,54,6,54,6,54,7,54,7,53,7,54,8,54,8,53,9,54,10,53,10,54,10,53,11,53,11,53,12,54,12,53,12,53,12,53,13,53,13,53,14,53,13,53,13,53,14,53,13,53,14,53,14,52,13,53,14,53,14,53,13,53,13,53,14,53,13,53,13,53,13,53,13,53,12,54,12,53,12,53,11,53,12,54,10,53,11,54,10,53,10,54,9,53,8,54,9,54,7,53,8,54,6,54,7,54,6,54,5,54,5,53,5,54,4,54,5,54,4,54,4,54,4,54,3,54,4,54,4,54,3,54,4,54,4,54,3,54,4,54,3,54,3,54,4,54,3,54,3,54,3,54,4,54,3,54,3,54,3,54,3,54,3,54,3,54,4,54,3,54,3,54,4,54,3,55,3,54,4,54,3,54,4,54,3,54,3,54,4,54,3,54,4,54,3,54,3,54,4,54,3,54,4,54,3,54,3,54,4,54,3,54,4,54,3,54,3,54,4,54,3,54,4,54,3,54,3,54,4,54,3,54,4,54,3,54,3,54,3,54,4,54,2,54,3,54,2,54,2,54,1,54,1,54,0,54,-2,54,-2,54,-3,54,-5,54,-5,53,-7,54,-8,53,-10,53,-11,53,-12,53,-14,53,-15,52,-16,52,-18,52,-18,51,-20,51,-22,51,-22,51,-24,50,-25,49,-26,49,-27,49,-28,49,-30,47,-30,48,-32,47,-33,46,-34,46,-35,45,-36,44,-38,44,-39,43,-39,42,-41,42,-42,41,-44,40,-44,39,-45,39,-46,38,-48,37,-48,36,-49,36,-49,35,-51,34,-51,34,-52,33,-52,33,-53,32,-53,32,-53,32,-54,31,-53,32,-55,31,-54,31,-54,31,-54,31,-55,31,-54,31,-54,31,-54,32,-54,31,-54,32,-53,32,-54,33,-52,33,-53,34,-51,35,-51,35,-51,36,-49,36,-49,37,-47,38,-47,39,-46,40,-45,41,-44,41,-42,42,-42,42,-41,43,-40,44,-39,44,-38,45,-37,44,-37,46,-37,45,-36,46,-35,45,-35,46,-36,46,-35,46,-34,46,-35,46,-35,46,-35,47,-34,46,-35,46,-35,46,-34,46,-35,46,-35,46,-34,46,-35,46,-35,46,-34,46,-35,46,-35,46,-35,47,-34,46,-35,46,-35,46,-34,46,-35,46,-35,46,-34,46,-35,46,-35,46,-35,46,-34,46,-35,46,-35,46,-35,46,-35,46,-35,46,-36,45,-36,45,-36,45,-37,45,-37,45,-37,44,-38,44,-39,44,-38,44,-39,43,-40,43,-40,43,-39,44,-40,43,-41,43,-40,43,-40,43,-40,42,-41,43,-40,43,-40,43,-41,43,-40,43,-40,43,-40,43,-41,43,-40,43,-40,43,-41,43,-40,43,-40,43,-41,43,-40,43,-40,42,-40,43,-41,43,-40,43,-40,43,-41,43,-40,43,-40,43,-41,43,-40,43,-40,43,-40,43,-41,43,-40,43,-40,43,-40,43,-41,43,-40,43,-40,42,-41,43,-40,43,-40,43,-41,43,-41,42,-41,43,-41,42,-41,42,-41,42,-42,42,-42,41,-43,42,-43,41,-43,40,-44,40,-44,40,-45,39,-46,38,-47,38,-47,37,-48,36,-49,36,-50,34,-50,34,-52,33,-52,33,-53,31,-54,31,-54,31,-55,30,-55,29,-56,29,-55,29,-57,28,-56,29,-56,28,-57,28,-57,28,-57,27,-56,28,-57,28,-57,28,-57,27,-57,28,-57,28,-57,27,-57,28,-57,28,-57,28,-56,28,-57,28,-57,29,-56,28,-56,30,-56,29,-55,30,-56,30,-54,31,-55,31,-54,32,-53,33,-53,33,-52,34,-51,35,-51,36,-50,36,-49,37,-48,38,-47,39,-46,39,-45,40,-44,41,-44,42,-42,42,-41,43,-40,43,-39,44,-38,45,-38,45,-36,46,-35,47,-33,46,-33,48,-32,48,-30,48,-29,49,-29,49,-27,50,-25,50,-25,51,-23,50,-23,52,-21,51,-20,52,-19,52,-17,51,-17,52,-17,53,-16,52,-14,52,-13,48,-11],T309=[
 [35598237,139757779,56,-1,57,-1,56,-1,56,-1,36,-3,36,-4,50,-8,51,-9,65,-14,65,-15,65,-15,65,-14,62,-19,62,-19,62,-19,62,-19],
@@ -4315,7 +4333,7 @@ function proj(lat,lon){const cl=Math.cos(lat*RD),n=GEO.length/3;let best=400,r=n
     const ax=(GEO[i*3+2]-lon)*RD*6371000*cl,az=(GEO[i*3+1]-lat)*RD*6371000,bx=(GEO[i*3+5]-lon)*RD*6371000*cl,bz=(GEO[i*3+4]-lat)*RD*6371000,dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz;if(L2<=0)continue;
     const t=clamp(-(ax*dx+az*dz)/L2,0,1),d=Math.hypot(ax+t*dx,az+t*dz);if(d<best){best=d;r={d,s:GEO[i*3]+t*(GEO[i*3+3]-GEO[i*3])};}}
   return r;}
-function branch(){if(tried||!DPT295||!window.__dpt295||!GEO||!GEO.length)return;tried=true;
+function branch(){if(!YARD||tried||!DPT295||!window.__dpt295||!GEO||!GEO.length)return;tried=true;
   const p0=proj(35.639576,139.743340);if(!p0)return;jS=p0.s;
   makeLine();install();
   const pts=[];for(const q of W.P){if(q.u>600)break;pathAt(jS+(UPD?-q.u:q.u));const rx=Math.cos(_p.th),rz=Math.sin(_p.th),dx=q.x-_p.x,dz=q.z-_p.z,a=dx*Math.sin(_p.th)-dz*Math.cos(_p.th);pts.push([jS+(UPD?-q.u:q.u)+a,dx*rx+dz*rz,q.u]);}
@@ -4368,7 +4386,7 @@ function turnoutSet(){if(!tm)turnout();const s=G.mode==='title'?0:G.s;tm.visible
 const REAR=()=>ONC()*25+5.2;   /* from the driver's eye of the head cab to that of the other end */
 const driving=()=>!!(G.ooi&&G.ooi.ph==='drive');
 const rearView=()=>!!(G.ooi&&G.ooi.ph!=='in'&&G.ooi.ph!=='done'&&G.mode==='run'&&curView()==='cab');
-const available=()=>!UPD&&!SANYO&&!JN&&!!SV&&SV.stops[0].i===0;
+const available=()=>YARD&&!UPD&&!SANYO&&!JN&&!!SV&&SV.stops[0].i===0;
 const rechunk=s=>{for(const ch of chunks){ch.ci=-999;ch.mesh.visible=false;}ensureChunks(s,true);};
 function begin(){branch();const st=G.atStation;if(!st||st.i!==0||!W)return;const sj=jS+W.U-1;   /* car 1 at the south end of its storage track, the Tokyo-end cab at the north end */
   Object.assign(G,{ooi:{ph:'drive'},s:sj,sj:sj,v:0,time:st.dep-900,pn:0,bn:5,effT:0,effB:brakeOf(5,0),acc:0,door:'closed',doorT:0,depTime:st.dep,doorCloseAt:1e12,atStation:null,stopSt:null,boardN:0,rev:'F',needBack:false,atcBrake:false,atcEB:false,sigShown:null});
@@ -5477,7 +5495,7 @@ function cab4Seg(s,txt,on,off,bg){if(s.k===txt)return;s.k=txt;const g=s[0],W=420
     const hz=(y)=>{g.beginPath();g.moveTo(3,y);g.lineTo(3+t/2,y-t/2);g.lineTo(w-3-t/2,y-t/2);g.lineTo(w-3,y);g.lineTo(w-3-t/2,y+t/2);g.lineTo(3+t/2,y+t/2);g.closePath();g.fill();},vt=(x,y)=>{g.beginPath();g.moveTo(x,y+3);g.lineTo(x+t/2,y+3+t/2);g.lineTo(x+t/2,y+h-3-t/2);g.lineTo(x,y+h-3);g.lineTo(x-t/2,y+h-3-t/2);g.lineTo(x-t/2,y+3+t/2);g.closePath();g.fill();};
     const F=b=>{g.fillStyle=m&b?on:off;};F(1);hz(0);F(2);vt(0,0);F(4);vt(w,0);F(8);hz(h);F(16);vt(0,h);F(32);vt(w,h);F(64);hz(2*h);}
   s[1].needsUpdate=true;}
-function cab4Draw(){if(CAB4.d.V){cabVDraw();return;}const D=CAB4.d,title=G.mode==='title',A=G.atc,k=[Math.round(G.v*36),Math.round(A.sig),A.tgS|0,G.atcShow?1:0,G.atcEB?1:0,G.slip|0,G.s/100|0,title?1:0,FONT204()].join();if(D.spdK!==k){D.spdK=k;cab4Spd(D.spd[0],title);D.spd[1].needsUpdate=true;}
+function cab4Draw(){if(CAB4.d.V){cabVDraw();return;}const D=CAB4.d,title=G.mode==='title',A=G.atc,k=[Math.round(G.v*36),Math.round(A.sig),A.arr|0,A.tgS|0,G.atcShow?1:0,G.atcEB?1:0,G.slip|0,G.s/100|0,title?1:0,FONT204()].join();if(D.spdK!==k){D.spdK=k;cab4Spd(D.spd[0],title);D.spd[1].needsUpdate=true;}
   /* v205: after the photos and the recording: always three figures (070, 068), the speed red on a red-lit ground, a small lamp over the signal window (green, red at signal 0) */
   const s3=v=>String(Math.max(0,Math.round(v))).padStart(3,'0'),sg=title?70:Math.round(A.sig);cab4Seg(D.atc,s3(sg),G.atcEB?'#ff5a48':'#97f03f','#12200f','#07120a');cab4Seg(D.vel,s3(G.v*3.6),'#ff7033','#4a1006','#360a04');if(D.dot)D.dot.material.color.setHex(sg===0||G.atcEB?0xff3a3a:0xc9ff7a);if(D.rep)cabERep(D);}
 function cab4Dot(root){const T=THREE,D=CAB4.d,m=D.AUX_READOUT_UPPER,p=m.geometry.attributes.position,u=m.geometry.attributes.uv,at=(a,b)=>{let k=0,q=9;for(let i=0;i<p.count;i++){const d=Math.hypot(u.getX(i)-a,u.getY(i)-b);if(d<q){q=d;k=i;}}return new T.Vector3().fromBufferAttribute(p,k);},tl=at(0,0),tr=at(1,0),up=tl.clone().sub(at(0,1)).normalize(),r=tr.clone().sub(tl),n=r.clone().cross(up).normalize();
@@ -5625,7 +5643,7 @@ function cab4Spd(g,title){const A=G.atc,vk=G.v*3.6,sig=title?70:Math.round(A.sig
   for(let v=0;v<=300;v+=50)cm4T(g,String(v),X(v),584,34,'#d6e6ff','center',C.nu,500);
   const tri=(v,c,w,h)=>{const x=X(v);g.fillStyle=c;g.beginPath();g.moveTo(x,514);g.lineTo(x-w,514-h);g.lineTo(x+w,514-h);g.closePath();g.fill();};
   if(!title&&A.tgS){tri(A.tgS,'#ffffff',21,50);cm4T(g,String(A.tgS),X(A.tgS),440,40,'#ffffff','center',C.nc,600);}
-  tri(sig,'#58e02c',18,40);
+  tri(title||TOHOKU||A.arr==null?sig:A.arr,'#58e02c',18,40);   /* v322: the arrow follows the pattern, the circle is one step */
   cm4R(g,812,636,300,128,2,'#b4c4ea',4);cm4T(g,String(Math.round(vk)),1010,706,112,'#ffa81e','right',C.nu,500);cm4T(g,'km/h',1100,732,36,'#cfe0ff','right',C.nu,500);
   cm4R(g,84,788,206,58,14,'#cfdcff',6);cm4T(g,KP219(G.s).toFixed(1)+'km',276,819,42,'#eaf2ff','right',C.nc,600);}
 /* centre: running curve */
@@ -5678,7 +5696,6 @@ function cab4MonC(g,L,ns){const C=CM4,w=C.w,x0=412,x1=1241,y0=606,Y=v=>y0-clamp(
     const P=q.p,e=P[P.length-1];if(e&&(G.s<e[0]-60||G.s>e[0]+3000))P.length=0;if(!P.length||G.s-P[P.length-1][0]>=(vk<120?15:80))P.push([G.s,vk]);while(P.length&&P[0][0]<a-(pv.stop?2:100))P.shift();
     g.strokeStyle=C.lb;g.lineWidth=4;g.lineJoin='round';g.beginPath();let lx=-9;for(const r of P){const x=X(r[0]);if(lx<0)g.moveTo(x,pv.stop&&r[0]-a<60?y0:Y(r[1]));else if(x-lx<.7)continue;g.lineTo(x,Y(r[1]));lx=x;}g.lineTo(xn,Y(vk));g.lineTo(xn,y0-2);g.stroke();g.lineJoin='miter';}
   cm4T(g,KP219(G.s).toFixed(1)+'km',xk,675,36,C.y,'center',C.nu,700);
-  if(G.slip){g.fillStyle='#ffb13d';g.fillRect(1052,186,176,62);cm4T(g,G.slip===1?'空転':'滑走',1140,219,44,'#1b0d02','center',C.kj,700);}
   cm4Bt(g,'行路票',408,858,160,70,'#0a2ff2',38);cm4Bt(g,'時刻表',568,858,160,70,'#0a2ff2',38);cm4Bt(g,'モニタ切替',1104,862,166,70,'#0a2ff2',34);}
 /* right: running state */
 function cab4MonR(g){const C=CM4,w=C.w,y=C.y,J=C.kj,N=C.nu,d=new Date(),vk=G.v*3.6;
@@ -5703,8 +5720,8 @@ function cab4MonR(g){const C=CM4,w=C.w,y=C.y,J=C.kj,N=C.nu,d=new Date(),vk=G.v*3
     for(let i=0;i<NU;i++)for(const k of [.26,.74]){const x=a0+(i+k)*cw;if(!al&&i%15===0){g.strokeStyle='#fdfeff';g.lineWidth=3;g.beginPath();g.arc(x,664,7,0,7);g.stroke();}else{g.fillStyle='#fdfeff';g.beginPath();g.arc(x,662,9,0,7);g.fill();}}
     const px=a0+pf[0]*cw,qx=a0+pf[1]*cw;cm4L(g,w,4,px+16,590,px,604,px+16,618);cm4L(g,w,4,qx-16,590,qx,604,qx-16,618);
     g.fillStyle='#35e05a';g.beginPath();g.moveTo(a0-18,610);g.lineTo(a0-4,598);g.lineTo(a0-4,604);g.lineTo(a0+10,604);g.lineTo(a0+10,616);g.lineTo(a0-4,616);g.lineTo(a0-4,622);g.closePath();g.fill();
-    g.fillStyle='#22d84a';for(let i=0;i<NU/4;i++)g.fillRect(a0+i*4*cw+3,700,4*cw-6,12);}
-  if(G.slip){g.fillStyle='#ffb13d';g.fillRect(a0+3,688,NU*cw-6,48);cm4T(g,G.slip===1?'空転':'滑走',a0+NU*cw/2,713,40,'#1b0d02','center',J,700);}    
+    }
+  g.fillStyle=G.slip?'#ff2c34':'#22d84a';g.fillRect(a0+3,690,NU*cw-6,44);if(G.slip)cm4T(g,G.slip===1?'空転':'滑走',a0+NU*cw/2,713,40,'#ffffff','center',J,700);    
   cm4Bt(g,'確認',12,862,144,84,'#0a2ff2',36,48);}
 function cab4Mon(L,ns){const D=CAB4.d;if(D&&D.V){const q=D.mon;if(D.mr)cab4MonR(q[0]);else cab4MonC(q[0],L,ns);q[1].needsUpdate=true;if(D.monL){cab4MonR(D.monL[0]);D.monL[1].needsUpdate=true;}return;}    if(!D||!D.monC)return;cab4MonC(D.monC[0],L,ns);D.monC[1].needsUpdate=true;cab4MonR(D.monR[0]);D.monR[1].needsUpdate=true;}
  
@@ -7027,7 +7044,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=321;
+const VER236=322;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -9999,7 +10016,8 @@ function stpPlan(st,c,k,rp){const out=[],sp=st.stopPos,lay=STLAY[st.name],D=[0];
     const occ=[],laneOcc={1:[],'-1':[],0:[]},free=(a,b,arr)=>arr.every(r=>b<=r[0]||a>=r[1]),
       colOK=(a,b)=>{for(let cc=Math.ceil((a-.5)/25)*25;cc<b+.5;cc+=25)return false;return true;},
       sgOK=(a,b)=>{for(let q=Math.floor((a-9)/50)*50+37.5;q<b+9;q+=50)if(q>a-7&&q<b+7)return false;return true;},   /* tall parts keep clear of the station name boards (50 m multiples + 37.5), they hid them from the window seats */
-      fit=(s0,Lh,arr,col,tall)=>{for(let d=0;d<=40;d+=.5)for(const sg of [1,-1]){const s=s0+sg*d;if(free(s-Lh,s+Lh,arr)&&(!col||colOK(s-Lh,s+Lh))&&((!tall&&stRoofAt(st,s))||sgOK(s-Lh,s+Lh)))return s;if(!d)break;}return null;};
+      dpOK=(a,b)=>{for(let q=Math.floor((a-3)/50)*50+12.5;q<b+3;q+=50)if(q>a-1.5&&q<b+1.5)return false;for(let q=Math.floor((a-3)/100)*100+18.75;q<b+3;q+=100)if(q>a-1&&q<b+1)return false;return true;},   /* v322: waiting rooms and kiosks went through the departure boards (50 m multiples + 12.5): tall parts go between them where there is room */
+      fit=(s0,Lh,arr,col,tall)=>{for(const dc of tall?[1,0]:[0])for(let d=0;d<=40;d+=.5)for(const sg of [1,-1]){const s=s0+sg*d;if(free(s-Lh,s+Lh,arr)&&(!col||colOK(s-Lh,s+Lh))&&((!tall&&stRoofAt(st,s))||sgOK(s-Lh,s+Lh))&&(!dc||dpOK(s-Lh,s+Lh)))return s;if(!d)break;}return null;};
     const put=(nm,s,side)=>{const p=STP.P[nm];if(!p)return;const Dp=p.size[2],cen=!!p.hole||nm==='lift';let l,dir;
       if(isl){dir=side||1;l=cen?mid:mid+dir*(Dp<1.2?Dp+.03:Dp/2);}   /* v148: small parts (bench, bins, VMs) stand back to back on the centre line; Dp/2 put each one' back at the other's front (both sides showed backs) */else{dir=tA?-1:1;l=tA?(cen?B-.3-Dp/2:B-.3-Dp):(cen?A+.3+Dp/2:A+.3+Dp);}
       out.push({n:nm,s,l,dir});};
@@ -13701,7 +13719,7 @@ function render(dt){
   // 窓枠視点(右下の小窓): 運転台の横の窓から見たホーム。停目が中央の線に重なる位置が停止位置
   {const st=G.mode==='run'?(G.atStation||G.stopSt):null,pip=$('pip'),d=st?st.stopPos-s:1e9;
     if(st&&st.stop&&d<350&&d>-40&&curView()!=='cab'){   /* v119: curView() (an old or unknown SAVE.view shows the cab but had still opened the small window) */const c=st.cfg,px=c.ox,   /* 運転台視点では小窓を出さない(横を向いて、窓枠の白線と停目を合わせる) */E=c.pedge,sg=E<px?-1:1,w=Math.round(Math.min(260,vw*.36)),h=Math.round(w*.62),x=vw-w-10-Math.round(pipR),yb=Math.round(obscured)+10+pipB;
-      if(pip.dataset.k!==w+'|'+yb){pip.dataset.k=w+'|'+yb;pip.style.width=w+'px';pip.style.height=h+'px';pip.style.bottom=yb+'px';}
+      const k5=w+'|'+yb+'|'+Math.round(pipR);if(pip.dataset.k!==k5){pip.dataset.k=k5;pip.style.right=(10+Math.round(pipR))+'px';/* v322 (Unity comparison): the frame stood pipR px right of its picture */pip.style.width=w+'px';pip.style.height=h+'px';pip.style.bottom=yb+'px';}
       if(pip.style.display!=='block')pip.style.display='block';
       sideCam.aspect=w/h;sideCam.updateProjectionMatrix();sideCam.rotation.set(0,-th0+(sg<0?1:-1)*(Math.PI/2-SIDEA),0);
       const cv=cabG.visible,pv=paxG.visible,ov=OWN.cars.visible;cabG.visible=paxG.visible=false;OWN.cars.visible=OWN.nose.visible=OWN.tail.visible=false;   // 小窓には車内と自列車を写さない
@@ -14282,7 +14300,7 @@ function drawCab(W,H){
   g.fillStyle='#8d96a0';T('ATC',326,112);[['#ff4d3d',G.atcEB],['#ffffff',A.yokoku&&!title],['#7dff8a',!G.atcEB]].forEach(([c,on],i)=>{g.beginPath();g.arc((312+i*14)*u,124*u,5*u,0,7);g.fillStyle=on?c:'#3a3d42';g.fill();});
   const led=(y,txt,col,lab)=>{g.fillStyle='#8d96a0';g.font=F(7.5,500);g.textAlign='center';T(lab,326,y-7);g.fillStyle='#050607';R(303,y,46,26);g.strokeStyle='#3a4048';g.lineWidth=1*u;g.strokeRect(303*u,y*u,46*u,26*u);
     g.fillStyle=col;g.font=F(20,600);g.textAlign='right';T(txt,346,y+14);};
-  led(146,atc,'#7dff8a','信号');if(PH312)PH312.lamp(g,u,309,132,F);led(196,Math.round(vk),'#ff9a3c','速度');g.fillStyle='#8d96a0';g.font=F(7.5,500);g.textAlign='center';T('km/h',326,232);
+  led(146,atc,'#7dff8a','信号');led(196,Math.round(vk),'#ff9a3c','速度');g.fillStyle='#8d96a0';g.font=F(7.5,500);g.textAlign='center';T('km/h',326,232);
   // ④ 速度計 LCD
   g.fillStyle='#0b0c0e';R(362,26,316,216);g.strokeStyle='#3d4147';g.lineWidth=2*u;g.strokeRect(362*u,26*u,316*u,216*u);
   CAB={u:u,ox:370*u,oy:39*u};try{drawSpeedo(true);}finally{CAB=null;}
@@ -14309,7 +14327,7 @@ function drawCab(W,H){
     const row=(lab,val,yy,col)=>{g.textAlign='left';g.fillStyle='#e8ecef';g.font=F(10,500);T(lab,x+8,yy);g.fillStyle=col||'#ffe14a';g.font=F(11.5,600);T(val,x+58,yy);};
     row('列番',trainNo(),y+70);row('ATC',atc,y+94);if(!title&&A.target){row('目標',A.target,y+112);}g.fillStyle='#e8ecef';g.font=F(10,500);T('信号（一段）',x+92,y+94);
     row('回送モード','切',y+132);g.fillStyle='#ffe14a';g.font=F(11.5,600);g.fillStyle='#e8ecef';g.font=F(10,500);T('戸閉め',x+8,y+150);g.fillStyle='#ffe14a';T(G.door==='closed'?'':'開',x+58,y+150);
-    g.fillStyle='#e8ecef';T('力行/回生',x+8,y+176);T('ユニット',x+8,y+192);T('空転/滑走',x+8,y+210);if(G.slip){g.fillStyle='#ffb13d';T(G.slip===1?'空転':'滑走',x+62,y+210);g.fillStyle='#e8ecef';}
+    g.fillStyle='#e8ecef';T('力行/回生',x+8,y+176);T('ユニット',x+8,y+192);T('空転/滑走',x+8,y+210);g.fillStyle=G.slip?'#ff2c34':'#22d84a';g.fillRect(x+62,y+204,w-70,12);if(G.slip){g.fillStyle='#ffffff';T(G.slip===1?'空転':'滑走',x+66,y+210);}g.fillStyle='#e8ecef';
     const ux=x+62,uw=w-70,cw=uw/NCAR,uy=y+176;
     for(let i=0;i<NCAR;i++){g.fillStyle=(i===0||i===NCAR-1)?'#f2f4f5':pwr?'#63e06f':rgn?'#e8e23a':'#f2f4f5';const xx=ux+i*cw;
       if(i===0||i===NCAR-1){const d=i===0?1:-1,x0=i===0?xx+cw-.5:xx+.5;g.beginPath();g.moveTo(x0*u,(uy-6)*u);g.lineTo(x0*u,(uy+6)*u);g.lineTo((x0-d*(cw-.5))*u,(uy+6)*u);g.quadraticCurveTo((x0-d*(cw-1))*u,(uy-4)*u,(x0-d*cw*.35)*u,(uy-6)*u);g.closePath();g.fill();}
@@ -14381,7 +14399,7 @@ function drawSpeedo(force){
   const tri=(v,col)=>{const x=X(v);g.beginPath();g.moveTo(x,by-1*u);g.lineTo(x-5*u,by-11*u);g.lineTo(x+5*u,by-11*u);g.closePath();g.fillStyle=col;g.fill();};
   if(!title&&A.tgS){const x=X(A.tgS);g.beginPath();g.moveTo(x,by-1*u);g.lineTo(x-5.5*u,by-13*u);g.lineTo(x+5.5*u,by-13*u);g.closePath();g.fillStyle='#ffffff';g.fill();   // 目標速度(白三角＋数字)
     g.fillStyle='#ffffff';g.font=F(9,700);g.textAlign='center';g.fillText(A.tgS,x,by-19*u);}
-  tri(atc,'#bff0b4');                                   // 現在のATC信号(薄緑の三角)
+  tri(title||TOHOKU||A.arr==null?atc:A.arr,'#bff0b4');                                   // 現在のATC信号(薄緑の三角)
   // デジタル速度
   g.strokeStyle='#6b7684';g.lineWidth=1.5*u;g.strokeRect(206*u,136*u,78*u,31*u);
   g.fillStyle='#f09a55';g.textAlign='right';g.font=F(26,500);g.fillText(Math.round(vk),261*u,152.5*u);g.fillStyle='#f3f6e8';g.font=F(8,500);g.fillText('km/h',282*u,160*u);   // 数字は速度の帯と同じオレンジ、単位は白(実車)
@@ -14524,8 +14542,8 @@ function updateHUD(now){
   if(sgOn){}
   else if(G.atStation&&G.atStation.dep!=null){const rem=G.depTime-G.time;dp.style.display='block';
     const bn=G.boardN&&(G.door==='open'||G.door==='opening')?'　乗車 '+boardedNow()+'/'+G.boardN+'人':'';
-    if(rem>0){dp.className='';dp.innerHTML=(G.door==='closed'?(G.atc.dyn&&G.atc.pat<1?'出発信号 停止　定刻まで':G.ato===1?'ATO　定刻に発車します':G.ato===2?'戸閉　ATOボタンで出発できます　定刻まで':'戸閉　発車できます　定刻まで'):G.door==='closing'?'ドアが閉まります　発車まで':G.ato?'ATO　自動で発車します　発車まで':'発車まで')+'<b>'+Math.floor(rem/60)+':'+('0'+Math.floor(rem%60)).slice(-2)+'</b>'+bn;}
-    else if(G.door==='closed'&&G.atc.dyn&&G.atc.pat<1){dp.className='';dp.textContent='出発信号 停止　'+(G.atc.pre?G.atc.pre.tr.name+' の通過待ち':'');}
+    if(rem>0){dp.className='';dp.innerHTML=(G.door==='closed'?(G.atc.dyn&&(G.atc.pat<1||G.atc.pre&&G.atc.pre.hold)?'出発信号 停止　定刻まで':G.ato===1?'ATO　定刻に発車します':G.ato===2?'戸閉　ATOボタンで出発できます　定刻まで':'戸閉　発車できます　定刻まで'):G.door==='closing'?'ドアが閉まります　発車まで':G.ato?'ATO　自動で発車します　発車まで':'発車まで')+'<b>'+Math.floor(rem/60)+':'+('0'+Math.floor(rem%60)).slice(-2)+'</b>'+bn;}
+    else if(G.door==='closed'&&G.atc.dyn&&(G.atc.pat<1||G.atc.pre&&G.atc.pre.hold)){dp.className='';dp.textContent='出発信号 停止　'+(G.atc.pre?G.atc.pre.tr.name+' の通過待ち':'');}
     else if(G.door==='closed'){dp.className='go';dp.textContent=G.rev!=='F'?'発車　レバーサを「前」にしてください':G.ato===1?'ATO　発車します':G.ato===2?'発車　ATOボタンを押してください':'発車　力行に入れてください';}
     else{dp.className='';dp.textContent='ドアが閉まります';}}
   else dp.style.display='none';
@@ -14958,14 +14976,21 @@ PH312={
     surge295(dt,vm);shake295(dt,vm);
     if(vm==='cab'||vm==='front'||vm==='pax')this.move(dt,vm);
     P.set(px+(P.x-px)*k,py+(P.y-py)*k,pz+(P.z-pz)*k);R.set(rx+(R.x-rx)*k,ry+(R.y-ry)*k,rz+(R.z-rz)*k);},
+   
+
+  points(h,car,bg,F){const q=this.q,P=camera.position,R=camera.rotation,g=G.s,p0=q.ps;q.ps=g;const H=q.hit||(q.hit=[]);
+    if(h&&LAY295&&p0!=null&&g>p0&&g-p0<40){const amp=Math.min(1,G.v/15);for(const st of ST){if(Math.abs(st.km*1000-g)>1900)continue;
+        for(const pt of LAY295.sw(st,st.stop?st.cfg.ox||0:0,1))bg.forEach((b,i)=>{const now=b,was=b-(g-p0);if(was<pt.s&&pt.s<=now){const turn=Math.abs(plat(pt.s+3)-plat(pt.s-3))/6>.002;H.push({t:0,a:amp*pt.k*(turn?1:.55),dir:(H.n=(H.n||0)+1)&1?1:-1});}});}}
+    for(let i=H.length-1;i>=0;i--){const k=H[i];k.t+=h;if(k.t>.3){H.splice(i,1);continue;}const e=k.a*F*Math.exp(-k.t*16)*Math.sin(k.t*45);P.y+=e*.005;P.x+=e*k.dir*.003;R.z+=e*k.dir*.0008;}},
   move(dt,vm){const q=this.q,h=G.mode==='run'&&!G.paused?Math.min(dt||0,.05):0,v=G.v,vk=v*3.6,F=this.series(),m=this.heavy(),P=camera.position,R=camera.rotation,s=G.s-FO220();
     q.T=(q.T+h)%1000;const T=q.T;
-    const d2=(plat(s+6)-2*plat(s)+plat(s-6))/36,d1=(plat(s+3)-plat(s-3))/6,pts=Math.abs(d1)>.002?Math.min(1,v/20):0;
-    /* sideways: what the cant and the tilt leave of the centrifugal pull, and the crossovers */
+    /* v322 points: the bend of the own way is felt over the two bogies of the car one sits in (front, then rear), not as one jump at the eye */
+    const car=vm==='pax'?PAXCAR:0,bg=[G.s-6.35-25*car,G.s-23.85-25*car],c2=x=>(plat(x+6)-2*plat(x)+plat(x-6))/36,d2=(c2(bg[0])+c2(bg[1]))/2;
+    /* sideways: what the cant and the tilt leave of the centrifugal pull, and the turnouts */
     const a=clamp(v*v*(kappaAt(s)+d2)-9.81*Math.sin(leanAt(s,v)),-1.2,1.2);
     if(h){q.yv+=((a-q.y)*14*m-q.yv*5*Math.sqrt(m))*h;q.y+=q.yv*h;}
     const y=clamp(q.y,-1.4,1.4)*F;P.x-=y*.028;R.z+=y*.0045;
-    if(pts){P.x+=pts*F*.004*(Math.sin(T*21)+.6*Math.sin(T*34));P.y+=pts*F*.003*Math.sin(T*47);}
+    this.points(h,car,bg,F);
     /* fine vibration that grows with speed */
     const b=Math.min(1,vk/250)*F*Math.sqrt(m);if(b){P.y+=b*.0014*(Math.sin(T*19.3)*.7+Math.sin(T*41.7)*.3);R.z+=b*.0005*Math.sin(T*11.3)*Math.sin(T*2.3);R.x+=b*.0003*Math.sin(T*27.1);}
     /* into (and out of) a tunnel; passing trains are shake295's */
