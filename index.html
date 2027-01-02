@@ -7072,7 +7072,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=339;
+const VER236=340;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -7924,16 +7924,16 @@ function c287Saloon(){const e=typeof i7On==='function'&&i7On()?I7.cur:null;
   camera.getWorldPosition(_c7v);paxG.worldToLocal(_c7v);const px=_c7v.x,pz=_c7v.z,seed=(e.no|0)*131+97,
     load=ld299Car(e.no|0)/* v299: the number of people aboard decides */,n=Math.min(load.seat,S.L.length,C287.MAXS),mine=s=>Math.abs(s.x-px)<.3&&Math.abs(s.z-pz)<.55,
     /* v331: the seat(s) the eye is at belong to the key - with only the rounded eye place, someone stayed in the seat one sat down in (seen from inside the head: slivers of skin and black lines on the wall) */
-    k2=[S.key,n,load.seat,load.stand,Math.round(px*2),Math.round(pz),typeof R286==='object'?R286.ver:0,S.L.map((s,j)=>mine(s)?j:'').join('')].join();
+    k2=[S.key,n,load.seat,load.stand,Math.round(px*2),Math.round(pz),typeof R286==='object'?R286.ver:0,S.L.map((s,j)=>mine(s)?j:'').join(''),typeof away39Key==='function'?away39Key(e):''].join();
   if(!c287Measure(e,S.L,5)){C287.sm.visible=false;C287.sk='';return;}
   /* the cars next door are measured ahead of time */for(const q of I7.c.values())if(q!==e&&q.st==='ok'&&q.g&&!q.g.position.z&&q.seats&&q.seats.length&&q.h&&q.h.rows&&Math.abs(q.no-e.no)===1&&!c287Measure(q,c287Seats(q).L,3))break;
   if(k2===C287.sk)return;C287.sk=k2;const M=C287.sm.userData.M,F=new Map([...new Set(S.L.map(s=>s.cls))].map(c=>[c,C287.fit.get(c287FK(e,c))]));
   /* the same order of seats every time, so that people keep their places; never where the eye is */
   const rows=new Map();S.L.forEach((s,j)=>{const r=s.cls+'/'+Math.round(s.z*2);if(!rows.has(r))rows.set(r,[]);rows.get(r).push([c287Rnd(seed,j),s,j]);});const order=[];for(const R of rows.values())R.sort((a,b)=>a[0]-b[0]).forEach((q,n2)=>{q[0]=n2+c287Rnd(seed+7,q[2]);order.push(q);});order.sort((a,b)=>a[0]-b[0]);
-  const L=[];for(const q of order){if(L.length>=n)break;const s=q[1];/* the seat one sits in (or stands in) stays free */if(mine(s))continue;q[3]=Math.hypot(s.x-px,s.z-pz);q[4]=L.length;L.push(q);}
+  const L=[];/* v340: who is drawn where, for walk39.js */e.c39={seed,here:[]};for(const q of order){if(L.length>=n)break;const s=q[1];/* the seat one sits in (or stands in) stays free */if(mine(s))continue;q[3]=Math.hypot(s.x-px,s.z-pz);q[4]=L.length;L.push(q);}
   if(typeof lug288==='function')lug288(e,order.slice(0,n),S.L.length);/* v288: their luggage */
   L.sort((a,b)=>a[3]-b[3]);c287Begin(M);let sat=0;
-  L.forEach((q,m)=>{const s=q[1],v=F.get(s.cls),id=seed*7+q[2],sc=Math.min(c287Size(id),1.02),tn=typeof rot286At==='function'?rot286At(e,s):0;if(tn===2)return;sat++;/* v288: a unit that is turning is left empty; on a turned one they face the other way */
+  L.forEach((q,m)=>{const s=q[1],v=F.get(s.cls),id=seed*7+q[2],sc=Math.min(c287Size(id),1.02),tn=typeof rot286At==='function'?rot286At(e,s):0;if(tn===2)return;sat++;e.c39.here.push(q);if(typeof away39==='function'&&away39(e,s))return;/* v288: a unit that is turning is left empty; on a turned one they face the other way */
     const nm=m<C287.SHI&&q[3]<(C287.snear||9)?'sit':'sitlo',u=C287.user===2?M.sit[id%C287.nv].userData:null;let o=v.back+.04-(u?u.back:.19)*sc;/* v295: a child sits a little forward so that the shins hang in front of the cushion, not inside it */if(u&&u.kid&&nm==='sit')o-=clamp(o-u.shin*sc-(v.fr-.03),0,.22);
     /* the back against the backrest, the hips on the cushion; the model looks toward -z (the way the seats face in the pax frame) */
     c287Put(M,nm,s.x,s.fl+v.h-C287_SEAT*sc,s.z+(tn?-1:1)*o,tn?0:Math.PI,id,sc,C287.user===2?sc:Math.min(sc,1)*.97,false,[C287_SEAT*sc,PH312.cls(u&&u.kid?30:PH312.kg(e.no|0,q[4]),true)+1]);});
@@ -7949,7 +7949,9 @@ viewUpdate=(o=>function(s,pl0,dt,th,pit,rol){o(s,pl0,dt,th,pit,rol);if(TOHOKU||!
 const S338_POSE={stand:{r:[[-.225,1.11,-.005],[-.238,.86,.025]],l:[[.225,1.11,-.005],[.238,.86,.025]]},
   point:{r:[[-.215,1.33,.24],[-.17,1.38,.50]],l:[[.225,1.11,-.005],[.238,.86,.025]],finger:1},
   lamp:{r:[[-.33,1.50,.05],[-.30,1.77,.11]],l:[[.225,1.11,-.005],[.238,.86,.025]],lamp:1},
-  mic:{r:[[-.225,1.11,-.005],[-.238,.86,.025]],l:[[.24,1.13,.12],[.085,1.43,.175]],mic:1}};
+  mic:{r:[[-.225,1.11,-.005],[-.238,.86,.025]],l:[[.24,1.13,.12],[.085,1.43,.175]],mic:1},
+  walk_a:{r:[[-.225,1.11,-.02],[-.238,.87,-.09]],l:[[.225,1.11,.02],[.238,.87,.11]],step:1},walk_b:{r:[[-.225,1.11,.02],[-.238,.87,.11]],l:[[.225,1.11,-.02],[.238,.87,-.09]],step:-1},
+  bow:{r:[[-.225,1.11,-.005],[-.238,.86,.025]],l:[[.225,1.11,-.005],[.238,.86,.025]],bow:.5}};
 function s338Figure(west,woman,pose){const P=[],C=[],T=[];
   const col=h=>[h>>16&255,h>>8&255,h&255].map(v=>Math.pow(v/255,2.2));
   const suit=col(west?0x3c3f48:0x252e56),lapel=col(west?0x25272e:0x10152c),shirt=col(west?0xbcd2ee:0xf0f1f4),tie=col(west?0x1f3f86:0x7ea9de),gold=col(0xcaa64a),
@@ -7972,9 +7974,11 @@ function s338Figure(west,woman,pose){const P=[],C=[],T=[];
   const at=(y,k)=>{let i=0;while(i<J.length-2&&y>J[i+1][0])i++;const a=J[i],b=J[i+1],t=(y-a[0])/(b[0]-a[0]);return a[k]+(b[k]-a[k])*t;},
     front=(x,y,o)=>{const q=Math.min(.95,Math.abs(x)/at(y,1));return [x,y,at(y,2)*Math.sqrt(1-q*q)+(o||.004)];},
     strip=(L,c,o)=>{for(let i=0;i+1<L.length;i++){const a=L[i],b=L[i+1];face([front(a[0],a[2],o),front(a[1],a[2],o),front(b[1],b[2],o),front(b[0],b[2],o)],c);}};
-  /* legs and shoes */
-  for(const s of [-1,1]){tube([[[s*.075,.92,0],.082,.090],[[s*.088,.52,.004],.060,.064],[[s*.092,.30,0],.053,.056],[[s*.095,.075,0],.047,.050]],10,suit,1,1);
-    tube([[[s*.096,.045,-.065],.043,.040],[[s*.097,.050,.02],.050,.046],[[s*.098,.036,.11],.052,.032],[[s*.098,.030,.165],.032,.020]],8,black,1,1);}
+  /* legs and shoes; walking: one foot ahead (v340) */
+  const A=S338_POSE[pose]||S338_POSE.stand;
+  for(const s of [-1,1]){const f=(A.step||0)*s*.15;tube([[[s*.075,.92,0],.082,.090],[[s*.088,.52,.004+f*.55],.060,.064],[[s*.092,.30,f*.8],.053,.056],[[s*.095,.075,f],.047,.050]],10,suit,1,1);
+    tube([[[s*.096,.045,-.065+f],.043,.040],[[s*.097,.050,.02+f],.050,.046],[[s*.098,.036,.11+f],.052,.032],[[s*.098,.030,.165+f],.032,.020]],8,black,1,1);}
+  const legs=P.length;
   tube(J.map(r=>[[0,r[0],0],r[1],r[2]]),16,suit,1,1);
   /* shirt, tie, lapels (bottom to top: [x0, x1, y]) */
   strip([[-.002,.002,1.255],[-.022,.022,1.33],[-.038,.038,1.40],[-.046,.046,1.45]],shirt,.005);
@@ -8008,7 +8012,7 @@ function s338Figure(west,woman,pose){const P=[],C=[],T=[];
     for(let i=0;i<8;i++){const a=.42+i*.2875,b=a+.2875,q=[V(a,0),V(a,1),V(b,1),V(b,0)];flat(q,black);flat(q.slice().reverse(),black);}
     tube([[[0,1.676,0],.0895,.1055],[[0,1.688,0],.0900,.1060]],10,west?black:gold,0,0,[-Math.PI+.40,-.40]);}
   /* arms, white gloves, and what is held */
-  const A=S338_POSE[pose]||S338_POSE.stand,sw=woman?.165:.188;
+  const sw=woman?.165:.188;
   for(const s of [-1,1]){const [e,h]=s<0?A.r:A.l,S=[s*sw,1.375,0],el=[e[0]*(woman?.93:1),e[1],e[2]],ha=[h[0]*(woman&&!A.mic?.93:1),h[1],h[2]],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
     tube([[[s*(sw-.045),1.40,0],.030,.040],[S,.049,.054],[mix(S,el,.45),.046,.048],[el,.040,.042],[mix(el,ha,.5),.036,.037],[ha,.030,.031]],10,suit,1,1);
     let d=ha.map((v,i)=>v-el[i]);const l=Math.hypot(...d)||1;d=d.map(v=>v/l);const go=(p,k)=>p.map((v,i)=>v+d[i]*k);
@@ -8019,7 +8023,7 @@ function s338Figure(west,woman,pose){const P=[],C=[],T=[];
     if(f)rod(go(ha,.055),go(ha,.15),[.010,.010],[.007,.007],6,glove);
     if(A.lamp&&s<0){const c=go(ha,.065);rod([c[0],c[1]-.06,c[2]+.03],[c[0],c[1]+.07,c[2]+.03],[.024,.024],[.024,.024],10,black);rod([c[0],c[1]+.07,c[2]+.03],[c[0],c[1]+.13,c[2]+.03],[.034,.034],[.034,.034],10,red);rod([c[0],c[1]+.13,c[2]+.03],[c[0],c[1]+.15,c[2]+.03],[.038,.038],[.030,.030],10,silver);}
     if(A.mic&&s>0){const m=[.012,1.545,.135];rod([ha[0],ha[1],ha[2]],m,[.014,.014],[.016,.016],8,black);rod(m,[-.008,1.556,.122],[.024,.024],[.022,.022],8,silver);}}
-  const k=woman?.945:1;for(let i=0;i<P.length;i++)P[i]*=k;
+  /* the bow: everything above the hips turns forward about them */ if(A.bow){const co=Math.cos(A.bow),si=Math.sin(A.bow);for(let i=legs;i<P.length;i+=3){const y=P[i+1]-.93,z=P[i+2];P[i+1]=.93+y*co-z*si;P[i+2]=y*si+z*co;}} const k=woman?.945:1;for(let i=0;i<P.length;i++)P[i]*=k;
   return {P,C,T};}
 const S338={G:null,M:null,geo:new Map(),list:[]};
 const S338_WEST=['新神戸','西明石','姫路','相生','岡山','新倉敷','福山','新尾道','三原','東広島','広島','新岩国','徳山','新山口','厚狭','新下関','小倉','博多'];
@@ -9061,6 +9065,131 @@ function p306Reset(){p306End();for(const C of P306.cars.values())if(C.g.parent)C
 ordThing=(o=>{const M=new Map();return i=>{let g=M.get(i);if(!g)M.set(i,g=o(i));return g.clone();};})(ordThing);
 ordBasket=(o=>{let g;return()=>(g||(g=o())).clone();})(ordBasket);
 window.__p306=()=>({P306,make:p306Make,pose:p306Pose,sec:p306Sec,thing:ordThing,seats:p306Seats,THREE,scene,camera,paxG,renderer});
+
+ 
+
+
+
+
+const W39={reg:new Set(),force:[0,0],me:null,lp:[0,0],trip:null,next:0,cond:null,condNext:0,clock:null,toast:0,hook:false,act:new Map(),lamp:null};
+const rnd39=(a,b)=>a+Math.random()*(b-a);
+/* ---- balance: an inverted pendulum (centre .95 m up) on a foot base of half width s; the ankles move the centre of pressure inside it, and when the
+   capture point x + v/w leaves the base the foot is put down again there (.15 s to react, .3 s for the step). a = acceleration of the floor, m/s2 */
+const ax39=()=>({x:0,v:0,b:0,g:0,t:0,w:0,n:0});
+function step39(o,a,s,h){if(o.t>0){o.b+=(o.g-o.b)*Math.min(1,h/o.t);o.t-=h;}
+  /* the lean one takes against a steady push (felt with a 0.6 s delay: a sudden one catches him out) */o.ah=(o.ah||0)+(a-(o.ah||0))*h/.6;const l=clamp(o.ah/10.33,-.1,.1);
+  const e=o.x-o.b-l,p=o.b+clamp(4*e+.76*o.v,-s,s);o.v+=(10.33*(o.x-p)-a)*h;o.x+=o.v*h;const c=o.x+o.v/3.21-l;
+  /* a step: when the fall goes past the foot, it is put down under it */
+  if(o.t<=0){if(Math.abs(c-o.b)>s){o.w+=h;if(o.w>.15){o.g=c+Math.sign(c-o.b)*.02;o.t=.3;o.w=0;o.n++;}}else{o.w=0;
+    /* calm again: body and feet edge back together to the old place */if(Math.abs(o.v)<.05&&Math.abs(e)<.03){const d=clamp(-o.b,-.12*h,.12*h);o.b+=d;o.x+=d;}}}
+  /* too far gone for the feet: a hand on a seat back catches it */if(Math.abs(o.x-o.b)>.2){o.x=o.b+clamp(o.x-o.b,-.2,.2);o.v=0;}
+  /* never more than 30 cm from the own place */const d=o.b-clamp(o.b,-.3,.3);if(d){o.b-=d;o.x-=d;o.g-=d;}}
+function bal39(id){const k=.85+.3*c287Rnd(id,57),B={x:ax39(),z:ax39(),sx:.11*k,sz:.16*k};W39.reg.add(B);return B;}
+/* what the figure shows: feet moved (bx, bz, pax frame: x right, z back) and the lean from the feet to the centre (radians toward +x, +z) */
+const pose39=B=>({x:B.x.b,z:-B.z.b,lx:Math.atan((B.x.x-B.x.b)/.95),lz:-Math.atan((B.z.x-B.z.b)/.95)});
+function hook39(){if(W39.hook||typeof PH312!=='object')return;W39.hook=true;
+  PH312.body=(o=>function(s,ax,ay,az,h){o.call(this,s,ax,ay,az,h);const a=ax+W39.force[0],c=az+W39.force[1];for(const B of W39.reg){step39(B.x,a,B.sx,h);step39(B.z,c,B.sz,h);}})(PH312.body);
+  /* one's own view: only the feet put down again, smoothed, no turning of the picture (not to make sick) */
+  PH312.view=(o=>function(dt,vm){o.call(this,dt,vm);const M=W39.me;if(!M||vm!=='pax'||G.paused)return;const k=this.level(),q=WK.seat?null:pose39(M),f=1-Math.exp(-(dt||0)/.15);
+    W39.lp[0]+=((q?clamp(q.x,-.12,.12):0)-W39.lp[0])*f;W39.lp[1]+=((q?clamp(q.z,-.12,.12):0)-W39.lp[1])*f;camera.position.x+=.7*k*W39.lp[0];camera.position.z+=.7*k*W39.lp[1];})(PH312.view);}
+/* the jointed attendant figures: feet and lean in the figure's own frame */
+function lean39(c){if(!c.b39)c.b39=bal39(7000+W39.reg.size);const q=pose39(c.b39),y=c.root.rotation.y,co=Math.cos(y),si=Math.sin(y);
+  c.all.position.x=q.x*co-q.z*si;c.all.position.z=q.x*si+q.z*co;c.all.rotation.set(q.lx*si+q.lz*co,0,-(q.lx*co-q.lz*si));}
+/* ---- a group in the car that keeps pax-frame places, as the seated people's */
+function frame39(e,key){let g=W39.act.get(key);if(!g){g=new THREE.Group();W39.act.set(key,g);}if(g.parent!==e.g)e.g.add(g);g.position.set(0,-e.g.position.y,0);g.rotation.y=-e.g.rotation.y;return g;}
+const here39=no=>{const e=G.mode==='run'&&curView()==='pax'&&i7On()?I7.cur:null;return e&&e.g&&e.st==='ok'&&e.seats&&e.h&&e.h.rows&&(no==null||e.no===no)?e:null;};
+/* ---- walking along points; makes way: steps into the leg room beside the aisle and turns sideways until the other has passed */
+function others39(A){const L=[],e=here39(A.car);if(!e)return L;if(!WK.seat&&!U295.r)L.push({x:LOOK.pos.x,z:LOOK.pos.z,me:true});
+  for(const c of [ORD.run&&ORD.run.c&&ORD.run.c.userData.c,P306.run&&P306.run.c])if(c&&c.root.parent)L.push({x:c.root.position.x,z:c.root.position.z});return L;}
+function walk39(A,dt,v){const p=A.path[A.i];if(!p)return true;const dx=p.x-A.x,dz=p.z-A.z,d=Math.hypot(dx,dz);
+  const along=p.lane&&Math.abs(dz)>=Math.abs(dx),hd=Math.sign(dz)||A.hd||1;let o=null;
+  if(A.y){o=others39(A).find(q=>(!!q.me)===!!A.y.me&&Math.abs(q.x-A.y.lx)<.55&&Math.abs(q.z-A.y.az)<1.25);if(!o&&!A.y.pass)A.y.done=true;
+    /* the one in the way stays: after a while goes by sideways, close to the seats */if(o&&A.y.t>10&&!A.y.pass&&!A.y.done){A.y.pass=true;A.y.tx=A.y.lx+Math.sign(A.y.tx-A.y.lx)*.36;A.y.tz=o.z+A.y.hd*.9;}}
+  else if(along){o=others39(A).find(q=>Math.abs(q.x-A.x)<.5&&(q.z-A.z)*hd>-.1&&(q.z-A.z)*hd<.95);if(o){const side=Math.sign(A.x-o.x)||(A.x>0?-1:1),rows=I7.cur.h.rows,sg=i7Sg();let rz=A.z,m=.9;for(const r of rows){const u=Math.abs(r*sg-.4-A.z);if(u<m){m=u;rz=r*sg-.4;}}
+      A.y={me:!!o.me,hd,lx:i8Lane(A.z),az:A.z,tx:A.x+side*.46,tz:rz,t:0,face:side>0?-Math.PI/2:Math.PI/2};}}
+  if(A.y){const Y=A.y,tx=Y.done?Y.lx:Y.tx,tz=Y.done?Y.az:Y.tz,u=tx-A.x,w=tz-A.z,l=Math.hypot(u,w),st=.7*dt;Y.t+=dt;if(l>st){A.x+=u/l*st;A.z+=w/l*st;A.yaw=Y.pass&&!Y.done?Y.face:Math.atan2(u,w);A.dist+=st;A.moving=true;}else{A.x=tx;A.z=tz;A.moving=false;if(Y.done){A.y=null;A.hd=Y.hd;while(A.path[A.i+1]&&A.path[A.i].lane&&(A.path[A.i].z-A.z)*Y.hd<0)A.i++;}else{A.yaw=Y.face;if(Y.pass){Y.done=true;Y.az=A.z;}}}
+    if(A.y&&!Y.done&&Y.me&&Y.t>8&&!Y.said){Y.said=true;showToast(A.who+'「すみません、通ります」');}return false;}
+  if(d<=v*dt){A.x=p.x;A.z=p.z;A.i++;return A.i>=A.path.length;}
+  A.x+=dx/d*v*dt;A.z+=dz/d*v*dt;A.yaw=Math.atan2(dx,dz);A.hd=hd;A.dist+=v*dt;A.moving=true;return false;}
+const way39=(L,z0,z1,lane)=>{const n=Math.max(1,Math.ceil(Math.abs(z1-z0)/.45));for(let i=1;i<=n;i++){const z=z0+(z1-z0)*i/n;L.push({x:lane(z),z,lane:true});}};
+/* ---- the passenger who goes to the toilet ---- */
+const wcs39=e=>(e.u295||[]).filter(r=>r.k==='wc'&&!(typeof u295Multi==='function'&&u295Multi(r)));
+const p306D=(e,s)=>typeof rot286At==='function'&&rot286At(e,s)===1?1:-1;
+function trip39Start(e,room){const L=(e.c39&&e.c39.here)||[],sg=i7Sg();if(!e.h.ze||!L.length)return null;const lane=z=>i8Lane(z),p=LOOK.pos;
+  const wc=room||wcs39(e).filter(r=>!r.occ&&U295.r!==r)[Math.random()*2|0]||wcs39(e).find(r=>!r.occ&&U295.r!==r);if(!wc)return null;
+  const C=L.filter(q=>Math.abs(q[1].x-lane(q[1].z))<.75&&Math.hypot(q[1].x-p.x,q[1].z-p.z)>1.4);if(!C.length)return null;const q=C[Math.random()*C.length|0],s=q[1],id=e.c39.seed*7+q[2];
+  const rz=wc.z*sg,rs=wc.s*sg,ends=[e.h.ze[0]*sg,e.h.ze[1]*sg],ze=Math.abs(ends[0]-rz)<Math.abs(ends[1]-rz)?ends[0]:ends[1],out=Math.sign(ze),dz=s.z+p306D(e,s)*.36,door=(e.h.door?e.h.door[0]:0)*sg;
+  const A={car:e.no,who:'乗客',x:s.x,z:dz,yaw:0,i:0,dist:0,path:[{x:lane(dz),z:dz}]};way39(A.path,dz,ze-out*.4,lane);A.path.push({x:door,z:ze+out*.45},{x:lane(ze+out*.7),z:ze+out*.7});way39(A.path,ze+out*.7,rz,lane);A.path.push({x:rs*.16,z:rz});
+  return {car:e.no,id,key:s.x.toFixed(2)+','+s.z.toFixed(2),seat:{x:s.x,z:s.z,fl:s.fl},A,go:A.path,rs,rz,wz:wc.z,ws:wc.s,ph:'up',t:0,stay:rnd39(90,220),B:bal39(id),sc:Math.min(c287Size(id),1.02)};}
+const room39=(e,T)=>wcs39(e).find(r=>Math.abs(r.z-T.wz)<.05&&r.s===T.ws);
+function trip39Step(dt){const T=W39.trip;if(!T)return;const A=T.A,e=here39(T.car),r=e&&room39(e,T);T.t+=dt;
+  const to=n=>{T.ph=n;T.t=0;};
+  if(T.ph==='up'){if(T.t>1.2)to('go');}
+  else if(T.ph==='go'){if(walk39(A,dt,.8))to('door');}
+  else if(T.ph==='door'){if(r&&U295.r===r){A.moving=false;return;}if(r){r.occ=true;r.to=1;}if(T.t>.8){A.path=[{x:T.rs*.98,z:T.rz}];A.i=0;to('enter');}}
+  else if(T.ph==='enter'){if(walk39(A,dt,.6)){if(r)r.to=0;to('in');}}
+  else if(T.ph==='in'){if(T.t>T.stay){if(r)r.to=1;to('open');}}
+  else if(T.ph==='open'){if(T.t>.8){A.path=[{x:T.rs*.16,z:T.rz}];A.i=0;to('exit');}}
+  else if(T.ph==='exit'){if(walk39(A,dt,.6)){if(r){r.to=0;r.occ=false;}const b=T.go.slice().reverse();b.push({x:T.seat.x,z:b[b.length-1].z});A.path=b;A.i=1;to('back');}}
+  else if(T.ph==='back'){/* somebody in the seat: waits beside it */if(e&&A.i>=A.path.length-1&&WK.seat&&Math.hypot(WK.seat.x-T.seat.x,WK.seat.z-T.seat.z)<.6){A.moving=false;A.yaw=Math.atan2(T.seat.x-A.x,0);if(!T.said){T.said=true;showToast('乗客「すみません、そこは私の席です」');}return;}if(walk39(A,dt,.8))to('sit');}
+  else if(T.ph==='sit'&&T.t>.8){W39.reg.delete(T.B);W39.trip=null;W39.next=G.time+rnd39(360,720);if(C287.sm)C287.sk='';}}
+/* the seated people leave this one out (crowd287.js) */
+window.away39=(e,s)=>{const T=W39.trip;return !!T&&T.car===e.no&&T.key===s.x.toFixed(2)+','+s.z.toFixed(2);};
+window.away39Key=e=>W39.trip&&W39.trip.car===e.no?W39.trip.key:'';
+function trip39Draw(){const T=W39.trip,e=T&&here39(T.car),show=!!e&&T.ph!=='in';let F=W39.fig;if(F&&F.parent)F.visible=show;if(e)for(const r of wcs39(e)){const occ=T.ph==='in',busy=Math.abs(r.z-T.wz)<.05&&r.s===T.ws&&['door','enter','in','open','exit'].includes(T.ph);r.occ=busy;if(U295.r!==r&&r.lock!==(busy&&occ))u295Lock(r,busy&&occ);}
+  if(!show||!C287S)return;const g=frame39(e,'trip');if(!F||F.userData.ver!==C287.ver){if(F)c287Drop(F.userData.G);F=W39.fig=new THREE.Group();const G3=c287Meshes(['stand','walk_a','walk_b'],1,C287S,C287ST,1);F.add(G3);F.userData={G:G3,ver:C287.ver};}
+  if(F.parent!==g)g.add(F);F.visible=true;const A=T.A,q=pose39(T.B),M=F.userData.G.userData.M,moving=A.moving&&['go','enter','exit','back'].includes(T.ph);F.position.set(A.x+q.x,T.seat.fl+(moving?rise332(A.dist+T.id*.24):0),A.z+q.z);F.rotation.set(q.lz,0,-q.lx);
+  c287Begin(M);c287Put(M,moving?(Math.floor(A.dist/.65+T.id*.37)&1?'walk_b':'walk_a'):'stand',0,0,0,A.yaw,T.id,T.sc,C287.user===2?T.sc:T.sc*.97);c287End(M);}
+/* ---- the conductor ---- */
+const C39=new Map();
+function fig39(west,woman,pose){const k=[west,woman,pose].join();let g=C39.get(k);if(!g){g=s338Geo(west,woman,pose).clone();const n=g.attributes.normal,c=g.attributes.color;for(let i=0;i<c.count;i++){const s=.62+.26*Math.max(n.getY(i),0)+.16*Math.abs(n.getX(i));c.setXYZ(i,c.getX(i)*s,c.getY(i)*s,c.getZ(i)*s);}C39.set(k,g);}return g;}
+function cond39Start(e,first){const sg=i7Sg(),ends=[e.h.ze[0]*sg,e.h.ze[1]*sg].sort((a,b)=>a-b),z0=first!=null?ends[first]:ends[Math.random()*2|0],z1=z0===ends[0]?ends[1]:ends[0],d=Math.sign(z1-z0),lane=z=>i8Lane(z),door=(e.h.door?e.h.door[0]:0)*sg;
+  const a=z0+d*.5,b=z1-d*.6,A={car:e.no,who:'車掌',x:lane(z0-d*.5),z:z0-d*.5,yaw:d>0?0:Math.PI,i:0,dist:0,path:[{x:door,z:z0},{x:lane(a),z:a}]};
+  return {car:e.no,A,ph:'in',t:0,a,b,z1,d,door,lane,west:p306Sec()==='w',woman:Math.random()<.4,done:new Set(),me:false,B:bal39(9000+(Math.random()*999|0))};}
+ 
+const free39=(e,q)=>!q.rm&&posCls(SV.type,e.no,SV.cars,SV.ser)==='自由席';
+const ASK39='車掌「恐れ入ります、乗車券と特急券を拝見いたします」';
+function stop39(K,q,me){const A=K.A;K.me=me;A.y=null;A.moving=false;A.yaw=Math.atan2(q.x-A.x,q.z-A.z);K.ph='ask';K.t=0;}
+function cond39Step(dt){const K=W39.cond;if(!K)return;const A=K.A,e=here39(K.car);if(!e){if((K.away=(K.away||0)+dt)>30)cond39End();return;}K.away=0;K.t+=dt;const to=n=>{K.ph=n;K.t=0;};
+  if(K.ph==='in'){if(walk39(A,dt,.8)){A.yaw=K.d>0?0:Math.PI;to('bow');}}
+  else if(K.ph==='bow'){A.moving=false;if(K.t>1.8){A.path=[];way39(A.path,A.z,K.b,K.lane);A.i=0;to('walk');}}
+  else if(K.ph==='walk'){const q=WK.seat;if(A.y){walk39(A,dt,.75);return;}/* first finishes making way */if(q&&WK.tw>=1&&!K.done.has('me'+q.row+q.l)&&Math.abs(q.z-A.z)<.3){K.done.add('me'+q.row+q.l);if(free39(e,q)){stop39(K,q,true);showToast(ASK39);return;}}
+     
+    if(e.c39&&free39(e,{})){for(const p of e.c39.here){const s=p[1],k=s.x.toFixed(2)+','+s.z.toFixed(2);if(K.done.has(k)||Math.abs(s.z-A.z)>.2||away39(e,s))continue;K.done.add(k);if(Math.random()<.4){stop39(K,s,false);return;}}}
+    if(walk39(A,dt,.75)){A.yaw=K.d>0?Math.PI:0;to('bow2');}}
+  else if(K.ph==='ask'){if(K.t>(K.me?3.5:2.2)){if(K.me)showToast('車掌「ありがとうございます」');to('walk');}}
+  else if(K.ph==='bow2'){A.moving=false;if(K.t>1.8){A.path=[{x:K.door,z:K.z1},{x:K.lane(K.z1+K.d*.5),z:K.z1+K.d*.5}];A.i=0;to('out');}}
+  else if(K.ph==='out'){if(walk39(A,dt,.8))cond39End();}}
+function cond39End(){const K=W39.cond;if(!K)return;W39.reg.delete(K.B);W39.cond=null;W39.condNext=G.time+rnd39(420,840);if(W39.cfig)W39.cfig.visible=false;}
+function cond39Draw(){const K=W39.cond,e=K&&here39(K.car);let m=W39.cfig;if(!e){if(m)m.visible=false;return;}if(!m){m=W39.cfig=new THREE.Mesh(fig39(false,false,'stand'),new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:false}));m.frustumCulled=false;}
+  const g=frame39(e,'cond');if(m.parent!==g)g.add(m);const A=K.A,q=pose39(K.B),bow=(K.ph==='bow'||K.ph==='bow2')&&K.t>.3&&K.t<1.4,pose=bow?'bow':A.moving?(Math.floor(A.dist/.6)&1?'walk_b':'walk_a'):'stand';
+  m.visible=true;m.geometry=fig39(K.west,K.woman,pose);const d=SKY.day*(1-tunF);m.material.color.setRGB(.82+.2*d,.79+.21*d,.75+.21*d);m.position.set(A.x+q.x,PFL,A.z+q.z);m.rotation.set(q.lz,A.yaw,-q.lx,'XZY');}
+/* ---- the toilet lamp by the end door of a car with toilets: lit while one is taken ---- */
+function lamp39(){const e=here39(null);if(!e||!e.u295)return;const w=wcs39(e);if(!w.length)return;const sg=i7Sg(),rz=w[0].z*sg,ends=[e.h.ze[0]*sg,e.h.ze[1]*sg],ze=Math.abs(ends[0]-rz)<Math.abs(ends[1]-rz)?ends[0]:ends[1];
+  if(!W39.lamp){const tex=on=>{const c=document.createElement('canvas');c.width=128;c.height=96;const g=c.getContext('2d');g.fillStyle='#2a2c2e';g.fillRect(0,0,128,96);g.fillStyle=g.strokeStyle=on?'#ff8a1e':'#5c6064';for(const [x,skirt] of [[42,0],[86,1]]){g.beginPath();g.arc(x,22,10,0,7);g.fill();g.beginPath();if(skirt){g.moveTo(x,34);g.lineTo(x+18,66);g.lineTo(x-18,66);}else g.rect(x-12,34,24,32);g.fill();g.fillRect(x-9,64,7,22);g.fillRect(x+2,64,7,22);}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.16,.12),new THREE.MeshBasicMaterial({map:tex(false),toneMapped:false,fog:false}));m.userData.t=[m.material.map,tex(true)];W39.lamp=m;}
+  const m=W39.lamp,g=frame39(e,'lamp');if(m.parent!==g)g.add(m);const out=Math.sign(ze);m.position.set((e.h.door?e.h.door[0]:0)*sg+.74,PFL+2.02,ze-out*.06);m.rotation.y=out>0?Math.PI:0;m.userData.on=w.some(r=>r.lock);m.material.map=m.userData.t[m.userData.on?1:0];}
+/* ---- the sliding door at the end of the saloon opens for the ones walking through it too */
+function doors39(dt){const e=here39(null),o=W39.eo||(W39.eo=[0,0]);for(const i of [0,1]){let near=false;if(e){const sg=i7Sg(),ze=e.h.ze[(i?1:-1)*sg<0?0:1]*sg;for(const K of [W39.trip,W39.cond])if(K&&K.car===e.no&&K.ph!=='in39'&&!(K===W39.trip&&['door','enter','in','open','exit','up','sit'].includes(K.ph))&&Math.abs(K.A.z-ze)<1.1)near=true;}o[i]=clamp(o[i]+(near?dt:-dt)/.5,0,1);}}
+i7Place=(f=>function(e,nb){const o=W39.eo;if(nb||!o||e!==I7.cur)return f(e,nb);const a=PXD.eo[0],b=PXD.eo[1];PXD.eo[0]=Math.max(a,o[0]);PXD.eo[1]=Math.max(b,o[1]);try{f(e,nb);}finally{PXD.eo[0]=a;PXD.eo[1]=b;}})(i7Place);
+/* ---- every frame ---- */
+function reset39(){W39.reg.clear();W39.me=null;W39.lp=[0,0];W39.trip=W39.cond=null;W39.next=W39.condNext=0;if(W39.fig)W39.fig.visible=false;if(W39.cfig)W39.cfig.visible=false;for(const c of [P306.run&&P306.run.c,ORD.run&&ORD.run.c&&ORD.run.c.userData.c])if(c)c.b39=null;}
+function tick39(){if(G.mode!=='run'){if(W39.clock!=null){W39.clock=null;reset39();}return;}hook39();if(W39.clock==null||G.time<W39.clock-1){reset39();W39.clock=G.time;W39.next=G.time+rnd39(60,240);W39.condNext=G.time+rnd39(90,300);}
+  const dt=clamp(G.time-W39.clock,0,2);W39.clock=G.time;if(!W39.me){W39.me=bal39(1);}else W39.reg.add(W39.me);
+  const e=here39(null);
+  if(e&&!W39.trip&&G.time>=W39.next){W39.next=G.time+30;const s=typeof nextStop39==='function'?nextStop39():null;if(s==null||s>12000){W39.trip=trip39Start(e);if(W39.trip&&C287.sm)C287.sk='';}}
+  if(e&&!W39.cond&&G.time>=W39.condNext&&G.v>15&&!ORD.run&&!P306.run&&!SUP.r){W39.cond=cond39Start(e);}
+  trip39Step(dt);cond39Step(dt);trip39Draw();cond39Draw();lamp39();doors39(dt);
+  for(const c of [ORD.run&&ORD.run.c&&ORD.run.c.userData.c,P306.run&&P306.run.c])if(c)lean39(c);
+  /* a figure that has gone gives up its balance state */
+  if(W39.reg.size>8){W39.reg.clear();for(const c of [P306.run&&P306.run.c,ORD.run&&ORD.run.c&&ORD.run.c.userData.c])if(c&&c.b39)W39.reg.add(c.b39);for(const B of [W39.me,W39.trip&&W39.trip.B,W39.cond&&W39.cond.B])if(B)W39.reg.add(B);}}
+const nextStop39=()=>{for(const st of ST)if(st.stopPos>G.s+5.5&&!st.out&&st.stop)return st.stopPos-G.s;return null;};
+ordStep=(o=>function(){o();try{tick39();}catch(x){if(!W39.err){W39.err=String(x&&x.stack||x);console.warn('walk39',x);}}})(ordStep);
+/* a taken toilet stays shut */
+u295Enter=(o=>function(r){if(r.occ){showToast('使用中です');return;}return o(r);})(u295Enter);
+/* nobody walks through the passenger or the conductor */
+paxOK=(o=>function(x,z){if(!o(x,z))return false;const p=LOOK.pos;for(const [T,off] of [[W39.trip,W39.trip&&W39.trip.ph==='in'],[W39.cond,false]]){if(!T||off||!I7.cur||I7.cur.no!==T.car||T.ph==='up'||T.ph==='sit')continue;const A=T.A,d=Math.hypot(x-A.x,z-A.z);if(d<.3&&d<Math.hypot(p.x-A.x,p.z-A.z))return false;}return true;})(paxOK);
+window.__w39=()=>({W39,others:others39,trip:e=>trip39Start(e||I7.cur),cond:i=>cond39Start(I7.cur,i),free:q=>free39(I7.cur,q),step:step39,bal:bal39,lean:pose39});
 
  
 
