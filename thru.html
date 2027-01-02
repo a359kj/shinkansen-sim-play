@@ -7154,7 +7154,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=338;
+const VER236=339;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -8024,6 +8024,112 @@ function c287Saloon(){const e=typeof i7On==='function'&&i7On()?I7.cur:null;
 window.c287=C287;
 stKitUpdate=(o=>function(s,cx,cy,cz,dt){o(s,cx,cy,cz,dt);if(TOHOKU)return;try{c287Station();}catch(e){if(!C287.err){C287.err=String(e&&e.stack||e);console.warn('crowd',e);}}})(stKitUpdate);
 viewUpdate=(o=>function(s,pl0,dt,th,pit,rol){o(s,pl0,dt,th,pit,rol);if(TOHOKU||!paxG||!SV)return;try{c287Saloon();}catch(e){if(!C287.err){C287.err=String(e&&e.stack||e);console.warn('crowd',e);}}})(viewUpdate);
+
+ 
+
+
+
+const S338_POSE={stand:{r:[[-.225,1.11,-.005],[-.238,.86,.025]],l:[[.225,1.11,-.005],[.238,.86,.025]]},
+  point:{r:[[-.215,1.33,.24],[-.17,1.38,.50]],l:[[.225,1.11,-.005],[.238,.86,.025]],finger:1},
+  lamp:{r:[[-.33,1.50,.05],[-.30,1.77,.11]],l:[[.225,1.11,-.005],[.238,.86,.025]],lamp:1},
+  mic:{r:[[-.225,1.11,-.005],[-.238,.86,.025]],l:[[.24,1.13,.12],[.085,1.43,.175]],mic:1}};
+function s338Figure(west,woman,pose){const P=[],C=[],T=[];
+  const col=h=>[h>>16&255,h>>8&255,h&255].map(v=>Math.pow(v/255,2.2));
+  const suit=col(west?0x3c3f48:0x252e56),lapel=col(west?0x25272e:0x10152c),shirt=col(west?0xbcd2ee:0xf0f1f4),tie=col(west?0x1f3f86:0x7ea9de),gold=col(0xcaa64a),
+    band=col(west?0x2b62bd:0x0d1128),cap=col(west?0x2c2e36:0x1e2647),black=col(0x121214),skin=col(0xd9ab8c),hair=col(0x211a17),glove=col(0xf4f4f2),lip=col(0xa4645c),tag=col(0xe8e8e4),silver=col(0xb9bec4),red=col(0xd0342c);
+  const vert=(p,c)=>{P.push(p[0],p[1],p[2]);C.push(c[0],c[1],c[2]);return P.length/3-1;};
+  const flat=(pts,c)=>{const i=pts.map(p=>vert(p,c));for(let k=1;k<i.length-1;k++)T.push(i[0],i[k],i[k+1]);};
+  /* a flat detail on the front of the figure: wound so that it faces +z, whatever order the points came in */
+  const face=(p,c)=>{let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1];}flat(a<0?p.slice().reverse():p,c);};
+  /* a smooth tube through rings [centre, radius across, radius deep]; arc = part of the circle (radians) */
+  const tube=(R,n,c,cap0,cap1,arc)=>{const a0=arc?arc[0]:0,a1=arc?arc[1]:Math.PI*2,rows=R.map((r,j)=>{const a=R[Math.max(0,j-1)][0],b=R[Math.min(R.length-1,j+1)][0];let w=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const l=Math.hypot(...w)||1;w=w.map(v=>v/l);
+      let u=Math.abs(w[0])>.9?[0,0,1]:[1,0,0];const k=u[0]*w[0]+u[1]*w[1]+u[2]*w[2];u=u.map((v,i)=>v-k*w[i]);const q=Math.hypot(...u);u=u.map(v=>v/q);const v=[w[1]*u[2]-w[2]*u[1],w[2]*u[0]-w[0]*u[2],w[0]*u[1]-w[1]*u[0]];
+      const row=[];for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n,x=Math.cos(t)*r[1],y=Math.sin(t)*r[2];row.push(!arc&&i===n?row[0]:vert([r[0][0]+u[0]*x+v[0]*y,r[0][1]+u[1]*x+v[1]*y,r[0][2]+u[2]*x+v[2]*y],c));}return row;});
+    for(let j=0;j+1<rows.length;j++)for(let i=0;i<n;i++){const p=rows[j],q=rows[j+1];T.push(p[i],p[i+1],q[i+1],p[i],q[i+1],q[i]);}
+    const lid=(j,up)=>{const m=vert(R[j][0],c),ring=rows[j].slice(0,n).map(i=>vert([P[i*3],P[i*3+1],P[i*3+2]],c));for(let i=0;i<n;i++){const a=ring[i],b=ring[(i+1)%n];if(up)T.push(m,a,b);else T.push(m,b,a);}};
+    if(cap0)lid(0,false);if(cap1)lid(R.length-1,true);};
+  const rod=(a,b,r0,r1,n,c)=>tube([[a,r0[0],r0[1]],[b,r1[0],r1[1]]],n,c,1,1);
+  /* the jacket: rings bottom to top [y, half width, half depth] */
+  const J=woman?[[.82,.158,.108],[.99,.122,.086],[1.16,.140,.098],[1.28,.158,.118],[1.39,.176,.092],[1.445,.125,.072],[1.47,.052,.050]]
+               :[[.82,.160,.108],[.99,.140,.094],[1.16,.160,.106],[1.30,.185,.114],[1.40,.198,.100],[1.445,.140,.078],[1.47,.056,.054]];
+  const at=(y,k)=>{let i=0;while(i<J.length-2&&y>J[i+1][0])i++;const a=J[i],b=J[i+1],t=(y-a[0])/(b[0]-a[0]);return a[k]+(b[k]-a[k])*t;},
+    front=(x,y,o)=>{const q=Math.min(.95,Math.abs(x)/at(y,1));return [x,y,at(y,2)*Math.sqrt(1-q*q)+(o||.004)];},
+    strip=(L,c,o)=>{for(let i=0;i+1<L.length;i++){const a=L[i],b=L[i+1];face([front(a[0],a[2],o),front(a[1],a[2],o),front(b[1],b[2],o),front(b[0],b[2],o)],c);}};
+  /* legs and shoes */
+  for(const s of [-1,1]){tube([[[s*.075,.92,0],.082,.090],[[s*.088,.52,.004],.060,.064],[[s*.092,.30,0],.053,.056],[[s*.095,.075,0],.047,.050]],10,suit,1,1);
+    tube([[[s*.096,.045,-.065],.043,.040],[[s*.097,.050,.02],.050,.046],[[s*.098,.036,.11],.052,.032],[[s*.098,.030,.165],.032,.020]],8,black,1,1);}
+  tube(J.map(r=>[[0,r[0],0],r[1],r[2]]),16,suit,1,1);
+  /* shirt, tie, lapels (bottom to top: [x0, x1, y]) */
+  strip([[-.002,.002,1.255],[-.022,.022,1.33],[-.038,.038,1.40],[-.046,.046,1.45]],shirt,.005);
+  strip([[-.006,.006,1.262],[-.017,.017,1.29],[-.010,.010,1.41],[-.014,.014,1.44]],tie,.0085);
+  for(const s of [-1,1]){strip([[s*.002,s*.006,1.24],[s*.024,s*.052,1.33],[s*.040,s*.082,1.40],[s*.046,s*.060,1.455]],lapel,.007);
+    face([front(s*.006,1.452,.012),front(s*.040,1.425,.012),front(s*.050,1.468,.008)],shirt);
+    strip([[s*.045,s*.115,.965],[s*.045,s*.115,.985]],lapel,.006);}
+  for(const y of west?[1.20,1.10,1.00]:[1.20,1.12,1.04,.96]){const p=front(.012,y,.009),r=.011,h=[];for(let i=0;i<6;i++)h.push([p[0]+Math.cos(i*Math.PI/3)*r,p[1]+Math.sin(i*Math.PI/3)*r,p[2]]);face(h,gold);}
+  strip([[.060,.118,1.27],[.060,.118,1.295]],tag,.008);
+  strip([[-.118,-.060,1.283],[-.118,-.060,1.295]],lapel,.008);
+  /* neck and head */
+  rod([0,1.44,0],[0,1.54,.004],[.047,.047],[.044,.046],10,skin);
+  tube([[[0,1.505,.014],.030,.040],[[0,1.535,.012],.060,.070],[[0,1.58,.008],.074,.088],[[0,1.63,.006],.078,.093],[[0,1.685,.004],.073,.086],[[0,1.718,.002],.050,.060],[[0,1.730,.002],.015,.020]],14,skin,1,1);
+  for(const s of [-1,1]){face([[s*.018,1.615,.099],[s*.042,1.615,.096],[s*.042,1.626,.097],[s*.018,1.626,.100]],black);
+    face([[s*.015,1.640,.101],[s*.047,1.640,.096],[s*.047,1.646,.096],[s*.015,1.647,.101]],hair);
+    tube([[[s*.076,1.585,0],.006,.012],[[s*.084,1.605,0],.010,.017],[[s*.080,1.628,0],.006,.012]],6,skin,1,1);}
+  rod([0,1.622,.092],[0,1.587,.108],[.008,.007],[.012,.009],6,skin);
+  face([[-.020,1.556,.094],[.020,1.556,.094],[.020,1.565,.096],[-.020,1.565,.096]],lip);
+  /* hair: all round but the face (the face is at -90 degrees here) */
+  const back=[-Math.PI/2+.95,Math.PI*1.5-.95];
+  tube([[[0,woman?1.52:1.575,-.006],woman?.080:.078,woman?.096:.093],[[0,1.63,-.004],.086,.101],[[0,1.685,-.002],.080,.095],[[0,1.728,-.002],.055,.066]],14,hair,0,1,back);
+  if(woman)tube([[[0,1.515,-.085],.020,.018],[[0,1.545,-.105],.048,.040],[[0,1.585,-.098],.028,.026]],10,hair,1,1);
+  if(west&&woman){ /* bowl hat with a brim and a blue band */
+    tube([[[0,1.668,0],.096,.112],[[0,1.74,-.004],.094,.108],[[0,1.775,-.006],.060,.070],[[0,1.782,-.006],.015,.018]],16,cap,0,1);
+    tube([[[0,1.672,0],.0985,.1145],[[0,1.704,-.001],.0975,.113]],16,band);
+    tube([[[0,1.655,.004],.138,.156],[[0,1.672,0],.094,.110]],16,cap);tube([[[0,1.668,0],.094,.110],[[0,1.653,.004],.138,.156]],16,cap);
+  }else{ /* uniform cap: band, wide flat crown, black visor, chin cord */
+    tube([[[0,1.672,0],.084,.100],[[0,1.712,0],.088,.104]],16,band,0,0);
+    tube([[[0,1.710,0],.088,.104],[[0,1.752,.004],.112,.128],[[0,1.766,.002],.106,.120],[[0,1.772,0],.060,.070]],16,cap,0,1);
+    const V=(t,o)=>[Math.cos(t)*(.084+o*.02),1.673-o*.022,Math.sin(t)*(.100+o*.052)];
+    for(let i=0;i<8;i++){const a=.42+i*.2875,b=a+.2875,q=[V(a,0),V(a,1),V(b,1),V(b,0)];flat(q,black);flat(q.slice().reverse(),black);}
+    tube([[[0,1.676,0],.0895,.1055],[[0,1.688,0],.0900,.1060]],10,west?black:gold,0,0,[-Math.PI+.40,-.40]);}
+  /* arms, white gloves, and what is held */
+  const A=S338_POSE[pose]||S338_POSE.stand,sw=woman?.165:.188;
+  for(const s of [-1,1]){const [e,h]=s<0?A.r:A.l,S=[s*sw,1.375,0],el=[e[0]*(woman?.93:1),e[1],e[2]],ha=[h[0]*(woman&&!A.mic?.93:1),h[1],h[2]],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+    tube([[[s*(sw-.045),1.40,0],.030,.040],[S,.049,.054],[mix(S,el,.45),.046,.048],[el,.040,.042],[mix(el,ha,.5),.036,.037],[ha,.030,.031]],10,suit,1,1);
+    let d=ha.map((v,i)=>v-el[i]);const l=Math.hypot(...d)||1;d=d.map(v=>v/l);const go=(p,k)=>p.map((v,i)=>v+d[i]*k);
+    rod(go(ha,-.012),go(ha,.006),[.033,.034],[.033,.034],8,shirt);
+    const f=A.finger&&s<0;
+    tube([[ha,.022,.028],[go(ha,.035),.024,.040],[go(ha,f?.065:.085),.020,.034],[go(ha,f?.080:.105),.010,.018]],8,glove,1,1);
+    rod(go(ha,.02),[ha[0]-s*.012+d[0]*.055,ha[1]+d[1]*.055,ha[2]+.028+d[2]*.055],[.011,.011],[.008,.008],6,glove);
+    if(f)rod(go(ha,.055),go(ha,.15),[.010,.010],[.007,.007],6,glove);
+    if(A.lamp&&s<0){const c=go(ha,.065);rod([c[0],c[1]-.06,c[2]+.03],[c[0],c[1]+.07,c[2]+.03],[.024,.024],[.024,.024],10,black);rod([c[0],c[1]+.07,c[2]+.03],[c[0],c[1]+.13,c[2]+.03],[.034,.034],[.034,.034],10,red);rod([c[0],c[1]+.13,c[2]+.03],[c[0],c[1]+.15,c[2]+.03],[.038,.038],[.030,.030],10,silver);}
+    if(A.mic&&s>0){const m=[.012,1.545,.135];rod([ha[0],ha[1],ha[2]],m,[.014,.014],[.016,.016],8,black);rod(m,[-.008,1.556,.122],[.024,.024],[.022,.022],8,silver);}}
+  const k=woman?.945:1;for(let i=0;i<P.length;i++)P[i]*=k;
+  return {P,C,T};}
+const S338={G:null,M:null,geo:new Map(),list:[]};
+const S338_WEST=['新神戸','西明石','姫路','相生','岡山','新倉敷','福山','新尾道','三原','東広島','広島','新岩国','徳山','新山口','厚狭','新下関','小倉','博多'];
+function s338Geo(west,woman,pose){const key=[west,woman,pose].join();let g=S338.geo.get(key);if(!g){const d=s338Figure(west,woman,pose);g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(d.C,3));g.setIndex(d.T);g.computeVertexNormals();S338.geo.set(key,g);}return g;}
+/* what the i-th staff member is doing: [pose, turn from facing the track toward where the train is / goes (-1 .. 1)] */
+function s338Act(st,i){if(!st.stop||G.mode!=='run')return ['stand',0];const ahead=st.stopPos-G.s;
+  if(G.atStation===st){if(G.door==='open')return G.depTime&&G.time>=G.doorCloseAt-9?['lamp',0]:['stand',0];if(G.door==='closing')return ['lamp',0];if(G.door==='closed'&&G.depTime)return ['point',.5];return ['stand',0];}
+  if(ahead>0&&ahead<500&&G.v>1)return [i===0?'mic':'stand',-.7];
+  if(ahead<0&&ahead>-450&&G.v>1)return ['point',.8];
+  return ['stand',0];}
+function s338Update(){const ud=STK&&STK.userData,st=ud&&ud.st,on=!!(st&&STK.visible&&st.cfg&&st.cfg.pl&&C287.G&&C287.G.visible&&!C287.off);if(S338.G)S338.G.visible=on;if(!on)return;
+  if(!S338.G){S338.G=new THREE.Group();S338.M=selfLit(new THREE.MeshLambertMaterial({vertexColors:true}),.34);}
+  if(S338.G.parent!==STK)STK.add(S338.G);
+  const west=S338_WEST.includes(st.name),F=mkFrame(st.stopPos,ud.x,ud.y,ud.z),side=st.cfg.pedge<st.cfg.ox?1:-1,face=Math.atan2(F.nx*side,F.nz*side),now=performance.now()/1000,
+    along=Math.atan2(F.dx,F.dz),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));camera.getWorldPosition(_c7v);const cx=_c7v.x-STK.position.x,cy=_c7v.y-STK.position.y,cz=_c7v.z-STK.position.z;
+  let n=0;S338.list.length=0;
+  for(const p of ud.ppl){if(p.t>=2)continue;const i=n++;let m=S338.G.children[i];if(!m){m=new THREE.Mesh(s338Geo(false,false,'stand'),S338.M);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S338.G.add(m);}
+    const d=Math.hypot(p.x-cx,p.z-cz);m.visible=!(d<1.3&&Math.abs(cy-p.y-1.5)<1||d>450);
+    const woman=i%2===1,a=S338.force?[S338.force,0]:s338Act(st,i)/* force: for pictures */;m.geometry=s338Geo(west,woman,a[0]);m.position.set(p.x,p.y,p.z);
+    /* turned toward the train, at most 70 degrees from facing the track */
+    const yaw=face+turn((a[1]<0?along+Math.PI:along)-face)*Math.min(.8,Math.abs(a[1]));
+    m.rotation.set(0,yaw,Math.sin(now*1.1+i*2.3)*.008,'YXZ');S338.list.push({i,pose:a[0],woman,west,x:p.x,y:p.y,z:p.z,yaw});}
+  for(;n<S338.G.children.length;n++)S338.G.children[n].visible=false;}
+window.s338=S338;window.s338Figure=s338Figure;
+/* crowd287.js hands the staff (uni) to its first passenger model: not any more */
+c287Put=(o=>function(M,name,x,y,z,yaw,id,sc,w,uni,sw){return uni?true:o(M,name,x,y,z,yaw,id,sc,w,uni,sw);})(c287Put);
+stKitUpdate=(o=>function(s,cx,cy,cz,dt){o(s,cx,cy,cz,dt);if(TOHOKU)return;try{s338Update();}catch(e){if(!S338.err){S338.err=String(e&&e.stack||e);console.warn('staff',e);}}})(stKitUpdate);
 
  
 
