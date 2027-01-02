@@ -5646,10 +5646,12 @@ function cab4Lamp(root,add){const T=THREE,D=CAB4.d,c=cvCpu(256,256);const g=c.ge
   const R=.0125,pf=[[0,.0030],[R*.5,.00285],[R*.8,.0024],[R*.93,.0018],[R*.985,.0009],[R,0],[R,-.003]].reverse(),L=new T.LatheGeometry(pf.map(p=>new T.Vector2(p[0],p[1])),64).rotateX(Math.PI/2),p=L.attributes.position,v=L.attributes.uv;for(let i=0;i<p.count;i++)v.setXY(i,.5+p.getX(i)/R/2.04,.5+p.getY(i)/R/2.04);
   const o=new T.Group(),e=add(o,L,m);e.castShadow=false;o.position.set(CAB4L.c[0],CAB4L.c[1],CAB4L.c[2]);o.rotation.x=CAB4L.a;e.position.z=.0046;root.add(o);D.lampO=o;}
  
+/* the stop mark: flat top at y 0, semicircle at the bottom, 2 mm thick, facing into the cab; o = width of the thin dark edge */
+function cabLine37(o){const T=THREE,w=.016+2*o,l=.022+o,s=new T.Shape(),r=w/2;s.moveTo(-r,o);s.lineTo(r,o);s.lineTo(r,-(l-r));s.absarc(0,-(l-r),r,0,Math.PI,true);s.closePath();return new T.ExtrudeGeometry(s,{depth:.002,bevelEnabled:false,curveSegments:20}).translate(0,0,-.001).rotateY(Math.PI/2);}
 function cab4Mark(root,add){const T=THREE,D=CAB4.d,E=CAB4.eye,tz=E[2]-(OWN8()?.015:STOPM+.04)/* preview37: the 8-car targets of the Sanyo hang abeam of the eye (stg218), as for the V */-FO33(),mk=(c,r,k)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.35});selfLit(q,k);cab4Neut(q);TRM.push(q);return q;},dk=mk(0x0c0d0f,.7,.15),wh=mk(0xffffff,.5,.42);
   const bar=(lx,ly,lz,b)=>{const s=new T.Shape(),x=lx/2-b,z=lz/2-b,r=Math.min(x,z)*.7;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return new T.ExtrudeGeometry(s,{depth:ly-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:8}).translate(0,0,b).rotateX(-Math.PI/2);};
   for(const sg of [1,-1]){const x=sg*1.232,dx=x-E[0],z=E[2]+(tz-E[2])*dx/(sg*(1.75+STOPL)-E[0]),g=new T.Group();g.position.set(x,1.2605+.1*(z+.465),z);root.add(g);
-    for(let i=0;i<5;i++)for(const [w,h,dx0,m] of [[.011,.0082,-.010,dk],[.008,.008,-.0112,wh]])add(g,new T.BoxGeometry(.002,h,w),m).position.set(sg*dx0,.016-i*.008,0);}}    
+    for(const [o,dx0,m] of [[.0012,-.010,dk],[0,-.0112,wh]])add(g,cabLine37(o),m).position.set(sg*dx0,.016,0);}}    
  
 
 const WP4={x:-.02,v:-.25,L:.75,A:Math.asin(.41/.75),lo:.305,hi:.33,d:(x,v)=>-x*x*(.269-.17*v)};
@@ -5984,7 +5986,7 @@ function cabVPillar(root,D,mat){const T=THREE,f=y=>{const t=Math.min(1,Math.max(
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));q.setIndex(ix);q.computeVertexNormals();const m=mat.gray;for(const g of [q,new T.BoxGeometry(.13,.13,.1).translate(PX222,1.065,-1.235)]){const e=new T.Mesh(g,m);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;root.add(e);}}
  
 function cabVMark(root,D){const T=THREE,E=CABV.eye,tz=E[2]-.015/* v234: the V and W targets hang straight abeam of the eye (brd228, stg218), measured on the page; -STOPM-.04 is the place of the N700 one */,mk=(c,r,k)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.35});selfLit(q,k);cab4Neut(q);TRM.push(q);return q;},dk=mk(0x0c0d0f,.7,.15),wh=mk(0xffffff,.5,.42);
-  for(const sg of [1,-1]){const x=sg*1.0,z=E[2]+(tz-E[2])*(x-E[0])/(sg*(1.75+STOPL)-E[0]);for(const [w,h,dx0,m] of [[.011,.042,0,dk],[.008,.04,-.0015,wh]]){const e=new T.Mesh(new T.BoxGeometry(.002,h,w),m);e.position.set(x+sg*(dx0-.015),1.185,z);e.frustumCulled=false;root.add(e);}}}
+  for(const sg of [1,-1]){const x=sg*1.0,z=E[2]+(tz-E[2])*(x-E[0])/(sg*(1.75+STOPL)-E[0]);for(const [o,dx0,m] of [[.0012,0,dk],[0,-.0015,wh]]){const e=new T.Mesh(cabLine37(o),m);e.position.set(x+sg*(dx0-.015),1.201,z);e.frustumCulled=false;root.add(e);}}}
 /* v222: ATO button on the desk between the master controller and the reverser (the real cab has none; place chosen by us). Same working as the green one of the N700 cabs: cab4AtoTap / cab4AtoStep */
 function cabVAto(root,D,mat){const T=THREE,o=new T.Group(),g=D.ato=new T.Group(),r=.021;o.position.set(.392,.80,-.030);o.rotation.x=-.95;root.add(o);
   const me=(q,m,par)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;par.add(e);return e;};
@@ -7152,7 +7154,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=336;
+const VER236=337;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -9400,8 +9402,8 @@ function c33Win(root,add,mt){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),sm=(a
 /* the stop mark (ours, not the model's): on the line from the eye to the target, just under the new opening, sitting on the white bead round it */
 {const mk=cab4Mark;cab4Mark=(root,add)=>{const n=root.children.length;mk(root,add);if(CAB4.d.E||!C33W.built)return;const O=c33Out(),low=O.slice(C33O[c33Ty()][1]+1).concat([O[0]]).sort((a,b)=>a[0]-b[0]);
   for(const g of root.children.slice(n)){const sg=Math.sign(g.position.x),z=clamp(g.position.z,low[0][0],low[low.length-1][0]);let y=low[0][1];for(let i=1;i<low.length;i++)if(low[i-1][0]<=z){const a=low[i-1],b=low[i];y=a[1]+(b[1]-a[1])*clamp((z-a[0])/(b[0]-a[0]||1),0,1);}
-    /* the white bead round the opening: centre .030 outside the outline, radius .022. The line starts just under the black rim (.022) and runs down .040 */
-    g.position.set(0,0,z);g.children.forEach((c,j)=>{const i=j>>1,dd=.026+i*.008,py=y-dd,b=.022*.022-(dd-.030)*(dd-.030),proud=Math.max(b>0?Math.sqrt(b):0,.017);c.position.set(sg*(C33W.X(z,py)-proud-.0012-(j&1?.0012:0)),py,0);});}};}
+    /* just under the black rim (0 to .014 outside the outline), in front of the crest of the white bead (centre .030, radius .022) */
+    g.position.set(0,0,z);g.children.forEach((c,j)=>c.position.set(sg*(C33W.X(z,y-.032)-.0232-(j&1?.0012:0)),y-.022,0));}};}
 {const win=cab4Win;cab4Win=(root,add,mt,E)=>E?win(root,add,mt,E):c33Win(root,add,mt);}
 const C33={on:false,k:-1,m:null,rk:null,hit:null,add:.11};
 {const merge=cab4Merge,frame=cab4Frame,tap=cab4VisTap;
