@@ -1756,9 +1756,9 @@ const D={
   tokyo:{t:{'-4.3':[300,420,0],'-16.2':[212,340,-4.3],'17.3':[235,420,'U'],'29':[212,330,17.3]},u:[[230,420],[230,420]],x:[[1,430,550,'S']]},
   shinagawa:{t:{'13.7':[235,440,0],'18.6':[235,440,'U']},u:[[235,440],[235,440]]},
   shinyokohama:{t:{'-14.7':[235,395,0],'19.3':[235,385,'U']}},
-  odawara:{t:{'-4.4':[255,405,0],'8.6':[255,405,'U']}},
+  odawara:{t:{'-4.4':[255,405,0],'8.6':[255,405,'U']},x:[[-1,540,650,'0'],[-1,710,820,'U']]},
   shinfuji:{t:{'-4.4':[240,390,0],'8.6':[240,390,'U']}},
-  shizuoka:{t:{'-4.4':[220,350,0],'8.6':[220,350,'U']},x:[[1,1250,1350,'0']]},
+  shizuoka:{t:{'-4.4':[220,350,0],'8.6':[220,350,'U']},x:[[-1,395,505,'0'],[1,1200,1310,'0'],[1,1425,1540,'U']]},
   kakegawa:{t:{'-4.4':[[845,965,0],[280,400,0]],'8.6':[[345,465,'U'],[1320,1445,'U']]}},
   hamamatsu:{t:{'-4.4':[565,685,0],'8.6':[565,685,'U']},x:[[-1,1670,1750,'U']]},
   toyohashi:{t:{'-4.4':[270,390,0],'8.6':[270,390,'U'],'21.1':[230,370,8.6]}},
@@ -1783,7 +1783,7 @@ const D={
   shinyamaguchi:{t:{'-4.4':[440,560,0],'8.6':[440,560,'U']},x:[[-1,610,690,'U'],[1,675,770,'U']]},
   asa:{t:{'-4.4':[215,320,0],'8.6':[215,320,'U']}},
   shinshimonoseki:{t:{'-4.4':[260,380,0],'-16.9':[212,320,-4.4],'8.6':[260,380,'U']}},
-  kokura:{t:{'-15.6':[340,495,0],'18':[340,495,'U']},x:[[-1,680,735,'U'],[1,765,850,'0']]},
+  kokura:{t:{'-15.6':[340,495,0],'18':[340,495,'U']},x:[[-1,505,625,'0'],[-1,680,735,'U'],[1,765,850,'0']]},   /* v344: 505-625 kept for the down trains that stop on track 18 side (not read on the photo) */
   hakata:{t:{'-8.9':[280,400,0],'13.4':[270,400,'U'],'17.6':[230,350,13.4],'30.9':[212,320,17.6]},x:[[-1,720,790,'S']]}
 };
 const sm=v=>{v=v<0?0:v>1?1:v;return v*v*(3-2*v);},r2=v=>Math.round(v*100)/100,CACHE=new Map();
@@ -1791,11 +1791,7 @@ function info(st){
   let I=CACHE.get(st);if(I)return I;const c=st.cfg,d=D[st.key]||{},T={};
   for(const q of c.tr||[]){const X=UPD?r2(c.up-q[0]):q[0],ty=UPD?(q[1]==='d'?'u':'d'):q[1],k=String(Math.round(X*10)/10),def=[215,415,ty==='u'?'U':0],p=(d.t&&d.t[k])||def;T[k]={X,side:Array.isArray(p[0])?p:[p,p]};}
   I={c,T,u:d.u||[[215,415],[215,415]],x:(d.x||[]).slice(),reach:0,dead:st.key==='tokyo'?-1:st.key==='hakata'?1:0};CACHE.set(st,I);   /* v308: dead = no points on the Tokyo side of Tokyo, the tracks run straight into their buffer stops */
-  /* every track that hangs on the other main must have a crossover to ours, except towards the dead end of the line */
-  const M=UPD?'U':0;
-  for(const side of [0,1]){const sg=side?1:-1;if(st.key==='tokyo'&&sg<0||st.key==='hakata'&&sg>0)continue;
-    for(const k in I.T){if(chain(I,I.T[k].X,side)===M)continue;const e=chainEnd(I,I.T[k].X,side);if(!I.x.some(x=>x[0]===sg&&(x[3]==='S'||x[3]===(M===0?'0':'U'))&&x[1]>=e-12))I.x.push([sg,Math.max(430,e+10),Math.max(550,e+130),M===0?'0':'U']);}
-    if(c.up!==4.2&&M===0&&!I.x.some(x=>x[0]===sg&&(x[3]==='S'||x[3]==='0'))){const e=I.u[side][1];I.x.push([sg,Math.max(430,e+10),Math.max(550,e+130),'0']);}}
+  /* v344: crossovers are only those listed in D (GSI aerial photos, and the few the timetable needs); none are added automatically any more */
   let R=c.up===4.2?0:Math.max(I.u[0][1],I.u[1][1]);for(const k in I.T)for(const p of I.T[k].side)R=Math.max(R,p[1]);for(const x of I.x)R=Math.max(R,x[2]);I.reach=R+15;return I;
 }
 const spec=(I,X)=>I.T[String(Math.round(X*10)/10)];
@@ -2129,9 +2125,10 @@ function atcUpdate(){
   else{    
 
     const p=pat<lim?Math.max(sig30&&(!A.dyn||!!G.atStation)?30:0,Math.floor(pat)):lim;
-    A.sig=p;
+    const o344=G.sigShown!=null?A.sig:null;A.sig=p;
     if(A.pre&&A.pre.hold&&A.sig>30)A.sig=30;   /* v322: held on the side track: 30 stays */
     if(A.dyn&&p<=15&&!G.atStation)A.sig=0;   /* the cross: close to the stop point behind the train ahead / before the points while the way is not set */
+    if(o344!=null&&A.sig>o344&&A.sig<lim&&A.sig-o344<10)A.sig=o344;    
     A.arr=A.sig;}
   // パターン接近(ブザー3回)
   // パターン接近灯
@@ -2742,16 +2739,16 @@ function nightK295(){const tod=SAVE.tod!=null&&G.mode==='run'?SAVE.tod:(((G.time
  
 const HLDECL='uniform vec3 hlK,hl2K,hlP,hlD,hl2P,hl2D;uniform float hlI,hl2I,hlT;uniform float hlNk;float hlNf(float L){return mix(1.,.14*exp(-L*L/8100.),hlNk);}float hlC(vec3 w,vec3 P,vec3 D){vec3 hd=w-P;float hL=length(hd),hc=dot(hd/max(hL,.01),D);return hlNf(hL)*(smoothstep(.955,.995,hc)*1.5+smoothstep(.8,.97,hc)*.07)/(1.+hL*hL/6000.)*(1.-smoothstep(3.5,9.,hd.y))*(.2+.8*smoothstep(4.,40.,hL))*smoothstep(1.,6.,hL);}float hlW(vec3 w,vec3 P,vec3 D,vec3 n){vec3 hd=w-P;float hL=length(hd);hd/=max(hL,.01);return (hlC(w,P,D)+.22*hlNf(hL)*smoothstep(.5,.96,dot(hd,D))/(1.+hL*hL/1800.)*smoothstep(1.,6.,hL))*(.25+.75*abs(dot(n,hd)));}\n',
   HLT='if(hlI+hl2I+hlT>.001){vec3 hn=cross(dFdx(vWp),dFdy(vWp));hn/=max(length(hn),1e-9);vec3 hq=vec3(hlT*(.72+.28*abs(hn.y)))*vec3(.90,.97,1.16)*vec3(1.,.96,.86);if(hlI>.001)hq+=.7*hlI*hlW(vWp,hlP,hlD,hn)*hlK;if(hl2I>.001)hq+=.7*hl2I*hlW(vWp,hl2P,hl2D,hn)*hl2K;gl_FragColor.rgb+=diffuseColor.rgb*hq;}\n';
-const SKY={sunI:1,hemiI:.55,night:0,day:1,dir:new THREE.Vector3(0,1,0)},_c3=new THREE.Vector3(),WX={rain:0};   // WX.rain 0..1: overcast sky, weak sun, nearer haze, rain streaks and drops (v40)
+const SKY={sunI:1,hemiI:.55,night:0,day:1,dir:new THREE.Vector3(0,1,0)},_c3=new THREE.Vector3(),WX={rain:0,cloud:0,wet:0};   // WX.rain 0..1: overcast sky, weak sun, nearer haze, rain streaks and drops (v40)
  
 const CL334={x:0,z:0,vx:0,vz:0};
 function cloud334(dt){if(typeof WX330==='undefined'||!WX330||!(dt>0)||G.paused)return;const s=dt*(G.mode==='run'?SAVE.accel||1:1),W=WX330.W,k=1-Math.exp(-s/10);CL334.vx+=(W.x-CL334.vx)*k;CL334.vz+=(W.z-CL334.vz)*k;
   CL334.x+=CL334.vx*2*s;CL334.z+=CL334.vz*2*s;skyU.drift.value.set(-CL334.x/1500%1000,-CL334.z/1500%1000);}
 function skyUpdate(dt,tun){
-  const tod=SAVE.tod!=null&&G.mode==='run'?SAVE.tod:(((G.time||0)/3600)%24+24)%24,RN=SAVE.rain&&G.mode==='run'?1:0;WX.rain+=(RN-WX.rain)*Math.min(1,dt*.8);wipUpd(dt);if(!TOHOKU)rw235Upd(dt);let i=0;while(i<SKYK.length-2&&tod>=SKYK[i+1][0])i++;const A=SKYK[i],B=SKYK[i+1],f=clamp((tod-A[0])/(B[0]-A[0]),0,1),U=skyU;
+  const tod=SAVE.tod!=null&&G.mode==='run'?SAVE.tod:(((G.time||0)/3600)%24+24)%24,A344=typeof WX344!=='undefined'&&WX344?WX344.frame():null,RN=A344?A344.rain:SAVE.rain&&G.mode==='run'?1:0;WX.rain+=(RN-WX.rain)*Math.min(1,dt*.8);WX.cloud+=((A344?A344.cloud:0)-WX.cloud)*Math.min(1,dt*.8);WX.wet=A344?A344.wet:WX.rain;if(skyU.cov)skyU.cov.value=WX.cloud;wipUpd(dt);if(!TOHOKU)rw235Upd(dt);let i=0;while(i<SKYK.length-2&&tod>=SKYK[i+1][0])i++;const A=SKYK[i],B=SKYK[i+1],f=clamp((tod-A[0])/(B[0]-A[0]),0,1),U=skyU;
   const mix=(k,dst)=>dst.setHex(A[k]).lerp(_c.setHex(B[k]),f);
   mix(1,U.top.value);mix(2,U.hor.value);mix(3,U.sunCol.value);SKY.sunI=lerp(A[4],B[4],f);SKY.hemiI=lerp(A[5],B[5],f);
-  if(WX.rain>.01){const k=WX.rain,gy=c=>{const l=(c.r*.3+c.g*.6+c.b*.1);c.lerp(_c.setRGB(l*.62,l*.65,l*.7),k*.92);};gy(U.top.value);gy(U.hor.value);SKY.sunI*=1-.8*k;SKY.hemiI*=1+.25*k;}if(typeof sn295Sky==='function')sn295Sky(U);
+  if(Math.max(WX.rain,WX.cloud*.55)>.01){const k=Math.max(WX.rain,WX.cloud*.55),gy=c=>{const l=(c.r*.3+c.g*.6+c.b*.1);c.lerp(_c.setRGB(l*.62,l*.65,l*.7),k*.92);};gy(U.top.value);gy(U.hor.value);SKY.sunI*=1-.8*k;SKY.hemiI*=1+.25*k;}if(typeof sn295Sky==='function')sn295Sky(U);
   const day=Math.sin((tod-5.3)/13.4*Math.PI),night=day<=0?1:0;                       // 太陽の高さ(夜は月の光)
   const moon=clamp((.03-day)/.06,0,1);   /* v295: sun -> moon over a few minutes (the shadows jumped from 4 to 38 degrees and the light stepped down at 18:42) */
   const el=lerp(Math.max(4,day*60),38,moon)*Math.PI/180,az=(tod-12)*.21+2.2;
@@ -5182,23 +5179,23 @@ if(vMapUv.x < -1000.){   // v219 ballast between the tracks (Sanyo): single ston
     const t2=new THREE.CanvasTexture(c);t2.wrapS=THREE.ClampToEdgeWrapping;t2.wrapT=THREE.RepeatWrapping;t2.anisotropy=Math.min(TOHOKU?8:16,renderer.capabilities.getMaxAnisotropy());t2.colorSpace=THREE.SRGBColorSpace;
     matDetail=new THREE.MeshLambertMaterial({vertexColors:true,map:t2,side:THREE.DoubleSide});matDetail.onBeforeCompile=sh=>photoPatch(sh,1);}
   // 空: 天頂→地平のグラデーション、太陽とそのにじみ、流れる雲(ノイズ)。色は画面の色(sRGB)のまま出す
-  skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},low:{value:new THREE.Color()},sunCol:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(0,1,0)},t:{value:0},cloud:{value:1},dim:{value:1},drift:{value:new THREE.Vector2()}};
+  skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},low:{value:new THREE.Color()},sunCol:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(0,1,0)},t:{value:0},cloud:{value:1},cov:{value:0},dim:{value:1},drift:{value:new THREE.Vector2()}};
   sky=new THREE.Mesh(new THREE.SphereGeometry(11000,32,18),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false,
     vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`precision highp float;varying vec3 vD;uniform vec3 top,hor,low,sunCol,sunDir;uniform float t,cloud,dim;uniform vec2 drift;
+    fragmentShader:`precision highp float;varying vec3 vD;uniform vec3 top,hor,low,sunCol,sunDir;uniform float t,cloud,cov,dim;uniform vec2 drift;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.3;a*=.5;}return s;}
 void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=mix(hor,top,pow(clamp(y,0.,1.),.48));if(y<0.)c=mix(hor,low,clamp(-y*6.,0.,1.));
  float sd=max(dot(d,sunDir),0.);c+=sunCol*(pow(sd,900.)*2.5+pow(sd,60.)*.22+pow(sd,6.)*.10);
- if(y>.015){vec2 p=(d.xz/(y+.16)+drift)*1.35;float f=fbm(p),k=smoothstep(.50,.80,f)*smoothstep(.015,.16,y)*cloud;
+ if(y>.015){vec2 p=(d.xz/(y+.16)+drift)*1.35;float f=fbm(p),k=smoothstep(.50-.28*cov,.80-.28*cov,f)*smoothstep(.015,.16,y)*cloud;
   vec3 cc=mix(mix(hor,vec3(1.),.75),vec3(1.)+sunCol*.15,smoothstep(.55,.95,f))*(.80+.22*pow(sd,3.));${TOHOKU?'':`
   vec2 wind=p+sunDir.xz*.055;
   float sunward=fbm(wind);
   float edgeLight=clamp((f-sunward)*4.,-.44,.55);
   float sheets=fbm(p*vec2(2.3,5.6)+17.);
   float cover=f+.19*(sheets-.5);
-  k=smoothstep(.455,.74,cover)*smoothstep(.015,.19,y)*cloud;
+  k=smoothstep(.455-.3*cov,.74-.3*cov,cover)*smoothstep(.015,.19,y)*cloud;
   cc=mix(mix(hor,vec3(.84,.87,.92),.58),vec3(1.),clamp(.48+edgeLight+.31*sd,0.,1.));
   cc+=sunCol*.15*pow(sd,6.);
   `}
@@ -7178,7 +7175,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=343;
+const VER236=344;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -7704,7 +7701,7 @@ function day275(){const d=new Date(),m=d.getMonth()+1,n=d.getDate(),h=d.getHours
 const ver275=()=>'このゲームのバージョンは'+VER236+'です。';
 function plat275(st){const L=[];for(const r of TRF.list){if(L.length>1)break;const q=late275(r.svc,st);if(q&&!q.gone&&q.l>=60&&(r.on||r.svc.dep<G.time+600))L.push(r.name+'は、約'+min275(q.l)+'分遅れています。');}
   const F=['ホームでは、黄色い線の内側をお歩きください。',ver275(),'かけこみ乗車は、おやめください。','特大荷物スペースつき座席は、予約が必要です。','車内では、おたばこはお吸いいただけません。'];return L.concat(F);}
-function fuji275(){if(SANYO||WX.rain>.3||G.time%86400<21600||G.time%86400>61200)return '';const s=ST.find(q=>q.name==='新富士');return s&&Math.abs(G.s-s.stopPos)<9000&&!G.atStation?(UPD?'左':'右')+'の窓に、富士山が見えます。':'';}
+function fuji275(){if(SANYO||WX.rain>.3||WX.cloud>.8||G.time%86400<21600||G.time%86400>61200)return '';const s=ST.find(q=>q.name==='新富士');return s&&Math.abs(G.s-s.stopPos)<9000&&!G.atStation?(UPD?'左':'右')+'の窓に、富士山が見えます。':'';}
  
 const MS295=['お降りの際は、お忘れ物のないようご注意ください。','座席を倒すときは、後ろのお客様にひと声おかけください。','車内はすべて禁煙です。','特大荷物をお持ち込みの際は、事前の予約が必要です。','デッキでは、ドアの開閉にご注意ください。','通路に大きなお荷物を置かないようお願いいたします。','車内では「Shinkansen Free Wi-Fi」をご利用いただけます。','パソコンをお使いの際は、周りのお客様へのご配慮をお願いいたします。','Please keep your belongings with you at all times.','If you notice any suspicious objects, please inform the train crew.'];
 const TF295={'品川':['山手線、京浜東北線、東海道線、京急線','the Yamanote, Keihin-Tōhoku, Tōkaidō and Keikyū Lines'],'新横浜':['横浜線、相鉄線、東急線、地下鉄線','the Yokohama Line, Sōtetsu, Tōkyū and subway lines'],'小田原':['東海道線、小田急線、箱根登山線','the Tōkaidō, Odakyū and Hakone Tozan Lines'],'熱海':['東海道線、伊東線','the Tōkaidō and Itō Lines'],'三島':['東海道線、伊豆箱根鉄道','the Tōkaidō Line and Izuhakone Railway'],'新富士':['バス','buses'],'静岡':['東海道線、静岡鉄道','the Tōkaidō Line and Shizuoka Railway'],'掛川':['東海道線、天竜浜名湖鉄道','the Tōkaidō Line and Tenryū Hamanako Railroad'],'浜松':['東海道線、遠州鉄道','the Tōkaidō Line and Enshū Railway'],'豊橋':['東海道線、飯田線、名鉄線','the Tōkaidō, Iida and Meitetsu Lines'],'三河安城':['東海道線','the Tōkaidō Line'],'名古屋':['中央線、関西線、名鉄線、近鉄線、地下鉄線','the Chūō and Kansai Lines, Meitetsu, Kintetsu and subway lines'],'岐阜羽島':['名鉄線','the Meitetsu Line'],'米原':['北陸線、東海道線、近江鉄道','the Hokuriku and Tōkaidō Lines and Ōmi Railway'],'京都':['東海道線、奈良線、嵯峨野線、近鉄線、地下鉄線','the JR lines, Kintetsu and subway lines'],'新大阪':['山陽新幹線、JR線、地下鉄御堂筋線','the Sanyō Shinkansen, JR lines and the Midōsuji subway line'],'新神戸':['地下鉄線','subway lines'],'岡山':['瀬戸大橋線、山陽線、伯備線','the Seto-Ōhashi, Sanyō and Hakubi Lines'],'広島':['山陽線、呉線、可部線、路面電車','the Sanyō, Kure and Kabe Lines and streetcars'],'小倉':['鹿児島線、日豊線、北九州モノレール','the Kagoshima and Nippō Lines and the monorail'],'博多':['鹿児島線、地下鉄線','the Kagoshima Line and subway lines']};
@@ -12087,7 +12084,7 @@ function rmReflection(){if(LT203)return;   /* light mode: no city in the window 
     U.rmReady.value=f.scene.children.length?1:0;
   }
   U.rmOrigin.value.set(cam.x-f.x,cam.y-(+SAVE.rmH||0),cam.z-f.z);
-  U.rmWet.value=WX.rain||0;
+  U.rmWet.value=WX.wet||0;
 }
 function rmReflectionFree(){
   if(RM.fprint){RM.fprint.scene.clear();RM.fprint.rt.dispose();RM.fprint.rb.dispose();RM.fprint.bq.geometry.dispose();RM.fprint.bq.material.dispose();rmReflU.rmCitB.value=null;RM.fprint.mat.dispose();RM.fprint=null;}
@@ -13788,13 +13785,13 @@ var SNSP295=[376500,445000];
 var SNLV295=[[.8,.4],[3.5,1.2],[12,2]];   /* little / medium / much: [cm at the start, cm of new snow an hour] */
 var SNTH295=[[16,70],[11.5,120],[8,170],[5,230]];   /* cm -> km/h; below 5 cm no slow running */
 var SNZB295=[[367000,382000],[382000,448000],[448000,476500]];
-function sn295Lv(){const v=SAVE.snowLv;return v===0||v===2?v:1;}
+function sn295Lv(){if(SAVE.wxAuto&&typeof WX344!=='undefined'&&WX344)return WX344.lv();const v=SAVE.snowLv;return v===0||v===2?v:1;}
 function sn295Cm(x){const p=sn295At(x);if(!p)return 0;const L=SNLV295[sn295Lv()],T=Math.max(0,(G.time||0)-(SV&&SV.dep||0))/3600;   /* hours since this train set out: it has been snowing since */
   const W=typeof WX330!=='undefined'&&WX330&&WX330.W,wd=W?Math.min(1,Math.hypot(W.x||0,W.z||0)/8):0;
   return p*(L[0]+L[1]*6*(1-Math.exp(-T/6)))*(x>=SNSP295[0]&&x<SNSP295[1]?.8:1)*(1+.18*wd*Math.sin(x/730)*Math.cos(x/2900));}
 function sn295V(cm){for(const [d,v] of SNTH295)if(cm>=d)return v;return 0;}
 function sn295Ok(){return !TOHOKU&&!SANYO;}
-function sn295Want(){return !!SN295&&sn295Ok()&&!!SAVE.snow;}
+function sn295Want(){if(!SN295||!sn295Ok())return false;if(typeof WX344!=='undefined'&&WX344&&SAVE.wxAuto)return G.mode==='run'&&WX344.snowDay();return !!SAVE.snow;}
 function sn295At(x){const P=SNW295;if(x<=P[0][0]||x>=P[P.length-1][0])return 0;let i=1;while(x>P[i][0])i++;const A=P[i-1],B=P[i];return A[1]+(B[1]-A[1])*(x-A[0])/(B[0]-A[0]);}
 /* zones in app metres (the up page counts from the other end) */
 /* the speed of each stretch from the deepest snow in it; looked at again each minute of the run: [from, to, km/h, stretch] */
@@ -15326,12 +15323,43 @@ buildOpts=(o=>function(){o();try{BUSY.ui();}catch(x){console.warn('busy ui',x);}
 window.__busy=BUSY;
  
 
+var WX344=(()=>{
+  const R=Math.random,pick=p=>{let r=R(),i=0;while(i<p.length-1&&r>=p[i]){r-=p[i];i++;}return i;},clip=v=>v<0?0:v>1?1:v;
+  const S={key:null,t0:0,last:0,keys:null,snowDay:false,lv:1,wet:0,wt:0};
+  const auto=()=>!!SAVE.wxAuto&&!TOHOKU;
+  const snowSel=()=>!TOHOKU&&!SANYO&&!SAVE.wxAuto&&!!SAVE.snow;
+  const on=()=>G.mode==='run'&&(auto()||snowSel());
+  function roll(){const snow=!SANYO&&(auto()?R()<.25:true);S.snowDay=snow;S.lv=pick([.4,.4,.2]);
+    const lo=snow?1:0;let v=snow?1+pick([.45,.3,.25]):pick([.5,.3,.1,.1]),t=(8+17*R())*60,dir=v>=3?-1:v<=lo?1:R()<.6?1:-1;
+    const keys=[[0,v]];
+    while(t<12*3600){let n=v+dir*(R()<.35?2:1);n=Math.max(lo,Math.min(3,n));const ramp=Math.abs(n-v)*(180+120*R());keys.push([t,v],[t+ramp,n]);t+=ramp+(15+15*R())*60;v=n;
+      if(v>=3)dir=-1;else if(v<=lo)dir=1;else if(R()<.25)dir=-dir;}
+    S.keys=keys;S.wet=v>=0&&keys[0][1]>=2?.8:0;S.wt=0;}
+  function sync(){const T=G.time||0,key=(SV&&SV.id)+'|'+(auto()?'a':'s')+'|'+(UPD?1:0);
+    if(key!==S.key||T<S.last-30){S.key=key;S.t0=T;roll();}S.last=T;return Math.max(0,T-S.t0);}
+  function level(t){const K=S.keys;let i=1;while(i<K.length&&K[i][0]<t)i++;if(i>=K.length)return K[K.length-1][1];const A=K[i-1],B=K[i],f=clip((t-A[0])/Math.max(1,B[0]-A[0]));return A[1]+(B[1]-A[1])*f*f*(3-2*f);}
+  /* the weather at s (app metres): null = the weather is not driven from here */
+  function at(s){if(!on())return null;const t=sync(),L=level(t),base=L<=1?0:L<=2?(L-1)*.35:.35+(L-2)*.65;
+    const z=S.snowDay&&typeof sn295At==='function'?clip(sn295At(FL213(s))/.4):0,rain=base*(1-z),cloud=Math.max(clip(L),z);
+    const T=G.time||0,dt=S.wt?Math.max(0,T-S.wt):0;S.wt=T;const want=rain>.03?Math.min(1,.35+rain):0;
+    S.wet+=(want-S.wet)*(1-Math.exp(-dt/(want>S.wet?60:600)));
+    return {level:L,rain,cloud,wet:Math.max(S.wet,rain),snow:S.snowDay};}
+  /* every frame (skyUpdate): the rain the picture wants now; also cloud, road wetness and the wind of the run */
+  function frame(){const a=at(typeof VS==='number'&&isFinite(VS)?VS:G.s);
+    if(typeof WX330!=='undefined'&&WX330)WX330.W.k=a?.85+.15*a.level:1;
+    return a;}
+  return {at,frame,on,auto,S,snowDay:()=>on()&&(sync(),S.snowDay),lv:()=>(sync(),S.lv)};
+})();
+window.__wx344=WX344;
+
+ 
+
 var WX330=(()=>{
   const g=9.81,RHO=1.2,rnd=Math.random,gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.2831853*rnd());
   /* ---- wind: mean speed Rayleigh (sigma 2.8 m/s, cap 14; est.), any direction; gusts = Ornstein-Uhlenbeck, intensity 0.2 and 6 s (est.), direction wanders 0.25 rad over 60 s (est.) */
   const W={U:0,th:0,gu:0,gv:0,dth:0,x:0,z:0,run:false};
   function roll(){W.U=Math.min(14,2.8*Math.sqrt(-2*Math.log(1-rnd())));W.th=rnd()*6.2831853;W.gu=W.gv=W.dth=0;vec();}
-  function vec(){const t=W.th+W.dth,c=Math.cos(t),s=Math.sin(t),a=Math.max(0,W.U+W.gu),b=W.gv;W.x=c*a-s*b;W.z=s*a+c*b;}
+  function vec(){const t=W.th+W.dth,c=Math.cos(t),s=Math.sin(t),a=Math.max(0,W.U*(W.k||1)+W.gu),b=W.gv;W.x=c*a-s*b;W.z=s*a+c*b;}
   function gust(dt){const ou=(v,sd,tau)=>v-v*dt/tau+sd*Math.sqrt(2*dt/tau)*gauss();W.gu=ou(W.gu,.2*W.U,6);W.gv=ou(W.gv,.15*W.U,4);W.dth=ou(W.dth,.25,60);vec();}
   /* wind at distance s along the line: c = across (towards +lat), a = along the way travelled (+ = from behind) */
   function at(s){pathAt(s+5);const x1=_p.x,z1=_p.z;pathAt(s-5);let fx=x1-_p.x,fz=z1-_p.z;const l=Math.hypot(fx,fz)||1;fx/=l;fz/=l;pathAt(s);return {c:W.x*Math.cos(_p.th)+W.z*Math.sin(_p.th),a:W.x*fx+W.z*fz};}
@@ -15478,7 +15506,7 @@ PH312={
     if(!m||m.length!==n)m=Array(n).fill(47.125);
     let M=0;for(let i=0;i<n;i++)M+=m[i];return {n,m,M};},
   /* weather on the rail: 0 dry, 1 rain, 2 snow lying */
-  wx(){if(G.mode!=='run')return 0;if(typeof sn295Want==='function'&&sn295Want())return sn295Cm(FL213(G.s))>.5?2:0;return SAVE.rain?1:0;},
+  wx(){if(G.mode!=='run')return 0;if(typeof sn295Want==='function'&&sn295Want()){const a=WX344.at(G.s);return sn295Cm(FL213(G.s))>.5?2:a&&(a.rain>.05||a.wet>.3)?1:0;}const a=typeof WX344!=='undefined'&&WX344?WX344.at(G.s):null;return a?a.rain>.05||a.wet>.3?1:0:SAVE.rain?1:0;},
   /* what lies under the train now: gradient, curve and tunnel, car by car (car 0 leads) */
   look(){const L=this.load(),n=L.n,cl=25;let g=0,c=0,t=0;const tun=[],s=[];
     for(let i=0;i<n;i++){const x=G.s-(i+.5)*cl,w=L.m[i]/L.M,u=!!inR(TUN,x);s.push(x);tun.push(u);g+=w*gradeAt(x);c+=w*Math.min(2.5,800*Math.abs(kappaAt(x)));if(u)t+=w;}
@@ -16000,8 +16028,8 @@ function buildOpts(){if(TOHOKU){$('dirSec').style.display='none';document.queryS
         else{SAVE.car220=v;if(SV.cars===8||SV.ser==='W'){const q=OWNSV.find(s=>s.id===SAVE.svc16&&s.cars!==8&&s.ser!=='W')||OWNSV.find(s=>s.id===DEFSVC);SAVE.svcType=q.type;pickService(q.id);}persist();buildOpts();}});}
     mk('optTod',[[-1,'時刻どおり'],[5.9,'朝焼け'],[12,'昼'],[17.6,'夕方'],[21,'夜']],SAVE.tod==null?-1:SAVE.tod,v=>{SAVE.tod=v<0?null:v;persist();buildOpts();});
     if(TOHOKU)$('dlySec').style.display='none';else mk('optDly',[[0,'なし'],[1,'たまに'],[2,'毎回']],SAVE.dlyEv==null?1:SAVE.dlyEv,v=>{SAVE.dlyEv=v;persist();buildOpts();});
-    mk('optWx',!TOHOKU&&!SANYO&&typeof snow295==='function'?[[0,'晴れ'],[1,'雨'],[2,'雪']]:[[0,'晴れ'],[1,'雨']],SAVE.snow&&!TOHOKU&&!SANYO?2:SAVE.rain?1:0,v=>{SAVE.rain=v===1?1:0;if(!TOHOKU&&!SANYO)SAVE.snow=v===2?1:0;persist();buildOpts();});
-    {const on=!!SAVE.snow&&!TOHOKU&&!SANYO&&typeof snow295==='function';$('snSec').style.display=on?'':'none';if(on)mk('optSnow',[[0,'少し'],[1,'中'],[2,'多い']],sn295Lv(),v=>{SAVE.snowLv=v;persist();buildOpts();});}
+    mk('optWx',(!TOHOKU&&!SANYO&&typeof snow295==='function'?[[0,'晴れ'],[1,'雨'],[2,'雪']]:[[0,'晴れ'],[1,'雨']]).concat(TOHOKU?[]:[[3,'自動']]),SAVE.wxAuto&&!TOHOKU?3:SAVE.snow&&!TOHOKU&&!SANYO?2:SAVE.rain?1:0,v=>{SAVE.rain=v===1?1:0;if(!TOHOKU){SAVE.wxAuto=v===3?1:0;if(!SANYO)SAVE.snow=v===2?1:0;}persist();buildOpts();});
+    {const on=!!SAVE.snow&&!SAVE.wxAuto&&!TOHOKU&&!SANYO&&typeof snow295==='function';$('snSec').style.display=on?'':'none';if(on)mk('optSnow',[[0,'少し'],[1,'中'],[2,'多い']],sn295Lv(),v=>{SAVE.snowLv=v;persist();buildOpts();});}
     if(TOHOKU)for(const e of document.querySelectorAll('.liteSec'))e.style.display='none';else for(const id of ['optLite','optLite2'])mk(id,[[0,'きれい','iPad・PC'],[1,'軽い','スマホ']],LT203?1:0,v=>{if(v===(LT203?1:0))return;SAVE.lite=v;persist();if(JN)nav280(home281());else location.reload();});
     for(const sf of ['','2']){$('tilesSec'+sf).style.display='none';if(TOHOKU||!GEO){$('rmSec'+sf).style.display='none';continue;}
       mk('optPh185'+sf,[[1,'写真くっきり','立体感あり'],[0,'写真そのまま','加工なし']],ph185On()?1:0,v=>{SAVE.photo185=v;ph185Set();persist();buildOpts();});if(!TOHOKU)mk('optPole'+sf,[[1,'電柱・電線','あり'],[0,'電柱・電線','なし']],PW290.on()?1:0,v=>{SAVE.poles=v;pwSet();persist();buildOpts();});if(!TOHOKU)mk('optTrk'+sf,[[1,'線路の作り込み','あり'],[0,'線路の作り込み','なし']],SAVE.trk!==0?1:0,v=>{SAVE.trk=v;persist();rebuildChunks();buildOpts();});mk('optRM'+sf,[[0,'OFF','いつもの風景'],[1,'ON','実在マップ']],SAVE.realmap?1:0,v=>{SAVE.realmap=v;if(v)SAVE.tiles3d=0;RM.blocked=false;if(RM.state==='error')RM.state='';persist();if(G.mode==='run'){tilesSync();rmSync();}buildOpts();});
