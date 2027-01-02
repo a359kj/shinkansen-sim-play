@@ -7108,7 +7108,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=326;
+const VER236=327;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -14618,7 +14618,7 @@ PH312={
   /* pressure on our side wall, Pa, at xi = (point - end) measured in that train's direction of travel */
   wave(x){const u=x/6;return u*Math.exp(.5*(1-u*u));},
   q:null,
-  reset(){const o=()=>({x:0,v:0,a:0});this.q={y:o(),yaw:o(),roll:o(),b:o(),pitch:o(),bend:o(),tl:o(),s:null,u:null,rest:0,pf:0,pm:0,n:0,lon:[],knock:0};this.passes.clear();},
+  reset(){const o=()=>({x:0,v:0,a:0});this.q={y:o(),yaw:o(),roll:o(),b:o(),pitch:o(),bend:o(),tl:o(),s:null,u:null,rest:0,pf:0,pm:0,n:0,lon:[],knock:0,held:null};this.passes.clear();},
   osc(o,f,z,sky,u,du,F,h){const w=6.2831853*f;o.a=-w*w*(o.x-u)-2*z*w*(o.v-du)-2*sky*w*o.v+F;o.v+=o.a*h;o.x+=o.v*h;},
   hash(a,b){let x=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;x=Math.imul(x^(x>>>13),1274126177);return ((x^(x>>>16))>>>0)/4294967296;},
   /* track errors: the same for every car, each meets them at its own time (wavelengths m, sizes mm: estimates) */
@@ -14656,9 +14656,14 @@ PH312={
       for(let k=0;k<25;k++){const z=k-12,at=cen+z,pr=A*(this.wave((at-en)*p.d)-.88*this.wave((at-et)*p.d)),fk=-Math.sign(p.dl)*pr*3;F+=fk;Mz+=fk*z;}}
     const fp=F/(m*1000),fw=Mz/(m*1000*52);q.pf=fp;q.pm=fw;
     const fy=air*this.flow(x,i,11)+wind+fp,lat=fy-def;
-    this.osc(q.y,1.2*sm,.16,zs,u.l,du.l,lat,h);q.y.x=clamp(q.y.x,-.04,.04);
+    /* v327: lateral stopper / non-linear air spring: beyond 20 mm against the bogie the spring is 4 times as stiff (published gap 10-40 mm; 20 mm and the factor are estimates) */
+    const wy=6.2831853*1.2*sm,rel=q.y.x-u.l,stop=Math.abs(rel)>.02?-3*wy*wy*(rel-.02*Math.sign(rel)):0;
+    this.osc(q.y,1.2*sm,.16,zs,u.l,du.l,lat+stop,h);
     this.osc(q.yaw,1.5*sm,.16,zs,u.w,du.w,fw+air*.09*this.flow(x,i,23),h);
-    const wr=6.2831853*.75*sm;this.osc(q.roll,.75*sm,.2,0,u.r,du.r,wr*wr*.1*lat/9.81,h);
+    /* v327: N700 family: the tilt control sets the height of each air spring, so the steady pull of a curve does not roll the body further (it follows in about .5 s; estimate). Quick forces still do */
+    q.held=q.held==null?def:q.held+(def-q.held)*h/.5;
+    const rl=fy-def+(ty==='S'||ty==='a'||ty==='A'?q.held:0);
+    const wr=6.2831853*.75*sm;this.osc(q.roll,.75*sm,.2,0,u.r,du.r,wr*wr*.1*rl/9.81,h);
     this.osc(q.b,1.1*sm,.2,0,u.b,du.b,0,h);
     /* pitch: the weight sits 1 m above the air springs, radius of gyration^2 25^2/12 */
     this.osc(q.pitch,1.4*sm,.18,0,u.p,du.p,-c.acc*1/52,h);
