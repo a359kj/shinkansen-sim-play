@@ -1351,7 +1351,7 @@ const trainNoOf=v=>v.no?v.no:TOHOKU?(v.type==='N'?3000+ +v.id:v.id)+'B':v.id+'A'
 const DEFSVC=TOHOKU?'5':SANYO?SYD.def[UPD?'u':'d']:UPD?'240':'9',TYN=SANYO?Object.assign({T:'つばめ'},SYD.tyn):TOHOKU?{N:'はやぶさ',H:'やまびこ',K:'なすの'}:JN?Object.assign({T:'つばめ'},SYD.tyn):{N:'のぞみ',H:'ひかり',K:'こだま'};let SV=null;
  
 
-const OWN8=()=>!!SV&&SV.cars===8&&(SANYO||!!SV.k270),OWNR=()=>OWN8()&&SV.ser==='R',OWNE=()=>OWN8()&&SV.ser==='E',OWNV=()=>OWN8()&&SV.ser!=='R'&&SV.ser!=='E',OWNW=()=>!!SV&&SV.ser==='W',own16V=OWNW,OWN5=()=>OWNV()||OWNW(),FO220=()=>OWNR()||OWNE()?100:OWN8()?100.855:OWNW()?.855:0,OKB=()=>OWN5()?-4.9:N7KB,ONC=()=>OWN8()?8:NCAR,OMID=()=>OWNR()||OWNE()?N7MID-100:OWN8()?95.1:OWNW()?195.1:N7MID,LMX220=s=>OWNV()||OWNE()?285:OWNW()?300:JN&&!SYA(s)?285:LINEMAX;   /* v225: W = the 16-car 500 series (Nozomi of 1997): same cab and nose as V, its middle stands where that of the N700S stands */   /* v221: R = N700-8000 (8 cars): 100 m behind G.s, bodies as the 16-car N700; performance = the N700 tables. V = 500 series as in v220 */
+const OWN8=()=>!!SV&&SV.cars===8&&(SANYO||!!SV.k270),OWNR=()=>OWN8()&&SV.ser==='R',OWNE=()=>OWN8()&&SV.ser==='E',OWNV=()=>OWN8()&&SV.ser!=='R'&&SV.ser!=='E',OWNW=()=>!!SV&&SV.ser==='W',own16V=OWNW,OWN5=()=>OWNV()||OWNW(),/* preview37: the N700A / a / 8-car N700 side window ends further forward than the N700S one; their driver stands that much further back of the stop point, so that the hanging target stays at the same place of the window, inside and outside */FO33=()=>TOHOKU||SV.ser==='W'?0:SV.cars===8?SV.ser==='R'?.31:0:SAVE.car220==='A'||SAVE.car220==='a'?.536:0,FO220=()=>(OWNR()||OWNE()?100:OWN8()?100.855:OWNW()?.855:0)+FO33(),OKB=()=>OWN5()?-4.9:N7KB,ONC=()=>OWN8()?8:NCAR,OMID=()=>OWNR()||OWNE()?N7MID-100:OWN8()?95.1:OWNW()?195.1:N7MID,LMX220=s=>OWNV()||OWNE()?285:OWNW()?300:JN&&!SYA(s)?285:LINEMAX;   /* v225: W = the 16-car 500 series (Nozomi of 1997): same cab and nose as V, its middle stands where that of the N700S stands */   /* v221: R = N700-8000 (8 cars): 100 m behind G.s, bodies as the 16-car N700; performance = the N700 tables. V = 500 series as in v220 */
 const N8DR=(L=>UPD?L.slice().reverse().map(d=>[d[1]==null?null:-d[1],d[0]==null?null:-d[0]]):L)([[null,-9.6],[11.5,-11.62],[10.1,-10.17],[11.1,null],[11,-10.3],[10.89,null],[10.94,-7.72],[10.99,null]]),NRDR=(L=>UPD?L.slice().reverse().map(d=>[-d[1],-d[0]]):L)([[5.75,-9.24],[11.73,-11.72],[9.84,-8.5],[11.73,-11.72],[11.73,-8.88],[11.73,-11.72],[11.67,-8.44],[11.71,-5.75]]),NEDR=(L=>UPD?L.slice().reverse().map(d=>[-d[1],-d[0]]):L)([[6.16,-11.66],[11.66,-11.70],[9.38,-8.86],[11.65,-11.68],[11.65,-8.92],[11.64,-11.65],[11.65,-6.93],[9.19,-6.16]]),NWDR=(L=>UPD?L.slice().reverse().map(d=>[d[1]==null?null:-d[1],d[0]==null?null:-d[0]]):L)([[null,-9.6],[11.52,-11.52],[10.48,-9.4],[11.52,-11.52],[11.52,-9.4],[11.52,-11.52],[11.52,-9.4],[null,-11.52],[null,-9.4],[11.52,null],[11.52,-7.05],[11.52,-11.52],[11.52,-9.4],[11.52,-11.52],[10.48,-9.4],[10.99,null]]),ODR=()=>OWNR()?NRDR:OWNE()?NEDR:OWN8()?N8DR:OWNW()?NWDR:own10S()?N7DRS:N7DR;
 const V8T=(n,vk)=>1.6*Math.min(1,2*n/13,170/Math.max(vk,1)*n/13),V8B=(n,vk)=>n<=0?0:n>=8?tabAt([3.64,3.64,3.1,2.03,1.57],[0,70,120,230,320],vk):n/7*tabAt([2.7,2.7,2.24,1.45,1.12],[0,70,120,230,320],vk);
  
@@ -2712,7 +2712,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 const SIGHTS=SANYO?[]:[[252200,-170,'torii'],[475250,-300,'pagoda']].map(q=>UPD?[FL213(q[0]),4.2-q[1],q[2]]:q);
 const LM=SANYO?[]:TOHOKU?[['sendai',-180,160,40,145,0xcfd6dc],['omiya',150,120,34,105,0xd6dadd]]:[['nagoya',-160,70,52,245,0xc6d0d9],['nagoya',-80,78,48,226,0xd3d9de],['kyoto',40,190,14,100,0xf2efe8,31],['shinyokohama',120,150,36,149,0xdde1e4],['hamamatsu',-220,220,44,185,0xb7c1ca,27]];if(UPD)for(const m of LM){m[1]=-m[1]-m[3];m[2]=-m[2];}   // [駅, 位置m, 線路からの距離, 幅, 高さ, 色, 塔]
 const SIDEA=TOHOKU?Math.atan(.697/2.15):-Math.atan(.11/1.47),STOPL=.4,       // v12: 停目は運転席のほぼ真横(8°前)。運転席(目 z=.04)から見て、乗務員室の窓の白線(z=-.2)に重なる
-STOPM=(1.75+STOPL)*Math.tan(SIDEA),STOPH=TOHOKU?3.0:3.28,STOPH8=3.28,STOPHV=2.72;      // 停目は運転台の真横より少し前(横の窓から25°前を見たとき窓枠の線に重なる位置)
+STOPM=(1.75+STOPL)*Math.tan(SIDEA),STOPH=TOHOKU?3.0:2.98,STOPH8=2.98,STOPHV=2.42;/* preview37: all Tokaido / Sanyo targets 30 cm lower with the driver's eye */      // 停目は運転台の真横より少し前(横の窓から25°前を見たとき窓枠の線に重なる位置)
 /* 埼京線: 赤羽の先〜北与野で新幹線の西側(下り列車の左)を並走する複線。駅は島式ホーム。位置は新幹線のキロ程に合わせた概略 */
 const SKL=TOHOKU?{a:13900,b:29900,st:[[14700,'北赤羽'],[16300,'浮間舟渡'],[18700,'戸田公園'],[20000,'戸田'],[21400,'北戸田'],[23800,'武蔵浦和'],[25000,'中浦和'],[26700,'南与野'],[28300,'与野本町'],[29400,'北与野']]}:null;
  
@@ -4745,7 +4745,7 @@ function buildChunk(ch,ci){
         const f=mkFrame(sm8,ox,oy,oz),OR=C(0xff8a00),WH=C(0xffffff),px=X8,E=E8,sg=E<px?-1:1,cx=E+sg*STOPL;   // ホームの柵の位置(車体のすぐ横)
         const dia=(r,col,z)=>quad(P(f,cx-r,STOPH,z),P(f,cx,STOPH-r,z),P(f,cx+r,STOPH,z),P(f,cx,STOPH+r,z),col,1.2);
         if(TOHOKU)quad(P(f,cx-.05,1.25),P(f,cx+.05,1.25),P(f,cx+.05,STOPH-.44,0),P(f,cx-.05,STOPH-.44,0),C(0x555a60),1);
-        if(TOHOKU){dia(.46,WH,.02);dia(.37,OR,0);dia(.12,WH,-.02);}else{const O2=C(0xee6a1a),BK=C(0x16171a),r=.27,Q=(z,a,b,c,d,col)=>quad(P(f,cx+a[0],a[1],z),P(f,cx+b[0],b[1],z),P(f,cx+c[0],c[1],z),P(f,cx+d[0],d[1],z),col,1.2),xs=[-.03,.03];        
+        if(TOHOKU){dia(.46,WH,.02);dia(.37,OR,0);dia(.12,WH,-.02);}else{if(st.key==='nagoya'){ const h=.065,SQ=[[-h,-h],[h,-h],[h,h],[-h,h]],col=(y0,y1,k)=>{for(let i=0;i<4;i++){const p=SQ[i],q=SQ[(i+1)%4],A=P(f,cx+p[0],y0,p[1]),B=P(f,cx+q[0],y0,q[1]),Cq=P(f,cx+q[0],y1,q[1]),D=P(f,cx+p[0],y1,p[1]);quad(A,B,Cq,D,k,1.1);quad(D,Cq,B,A,k,1.1);}};col(1.25,STOPH-.25,C(0xecece6));col(STOPH-.25,STOPH+.3,C(0xe8551c));continue;}const O2=C(0xee6a1a),BK=C(0x16171a),r=.27,Q=(z,a,b,c,d,col)=>quad(P(f,cx+a[0],a[1],z),P(f,cx+b[0],b[1],z),P(f,cx+c[0],c[1],z),P(f,cx+d[0],d[1],z),col,1.2),xs=[-.03,.03];        
           {const th=.0015 ,VS=[[-r,STOPH],[0,STOPH-r],[r,STOPH],[0,STOPH+r]],O3=C(0xc45412);for(let i=0;i<4;i++){const p=VS[i],q=VS[(i+1)%4],A=P(f,cx+p[0],p[1],-th),B=P(f,cx+q[0],q[1],-th),Cq=P(f,cx+q[0],q[1],th),D=P(f,cx+p[0],p[1],th);quad(A,B,Cq,D,O3,1.1);quad(D,Cq,B,A,O3,1.1);}}    
           Q(.002,[-r,STOPH],[0,STOPH-r],[r,STOPH],[0,STOPH+r],C(0x111214));Q(.002,[0,STOPH+r],[r,STOPH],[0,STOPH-r],[-r,STOPH],C(0x111214));        
           {const bx=(l0,l1,y0,y1,a0,a1,col)=>{const V=[[l0,y0],[l1,y0],[l1,y1],[l0,y1]];quad(P(f,cx+l0,y0,a1),P(f,cx+l1,y0,a1),P(f,cx+l1,y1,a1),P(f,cx+l0,y1,a1),col,1.1);quad(P(f,cx+l0,y1,a1),P(f,cx+l1,y1,a1),P(f,cx+l1,y0,a1),P(f,cx+l0,y0,a1),col,1.1);for(let i=0;i<4;i++){const p=V[i],q=V[(i+1)%4];quad(P(f,cx+p[0],p[1],a0),P(f,cx+q[0],q[1],a0),P(f,cx+q[0],q[1],a1),P(f,cx+p[0],p[1],a1),col,1.1);quad(P(f,cx+p[0],p[1],a1),P(f,cx+q[0],q[1],a1),P(f,cx+q[0],q[1],a0),P(f,cx+p[0],p[1],a0),col,1.1);}};
@@ -5308,7 +5308,7 @@ function cfmUpd(){if(!CFM)return;const on=CFM.need&&(performance.now()%600<300),
 let cabG=null,paxG=null,rig=null,OWN=null,ENVT=null,cabCv=null,cabCtx=null,cabTex=null,ledCtx=null,ledTex=null,brkH=null,pwrH=null,rvH=null,auxCtx=null,auxTex=null,aux2Ctx=null,aux2Tex=null,stfCtx=null,stfTex=null,auxT=0,hcw=0,pipR=0,pipB=0;
 const BRX=-.56,BRZ=-.44,BRA=[-.5,.62];   // ブレーキ設定器の軸の位置と、腕の向き(運転 〜 非常。0=真右、正=奥)
 let PAXCAR=TOHOKU?4:UPD?9:6;const cNo213=()=>{const n=UPD?ONC()-PAXCAR:PAXCAR+1;return n===8&&OWN8()&&(TOHOKU||!i7Want())?6:n;};/* v229: the R set has its own car 8 *//* v220: the 500 series of 8 cars has no Green car (its saloon is drawn with the N700S one) */   /* v213: PAXCAR counts from the front; in an up train car 16 leads */   /* v156: the car you ride in changes when you board at another door */
-const TRM=[],EXX=0,EYE=3.03,PFL=1.28,SEATZ=i=>-9.88+i*1.04+.14;   // 運転士の目の位置(N700 は中央)、客室は 7号車(東北は5号車)、SEATZ=座席 i 列目
+const CABDN=TOHOKU?0:.3; const TRM=[],EXX=0,EYE=3.03,PFL=1.28,SEATZ=i=>-9.88+i*1.04+.14;   // 運転士の目の位置(N700 は中央)、客室は 7号車(東北は5号車)、SEATZ=座席 i 列目
 const VIEWS=TOHOKU?['cab','pax','ext','front']:['cab','pax','ext'],VIEWN={cab:'運転台',pax:'客室',ext:'車外',front:'前面展望'};
 const SEATS={
   cab:[{n:'運転席',p:[EXX,EYE,.04],pt:-.2,z:.72},{n:'前を見る',p:[EXX,EYE,-.05],pt:-.03,z:1.15},{n:'計器を見る',p:[EXX,EYE+.02,-.1],pt:-.5,z:1.25},{n:'手元を見る',p:[EXX,EYE+.05,.02],pt:-.95,z:.9},{n:'運転士の後ろ',p:[0,3.25,1.35],pt:-.27,z:.8},{n:'右うしろから',p:[.95,3.1,.9],y:.5,pt:-.3,z:.8}],
@@ -5378,7 +5378,7 @@ const CAB4={st:'',eye:[-.296,1.34,-.536],d:null};
 /* v236: cvFree and the check of the pictures are in tex236.js */
  
 
-const CAB4F={S:'cab/n700s_v4.json',A:'cab/n700a_cab.json',V:'cab/v500.json',W:'cab/v500.json',E:'cab/n700e_cab.glb'},CAB4K={},ownTy220=()=>TOHOKU?'S':SV.ser==='W'?'W':SV.cars===8?SV.ser||'V':SAVE.car220==='A'||SAVE.car220==='a'?SAVE.car220:'S',cab4Kind=()=>{const t=ownTy220();return t==='a'||t==='R'?'A':CAB4F[t]?t:'S';};   /* v221: R (N700-8000) uses the N700A cab: no picture of its own. v240: E (700-7000 Rail Star) has its own, cabe240.js */
+const CAB4F={S:'cab/n700s_v4.json',A:'cab/n700a_cab.json',R:'cab/n700a_cab.json',V:'cab/v500.json',W:'cab/v500.json',E:'cab/n700e_cab.glb'},CAB4K={},ownTy220=()=>TOHOKU?'S':SV.ser==='W'?'W':SV.cars===8?SV.ser||'V':SAVE.car220==='A'||SAVE.car220==='a'?SAVE.car220:'S',cab4Kind=()=>{const t=ownTy220();return t==='a'?'A':CAB4F[t]?t:'S';};   /* v221: R (N700-8000) uses the N700A cab: no picture of its own. v240: E (700-7000 Rail Star) has its own, cabe240.js */
 function cab4Stash(){if(!CAB4.k||!CAB4.d)return;CAB4K[CAB4.k]={d:CAB4.d,CFM,sc:stfCtx,st:stfTex,v:Object.assign({},CAB4V),h:CAB4S.hit,pm:WIP.pm,seats:SEATS.cab.map(q=>Object.assign({},q,{p:q.p.slice()}))};}
 function cab4Use(){const k=cab4Kind();if(TOHOKU||SAVE.cab4===false||CAB4.k===k||CAB4.want===k||CAB4.st==='load'&&!CAB4.k)return;
   if(!CAB4K[k]){cab4Load(k);return;}cab4Stash();const q=CAB4K[k];CAB4.want='';for(const c of cabG.children)c.visible=false;CAB4.d=q.d;CFM=q.CFM;stfCtx=q.sc;stfTex=q.st;STF204.k='';Object.assign(CAB4V,q.v);CAB4S.hit=q.h;WIP.pm=q.pm;SEATS.cab.forEach((s,i)=>Object.assign(s,q.seats[i],{p:q.seats[i].p.slice()}));q.d.root.visible=true;CAB4.k=k;CAB4.st='ok';q.d.spdK='';auxT=0;LOOK.vm='';cab4Draw();}
@@ -5407,8 +5407,8 @@ function cab4Build(g,buf,b0,ims,kd){
   const mats=g.materials.map(q=>{const p=q.pbrMetallicRoughness||{},c=p.baseColorFactor||[1,1,1,1],e=q.emissiveFactor||[0,0,0],es=q.extensions&&q.extensions.KHR_materials_emissive_strength?q.extensions.KHR_materials_emissive_strength.emissiveStrength:1,bl=q.alphaMode==='BLEND';
     const m=new T.MeshStandardMaterial({map:tex(p.baseColorTexture,true),emissiveMap:tex(q.emissiveTexture,true),roughness:p.roughnessFactor==null?1:p.roughnessFactor,metalness:p.metallicFactor==null?1:p.metallicFactor,side:T.DoubleSide,envMap:ENVT,envMapIntensity:.55});
     m.color.setRGB(c[0],c[1],c[2]);m.emissive.setRGB(e[0],e[1],e[2]);m.emissiveIntensity=es;m.name=q.name;if(bl){m.transparent=true;m.opacity=c[3];m.depthWrite=false;if(/Cobalt/.test(q.name)){m.blending=T.CustomBlending;m.blendSrc=T.SrcAlphaFactor;m.blendDst=T.OneMinusSrcAlphaFactor;m.blendSrcAlpha=T.OneFactor;m.blendDstAlpha=T.ZeroFactor;}   /* v200: same look; leaves its .8 in the picture's alpha, so the motion blur knows what is seen through the sun visor */}else{selfLit(m,.3);cab4Neut(m);}TRM.push(m);return m;});
-  if(kd==='A')for(const m of mats)if(/Woven check/.test(m.name)){const t=m.map=new T.CanvasTexture(cab4Cloth());t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(.28,.28);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;cvFree(t);m.color.setHex(0xffffff);}
-  const root=new T.Group(),D=CAB4.d={root,mats};root.position.set(0,EYE-CAB4.eye[1],.04-CAB4.eye[2]);
+  if(kd==='A'||kd==='R')for(const m of mats)if(/Woven check/.test(m.name)){const t=m.map=new T.CanvasTexture(cab4Cloth());t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(.28,.28);t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;cvFree(t);m.color.setHex(0xffffff);}
+  const root=new T.Group(),D=CAB4.d={root,mats};root.position.set(0,EYE-CABDN-CAB4.eye[1],.04-CAB4.eye[2]);
   const geo=p=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(acc(p.attributes.POSITION),3));q.setAttribute('normal',new T.BufferAttribute(acc(p.attributes.NORMAL),3));if(p.attributes.TEXCOORD_0!=null)q.setAttribute('uv',new T.BufferAttribute(acc(p.attributes.TEXCOORD_0),2));q.setIndex(new T.BufferAttribute(acc(p.indices),1));return q;};
   const add=(par,q,m,ro)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;if(m.transparent)e.renderOrder=ro||5;else e.castShadow=e.receiveShadow=true;par.add(e);return e;};
   const mf=s=>mats.find(q=>q.name.includes(s)),wn=!!(mf('Silky light')&&mf('Rubber gasket')&&mf('Dove grey')&&mf('Groove')&&mf('Clear blue')),ST4={};   /* parts that never move: one mesh per material */
@@ -5429,9 +5429,9 @@ function cab4Build(g,buf,b0,ims,kd){
   /* confirm button = the model's right-hand button under its 'confirm' label: tap area and a light on its face while a confirm is wanted */
   if(kd==='E')cabEPost(root,add,scr);else{const gl=new T.Mesh(new T.CircleGeometry(.0132,28),new T.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.92,depthWrite:false,toneMapped:false}));gl.position.set(-.125,.8135,-1.5385);gl.rotation.x=-.17;gl.renderOrder=4;gl.visible=false;gl.frustumCulled=false;root.add(gl);
     const hit=new T.Mesh(new T.SphereGeometry(.045,8,6),new T.MeshBasicMaterial({visible:false}));hit.position.copy(gl.position);root.add(hit);CFM={hit,glow:gl,need:CFM?CFM.need:false,t:-9};}
-  if(kd!=='E'){cab4Watch(root,add);cab4Lamp(root,add);cab4Sw(root);}cab4Staff(root,add);cab4Mark(root,add);cab4Wipe(root);cab4Crz(root,[.324,.787,-1.330],-.95);if(kd!=='E')cab4Dot(root);cab4Merge(root);if(kd==='A')cab4Eight(root);
+  if(kd!=='E'){cab4Watch(root,add);cab4Lamp(root,add);cab4Sw(root);}cab4Staff(root,add);cab4Mark(root,add);cab4Wipe(root);cab4Crz(root,[.324,.787,-1.330],-.95);if(kd!=='E')cab4Dot(root);cab4Merge(root);if(kd==='A'||kd==='R')cab4Eight(root);
   for(const c of cabG.children)c.visible=false;cabG.add(root);CAB4.root=root;
-  const ex=CAB4.eye[0],S=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};
+  const ex=CAB4.eye[0],S=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=[p[0],p[1]-CABDN,p[2]];q.y=y;q.pt=pt;q.z=z;};
   S(0,[ex,EYE+.09,.04],-.05,-.215,.90);    S(1,[ex,EYE+.12,-.05],0,-.09,1.1);S(2,[ex+.12,EYE-.02,-.30],-.10,-.42,1.1);S(3,[ex+.12,EYE+.03,-.10],0,-.85,.85);S(4,[0,3.13,.60],0,-.25,.68);S(5,[.62,3.16,.50],.42,-.32,.72);
   CAB4.st='ok';LOOK.vm='';cab4Draw();}
  
@@ -5564,10 +5564,10 @@ function cab4Lamp(root,add){const T=THREE,D=CAB4.d,c=cvCpu(256,256);const g=c.ge
   const R=.0125,pf=[[0,.0030],[R*.5,.00285],[R*.8,.0024],[R*.93,.0018],[R*.985,.0009],[R,0],[R,-.003]].reverse(),L=new T.LatheGeometry(pf.map(p=>new T.Vector2(p[0],p[1])),64).rotateX(Math.PI/2),p=L.attributes.position,v=L.attributes.uv;for(let i=0;i<p.count;i++)v.setXY(i,.5+p.getX(i)/R/2.04,.5+p.getY(i)/R/2.04);
   const o=new T.Group(),e=add(o,L,m);e.castShadow=false;o.position.set(CAB4L.c[0],CAB4L.c[1],CAB4L.c[2]);o.rotation.x=CAB4L.a;e.position.z=.0046;root.add(o);D.lampO=o;}
  
-function cab4Mark(root,add){const T=THREE,D=CAB4.d,E=CAB4.eye,tz=E[2]-STOPM-.04,mk=(c,r,k)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.35});selfLit(q,k);cab4Neut(q);TRM.push(q);return q;},dk=mk(0x0c0d0f,.7,.15),wh=mk(0xffffff,.5,.42);
+function cab4Mark(root,add){const T=THREE,D=CAB4.d,E=CAB4.eye,tz=E[2]-(OWN8()?.015:STOPM+.04)/* preview37: the 8-car targets of the Sanyo hang abeam of the eye (stg218), as for the V */-FO33(),mk=(c,r,k)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.35});selfLit(q,k);cab4Neut(q);TRM.push(q);return q;},dk=mk(0x0c0d0f,.7,.15),wh=mk(0xffffff,.5,.42);
   const bar=(lx,ly,lz,b)=>{const s=new T.Shape(),x=lx/2-b,z=lz/2-b,r=Math.min(x,z)*.7;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return new T.ExtrudeGeometry(s,{depth:ly-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:8}).translate(0,0,b).rotateX(-Math.PI/2);};
-  for(const sg of [1,-1]){const x=sg*1.232,dx=x-E[0],z=E[2]+(tz-E[2])*dx/(sg*(1.75+STOPL)-E[0]),g=new T.Group();g.position.set(x,1.2365+.1*(z+.465),z);g.rotation.x=-.1;root.add(g);
-    add(g,bar(.022,.062,.084,.003),dk).position.y=-.046;add(g,bar(.027,.065,.013,.002),wh).position.y=-.0465;}}   /* black plate over the inner edge of the sill with a white upright line: a small white cap alone was lost against the bright window */
+  for(const sg of [1,-1]){const x=sg*1.232,dx=x-E[0],z=E[2]+(tz-E[2])*dx/(sg*(1.75+STOPL)-E[0]),g=new T.Group();g.position.set(x,1.2605+.1*(z+.465),z);root.add(g);
+    for(const [r,dx0,m] of [[.016,.001,dk],[.013,-.004,wh]])add(g,new T.CylinderGeometry(r,r,.008,20).rotateZ(Math.PI/2),m).position.set(sg*(dx0-.011),0,0);}}    
  
 
 const WP4={x:-.02,v:-.25,L:.75,A:Math.asin(.41/.75),lo:.305,hi:.33,d:(x,v)=>-x*x*(.269-.17*v)};
@@ -5856,7 +5856,7 @@ const CABV={eye:[-.40,1.395,.495],dy:-.365} ,PX222=0,WS222=[1.1,1.1],WA225=[1.30
 async function cabVLoad(j,k0){const z=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)),buf=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),im={};
   await Promise.all(Object.keys(j.mats).filter(n=>j.mats[n].t).map(n=>new Promise((ok,ng)=>{const e=new Image();e.onload=()=>{im[n]=e;ok();};e.onerror=()=>ng('picture');e.src='data:image/png;base64,'+j.mats[n].t;})));
   if(cab4Kind()!==k0&&CAB4.k){CAB4.want='';return;}cab4Stash();CAB4S.hit=null;CAB4V.g=null;cabVBuild(j,buf,im);CAB4.k=k0;CAB4.want='';STF204.k='';auxT=0;cab4Stash();}
-function cabVBuild(j,buf,im){const T=THREE,an=Math.min(8,renderer.capabilities.getMaxAnisotropy()),D=CAB4.d={root:new T.Group(),mats:[],V:true,atoVis:false,g:{}},root=D.root,E=CABV.eye,S=j.scale,fg=new T.Group();fg.position.x=E[0];root.add(fg);root.position.set(0,EYE-E[1]+CABV.dy,.04-E[2]);
+function cabVBuild(j,buf,im){const T=THREE,an=Math.min(8,renderer.capabilities.getMaxAnisotropy()),D=CAB4.d={root:new T.Group(),mats:[],V:true,atoVis:false,g:{}},root=D.root,E=CABV.eye,S=j.scale,fg=new T.Group();fg.position.x=E[0];root.add(fg);root.position.set(0,EYE-CABDN-E[1]+CABV.dy,.04-E[2]);
   const live={},mat={};
   for(const n in j.mats){const q=j.mats[n];if(live[n]){const [k,w,h]=live[n],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#05070a';x.fillRect(0,0,w,h);const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=an;D[k]=[x,t,c];mat[n]=new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.DoubleSide});continue;}
     const m=new T.MeshStandardMaterial({roughness:q.r,metalness:q.m,side:T.DoubleSide,envMap:ENVT,envMapIntensity:.5});m.color.setRGB(q.c[0],q.c[1],q.c[2]);m.name=n;
@@ -5881,7 +5881,7 @@ function cabVBuild(j,buf,im){const T=THREE,an=Math.min(8,renderer.capabilities.g
   cabVGlass(root,D);for(const s of [-1,1])cabVSideRain(root,s);cab4Staff(fg,(par,q,m,ro)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;if(m.transparent)e.renderOrder=ro||5;else e.castShadow=e.receiveShadow=true;par.add(e);return e;});
   {const c=D.stf,d=new T.Vector3(0,.7835,-.080).sub(c.position);for(const o of fg.children)if(o===c||o.isMesh&&o.material.isMeshBasicMaterial&&o.renderOrder===1)o.position.add(d);}   /* between the two levers */
   for(const c of cabG.children)c.visible=false;cabG.add(root);CAB4.root=root;
-  const Q=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=p;q.y=y;q.pt=pt;q.z=z;};const ey=EYE+CABV.dy,ex=E[0];Q(0,[ex,ey,.04],0,-.268,.70);Q(1,[ex,ey-.04,-.06],0,-.04,1.12);Q(2,[ex,ey-.07,-.28],0,-.56,1.12);Q(3,[ex,ey+.02,-.06],0,-.92,.86);Q(4,[ex,ey+.14,.3],0,-.3,.72);Q(5,[ex+.52,ey+.08,.2],.4,-.34,.74);
+  const Q=(i,p,y,pt,z)=>{const q=SEATS.cab[i];q.p=[p[0],p[1]-CABDN,p[2]];q.y=y;q.pt=pt;q.z=z;};const ey=EYE+CABV.dy,ex=E[0];Q(0,[ex,ey,.04],0,-.268,.70);Q(1,[ex,ey-.04,-.06],0,-.04,1.12);Q(2,[ex,ey-.07,-.28],0,-.56,1.12);Q(3,[ex,ey+.02,-.06],0,-.92,.86);Q(4,[ex,ey+.14,.3],0,-.3,.72);Q(5,[ex+.52,ey+.08,.2],.4,-.34,.74);
   CAB4.st='ok';LOOK.vm='';cabVDraw();}
 /* v239: takes the inside of a box out of a triangle mesh: the lining of the left wall stood in front of the left console, which needs the room behind it */
 function cabVCut(q,lo,hi){const P=q.attributes.position.array,N=q.attributes.normal.array,U=q.attributes.uv&&q.attributes.uv.array,I=q.index.array,S=U?8:6,out=[],vt=i=>{const a=[P[i*3],P[i*3+1],P[i*3+2],N[i*3],N[i*3+1],N[i*3+2]];if(U)a.push(U[i*2],U[i*2+1]);return a;},fan=p=>{for(let i=1;i+1<p.length;i++)out.push(p[0],p[i],p[i+1]);};let cut=0;
@@ -5900,9 +5900,9 @@ function cabVPillar(root,D,mat){const T=THREE,f=y=>{const t=Math.min(1,Math.max(
     for(let k=0;k<M;k++){const a=k/M*Math.PI*2,q=s=>Math.sign(s)*Math.pow(Math.abs(s),.55),x=q(Math.cos(a))*w,h=.033+q(Math.sin(a))*.03;v.push(p.x+r.x*x+n.x*h,p.y+r.y*x+n.y*h,p.z+r.z*x+n.z*h);}}
   for(let i=0;i<N;i++)for(let k=0;k<M;k++){const a=i*M+k,b=i*M+(k+1)%M;ix.push(a,b,a+M,b,b+M,a+M);}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));q.setIndex(ix);q.computeVertexNormals();const m=mat.gray;for(const g of [q,new T.BoxGeometry(.13,.13,.1).translate(PX222,1.065,-1.235)]){const e=new T.Mesh(g,m);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;root.add(e);}}
-/* v222: the upright white line on the sill of both side windows, on the line from the driver's eye to the hanging target at the stop position (as cab4Mark of the N700 cabs) */
+ 
 function cabVMark(root,D){const T=THREE,E=CABV.eye,tz=E[2]-.015/* v234: the V and W targets hang straight abeam of the eye (brd228, stg218), measured on the page; -STOPM-.04 is the place of the N700 one */,mk=(c,r,k)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMap:ENVT,envMapIntensity:.35});selfLit(q,k);cab4Neut(q);TRM.push(q);return q;},dk=mk(0x0c0d0f,.7,.15),wh=mk(0xffffff,.5,.42);
-  for(const sg of [1,-1]){const x=sg*1.0,z=E[2]+(tz-E[2])*(x-E[0])/(sg*(1.75+STOPL)-E[0]);for(const [w,h,d,m,y] of [[.02,.075,.084,dk,0],[.026,.079,.013,wh,0]]){const e=new T.Mesh(new T.BoxGeometry(w,h,d),m);e.position.set(x,1.195+y,z);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;root.add(e);}}}
+  for(const sg of [1,-1]){const x=sg*1.0,z=E[2]+(tz-E[2])*(x-E[0])/(sg*(1.75+STOPL)-E[0]);for(const [r,dx0,m] of [[.016,0,dk],[.013,-.004,wh]]){const e=new T.Mesh(new T.CylinderGeometry(r,r,.008,20).rotateZ(Math.PI/2),m);e.position.set(x+sg*(dx0-.012),1.19,z);e.frustumCulled=false;root.add(e);}}}
 /* v222: ATO button on the desk between the master controller and the reverser (the real cab has none; place chosen by us). Same working as the green one of the N700 cabs: cab4AtoTap / cab4AtoStep */
 function cabVAto(root,D,mat){const T=THREE,o=new T.Group(),g=D.ato=new T.Group(),r=.021;o.position.set(.392,.80,-.030);o.rotation.x=-.95;root.add(o);
   const me=(q,m,par)=>{const e=new T.Mesh(q,m);e.frustumCulled=false;e.castShadow=e.receiveShadow=true;par.add(e);return e;};
@@ -7070,7 +7070,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=334;
+const VER236=335;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -9271,7 +9271,13 @@ viewUpdate=(o=>function(s,pl0,dt,th,pit,rol){o(s,pl0,dt,th,pit,rol);if(TOHOKU)re
 /* [car z, car y] round the exterior window: upper edge from the round rear end to the front tip, then the lower edge back */
 const C33W=[[7.219,3.008],[7.24,3.064],[7.275,3.084],[7.333,3.101],[7.44,3.1],[7.542,3.097],[7.642,3.099],[7.72,3.093],[7.782,3.083],[7.85,3.022],[8.0,2.955],[8.2,2.855],[8.4,2.766],[8.6,2.69],[8.8,2.608],[9.0,2.538],[9.084,2.503],
   [9.064,2.488],[8.75,2.533],[8.448,2.576],[8.15,2.625],[7.841,2.676],[7.685,2.712],[7.548,2.752],[7.49,2.773],[7.407,2.808],[7.364,2.831],[7.293,2.888],[7.241,2.946]],C33TIP=16;
-const c33Out=()=>C33W.map(p=>[7.069-p[0],p[1]-1.39]);   /* in the cab model frame: [z, y] */
+ 
+
+const C33O={S:[C33W,C33TIP],
+  A:[[[7.756,2.888],[7.779,2.94],[7.829,2.982],[7.996,3],[8.101,3.025],[8.159,3.022],[8.189,3.015],[8.196,2.878],[8.796,2.718],[8.959,2.662],[9.144,2.585],[9.149,2.502],[8.906,2.535],[8.471,2.562],[8.234,2.605],[8.099,2.65],[7.919,2.74],[7.789,2.82],[7.769,2.84]],10],
+  R:[[[7.686,3.002],[7.729,3.032],[7.794,3.055],[7.976,3.095],[8.206,3.05],[8.481,2.968],[8.984,2.77],[9.3,2.655],[9.3,2.442],[8.746,2.585],[8.474,2.645],[8.311,2.7],[7.816,2.898],[7.711,2.955]],7]};
+const c33Ty=()=>{const t=ownTy220();return t==='R'?'R':t==='A'||t==='a'?'A':'S';};
+const c33Out=()=>C33O[c33Ty()][0].map(p=>[7.069-p[0],p[1]-1.39]);   /* in the cab model frame: [z, y] */
 function c33Win(root,add,mt){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);},mv=p=>V(p[0],p[1],p[2]-.03*sm(-.32,-.05,p[2]));
   /* the old outline of cab4Win, still used for what stays: sill, ceiling edge, wall surface */
   const C=[...CAB4W.B2,...CAB4W.A2.slice().reverse()].map(mv),nC=C.length,kn=[0];for(let i=1;i<nC;i++)kn.push(kn[i-1]+Math.sqrt(C[i].distanceTo(C[i-1])));
@@ -9284,8 +9290,9 @@ function c33Win(root,add,mt){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),sm=(a
   const at=(ps,z,k)=>{if(z<=ps[0].z)return ps[0][k];for(let i=1;i<ps.length;i++)if(z<=ps[i].z){const a=ps[i-1],b=ps[i];return a[k]+(b[k]-a[k])*(b.z>a.z?(z-a.z)/(b.z-a.z):0);}return ps[ps.length-1][k];};
   const lo=L.filter(e=>e.u<=9.001).map(e=>e.p),up=L.filter(e=>e.u>=9.999).map(e=>e.p),top=[C[0],...up.slice().reverse().filter(p=>p.z<=-.216)];
   const topY=z=>at(top,z,'y'),X=(z,y)=>{const yl=at(lo,z,'y'),xl=at(lo,z,'x'),yu=topY(z),xu=at(top,z,'x'),t=yu-yl>.01?clamp((y-yl)/(yu-yl),0,1):0;return xl+(xu-xl)*t;},P=(z,y,dx)=>V(X(z,y)+(dx||0),y,z);
+  C33W.X=(z,y)=>Math.abs(X(z,y));
   /* the opening */
-  const O=c33Out().map(p=>({z:p[0],y:p[1]})),rear=O[0],upper=O.slice(0,C33TIP+1).sort((a,b)=>b.z-a.z).reverse(),tip=O[C33TIP],lower=[...O.slice(C33TIP+1),rear].sort((a,b)=>a.z-b.z);
+  const O=c33Out().map(p=>({z:p[0],y:p[1]})),rear=O[0],tipI=C33O[c33Ty()][1],upper=O.slice(0,tipI+1).sort((a,b)=>b.z-a.z).reverse(),tip=O[tipI],lower=[...O.slice(tipI+1),rear].sort((a,b)=>a.z-b.z);
   const z0=Math.min(...O.map(p=>p.z)),z1=Math.max(...O.map(p=>p.z));   /* z0 = front tip, z1 = rear end */
   upper.sort((a,b)=>a.z-b.z);const hi=z=>at(upper,z,'y'),low=z=>at(lower,z,'y');
   const zs=(a,b,more)=>{const s=new Set([a,b]);for(let z=a;z<b;z+=.015)s.add(z);for(const z of more)if(z>a&&z<b)s.add(z);return [...s].sort((p,q)=>p-q);};
@@ -9307,8 +9314,10 @@ function c33Win(root,add,mt){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),sm=(a
   {const m=8,R=[];for(let k=0;k<=m;k++){const a=k/m*Math.PI*2;R.push(bl.map(p=>V(p.x+.040+Math.cos(a)*.0032,p.y-.0915+Math.sin(a)*.0032,p.z)));}both(grid(R),mt.grv);}
   {const s=new T.Shape();s.moveTo(-1.30,1.70);s.lineTo(-1.157,1.703);s.lineTo(-1.157,1.735);s.quadraticCurveTo(-1.1565,1.768,-1.12,1.772);s.lineTo(-1.225,1.80);s.lineTo(-1.225,1.95);s.lineTo(-1.30,1.95);s.closePath();const q=new T.ExtrudeGeometry(s,{depth:.75,bevelEnabled:false,curveSegments:10}).translate(0,0,-.055);q.setIndex([...Array(q.attributes.position.count).keys()]);both(q,mt.dove,1);}
   C33W.built=(C33W.built||0)+1;}
-/* the stop mark (ours, not the model's) stays on the same line from the eye to the target, moved up to the foot of the new opening */
-{const mk=cab4Mark;cab4Mark=(root,add)=>{const n=root.children.length;mk(root,add);if(CAB4.d.E||!C33W.built)return;for(const g of root.children.slice(n))g.position.y=1.302;};}
+/* the stop mark (ours, not the model's): on the line from the eye to the target, just under the new opening, sitting on the white bead round it */
+{const mk=cab4Mark;cab4Mark=(root,add)=>{const n=root.children.length;mk(root,add);if(CAB4.d.E||!C33W.built)return;const O=c33Out(),low=O.slice(C33O[c33Ty()][1]+1).concat([O[0]]).sort((a,b)=>a[0]-b[0]);
+  for(const g of root.children.slice(n)){const sg=Math.sign(g.position.x),z=clamp(g.position.z,low[0][0],low[low.length-1][0]);let y=low[0][1];for(let i=1;i<low.length;i++)if(low[i-1][0]<=z){const a=low[i-1],b=low[i];y=a[1]+(b[1]-a[1])*clamp((z-a[0])/(b[0]-a[0]||1),0,1);}
+    y-=.032;g.position.set(sg*(C33W.X(z,y)-.022+.008),y,z);}};}
 {const win=cab4Win;cab4Win=(root,add,mt,E)=>E?win(root,add,mt,E):c33Win(root,add,mt);}
 const C33={on:false,k:-1,m:null,rk:null,hit:null,add:.11};
 {const merge=cab4Merge,frame=cab4Frame,tap=cab4VisTap;
@@ -9658,7 +9667,7 @@ if(UPD){const q=N7DR.slice();for(let i=0;i<NCAR;i++){const d=q[NCAR-1-i];N7DR[i]
 const C10I=UPD?NCAR-10:9,C10K=UPD?0:1,N7DRS=N7DR.map((d,i)=>i===C10I?d.map((v,k)=>k===C10K?null:v):d),own10S=()=>!TOHOKU&&NCAR===16&&ownTy220()==='S';
 const N7={ok:false,st:null,D0:46,D1:230,P:{},E:null,mat:null,shM:null,T:new THREE.Matrix4(),F:new THREE.Frustum(),v:[0,1,2,3,4,5].map(()=>new THREE.Vector3()),m:new THREE.Matrix4(),u:{uPal:{value:null},uNt:{value:0}}};
 /* door openings along a platform: neighbouring doors of two cars share one opening. s = middle, w = half width, d = door centres from s, n = [car on the Tokyo side, car on the Osaka side] */
-function n7Gates(sp){const L=[];for(let j=0;j<=NCAR;j++){const b=sp-N7KB-25*j,f=j>0&&N7DR[j-1][1]!=null?b+12.5+N7DR[j-1][1]:null,r=j<NCAR&&N7DR[j][0]!=null?b-12.5+N7DR[j][0]:null;
+function n7Gates(sp){const L=[],dx=(OWN8()&&!OWNR()||OWNW()?0:.365)+FO33();for(let j=0;j<=NCAR;j++){const b=sp-dx-N7KB-25*j,f=j>0&&N7DR[j-1][1]!=null?b+12.5+N7DR[j-1][1]:null,r=j<NCAR&&N7DR[j][0]!=null?b-12.5+N7DR[j][0]:null;
     if(f==null&&r==null)continue;if(f!=null&&r!=null&&Math.abs(f-r)>4.5&&!SYN(sp)){for(const [s,k] of [[f,j],[r,j+1]]){const q=UPD?NCAR+1-k:k;L.push({s,e:0,w:.95,d:[0],n:[q,q],t10:k===C10I+1&&(k===j?1:0)===C10K});}continue;}let a=r==null?f:r,c=f==null?r:f;const A0=a,C0=c;   /* v295: doors far apart at one car end get an opening each */
     if(SYN(sp)&&j>3&&j<13){for(const x of [N8DR,NRDR,NEDR].flatMap(R=>{const v=j>4?R[j-5][1]:null,q=j<12?R[j-4][0]:null;return [v==null?null:b+12.5+v,q==null?null:b-12.5+q];}))if(x!=null){a=Math.min(a,x);c=Math.max(c,x);}}   /* v220: the openings in the middle 200 m also cover the doors of the 8-car 500 series */
     const s=(a+c)/2;L.push({s,e:j===0?1:j===NCAR?-1:0,w:(c-a)/2+.95,d:A0===C0?[A0-s]:[A0-s,C0-s],n:[r==null?j:j+1,f==null?j+1:j].map(q=>UPD?NCAR+1-q:q)});}
