@@ -2354,7 +2354,7 @@ function atoDrive(canGo,dt){
   const hold=()=>{ATO.c=0;ATO.rd=0;ATO.ff=0;ATO.pp=null;ATO.sm=false;ATO.nt=-9;ATO.tr=0;ATO.bk=brakeOf(5,0);G.pn=0;G.bn=5;};
   if(G.ato===2||!canGo||(G.atStation&&G.time<G.depTime)){hold();return;}
   if(!G.confirmed&&(A.sig30||(A.stopPat&&A.target===30&&Math.floor(A.pat)<=45)))G.confirmed=true;   /* the confirm at 30 is part of the automatic stop */
-  if(v<.05&&(A.pat<3||A.pre&&A.pre.hold)){hold();return;}   /* the way ahead is not set */
+  if(v<.05&&(A.pat<3||A.stopBrk||A.pre&&A.pre.hold)){hold();return;}   /* the way ahead is not set */
   const d=st?st.stopPos-G.s:1e9;
   /* 1. speed to keep: under the ATC pattern, slower when ahead of the timetable */
   const mg0=clamp(1.6+A.pat*.011,1.6,4.5),mg=A.lim<110?mg0:lerp(.4,mg0,clamp((A.lim-Math.min(A.pat,atcPatAt(G.s+v*8)[1]))/10,0,1));const dyn=A.dyn,mL=mgL269(A.lim),tgt=dyn?Math.min(A.pat,atcPatAt(G.s+v*1.7)[1]+.3)-mg:A.pat;
@@ -7114,7 +7114,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=331;
+const VER236=332;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -7843,8 +7843,8 @@ async function c287Glb(ab){const dv=new DataView(ab);if(ab.byteLength>2.1*104857
   C287.col=who.map(k=>{const S=found.get(k).stand,P=S.attributes.position,C=S.attributes.color,avg=(y0,y1)=>{const s=[0,0,0];let n2=0;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y<y0||y>y1)continue;s[0]+=C.getX(i);s[1]+=C.getY(i);s[2]+=C.getZ(i);n2++;}return s.map(v=>v/(n2||1));},h=k==='08'?.7:1;return [avg(.9*h,1.35*h),avg(.2*h,.7*h)];});
   for(const p of C287_POSE){for(const q of C287G[p])q.dispose();C287G[p]=who.map(k=>found.get(k)[p]);}C287.nv=who.length;C287.user=2;C287.ver++;C287.sk='';}function c287Patch(m){const f=m.onBeforeCompile,k=m.customProgramCacheKey;m.onBeforeCompile=(sh,r)=>{if(f)f.call(m,sh,r);sh.vertexShader='attribute float aPt;attribute vec3 aLeg;\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n  vColor.rgb=color.rgb*(aPt<.5?vec3(1.):aPt<1.5?instanceColor:aLeg);');};m.customProgramCacheKey=()=>'c287'+(k?k.call(m):'');return m;}
  
-function c287Meshes(names,max,mat,matUser,near){const G=new THREE.Group(),M={};for(const n of names){const list=c287Geos()[n],lo=n==='lo'||n==='sitlo',cap=lo?max:Math.min(max,near);M[n]=list.map(src=>{const g=new THREE.BufferGeometry();for(const a in src.attributes)g.setAttribute(a,src.attributes[a]);if(src.index)g.setIndex(src.index);const leg=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);g.setAttribute('aLeg',leg);
-      const m=new THREE.InstancedMesh(g,matUser&&!lo?matUser:mat,cap);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);m.count=0;m.visible=false;m.frustumCulled=false;m.userData={leg,max:cap,n:0,back:src.userData.back,kid:src.userData.kid,shin:src.userData.shin};G.add(m);return m;});}G.userData.M=M;return G;}
+function c287Meshes(names,max,mat,matUser,near){const G=new THREE.Group(),M={};for(const n of names){const list=c287Geos()[n],lo=n==='lo'||n==='sitlo',cap=lo?max:Math.min(max,near);M[n]=list.map(src=>{const g=new THREE.BufferGeometry();for(const a in src.attributes)g.setAttribute(a,src.attributes[a]);if(src.index)g.setIndex(src.index);const leg=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);g.setAttribute('aLeg',leg);const sway=new THREE.InstancedBufferAttribute(new Float32Array(cap*2),2);g.setAttribute('aSw',sway);
+      const m=new THREE.InstancedMesh(g,matUser&&!lo?matUser:mat,cap);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);m.count=0;m.visible=false;m.frustumCulled=false;m.userData={sway,leg,max:cap,n:0,back:src.userData.back,kid:src.userData.kid,shin:src.userData.shin};G.add(m);return m;});}G.userData.M=M;return G;}
 function c287Drop(G){if(!G)return;if(G.parent)G.parent.remove(G);for(const m of G.children){m.dispose();m.geometry.dispose();}}
 const C287_TOP=[[.020,.030,.075],[.014,.014,.017],[.21,.21,.22],[.70,.72,.73],[.39,.29,.15],[.15,.018,.022],[.018,.075,.030],[.050,.12,.32],[.48,.17,.035],[.26,.34,.45],[.09,.050,.026],[.60,.33,.33]],
   C287_LEG=[[.010,.013,.026],[.008,.008,.010],[.040,.044,.055],[.13,.10,.063],[.019,.060,.19],[.16,.17,.19]];
@@ -7878,12 +7878,13 @@ startRun=(o=>function(){LD299.st=null;LD299.base=LD299.off=LD299.n=0;return o.ap
 tick=(o=>function(dt){o(dt);if(LD299.st&&G.atStation===LD299.st)LD299.n=G.boardN;})(tick);
 window.__ld299=()=>({L:LD299,total:ld299Total(),split:SV?ld299Split(ld299Total()):null,car:C287.car||null,rate:ld299Rate()});
 const _c7m=new THREE.Matrix4(),_c7q=new THREE.Quaternion(),_c7v=new THREE.Vector3(),_c7s=new THREE.Vector3(),_c7y=new THREE.Vector3(0,1,0);
-function c287Put(M,name,x,y,z,yaw,id,sc,w,uni){const L=M[name],m=L[(uni?0:id%L.length)],i=m.userData.n;if(i>=m.userData.max)return false; const far=C287.user===2&&(name==='lo'||name==='sitlo'),who=uni?0:id%C287.nv;if(far&&name==='lo'&&who===7){sc*=.7;w*=.7;}_c7m.compose(_c7v.set(x,y,z),_c7q.setFromAxisAngle(_c7y,yaw),_c7s.set(w,sc,w));m.setMatrixAt(i,_c7m);
-  const own=far&&C287.col[who],t=own?own[0]:uni?C287_TOP[0]:C287_TOP[c287Rnd(id,1)*C287_TOP.length|0],l=own?own[1]:uni?C287_LEG[0]:C287_LEG[c287Rnd(id,2)*C287_LEG.length|0];m.instanceColor.setXYZ(i,t[0],t[1],t[2]);m.userData.leg.setXYZ(i,l[0],l[1],l[2]);m.userData.n++;return true;}
+const C287_SW={value:Array.from({length:6},()=>new THREE.Vector3())};   /* lean and rise of the bodies by class (phys312.js) */
+function c287Put(M,name,x,y,z,yaw,id,sc,w,uni,sw){const L=M[name],m=L[(uni?0:id%L.length)],i=m.userData.n;if(i>=m.userData.max)return false; const far=C287.user===2&&(name==='lo'||name==='sitlo'),who=uni?0:id%C287.nv;if(far&&name==='lo'&&who===7){sc*=.7;w*=.7;}_c7m.compose(_c7v.set(x,y,z),_c7q.setFromAxisAngle(_c7y,yaw),_c7s.set(w,sc,w));m.setMatrixAt(i,_c7m);
+  const own=far&&C287.col[who],t=own?own[0]:uni?C287_TOP[0]:C287_TOP[c287Rnd(id,1)*C287_TOP.length|0],l=own?own[1]:uni?C287_LEG[0]:C287_LEG[c287Rnd(id,2)*C287_LEG.length|0];m.instanceColor.setXYZ(i,t[0],t[1],t[2]);m.userData.leg.setXYZ(i,l[0],l[1],l[2]);m.userData.sway.setXY(i,sw?sw[0]:0,sw?sw[1]:0);m.userData.n++;return true;}
  
 const c287Size=id=>C287.user===2?.97+c287Rnd(id,31)*.06:c287Rnd(id,34)<.09?.7+c287Rnd(id,31)*.04:.91+c287Rnd(id,31)*.13;
 function c287Begin(M){for(const k in M)for(const m of M[k])m.userData.n=0;}
-function c287End(M){for(const k in M)for(const m of M[k]){const u=m.userData;m.count=u.n;m.visible=u.n>0;if(!u.n)continue;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;u.leg.needsUpdate=true;}}
+function c287End(M){for(const k in M)for(const m of M[k]){const u=m.userData;m.count=u.n;m.visible=u.n>0;if(!u.n)continue;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;u.leg.needsUpdate=true;u.sway.needsUpdate=true;}}
  
 
 const c287FK=(e,c)=>[I7.ty,UPD?1:0,e.h.green||e.h.two?1:0,c].join();
@@ -7958,7 +7959,7 @@ function c287Saloon(){const e=typeof i7On==='function'&&i7On()?I7.cur:null;
   if(C287.off||curView()!=='pax'||G.mode==='title'||!e||e.st!=='ok'||!e.g||!e.g.visible||!e.seats||!e.seats.length||!e.h||!e.h.rows){if(C287.sm)C287.sm.visible=false;C287.sk='';return;}
   const S=c287Seats(e);if(!S.L.length)return;
 
-  c287Geos();if(!C287.sm||C287.Sv!==C287.ver){c287Drop(C287.sm);const mk=map=>{const m=new THREE.MeshBasicMaterial({vertexColors:true,map,toneMapped:false,fog:false});const p=c287Patch(m);p.onBeforeCompile=sh=>{sh.vertexShader='attribute float aPt;attribute vec3 aLeg;\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n  vColor.rgb=color.rgb*(aPt<.5?vec3(1.):aPt<1.5?instanceColor:aLeg);\n  vColor.rgb*=.62+.26*max(normal.y,0.)+.16*abs(normal.x);');};p.customProgramCacheKey=()=>'c287U';return p;};
+  c287Geos();if(!C287.sm||C287.Sv!==C287.ver){c287Drop(C287.sm);const mk=map=>{const m=new THREE.MeshBasicMaterial({vertexColors:true,map,toneMapped:false,fog:false});const p=c287Patch(m);p.onBeforeCompile=sh=>{sh.vertexShader='attribute float aPt;attribute vec3 aLeg;\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n  vColor.rgb=color.rgb*(aPt<.5?vec3(1.):aPt<1.5?instanceColor:aLeg);\n  vColor.rgb*=.62+.26*max(normal.y,0.)+.16*abs(normal.x);');sh.uniforms.uSw=C287_SW;sh.vertexShader='attribute vec2 aSw;\nuniform vec3 uSw[6];\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  if(aSw.y>.5){vec3 s=uSw[int(aSw.y-.5)];float hh=max(0.,(instanceMatrix*vec4(transformed,1.)).y-instanceMatrix[3].y-aSw.x);mvPosition.xyz+=(viewMatrix*vec4(s.x*hh,s.y*clamp(hh*4.,0.,1.),s.z*hh,0.)).xyz;gl_Position=projectionMatrix*mvPosition;}');};p.customProgramCacheKey=()=>'c287U';return p;};
     C287S=C287S||mk(null);if(C287.tex&&!C287ST)C287ST=mk(C287.tex);c287Lim();C287.sm=c287Meshes(['sit','sitlo'],C287.MAXS,C287S,C287ST,C287.SHI);C287.Sv=C287.ver;C287.sk='';}
   /* a child of the car's own group: pax222.js puts every other child of paxG out of sight (layer 1); the figures keep pax-frame places */
   const put=()=>{if(C287.sm.parent!==e.g)e.g.add(C287.sm);C287.sm.position.set(0,-e.g.position.y,0);C287.sm.rotation.y=-e.g.rotation.y;C287.sm.visible=true;};put();
@@ -7972,13 +7973,13 @@ function c287Saloon(){const e=typeof i7On==='function'&&i7On()?I7.cur:null;
   if(k2===C287.sk)return;C287.sk=k2;const M=C287.sm.userData.M,F=new Map([...new Set(S.L.map(s=>s.cls))].map(c=>[c,C287.fit.get(c287FK(e,c))]));
   /* the same order of seats every time, so that people keep their places; never where the eye is */
   const rows=new Map();S.L.forEach((s,j)=>{const r=s.cls+'/'+Math.round(s.z*2);if(!rows.has(r))rows.set(r,[]);rows.get(r).push([c287Rnd(seed,j),s,j]);});const order=[];for(const R of rows.values())R.sort((a,b)=>a[0]-b[0]).forEach((q,n2)=>{q[0]=n2+c287Rnd(seed+7,q[2]);order.push(q);});order.sort((a,b)=>a[0]-b[0]);
-  const L=[];for(const q of order){if(L.length>=n)break;const s=q[1];/* the seat one sits in (or stands in) stays free */if(mine(s))continue;q[3]=Math.hypot(s.x-px,s.z-pz);L.push(q);}
+  const L=[];for(const q of order){if(L.length>=n)break;const s=q[1];/* the seat one sits in (or stands in) stays free */if(mine(s))continue;q[3]=Math.hypot(s.x-px,s.z-pz);q[4]=L.length;L.push(q);}
   if(typeof lug288==='function')lug288(e,order.slice(0,n),S.L.length);/* v288: their luggage */
   L.sort((a,b)=>a[3]-b[3]);c287Begin(M);let sat=0;
   L.forEach((q,m)=>{const s=q[1],v=F.get(s.cls),id=seed*7+q[2],sc=Math.min(c287Size(id),1.02),tn=typeof rot286At==='function'?rot286At(e,s):0;if(tn===2)return;sat++;/* v288: a unit that is turning is left empty; on a turned one they face the other way */
     const nm=m<C287.SHI&&q[3]<(C287.snear||9)?'sit':'sitlo',u=C287.user===2?M.sit[id%C287.nv].userData:null;let o=v.back+.04-(u?u.back:.19)*sc;/* v295: a child sits a little forward so that the shins hang in front of the cushion, not inside it */if(u&&u.kid&&nm==='sit')o-=clamp(o-u.shin*sc-(v.fr-.03),0,.22);
     /* the back against the backrest, the hips on the cushion; the model looks toward -z (the way the seats face in the pax frame) */
-    c287Put(M,nm,s.x,s.fl+v.h-C287_SEAT*sc,s.z+(tn?-1:1)*o,tn?0:Math.PI,id,sc,C287.user===2?sc:Math.min(sc,1)*.97);});
+    c287Put(M,nm,s.x,s.fl+v.h-C287_SEAT*sc,s.z+(tn?-1:1)*o,tn?0:Math.PI,id,sc,C287.user===2?sc:Math.min(sc,1)*.97,false,[C287_SEAT*sc,PH312.cls(u&&u.kid?30:PH312.kg(e.no|0,q[4]),true)+1]);});
   c287End(M);C287.seated=sat;/* whoever has no seat drawn (turning, the one the eye is on) stands */C287.car={no:e.no|0,seat:load.seat,stand:load.stand,sat,need:load.stand+load.seat-sat};}
 window.c287=C287;
 stKitUpdate=(o=>function(s,cx,cy,cz,dt){o(s,cx,cy,cz,dt);if(TOHOKU)return;try{c287Station();}catch(e){if(!C287.err){C287.err=String(e&&e.stack||e);console.warn('crowd',e);}}})(stKitUpdate);
@@ -14699,9 +14700,24 @@ window.__wx=WX330;
 
 PH312={
   on:true,cer:0,ph:0,slipT:0,cache:null,
+   
+
+  rnd(a,b){let h=(a*374761393+b*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;},
+  kg(car,k){const id=car*1000+k,R=j=>this.rnd(id,j),r=R(101),g=(R(102)+R(103)+R(104)-1.5)*2;return r<.08?32+(R(102)-.5)*16:r<.63?68+10*g:53+8*g;},
+  bag(car,k){const id=car*1000+k,r=this.rnd(id,105),q=this.rnd(id,106);return r<.6?8*q:r<.75?10+10*q:0;},
+  tonnes(car,count){let s=0;for(let k=0;k<count;k++)s+=this.kg(car,k)+this.bag(car,k);return s*.001;},
+  /* a body on the accelerating floor (ESTIMATE): mass on a spring and damper at fixed stiffness, heavier is slower. Classes 0-2 standing (child, middle, heavy), 3-5 seated.
+     Standing: inverted pendulum about the ankles .8 Hz z .45; seated: trunk about the hips 1.7 Hz z .35; up and down 4.5 Hz z .3 (62 kg). s: per class x, vx, z, vz, y, vy */
+  cls(kg,seated){return (seated?3:0)+(kg<45?0:kg<72?1:2);},
+  body(s,ax,ay,az,h){const M=[35,61,82],one=(i,f,z,F)=>{const w=6.2831853*f;s[i+1]+=(F-w*w*s[i]-2*z*w*s[i+1])*h;s[i]+=s[i+1]*h;};
+    for(let c=0;c<6;c++){const sl=Math.sqrt(62/M[c%3]),arm=c<3?(c===0?.62:.9):(c===3?.27:.35),f=(c<3?.8:1.7)*sl,z=c<3?.45:.35;one(c*6,f,z,-ax/arm);one(c*6+2,f,z,-az/arm);one(c*6+4,4.5*sl,.3,-ay);}},
+  /* one's own walk as an inverted pendulum over the stance leg (.9 m), halved for the bending knee (ESTIMATE), falling toward the other foot (feet .12 m apart); step .67 m at 1.4 m/s */
+  gait:0,walk(dt){const vx=WK.vx,vz=WK.vz,sp=Math.hypot(vx,vz);if(sp<=.05||WK.seat)return null;const leg=.9,w0=3.3,len=.67*Math.sqrt(sp/1.4),T=len/sp;this.gait+=dt/T;
+    const f=this.gait%1,tau=f*T,th0=Math.asin(Math.min(.6,len/(2*leg))),k=Math.min(1,sp/.4),y=leg*(Math.cos(th0*(2*f-1))-Math.cos(th0)-(1-Math.cos(th0))*2/3)*.5,
+      side=.06*(1-Math.cosh(w0*(tau-T/2))/Math.cosh(w0*T/2))*(Math.floor(this.gait)&1?-1:1);return {x:-vz/sp*side*k,y:y*k,z:vx/sp*side*k};},
   /* ---- the train: mass in t, per car from the people in it */
   load(){const n=ONC();if(OOI&&OOI.driving())return {n,m:Array(n).fill(43.75),M:43.75*n};
-    let m;if(typeof ld299Split==='function'&&LD299.st&&SV){const N=ld299Total(),k=N+'|'+n+'|'+SV.id;if(this.lk!==k){const p=ld299Split(N);this.lm=p.seat.map((s,i)=>43.75+.06*(s+p.stand[i]));this.lk=k;}m=this.lm;}
+    let m;if(typeof ld299Split==='function'&&LD299.st&&SV){const N=ld299Total(),k=N+'|'+n+'|'+SV.id;if(this.lk!==k){const p=ld299Split(N);this.lm=p.seat.map((s,i)=>43.75+this.tonnes(i+1,s+p.stand[i]));this.lk=k;}m=this.lm;}
     if(this.people!=null)m=Array(n).fill(43.75+.06*this.people/n);   /* tests */
     if(!m||m.length!==n)m=Array(n).fill(47.125);
     let M=0;for(let i=0;i<n;i++)M+=m[i];return {n,m,M};},
@@ -14750,7 +14766,7 @@ PH312={
   /* pressure on our side wall, Pa, at xi = (point - end) measured in that train's direction of travel */
   wave(x){const u=x/6;return u*Math.exp(.5*(1-u*u));},
   q:null,
-  reset(){const o=()=>({x:0,v:0,a:0});this.q={y:o(),yaw:o(),roll:o(),b:o(),pitch:o(),bend:o(),tl:o(),s:null,u:null,rest:0,pf:0,pm:0,n:0,lon:[],knock:0,held:null};this.passes.clear();},
+  reset(){const o=()=>({x:0,v:0,a:0});this.q={y:o(),yaw:o(),roll:o(),b:o(),pitch:o(),bend:o(),tl:o(),s:null,u:null,rest:0,pf:0,pm:0,n:0,lon:[],knock:0,held:null,ppl:Array(36).fill(0)};this.passes.clear();},
   osc(o,f,z,sky,u,du,F,h){const w=6.2831853*f;o.a=-w*w*(o.x-u)-2*z*w*(o.v-du)-2*sky*w*o.v+F;o.v+=o.a*h;o.x+=o.v*h;},
   hash(a,b){let x=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;x=Math.imul(x^(x>>>13),1274126177);return ((x^(x>>>16))>>>0)/4294967296;},
   /* track errors: the same for every car, each meets them at its own time (wavelengths m, sizes mm: estimates) */
@@ -14766,7 +14782,7 @@ PH312={
       f[k]=v>0?o.tT*sh-o.tB*(1+(sh-1)*regen):0;mean+=f[k]*M[k];}
     mean/=Mt;
     const cp=new Array(n).fill(0);for(let k=0;k<n-1;k++){const d=158*(lon[k+1].x-lon[k].x)+8.8*(lon[k+1].v-lon[k].v);cp[k]+=d*47/M[k];cp[k+1]-=d*47/M[k+1];}
-    let mx=0,mv=0;for(let k=0;k<n;k++){const o=lon[k];o.v+=((v>0||Math.abs(o.v)>1e-5?f[k]-mean:0)+cp[k])*h;o.x+=o.v*h;mx+=o.x*M[k];mv+=o.v*M[k];}
+    let mx=0,mv=0;for(let k=0;k<n;k++){const o=lon[k];o.a=(v>0||Math.abs(o.v)>1e-5?f[k]-mean:0)+cp[k];o.v+=o.a*h;o.x+=o.v*h;mx+=o.x*M[k];mv+=o.v*M[k];}
     for(const o of lon){o.x-=mx/Mt;o.v-=mv/Mt;}
     const m=M[i]||47,sm=Math.sqrt(47.125/m),no=i+1,ty=c.ty;
     const sus=ty==='S'?([1,5,8,9,10,12,16].includes(no)?2:1):ty==='a'||ty==='A'||ty==='R'?1:(i===0||i===n-1||(no>=8&&no<=10))?1:0;
@@ -14804,6 +14820,7 @@ PH312={
     this.osc(q.bend,8.6+1.4*this.hash(i,5),.04,0,0,0,.00775*rough*v*v/6270,h);
     /* body on the traction link: pushed back when the train pulls */
     this.osc(q.tl,2,.2,0,0,0,-c.acc,h);
+    this.body(q.ppl,q.y.a+def,q.b.a,c.acc+lon[i].a,h);
     /* points and expansion joints: a blow to the body at each bogie */
     const ds=q.s==null?0:x-q.s;q.s=x;
     const knock=(end,k)=>{q.b.v+=.0025*k;q.bend.v+=.0012*k;q.pitch.v-=end*.0001*k;q.y.v+=.0016*k*(q.n++&1?-1:1);q.yaw.v+=.00012*end*k;q.knock++;};
@@ -14818,7 +14835,11 @@ PH312={
       const N=Math.max(1,Math.round(h0*240)),h=h0/N,c={car,n,mass:L.m,v:G.v,acc:(G.acc||0)/3.6,tr:G.effT*this.trF(G.v*3.6)/3.6,bk:G.effB*this.bkF()/3.6,wet:this.wx()>0,wind:typeof WX330!=='undefined'&&WX330?WX330.at(s):null,ty:ownTy220(),pts,s:0,passes:null};
       for(let j=1;j<=N;j++){c.s=s0+(s-s0)*j/N;c.passes=[];for(const p of this.passes.values()){const dm=p.wr*(p.age+j*h);c.passes.push({n:p.n+dm,t:p.t+dm,d:p.d,vo:p.vo,dl:p.dl});}this.step(h,c);}
       for(const p of this.passes.values())p.age+=h0;}
+    /* the bodies: the drawn people (crowd287.js) and one's own head. World: x right, -z forward */
+    const ppl=q.ppl;if(typeof C287_SW!=='undefined')for(let c=0;c<6;c++)C287_SW.value[c].set(k*ppl[c*6],k*ppl[c*6+4],-k*ppl[c*6+2]);
+    if(vm==='pax'&&h0){const w=this.walk(Math.min(dt||0,.05));if(w){camera.position.x+=w.x;camera.position.y+=w.y;camera.position.z+=w.z;}}
     if(!k)return;
+    {const me=vm!=='pax'||WK.seat?4:1,arm=me===4?.75:1.5;camera.position.x+=k*ppl[me*6]*arm;camera.position.y+=k*ppl[me*6+4];camera.position.z-=k*ppl[me*6+2]*arm;}
     const P=camera.position,R=camera.rotation,z=vm==='pax'?clamp(-LOOK.pos.z,-12,12):9,lon=q.lon[car];
     P.x+=k*(q.y.x+q.yaw.x*z+q.roll.x*1.2);
     P.y+=k*(q.b.x+q.bend.x*Math.cos(Math.PI*z/17.5)-q.pitch.x*z);
