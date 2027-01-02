@@ -7114,7 +7114,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=328;
+const VER236=329;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -15026,7 +15026,7 @@ var WX330=(()=>{
           float px=d*projectionMatrix[1][1]*uTex.y*.5/max(-a.z,.1),w=max(px,1.3);
           float e=position.y;vec4 P=e>.5?A:B;vec2 off=vec2(-t.y,t.x)*position.x*w*.5+t*(e-.5)*w;P.xy+=off/(uTex*.5)*P.w;gl_Position=P;
           vP=vec2(position.x,e);
-          vA=min(1.,px/w)*.5+.5;vA*=${K.flut?'clamp(w/(L*.25+w),.3,1.)':'clamp(10./(L+10.),.08,1.)'}*(1.-smoothstep(12.,17.,-a.z));}`,
+          vA=min(1.,px/w)*.5+.5;vA*=${K.flut?'clamp(w/(L*.25+w),.3,1.)':'clamp(30./(L+30.),.25,1.)'}*(1.-smoothstep(12.,17.,-a.z));}`,
       fragmentShader:`uniform float uA;varying vec2 vP;varying float vA;void main(){float e=${K.flut?'1.-smoothstep(.4,1.,length(vec2(vP.x,(vP.y-.5)*2.)))':'(1.-vP.x*vP.x)*smoothstep(0.,.25,vP.y)*smoothstep(1.,.75,vP.y)'};gl_FragColor=vec4(${'vec3('+K.col.join(',')+')'}*uLit,e*vA*${K.al.toFixed(2)});}`.replace('uniform float uA;','uniform float uA,uLit;')});
     m.uniforms.uLit={value:1};
     const o=new THREE.Mesh(q,m);o.frustumCulled=false;o.renderOrder=5;o.visible=false;scene.add(o);
