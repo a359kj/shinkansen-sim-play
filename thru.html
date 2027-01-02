@@ -4426,7 +4426,7 @@ function wheels(gs){const p0=prev;prev=gs;if(p0==null||gs===p0||Math.abs(gs-p0)>
   for(const q of P){if(q.s>hi||q.s<lo-410)continue;
     for(let n=0;n<ONC();n++)for(const o of [2.5,5,20,22.5]){const a=2.6+25*n+o;if(!(lo-a<q.s&&q.s<=hi-a))continue;const LS=ls288(),d=LS?Math.abs(q.s-LS.s):Math.abs(a-dv),g=V*q.w*q.k/(1+Math.pow(d/14,1.25));
       if(g>.012)AE.swk(g,8000/(1+d/30),Math.min(.1,Math.abs(q.s-(p0-a))/Math.max(G.v,1)));
-      if((o===2.5||o===20)&&Math.abs(a-dv)<14)bump295(0,n%2?1:-1,60);}}}
+      }}}
 /* ---- the turnout itself: long sleepers, rails like the main line's, a deck under the part that has just left the main line
    (the depot line beyond is drawn by depot295.js as one of its lead tracks) ---- */
 let tm=null,tmO=null,tmY=0;
@@ -4969,19 +4969,10 @@ function buildChunk(ch,ci){
   for(const [g,n] of [[ch.geo,ch.n],[ch.d.geo,ch.d.n]]){for(const k of ['position','color','uv','normal','sun'])g.attributes[k].needsUpdate=true;g.setDrawRange(0,n);}
   if(ch.x){if(!ch.x.n){ch.mesh.remove(ch.x.mesh);ch.x.geo.dispose();ch.x=null;}else{const g=ch.x.geo;for(const k of ['position','color','uv','normal','sun'])g.attributes[k].needsUpdate=true;g.setDrawRange(0,ch.x.n);}}   /* v289 */
 }
- 
-const SG295={x:0,v:0};
- 
-const SH295={q:[]};window.__SH295=SH295;
- 
-
-const near299=lat=>{const k=clamp((8-(lat==null?4.2:lat))/3.4,0,1);return k*k;},amp299=(rel,lat)=>rel>22?clamp(Math.pow(rel/150,2),.02,1)*near299(lat):0,om299=rel=>clamp(rel*.08,7,12.6);   /* v325: the car body on its air springs answers at 1-2 Hz, whatever the pulse */
-function bump295(d,side,rel,lat){const A=amp299(rel,lat);if(!(A>.005))return;SH295.q.push({t:-clamp(d||0,0,20),a:A*side,w:om299(rel)});if(SH295.q.length>8)SH295.q.shift();}
+/* v299: a train on the next track is strong, one with a track in between hardly matters (size of the passing sound: closing speed squared x distance, full up to 4.6 m, 0 from 8 m) */
+const near299=lat=>{const k=clamp((8-(lat==null?4.2:lat))/3.4,0,1);return k*k;},amp299=(rel,lat)=>rel>22?clamp(Math.pow(rel/150,2),.02,1)*near299(lat):0;   /* size of the passing sound */
 /* a train going past the listener: one shudder when its nose and one when its tail goes by (o keeps the last places) */
-function cross299(o,lo,hi,vs,rel,dl){const a=lo-vs,b=hi-vs,sd=dl>=0?1:-1;if(o._a!=null&&(a>=0)!==(o._a>=0)&&Math.abs(a-o._a)<60)bump295(0,a<o._a?sd:-.55*sd,rel,Math.abs(dl));if(o._b!=null&&(b>=0)!==(o._b>=0)&&Math.abs(b-o._b)<60){bump295(0,b<o._b?-.55*sd:sd,rel,Math.abs(dl));const A=amp299(rel,Math.abs(dl));if(A>.05&&typeof AE!=='undefined'&&AE&&AE.boom)AE.boom(.22*A);}if(a<0&&b>0)SH295.in=Math.max(SH295.in||0,amp299(rel,Math.abs(dl))*.1);o._a=a;o._b=b;}
-window.__shake299={amp:amp299,om:om299,near:near299,bump:bump295,cross:cross299};
-function shake295(dt,vm){const h=G.paused?0:Math.min(dt||0,.1);let x=0;if(SH295.in){SH295.ph=(SH295.ph||0)+h;x=SH295.in*(.6*Math.sin(SH295.ph*19)+.4*Math.sin(SH295.ph*31));SH295.in=0;}for(let i=SH295.q.length-1;i>=0;i--){const b=SH295.q[i];b.t+=h;const k=b.w*.3;if(b.t>5/k){SH295.q.splice(i,1);continue;}if(b.t>0)x-=b.a*Math.sin(b.t*b.w)*Math.exp(-b.t*k);}if(x&&(vm==='cab'||vm==='front'||vm==='pax')){camera.position.x+=x*.0085;camera.rotation.z+=x*.0017;camera.rotation.y+=x*.00064;}}   /* v325: the 2 Hz sway is about 1 m/s2 sideways (was 20 and more) */
-function surge295(dt,vm){const run=G.mode==='run'&&!G.paused,h=Math.min(dt||0,.05),a=run?clamp(G.acc||0,-4.5,3.5):0;if(run){const m=PH312?PH312.heavy():1;SG295.v+=((a-SG295.x)*16*m-SG295.v*4.6*Math.sqrt(m))*h;SG295.x+=SG295.v*h;}const x=clamp(SG295.x,-5,4)*(vm==='cab'||vm==='front'?1:.5);camera.position.z+=x*.02;camera.rotation.x+=x*.0048;}
+function cross299(o,lo,hi,vs,rel,dl,d,vo){const a=lo-vs,b=hi-vs;if(o._b!=null&&(b>=0)!==(o._b>=0)&&Math.abs(b-o._b)<60){const A=amp299(rel,Math.abs(dl));if(A>.05&&typeof AE!=='undefined'&&AE&&AE.boom)AE.boom(.22*A);}o._a=a;o._b=b;if(PH312)PH312.see(o,d<0?a:b,d<0?b:a,d,vo,d*vo-G.v,dl);}   /* v326: the sway of a passing train comes from its pressure wave in PH312 */
 function init3D(){
   renderer=new THREE.WebGLRenderer({canvas,antialias:TOHOKU||!GFX.hi,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,LT203?1.75:GFX.hi?2:1.25));if(LT203){PP.ao=PP.bloom=0;MBL.k=0;N7.D0=20;N7.D1=90;}   /* v169: high quality renders at the device resolution up to 2 (was 1.75; the iPad is 2) */
@@ -7117,7 +7108,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=325;
+const VER236=326;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -9833,7 +9824,7 @@ function viewUpdate(s,pl0,dt,th,pit,rol){if(!TOHOKU){ui235();OWN.ty=ownTy220();i
   if(TOHOKU&&vm==='pax'&&(WALK.f||WALK.r)){LOOK.anim=0;const sp=1.6*dt,y=LOOK.yaw,x0=LOOK.pos.x,z0=LOOK.pos.z,nx=x0+(-Math.sin(y)*WALK.f+Math.cos(y)*WALK.r)*sp,nz=z0+(-Math.cos(y)*WALK.f-Math.sin(y)*WALK.r)*sp;   /* v76 walk inside the car; v156: through the end doors into the deck and out of the open side door */
     if(!paxOK(x0,z0)||paxOK(nx,nz)){LOOK.pos.x=nx;LOOK.pos.z=nz;}else if(paxOK(nx,z0))LOOK.pos.x=nx;else if(paxOK(x0,nz))LOOK.pos.z=nz;
     LOOK.pos.y+=(PFL+1.6-LOOK.pos.y)*Math.min(1,dt*4);if(Math.abs(LOOK.pos.x)>1.8&&(i7On()||Math.abs(Math.abs(LOOK.pos.z)-11.3)<.45))paxExit();}   /* v76: walk inside the car (pad or I/J/K/L), standing eye height, within this car */
-  camera.position.copy(LOOK.pos);camera.rotation.set(LOOK.pitch,LOOK.yaw,0);if(PH312)PH312.view(dt,vm);else if(!TOHOKU){surge295(dt,vm);shake295(dt,vm);}
+  camera.position.copy(LOOK.pos);camera.rotation.set(LOOK.pitch,LOOK.yaw,0);if(PH312)PH312.view(dt,vm);
   if(vm==='cab'){cfmUpd();if(!TOHOKU&&CAB4.st==='ok')cab4Frame(dt);}if(!TOHOKU)wl237(dt);
   if(vm==='cab'){brkH.rotation.y=lerp(BRA[0],BRA[1],ATOB()/8);pwrH.rotation.x=lerp(-.35,.45,ATOP()/PMAX);rvH.rotation.x=(revPos()-1)*.38;}
   rig.updateMatrixWorld(true);
@@ -13721,7 +13712,7 @@ function render(dt){
   if(OOI)OOI.frame();
   ensureChunks(s,false);
   pathAt(s);const th0=_p.th,pl0=plat(s);cam.x=_p.x+Math.cos(th0)*pl0;cam.y=_p.y+2.95;cam.z=_p.z+Math.sin(th0)*pl0;
-  const vk=G.v*3.6;shakeT+=dt*(TOHOKU?8+vk*.1:7.5);cam.y+=(Math.sin(shakeT)*(TOHOKU?0.009:0.0055)*Math.min(1,vk/120)+Math.sin(shakeT*(TOHOKU?3.7:1.37))*(TOHOKU?0.006:0.002)*Math.min(1,vk/200))*(PH312?PH312.level()*PH312.series():1);   // v75: a little more vibration at speed. v325 (Tokaido/Sanyo): the car body moves on its air springs at about 1.2 Hz, not 6 and 21 Hz; half the old size, about .4 m/s2 peak
+  const vk=G.v*3.6;shakeT+=dt*(8+vk*.1);if(TOHOKU)cam.y+=Math.sin(shakeT)*0.009*Math.min(1,vk/120)+Math.sin(shakeT*3.7)*0.006*Math.min(1,vk/200);   // v75. v326: Tokaido / Sanyo move by physics only (PH312.view)
   
   {const sf=(SAVE.view==='front'||(!TOHOKU&&SAVE.view==='pax'))&&G.mode==='run'?.14*clamp((vk-30)/255,0,1):0;  if(Math.abs(sf-spdF)>.003){spdF=sf;applyFov();}}
   const fw=rv?-1:1;   /* v296: the look-ahead and the heading of the cab that faces back */
@@ -13753,7 +13744,7 @@ function render(dt){
   // 上り列車
   if(G.mode==='run'&&!G.paused){const gdt=dt*SAVE.accel;
     if(!UP.on&&!TOHOKU&&SV)opp271(s);else if(!UP.on){UP.next-=gdt;if(UP.next<=0&&!upAllowed(s))UP.next=4;if(UP.next<=0){UP.on=true;UP.q=null;if(!TOHOKU)UPS.ty=n7Any();UP.s=s+2300;UP.cons=pickCons(UP.s);UP.len=UP.cons.reduce((a,c)=>a+c[1],0)*25;UP.v=Math.min(limitAt(UP.s),TOHOKU?(UP.cons.length>1||UP.cons[0][0]==='E5'?320:UP.cons[0][0]==='E6'?320:275):SYA(G.s)?UPS.ty==='V'||UPS.ty==='E'?285:300:270)/3.6*.97;if(!TOHOKU)UP.v=opp268(UPS.ty,UP.s);UP.next=35+Math.random()*80;UP.whoosh=false;}}
-    else{if(TOHOKU)UP.s-=UP.v*gdt;else if(gdt>0){if(UP.q)run271(gdt);else oppT268(gdt);}{const LS=ls288(),pv=!!LS,vs=TOHOKU?s:pv?LS.s:(VS||s),rv=(pv?0:G.v)+UP.v;if(!UP.whoosh&&UP.s+n7H8(UPS.ty)<vs+(TOHOKU?90:rv*.1)){UP.whoosh=true;sfxWhoosh(rv,TOHOKU?0:(UP.s+404.7-n7H8(UPS.ty)-vs)/rv/SAVE.accel);if(!TOHOKU){const w9=Math.max(0,UP.s+n7H8(UPS.ty)-vs)/rv/SAVE.accel;const dl=upLatAt(vs)-plat(vs),sd=dl>=0?1:-1;}}if(!TOHOKU&&!pv)cross299(UP.ck||(UP.ck={}),UP.s+n7H8(UPS.ty),UP.s+404.7-n7H8(UPS.ty),vs,rv,upLatAt(vs)-plat(vs));}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}    
+    else{if(TOHOKU)UP.s-=UP.v*gdt;else if(gdt>0){if(UP.q)run271(gdt);else oppT268(gdt);}{const LS=ls288(),pv=!!LS,vs=TOHOKU?s:pv?LS.s:(VS||s),rv=(pv?0:G.v)+UP.v;if(!UP.whoosh&&UP.s+n7H8(UPS.ty)<vs+(TOHOKU?90:rv*.1)){UP.whoosh=true;sfxWhoosh(rv,TOHOKU?0:(UP.s+404.7-n7H8(UPS.ty)-vs)/rv/SAVE.accel);if(!TOHOKU){const w9=Math.max(0,UP.s+n7H8(UPS.ty)-vs)/rv/SAVE.accel;const dl=upLatAt(vs)-plat(vs),sd=dl>=0?1:-1;}}if(!TOHOKU&&!pv)cross299(UP.ck||(UP.ck={}),UP.s+n7H8(UPS.ty),UP.s+404.7-n7H8(UPS.ty),vs,rv,upLatAt(vs)-plat(vs),-1,UP.v);}if(UP.s+(UP.len||400)+30<s-30-(TOHOKU?0:NCAR*25+500))UP.on=false;}}    
   updateParked(rv?Math.min(s,0):s);   /* v296: the cab looking back sees Tokyo from far off */
   if(!TOHOKU)sanUpd(s);
   if(SKL&&skCars)skUpdate(s,G.mode==='run'&&!G.paused?dt*SAVE.accel:0);
@@ -13776,7 +13767,7 @@ function render(dt){
       if(run&&G.v>6){lv=Math.min(1.3,q*(.4+.6*clamp(G.v/90,0,1))*nr*bo);pan=(plat(sv9)-LS.lat)*LS.sg>=0?.35:-.35;hz=G.v/25;}
       if(AE&&AE.own){pw=1/(1+Math.pow(Math.hypot(dx,tc?2:3)/(tc?18:13),1.7));AE.own(pw,pw*(1-clamp((G.v*3.6-70)/60,0,1)));}}else if(AE&&AE.own)AE.own(1,1);
     /* v299: the trains of our direction that pass or are passed, and the up trains in the stations, shake too (not for a listener on the platform) */
-    if(run&&!TOHOKU&&!pv){const me=plat(sv9);for(const tr of TRF.vis){const h8=SANYO||JN?n7H8(n7Ty(tr)):0;cross299(tr,tr.s-398+h8,tr.s+6-h8,sv9,Math.abs(ov-tr.v),trfLat(tr,sv9)-me);}for(const w of UPW.on)if(w.q)cross299(w.q,w.lo,w.hi,sv9,ov+Math.max(0,w.v),w.x-me);}
+    if(run&&!TOHOKU&&!pv){const me=plat(sv9);for(const tr of TRF.vis){const h8=SANYO||JN?n7H8(n7Ty(tr)):0;cross299(tr,tr.s-398+h8,tr.s+6-h8,sv9,Math.abs(ov-tr.v),trfLat(tr,sv9)-me,1,tr.v);}for(const w of UPW.on)if(w.q)cross299(w.q,w.lo,w.hi,sv9,ov+Math.max(0,w.v),w.x-me,-1,Math.max(0,w.v));}
     if(run&&!TOHOKU)for(const w of UPW.on){if(w.v<.5)continue;const rel=ov+w.v;if(!w.q.wh&&rel>40&&w.lo<sv9+rel*.1&&w.hi>sv9){w.q.wh=1;sfxWhoosh(rel,(w.hi-sv9)/rel/SAVE.accel);}
       if(w.lo<sv9&&w.hi>sv9){const k=clamp(rel/90,0,1),l2=Math.max(Math.min(.25,.013*rel),k*(.4+.6*k));if(l2>lv){lv=l2;pan=.7;hz=rel/25;}}}
     if(run&&UP.on&&UP.s+n7H8(UPS.ty)<sv9&&UP.s+(TOHOKU?UP.len||TLEN:404.7-n7H8(UPS.ty))>sv9){const rel=ov+UP.v;lv=clamp(rel/150,.1,1);lv=lv*(.35+.65*lv);pan=.7;hz=rel/25;}
@@ -15035,43 +15026,92 @@ PH312={
     if(wx&&G.v>.3){
       if(bk>.05){const ref=Math.min(bk,1.1*brakeOf(7,vk)),q=this.grip(ref,vk,true,wx);bk*=q.k;if(q.slip)sl=2;if((q.slip||G.atcEB||G.bn===8)&&vk>30)this.cer=3;}
       else if(tr>.05){const q=this.grip(tr,vk,false,wx);tr*=q.k;if(q.slip)sl=1;}}
-    if(sl){this.slipT=.4;if(G.slip!==sl){G.slip=sl;G.slipN=(G.slipN||0)+1;this.jolt(sl===2?-1:1);}}else if(this.slipT<=0||G.v<=.3)G.slip=0;
+    if(sl){this.slipT=.4;if(G.slip!==sl){G.slip=sl;G.slipN=(G.slipN||0)+1;}}else if(this.slipT<=0||G.v<=.3)G.slip=0;
     return tr-bk-rs-gr;},
   /* ---- the small lamp on the monitor */
   lamp(g,u,x,y,F){if(!G.slip)return;const t=G.slip===1?'空転':'滑走';g.strokeStyle='#ffb13d';g.lineWidth=1.2*u;g.strokeRect(x*u,y*u,34*u,13*u);g.fillStyle='#ffb13d';g.textAlign='center';g.font=F(9,600);g.fillText(t,(x+17)*u,(y+7)*u);},
-  /* ---- the eye moves with the train. SAVE.sway: 0 standard, 1 weak, 2 none */
-  q:{y:0,yv:0,j:0,jt:9,t:9,ta:0,T:0,tun:null,s:null},
-  level(){return [1,.45,0][SAVE.sway|0]||0;},
-  /* by type: N700 / N700A / N700S with car tilt and damping move little, 500 and 700 more */
-  series(){const t=ownTy220();return t==='S'?.7:t==='a'||t==='A'||t==='R'?.85:t==='E'?1.2:1.15;},
-  heavy(){const C=this.cache;return C?C.ref:1;},
-  jolt(sign){const q=this.q;q.j=sign;q.jt=0;},
-  view(dt,vm){const k=this.level(),P=camera.position,R=camera.rotation,px=P.x,py=P.y,pz=P.z,rx=R.x,ry=R.y,rz=R.z;
-    surge295(dt,vm);shake295(dt,vm);
-    if(vm==='cab'||vm==='front'||vm==='pax')this.move(dt,vm);
-    P.set(px+(P.x-px)*k,py+(P.y-py)*k,pz+(P.z-pz)*k);R.set(rx+(R.x-rx)*k,ry+(R.y-ry)*k,rz+(R.z-rz)*k);},
    
 
-  points(h,car,bg,F){const q=this.q,P=camera.position,R=camera.rotation,g=G.s,p0=q.ps;q.ps=g;const H=q.hit||(q.hit=[]);
-    if(h&&LAY295&&p0!=null&&g>p0&&g-p0<40){const amp=Math.min(1,G.v/15);for(const st of ST){if(Math.abs(st.km*1000-g)>1900)continue;
-        for(const pt of LAY295.sw(st,st.stop?st.cfg.ox||0:0,1))bg.forEach((b,i)=>{const now=b,was=b-(g-p0);if(was<pt.s&&pt.s<=now){const turn=Math.abs(plat(pt.s+3)-plat(pt.s-3))/6>.002;H.push({t:0,a:amp*pt.k*(turn?1:.55),dir:(H.n=(H.n||0)+1)&1?1:-1});}});}}
-    for(let i=H.length-1;i>=0;i--){const k=H[i];k.t+=h;if(k.t>.3){H.splice(i,1);continue;}const e=k.a*F*Math.exp(-k.t*16)*Math.sin(k.t*45);P.y+=e*.0012;P.x+=e*k.dir*.00085;R.z+=e*k.dir*.00022;}},   /* v325: knock peak about 1.5 m/s2 up, 1 sideways (was 6 / 4) */
-  move(dt,vm){const q=this.q,h=G.mode==='run'&&!G.paused?Math.min(dt||0,.05):0,v=G.v,vk=v*3.6,F=this.series(),m=this.heavy(),P=camera.position,R=camera.rotation,s=G.s-FO220();
-    q.T=(q.T+h)%1000;const T=q.T;
-    /* v322 points: the bend of the own way is felt over the two bogies of the car one sits in (front, then rear), not as one jump at the eye */
-    const car=vm==='pax'?PAXCAR:0,bg=[G.s-6.35-25*car,G.s-23.85-25*car],c2=x=>(plat(x+6)-2*plat(x)+plat(x-6))/36,d2=(c2(bg[0])+c2(bg[1]))/2;
-    /* sideways: what the cant and the tilt leave of the centrifugal pull, and the turnouts */
-    const a=clamp(v*v*(kappaAt(s)+d2)-9.81*Math.sin(leanAt(s,v)),-1.2,1.2);
-    if(h){q.yv+=((a-q.y)*14*m-q.yv*5*Math.sqrt(m))*h;q.y+=q.yv*h;}
-    const y=clamp(q.y,-1.4,1.4)*F;P.x-=y*.028;R.z+=y*.0045;
-    this.points(h,car,bg,F);
-    /* fine vibration that grows with speed */
-    const b=Math.min(1,vk/250)*F*Math.sqrt(m);if(b){P.y+=b*.0007*(Math.sin(T*19.3)*.7+Math.sin(T*41.7)*.3);R.z+=b*.0005*Math.sin(T*11.3)*Math.sin(T*2.3);R.x+=b*.0003*Math.sin(T*27.1);}
-    /* into (and out of) a tunnel; passing trains are shake295's */
-    const tn=!!inR(TUN,s);if(q.tun!==null&&tn!==q.tun&&q.s!=null&&Math.abs(s-q.s)<30&&vk>100){q.t=0;q.ta=Math.pow(vk/285,2)*(tn?1:.45)*F;}q.tun=tn;q.s=s;
-    q.t+=h;if(q.t<1.2){const e=q.ta*Math.exp(-q.t*4)*Math.sin(q.t*19);P.x+=e*.0035;R.z+=e*.00066;}   /* v325: peak about 1.3 m/s2 (was 5.8) */
-    /* wheels gripping again after a slip: a small knock */
-    q.jt+=h;if(q.jt<.8){const e=q.j*Math.exp(-q.jt*7)*Math.sin(q.jt*24);P.z+=e*.008;R.x+=e*.0018;}},
+
+
+
+
+  level(){return [1,.45,0][SAVE.sway|0]||0;},
+  heavy(){const C=this.cache;return C?C.ref:1;},
+  passes:new Map(),
+  /* another train seen: nose and tail relative to our head (m), its direction (+1 ours), its own speed, rate of nose - our head, its track minus ours */
+  see(o,n,t,d,vo,wr,dl){this.passes.set(o,{n,t,d,vo,wr,dl,age:0});},
+  /* pressure on our side wall, Pa, at xi = (point - end) measured in that train's direction of travel */
+  wave(x){const u=x/6;return u*Math.exp(.5*(1-u*u));},
+  q:null,
+  reset(){const o=()=>({x:0,v:0,a:0});this.q={y:o(),yaw:o(),roll:o(),b:o(),pitch:o(),bend:o(),tl:o(),s:null,u:null,rest:0,pf:0,pm:0,n:0,lon:[],knock:0};this.passes.clear();},
+  osc(o,f,z,sky,u,du,F,h){const w=6.2831853*f;o.a=-w*w*(o.x-u)-2*z*w*(o.v-du)-2*sky*w*o.v+F;o.v+=o.a*h;o.x+=o.v*h;},
+  hash(a,b){let x=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;x=Math.imul(x^(x>>>13),1274126177);return ((x^(x>>>16))>>>0)/4294967296;},
+  /* track errors: the same for every car, each meets them at its own time (wavelengths m, sizes mm: estimates) */
+  track(x,al,ph){const L=[9,14,23,37,61,97],A=al?[.0135,.04,.095,.2,.375,.6]:[.0175,.04,.09,.17,.31,.5];let u=0;for(let k=0;k<6;k++)u+=A[k]*.001*Math.sin(x*6.2831853/L[k]+ph*(k+1));return u;},
+  /* air pressure on the side in the tunnel / open: fixed to the distance, about 40 m = 2 Hz at 300 km/h */
+  flow(x,i,k){const f=(l,j)=>Math.sin(x*6.2831853/l+6.28*this.hash(i,j));return (f(40,k)+.6*f(47,k+1)+.4*f(33,k+2))/1.23;},
+  step(h,c){const q=this.q,v=c.v,i=c.car,s=c.s,x=s-(i*25+12.5),xf=x+8.75,xr=x-8.75,n=c.n,M=c.mass;
+    /* along the train: every car's own force, joined by the draft gear (about 2 Hz) */
+    const lon=q.lon;while(lon.length<n)lon.push({x:0,v:0,tT:c.tr,tB:c.bk});
+    let Mt=0,Mm=0;for(let k=0;k<n;k++){Mt+=M[k];if(k>0&&k<n-1)Mm+=M[k];}
+    const regen=clamp((v-1)/1.5,0,1),f=[];let mean=0;
+    for(let k=0;k<n;k++){const o=lon[k],tau=.06+.16*this.hash(k,7),mot=k>0&&k<n-1,sh=mot?Mt/Mm:0;o.tT+=(c.tr-o.tT)*h/tau;o.tB+=(c.bk-o.tB)*h/tau;
+      f[k]=v>0?o.tT*sh-o.tB*(1+(sh-1)*regen):0;mean+=f[k]*M[k];}
+    mean/=Mt;
+    const cp=new Array(n).fill(0);for(let k=0;k<n-1;k++){const d=158*(lon[k+1].x-lon[k].x)+8.8*(lon[k+1].v-lon[k].v);cp[k]+=d*47/M[k];cp[k+1]-=d*47/M[k+1];}
+    let mx=0,mv=0;for(let k=0;k<n;k++){const o=lon[k];o.v+=((v>0||Math.abs(o.v)>1e-5?f[k]-mean:0)+cp[k])*h;o.x+=o.v*h;mx+=o.x*M[k];mv+=o.v*M[k];}
+    for(const o of lon){o.x-=mx/Mt;o.v-=mv/Mt;}
+    const m=M[i]||47,sm=Math.sqrt(47.125/m),no=i+1,ty=c.ty;
+    const sus=ty==='S'?([1,5,8,9,10,12,16].includes(no)?2:1):ty==='a'||ty==='A'||ty==='R'?1:(i===0||i===n-1||(no>=8&&no<=10))?1:0;
+    const zs=[0,.09,.24][sus];
+    /* track under the two bogies */
+    const vf=this.track(xf,0,1.3),vr=this.track(xr,0,1.3),lf=this.track(xf,1,2.9),lr=this.track(xr,1,2.9);
+    const frac=(l,d)=>{let k=0;for(let j=-2;j<=2;j++)if(inR(l,x+j*d))k++;return k/5;},br=frac(BRG,1.5),tun=frac(TUN,5.5);
+    const deck=br*(-.0008+.0004*Math.sin(x*6.2831853/30));
+    const u={b:(vf+vr)/2+deck,l:(lf+lr)/2,p:(vr-vf)/17.5,w:(lf-lr)/17.5,r:this.track(x,1,4.7)/1.435},du={};
+    for(const k in u)du[k]=q.u?(u[k]-q.u[k])/h:0;q.u=u;
+    /* what the cant and the tilt leave of the centrifugal pull (turnouts through the plan of the way); the 1.5 limit only guards against kinks in the map data */
+    const c2=a=>(plat(a+6)-2*plat(a)+plat(a-6))/36,def=clamp(v*v*(kappaAt(x)+(c2(xf)+c2(xr))/2)-9.81*Math.sin(leanAt(x,v)),-1.5,1.5);
+    /* air: tunnel and open line, crosswind (more on bridges) */
+    const v2=Math.pow(v/83.3,2),tk=i===n-1?1.8:.35+.65*clamp(i/6,0,1),air=v2*tk*(.045+.125*tun);
+    const wind=(br+.12)*(1-tun)*(c.wet?1.6:1)*(this.hash(Math.floor(x/2000),3)<.5?-1:1)*.035*(.6+.4*Math.sin(x/47)*Math.sin(x/131))*Math.min(1,v/5);
+    /* trains going by: the pressure of their head and tail summed along our 25 m side, force and turning moment */
+    let F=0,Mz=0;for(const p of c.passes){const d=Math.abs(p.dl);if(d<1||d>8)continue;const A=600*Math.pow(p.vo/83.3,2)*Math.exp(-.45*(Math.max(d,3)-4.3)),cen=-(i*25+12.5);if(A<5)continue;
+      const en=p.n,et=p.t;if(Math.abs(en-cen)>45&&Math.abs(et-cen)>45)continue;
+      for(let k=0;k<25;k++){const z=k-12,at=cen+z,pr=A*(this.wave((at-en)*p.d)-.88*this.wave((at-et)*p.d)),fk=-Math.sign(p.dl)*pr*3;F+=fk;Mz+=fk*z;}}
+    const fp=F/(m*1000),fw=Mz/(m*1000*52);q.pf=fp;q.pm=fw;
+    const fy=air*this.flow(x,i,11)+wind+fp,lat=fy-def;
+    this.osc(q.y,1.2*sm,.16,zs,u.l,du.l,lat,h);q.y.x=clamp(q.y.x,-.04,.04);
+    this.osc(q.yaw,1.5*sm,.16,zs,u.w,du.w,fw+air*.09*this.flow(x,i,23),h);
+    const wr=6.2831853*.75*sm;this.osc(q.roll,.75*sm,.2,0,u.r,du.r,wr*wr*.1*lat/9.81,h);
+    this.osc(q.b,1.1*sm,.2,0,u.b,du.b,0,h);
+    /* pitch: the weight sits 1 m above the air springs, radius of gyration^2 25^2/12 */
+    this.osc(q.pitch,1.4*sm,.18,0,u.p,du.p,-c.acc*1/52,h);
+    let rough=0;for(let k=0;k<4;k++)rough+=Math.sin(x*6.2831853/(7.6+.9*k)+6.28*this.hash(i,31+k));
+    this.osc(q.bend,8.6+1.4*this.hash(i,5),.04,0,0,0,.00775*rough*v*v/6270,h);
+    /* body on the traction link: pushed back when the train pulls */
+    this.osc(q.tl,2,.2,0,0,0,-c.acc,h);
+    /* points and expansion joints: a blow to the body at each bogie */
+    const ds=q.s==null?0:x-q.s;q.s=x;
+    const knock=(end,k)=>{q.b.v+=.0025*k;q.bend.v+=.0012*k;q.pitch.v-=end*.0001*k;q.y.v+=.0016*k*(q.n++&1?-1:1);q.yaw.v+=.00012*end*k;q.knock++;};
+    if(ds>0&&ds<20){for(const p of c.pts)for(const [end,b] of [[1,xf],[-1,xr]])if(b-ds<p.s&&p.s<=b)knock(end,Math.min(1,v/15)*p.k*(Math.abs(plat(p.s+3)-plat(p.s-3))/6>.002?1:.55));
+      for(const [end,b] of [[1,xf],[-1,xr]]){const e=a=>Math.floor((a+1500*this.hash(Math.floor(a/1500),9))/1500);if(e(b)!==e(b-ds))knock(end,Math.min(1,v/30)*.4);}}},
+  view(dt,vm){if(!this.q)this.reset();const k=this.level();if(!(vm==='cab'||vm==='front'||vm==='pax'))return;
+    let q=this.q;const h0=G.mode==='run'&&!G.paused?Math.min(Math.min(dt||0,.05)*(SAVE.accel||1),.25):0,L=(this.cache||this.look()).L,n=L.n,car=vm==='pax'?Math.min(PAXCAR,n-1):0,s=G.s;
+    if(q.g!=null&&Math.abs(s-q.g)>120){this.reset();q=this.q;}
+    const s0=q.g==null?s:q.g;q.g=s;
+    for(const [o,p] of this.passes)if(p.age>.4)this.passes.delete(o);
+    if(h0){const pts=[];if(LAY295)for(const st of ST){if(Math.abs(st.km*1000-s)>1900)continue;for(const pt of LAY295.sw(st,st.stop?st.cfg.ox||0:0,1))pts.push(pt);}
+      const N=Math.max(1,Math.round(h0*240)),h=h0/N,c={car,n,mass:L.m,v:G.v,acc:(G.acc||0)/3.6,tr:G.effT*this.trF(G.v*3.6)/3.6,bk:G.effB*this.bkF()/3.6,wet:this.wx()>0,ty:ownTy220(),pts,s:0,passes:null};
+      for(let j=1;j<=N;j++){c.s=s0+(s-s0)*j/N;c.passes=[];for(const p of this.passes.values()){const dm=p.wr*(p.age+j*h);c.passes.push({n:p.n+dm,t:p.t+dm,d:p.d,vo:p.vo,dl:p.dl});}this.step(h,c);}
+      for(const p of this.passes.values())p.age+=h0;}
+    if(!k)return;
+    const P=camera.position,R=camera.rotation,z=vm==='pax'?clamp(-LOOK.pos.z,-12,12):9,lon=q.lon[car];
+    P.x+=k*(q.y.x+q.yaw.x*z+q.roll.x*1.2);
+    P.y+=k*(q.b.x+q.bend.x*Math.cos(Math.PI*z/17.5)-q.pitch.x*z);
+    P.z-=k*(q.tl.x+(lon?lon.x:0));
+    R.x-=k*q.pitch.x;R.y-=k*q.yaw.x;R.z-=k*q.roll.x;},
   /* ---- the choice on the departure page and the settings page */
   ui(){const mk=(id,put)=>{let s=$(id);if(!s){s=document.createElement('div');s.className='sec';s.id=id;s.innerHTML='<h2>揺れ</h2><div class="seg"></div>';if(!put(s))return;}
       const o=s.querySelector('.seg');o.innerHTML='';for(const [v,tx] of [[0,'標準'],[1,'弱'],[2,'なし']]){const b=document.createElement('button');b.type='button';b.className='opt'+((SAVE.sway|0)===v?' sel':'');b.innerHTML='<span>'+tx+'</span>';b.addEventListener('click',()=>{SAVE.sway=v;persist();buildOpts();});o.appendChild(b);}};
