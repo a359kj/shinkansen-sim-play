@@ -7114,7 +7114,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=330;
+const VER236=331;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -7964,13 +7964,15 @@ function c287Saloon(){const e=typeof i7On==='function'&&i7On()?I7.cur:null;
   const put=()=>{if(C287.sm.parent!==e.g)e.g.add(C287.sm);C287.sm.position.set(0,-e.g.position.y,0);C287.sm.rotation.y=-e.g.rotation.y;C287.sm.visible=true;};put();
   {const d=SKY.day*(1-tunF);for(const m of [C287S,C287ST])if(m)m.color.setRGB(.82+.2*d,.79+.21*d,.75+.21*d);}
   camera.getWorldPosition(_c7v);paxG.worldToLocal(_c7v);const px=_c7v.x,pz=_c7v.z,seed=(e.no|0)*131+97,
-    load=ld299Car(e.no|0)/* v299: the number of people aboard decides */,n=Math.min(load.seat,S.L.length,C287.MAXS),k2=[S.key,n,load.seat,load.stand,Math.round(px*2),Math.round(pz),typeof R286==='object'?R286.ver:0].join();
+    load=ld299Car(e.no|0)/* v299: the number of people aboard decides */,n=Math.min(load.seat,S.L.length,C287.MAXS),mine=s=>Math.abs(s.x-px)<.3&&Math.abs(s.z-pz)<.55,
+    /* v331: the seat(s) the eye is at belong to the key - with only the rounded eye place, someone stayed in the seat one sat down in (seen from inside the head: slivers of skin and black lines on the wall) */
+    k2=[S.key,n,load.seat,load.stand,Math.round(px*2),Math.round(pz),typeof R286==='object'?R286.ver:0,S.L.map((s,j)=>mine(s)?j:'').join('')].join();
   if(!c287Measure(e,S.L,5)){C287.sm.visible=false;C287.sk='';return;}
   /* the cars next door are measured ahead of time */for(const q of I7.c.values())if(q!==e&&q.st==='ok'&&q.g&&!q.g.position.z&&q.seats&&q.seats.length&&q.h&&q.h.rows&&Math.abs(q.no-e.no)===1&&!c287Measure(q,c287Seats(q).L,3))break;
   if(k2===C287.sk)return;C287.sk=k2;const M=C287.sm.userData.M,F=new Map([...new Set(S.L.map(s=>s.cls))].map(c=>[c,C287.fit.get(c287FK(e,c))]));
   /* the same order of seats every time, so that people keep their places; never where the eye is */
   const rows=new Map();S.L.forEach((s,j)=>{const r=s.cls+'/'+Math.round(s.z*2);if(!rows.has(r))rows.set(r,[]);rows.get(r).push([c287Rnd(seed,j),s,j]);});const order=[];for(const R of rows.values())R.sort((a,b)=>a[0]-b[0]).forEach((q,n2)=>{q[0]=n2+c287Rnd(seed+7,q[2]);order.push(q);});order.sort((a,b)=>a[0]-b[0]);
-  const L=[];for(const q of order){if(L.length>=n)break;const s=q[1];/* the seat one sits in (or stands in) stays free */if(Math.abs(s.x-px)<.3&&Math.abs(s.z-pz)<.55)continue;q[3]=Math.hypot(s.x-px,s.z-pz);L.push(q);}
+  const L=[];for(const q of order){if(L.length>=n)break;const s=q[1];/* the seat one sits in (or stands in) stays free */if(mine(s))continue;q[3]=Math.hypot(s.x-px,s.z-pz);L.push(q);}
   if(typeof lug288==='function')lug288(e,order.slice(0,n),S.L.length);/* v288: their luggage */
   L.sort((a,b)=>a[3]-b[3]);c287Begin(M);let sat=0;
   L.forEach((q,m)=>{const s=q[1],v=F.get(s.cls),id=seed*7+q[2],sc=Math.min(c287Size(id),1.02),tn=typeof rot286At==='function'?rot286At(e,s):0;if(tn===2)return;sat++;/* v288: a unit that is turning is left empty; on a turned one they face the other way */
