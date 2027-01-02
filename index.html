@@ -7032,7 +7032,7 @@ function cvRebuild(){for(const e of TX236.all.values()){e.t.onUpdate=null;e.t.di
 function cvRound(dt){if((TX236.t2+=dt)<2)return;TX236.t2=0;const D=CAB4.d;if(D)for(const q of [D.atc,D.vel,D.wrn])if(q)q[1].needsUpdate=true;}
 if(!TOHOKU)for(const ev of ['visibilitychange','pageshow'])(ev==='pageshow'?window:document).addEventListener(ev,()=>{if(!document.hidden)setTimeout(()=>{if(renderer&&CAB4.st==='ok')cvAgain();},700);});
 /* version: shown small on the title screen; the play page has ver.txt beside it and loads itself again (title screen only) when a newer one is out, so a home-screen app that stayed open does not go on with an old one */
-const VER236=329;
+const VER236=330;
 function ver236(){if(TOHOKU||G.mode!=='title')return;let e=$('ver236');const v3=$('t273v');if(v3)v3.textContent='v'+VER236;else if(!e){e=document.createElement('div');e.id='ver236';e.style.cssText='position:absolute;right:12px;top:8px;font-size:12px;opacity:.6;pointer-events:none';e.textContent='v'+VER236;const c=document.querySelector('#title .car');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(e);}}
   if(!document.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
   fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{const n=parseInt(s,10);if(!(n>VER236)||G.mode!=='title')return;let k='';try{k=sessionStorage.getItem('ver236');if(k===String(n))return;sessionStorage.setItem('ver236',String(n));}catch(e){return;}location.replace(location.pathname+'?v='+n);}).catch(()=>{});}
@@ -14963,7 +14963,9 @@ var WX330=(()=>{
         vertexShader:'attribute vec4 aD;uniform float px;varying vec2 p;varying float ic,al;void main(){float a=1.5*aD.z,rr=max(a,px*.8);al=clamp(a/rr,.45,1.);ic=aD.w;p=position.xy;gl_Position=projectionMatrix*vec4(aD.xy+position.xy*rr,0.,1.);}',
         fragmentShader:'varying vec2 p;varying float ic,al;void main(){float l=length(p);if(l>1.)discard;gl_FragColor=vec4(1.,clamp(.5+.6*p.y,0.,1.),ic,smoothstep(1.,.55,l)*al*(1.-.3*ic));}'}));
       m.frustumCulled=false;m.renderOrder=1;sc.add(m);
-      fade=new THREE.Mesh(new THREE.PlaneGeometry(o.w,o.h).translate(o.w/2,o.h/2,0),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.1,depthTest:false,depthWrite:false}));fade.renderOrder=0;sc.add(fade);}
+      fade=new THREE.Mesh(new THREE.PlaneGeometry(o.w,o.h).translate(o.w/2,o.h/2,0),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.1,depthTest:false,depthWrite:false,
+        /* v330: the film behind the drops fades in colour AND cover (normal blending raised the cover to 1: a white haze over the whole glass) */
+        blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.OneMinusSrcAlphaFactor}));fade.renderOrder=0;sc.add(fade);}
     /* arriving water: flux drops/m2/s; s = how wet the sky is. flakes come the same way */
     function spawn(flux,snow,dt){acc+=flux*o.w*o.h*dt;let k=Math.floor(acc);acc-=k;if(k>600)k=600;
       while(k-->0){let i=n;if(n>=N){i=rnd()*n|0;if(r[i]>.0012&&!ice[i])continue;}else n++;x[i]=rnd()*o.w;y[i]=rnd()*o.h;vx[i]=vy[i]=0;
@@ -14990,7 +14992,7 @@ var WX330=(()=>{
     function draw(dt,wipe){const A=inst.array;for(let i=0;i<n;i++){A[i*4]=x[i];A[i*4+1]=y[i];A[i*4+2]=r[i];A[i*4+3]=ice[i]>0?1:0;}
       if(inst.updateRange)inst.updateRange.count=n*4;inst.needsUpdate=true;q.instanceCount=n;fade.material.opacity=Math.min(1,1-Math.exp(-dt/.08)+.02);
       const old=renderer.getRenderTarget(),ac=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(rt);renderer.render(sc,cm);
-      if(wipe){if(!wipeM){wipeM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0,depthTest:false,side:THREE.DoubleSide}));wipeM.frustumCulled=false;}
+      if(wipe){if(!wipeM){wipeM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0,opacity:0,blending:THREE.NoBlending,depthTest:false,side:THREE.DoubleSide}));wipeM.frustumCulled=false;}
         const P=[];for(let k=0;k<6;k++){const p=(t,R)=>[o.pivot[0]+Math.sin(t)*R,o.pivot[1]+Math.cos(t)*R,0],t0=wipe[0]+(wipe[1]-wipe[0])*k/6,t1=wipe[0]+(wipe[1]-wipe[0])*(k+1)/6;P.push(...p(t0,.3),...p(t0,1.12),...p(t1,1.12),...p(t0,.3),...p(t1,1.12),...p(t1,.3));}
         wipeM.geometry.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const ws=S.ws||(S.ws=new THREE.Scene());ws.add(wipeM);renderer.render(ws,cm);}
       renderer.setRenderTarget(old);renderer.autoClear=ac;}
